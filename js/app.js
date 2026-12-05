@@ -503,6 +503,19 @@
     } catch (err2) {
       // Status line is best-effort only.
     }
+    // NIS-043 FR-R1: keep Tab 3 live while it shows the current session.
+    // An uploaded standalone report pins the view, so live edits must not
+    // clobber it; refresh only when no upload override is active.
+    try {
+      if (!NIS2.app.redhatUpload && typeof NIS2.app.refreshRedhat === "function") {
+        var refreshDoc = typeof document !== "undefined" ? document : null;
+        if (refreshDoc) {
+          NIS2.app.refreshRedhat(refreshDoc);
+        }
+      }
+    } catch (errRedhat) {
+      // Tab 3 refresh is best-effort; Tab 1 persistence already succeeded.
+    }
   }
 
   // NIS-034 FR-I4: disable the Tab 1 editors for a read-only share copy.
@@ -1061,6 +1074,177 @@
     }
   }
 
+  // NIS-043 Tab 3 (FR-R1, FR-R3, FR-R4): input source, ranked stack,
+  // per-gap cards. Works standalone through upload and only ever touches
+  // #redhat-root (FR-R8: never leaks into Tabs 1-2). The live session is
+  // used unless an uploaded report pins the view via redhatUpload.
+  function getRedhatBank(explicitBank) {
+    if (explicitBank && typeof explicitBank === "object" && Array.isArray(explicitBank.domains)) {
+      return explicitBank;
+    }
+    return root.NIS2_ASSESSMENT || null;
+  }
+
+  function getRedhatCatalogue(explicitCatalogue) {
+    if (explicitCatalogue && typeof explicitCatalogue === "object") {
+      return explicitCatalogue;
+    }
+    return root.NIS2_SOLUTIONS || null;
+  }
+
+  function getRedhatEffective() {
+    var upload = NIS2.app.redhatUpload;
+    if (upload && typeof upload === "object" && upload.responses && typeof upload.responses === "object") {
+      var uploadedTarget = 3.0;
+      try {
+        uploadedTarget = currentTargetValue(upload.metadata, getRedhatBank(null));
+      } catch (errTarget) {
+        uploadedTarget = 3.0;
+      }
+      return {
+        responses: upload.responses,
+        metadata: upload.metadata || null,
+        target: uploadedTarget,
+        sourceName: upload.sourceName || "uploaded report",
+        exportedAt: upload.exportedAt || null,
+        isUpload: true
+      };
+    }
+    return {
+      responses: NIS2.app.currentResponses || {},
+      metadata: NIS2.app.currentMetadata || null,
+      target: currentTargetValue(NIS2.app.currentMetadata, getRedhatBank(null)),
+      sourceName: "current session",
+      exportedAt: null,
+      isUpload: false
+    };
+  }
+
+  function setRedhatUpload(uploadedState) {
+    if (!uploadedState || typeof uploadedState !== "object" ||
+        !uploadedState.responses || typeof uploadedState.responses !== "object") {
+      return false;
+    }
+    NIS2.app.redhatUpload = {
+      metadata: uploadedState.metadata || null,
+      responses: uploadedState.responses,
+      exportedAt: uploadedState.exportedAt || null,
+      sourceName: uploadedState.sourceName || "uploaded report"
+    };
+    return true;
+  }
+
+  function clearRedhatUpload() {
+    NIS2.app.redhatUpload = null;
+    return true;
+  }
+
+  function initRedhatTab(doc, bank, catalogue) {
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    if (!NIS2.redhatMapper || typeof NIS2.redhatMapper.render !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = scope.getElementById("redhat-root");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      return null;
+    }
+    var realBank = bank || getRedhatBank(null);
+    var realCatalogue = catalogue || getRedhatCatalogue(null);
+    if (!realBank || !realCatalogue) {
+      return null;
+    }
+    var effective = getRedhatEffective();
+    try {
+      return NIS2.redhatMapper.render(host, {
+        bank: realBank,
+        catalogue: realCatalogue,
+        responses: effective.responses,
+        target: effective.target,
+        metadata: effective.metadata,
+        exportedAt: effective.exportedAt,
+        sourceName: effective.sourceName,
+        doc: scope,
+        onUpload: function (uploadedState) {
+          setRedhatUpload(uploadedState);
+          refreshRedhatTab(scope);
+        },
+        onUseLive: function () {
+          clearRedhatUpload();
+          refreshRedhatTab(scope);
+        }
+      });
+    } catch (errRender) {
+      return null;
+    }
+  }
+
+  function refreshRedhatTab(doc, options) {
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    if (!NIS2.redhatMapper || typeof NIS2.redhatMapper.render !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = scope.getElementById("redhat-root");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      return null;
+    }
+    var opts = options || {};
+    var realBank = opts.bank || getRedhatBank(null);
+    var realCatalogue = opts.catalogue || getRedhatCatalogue(null);
+    if (!realBank || !realCatalogue) {
+      return null;
+    }
+    var effective = getRedhatEffective();
+    if (Object.prototype.hasOwnProperty.call(opts, "responses") ||
+        Object.prototype.hasOwnProperty.call(opts, "metadata") ||
+        Object.prototype.hasOwnProperty.call(opts, "sourceName")) {
+      effective = {
+        responses: Object.prototype.hasOwnProperty.call(opts, "responses") ? opts.responses : effective.responses,
+        metadata: Object.prototype.hasOwnProperty.call(opts, "metadata") ? opts.metadata : effective.metadata,
+        target: Object.prototype.hasOwnProperty.call(opts, "target") ? opts.target : effective.target,
+        sourceName: Object.prototype.hasOwnProperty.call(opts, "sourceName") ? opts.sourceName : effective.sourceName,
+        exportedAt: Object.prototype.hasOwnProperty.call(opts, "exportedAt") ? opts.exportedAt : effective.exportedAt
+      };
+    }
+    try {
+      return NIS2.redhatMapper.render(host, {
+        bank: realBank,
+        catalogue: realCatalogue,
+        responses: effective.responses,
+        target: effective.target,
+        metadata: effective.metadata,
+        exportedAt: effective.exportedAt,
+        sourceName: effective.sourceName,
+        doc: scope,
+        onUpload: function (uploadedState) {
+          setRedhatUpload(uploadedState);
+          refreshRedhatTab(scope);
+        },
+        onUseLive: function () {
+          clearRedhatUpload();
+          refreshRedhatTab(scope);
+        }
+      });
+    } catch (errRender) {
+      return null;
+    }
+  }
+
   function init() {
     if (typeof document === "undefined") {
       return;
@@ -1162,6 +1346,11 @@
       NIS2.app.currentMetadata = next;
       persistNow(bank, NIS2.app.stateControls || null);
       refreshOverview(document);
+      try {
+        refreshRedhatTab(document);
+      } catch (errRedhatMeta) {
+        // Tab 3 refresh is best-effort only.
+      }
     });
     if (metadata) {
       NIS2.app.currentMetadata = metadata;
@@ -1170,6 +1359,11 @@
     renderQuestionsInto(document, bank, responses, function () {
       persistNow(bank, NIS2.app.stateControls || null);
       refreshOverview(document);
+      try {
+        refreshRedhatTab(document);
+      } catch (errRedhatQ) {
+        // Tab 3 refresh is best-effort only.
+      }
     });
     // NIS-030 FR-A4: autosave status + "New / Clear" (asks for confirmation).
     NIS2.app.stateControls = initStateControls(document, bank);
@@ -1192,6 +1386,13 @@
     }
     // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
     initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
+    // NIS-043 FR-R1/R3/R4: ranked stack + per-gap cards in Tab 3.
+    // Standalone via upload; only touches #redhat-root (FR-R8).
+    try {
+      NIS2.app.redhatTab = initRedhatTab(document, bank, null);
+    } catch (errRedhatInit) {
+      NIS2.app.redhatTab = null;
+    }
   }
 
   function hostSafe(node) {
@@ -1230,9 +1431,19 @@
     clearBaseline: clearBaseline,
     applyImportedState: applyImportedState,
     resetAssessment: resetAssessment,
+    getRedhatBank: getRedhatBank,
+    getRedhatCatalogue: getRedhatCatalogue,
+    getRedhatEffective: getRedhatEffective,
+    setRedhatUpload: setRedhatUpload,
+    clearRedhatUpload: clearRedhatUpload,
+    initRedhatTab: initRedhatTab,
+    refreshRedhat: refreshRedhatTab,
+    refreshRedhatTab: refreshRedhatTab,
     currentMetadata: null,
     currentResponses: null,
     currentBaseline: null,
+    redhatUpload: null,
+    redhatTab: null,
     isReadOnlyShare: false,
     sharePayload: null,
     stateControls: null,
