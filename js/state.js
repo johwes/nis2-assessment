@@ -785,6 +785,62 @@
     return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) };
   }
 
+  // --- NIS-035 export versioning and migration notes (SPEC 3.2, SPEC 8) -----
+  // Short, vendor-neutral history of the interchange format. Kept in code
+  // (not fetched) so it works from file:// (SPEC 2.5). The full policy and
+  // per-release notes live in docs/export-versioning.md.
+  var EXPORT_VERSION_HISTORY = [
+    {
+      series: "1.0",
+      version: "1.0.0",
+      note: "Initial interchange format (SPEC 3.2): exportVersion, assessmentSchemaVersion, exportedAt, metadata, responses and optional computed."
+    },
+    {
+      series: "1.1",
+      version: "1.1.0",
+      note: "Minor revision: same contract. Older 1.1.x reports import with a warning; unknown question IDs are ignored and scores are recomputed from responses."
+    },
+    {
+      series: "1.2",
+      version: "1.2.0",
+      note: "Current format (1.2.x): same contract. Older 1.x reports import with a warning; newer 1.x reports import with a warning and unknown IDs are ignored."
+    }
+  ];
+
+  // Human-readable migration note for a report version relative to the
+  // supported version. Pure, never throws, never touches storage or the DOM.
+  // Returns a short string, or null when no note applies (same minor/patch
+  // series, or an unparsable version).
+  function migrationNoteForVersion(docVersion, currentVersion) {
+    var current = typeof currentVersion === "string" && currentVersion ? currentVersion : EXPORT_VERSION;
+    var docParts = null;
+    var curParts = null;
+    try {
+      docParts = parseSemver(docVersion);
+      curParts = parseSemver(current);
+    } catch (err) {
+      return null;
+    }
+    if (!docParts || !curParts) {
+      return null;
+    }
+    if (docParts.major !== curParts.major) {
+      return "Migration note: major version " + String(docParts.major) + ".x is not compatible with supported major version " +
+        String(curParts.major) + ".x. Export a new report from a compatible survey version; this file was left unchanged.";
+    }
+    if (docParts.minor === curParts.minor) {
+      return null;
+    }
+    if (docParts.minor < curParts.minor) {
+      return "Migration note: report version " + String(docVersion).replace(/^\s+|\s+$/g, "") +
+        " is older than supported version " + current +
+        ". It imports with a warning; unknown question IDs are ignored and scores are recomputed from the report's answers.";
+    }
+    return "Migration note: report version " + String(docVersion).replace(/^\s+|\s+$/g, "") +
+      " is newer than supported version " + current +
+      ". It imports with a warning; answers for questions this survey does not know are ignored. Update the survey for full coverage.";
+  }
+
   // SPEC 3.2 version rule: same major accepted, minor drift warns, major
   // drift is rejected. Patch-only drift is accepted silently.
   function checkExportVersion(docVersion, currentVersion) {
@@ -805,18 +861,22 @@
       return {
         ok: false,
         error: "Unsupported report version " + String(docVersion) + " (expected major version " +
-          String(curParts.major) + "). Please export a new report from a compatible survey version.",
+          String(curParts.major) + "). Please export a new report from a compatible survey version." +
+          " " + migrationNoteForVersion(docVersion, current),
         warnings: []
       };
     }
     if (docParts.minor !== curParts.minor) {
+      var note = migrationNoteForVersion(docVersion, current);
+      var warning = "Report version " + String(docVersion) + " differs from supported version " + current +
+        "; imported with a warning. Scores were recomputed from the report's answers.";
+      if (note) {
+        warning += " " + note;
+      }
       return {
         ok: true,
         error: null,
-        warnings: [
-          "Report version " + String(docVersion) + " differs from supported version " + current +
-          "; imported with a warning. Scores were recomputed from the report's answers."
-        ]
+        warnings: [warning]
       };
     }
     return { ok: true, error: null, warnings: [] };
@@ -2180,6 +2240,8 @@
     MAX_IMPORT_BYTES: MAX_IMPORT_BYTES,
     parseSemver: parseSemver,
     checkExportVersion: checkExportVersion,
+    EXPORT_VERSION_HISTORY: EXPORT_VERSION_HISTORY,
+    migrationNoteForVersion: migrationNoteForVersion,
     parseImportJson: parseImportJson,
     validateImportDocument: validateImportDocument,
     buildImportState: buildImportState,
