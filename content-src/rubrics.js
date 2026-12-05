@@ -10,10 +10,10 @@
 const RUBRICS = {
   "1.1": {
     "0": "No formal network and information security policy exists; security expectations are unwritten or decided case by case.",
-    "1": "Informal security guidelines exist in some teams, but there is no management-approved policy covering the required Annex 1.1 topics.",
-    "2": "A documented security policy exists and covers most core systems, but management sign-off, staff acknowledgement, or annual review is inconsistent.",
-    "3": "A management-approved security policy covers all required elements (approach, objectives, risk appetite, roles, compliance), is communicated and acknowledged by staff and relevant external parties, and is reviewed at least annually.",
-    "4": "The security policy is actively governed with compliance KPIs, linked to business strategy, updated promptly after incidents or regulatory shifts, and backed by tracked acknowledgement and exception records."
+    "1": "Informal IT security guidelines exist in some teams without management-body review, approval, or coverage of the required Annex 1.1 topics.",
+    "2": "A documented security policy exists and is signed off informally by IT leadership, but active board/management-body oversight, staff acknowledgement, or annual review is inconsistent.",
+    "3": "A security policy actively approved and overseen by the management body (with recorded approval/minutes) covers all required Annex 1.1 elements, is communicated and acknowledged by staff and relevant external parties, and is reviewed at least annually.",
+    "4": "The security policy is actively governed by the management body with compliance KPIs, linked to business strategy, updated promptly after incidents or regulatory shifts, and backed by tracked acknowledgement and exception records."
   },
   "1.2": {
     "0": "Security roles and responsibilities are unassigned; no one is formally accountable for network and information security.",
@@ -45,10 +45,10 @@ const RUBRICS = {
   },
   "3.1": {
     "0": "No incident handling policy or procedure exists; security incidents are improvised as they occur.",
-    "1": "Basic contact lists or IT outage steps exist, but cyber-specific roles, escalation paths, and regulatory notification steps are undocumented.",
-    "2": "A documented incident handling policy defines roles and escalation for common incidents, but communication plans or periodic testing are incomplete.",
-    "3": "An approved incident handling policy defines roles, escalation, internal/external communication, evidence preservation, and regulatory reporting timelines, and is tested and reviewed periodically.",
-    "4": "The incident handling policy is validated through regular realistic exercises (including executive and CSIRT coordination) and continuously refined from real incidents and threat trends."
+    "1": "Basic IT outage contact lists exist, but cyber-specific roles, out-of-hours escalation, and NIS2 regulatory reporting timelines (24h early warning / 72h notification / 1-month final report) are undocumented.",
+    "2": "A documented incident handling policy defines roles and escalation for business-hours incidents, but out-of-hours coverage, CSIRT notification workflows, or periodic testing are incomplete.",
+    "3": "An approved incident handling policy defines roles, 24/7 or on-call escalation, internal/external communication, evidence preservation, and NIS2 reporting timelines (24h early warning, 72h notification, 1-month final report), and is tested and reviewed periodically.",
+    "4": "The incident handling policy is validated through regular realistic exercises (including out-of-hours, executive, and CSIRT/supplier coordination) and continuously refined from real incidents and threat trends."
   },
   "3.2": {
     "0": "Systems and networks are not monitored for security events, and security logs are not collected or retained.",
@@ -66,10 +66,10 @@ const RUBRICS = {
   },
   "3.4": {
     "0": "Security events are not assessed or classified; there are no criteria for declaring an incident.",
-    "1": "Analysts judge severity subjectively without written criteria, leading to inconsistent escalation and uncertainty over NIS2 notification thresholds.",
-    "2": "Basic severity tiers exist for IT outages and common cyber events, but criteria for significant incidents and regulatory reporting are still being aligned.",
-    "3": "Documented assessment and classification criteria define severity levels, impact thresholds (including NIS2 significant-incident criteria), and triage workflows, applied consistently and logged.",
-    "4": "Event classification is supported by automated enrichment and playbooks, regularly calibrated against exercises and regulatory guidance, with audited triage accuracy and speed."
+    "1": "Analysts judge severity subjectively without written criteria, causing delayed escalation and uncertainty over what triggers a NIS2 significant-incident notification.",
+    "2": "Basic severity tiers exist for IT outages and common cyber events, but quantitative impact thresholds for NIS2 significant incidents (24h early warning / 72h notification) and out-of-hours triage are still inconsistent.",
+    "3": "Documented assessment and classification criteria define severity levels, objective NIS2 significant-incident thresholds (service disruption, financial/user impact, cross-border/malicious indicators), and triage workflows that meet the 24h/72h reporting clock.",
+    "4": "Event classification is supported by automated alert enrichment and pre-filled regulatory notification templates, regularly calibrated against exercises and authority guidance, with audited triage speed and accuracy."
   },
   "3.5": {
     "0": "No incident response procedures exist for containment, eradication, recovery, or evidence handling.",
@@ -164,17 +164,17 @@ const RUBRICS = {
   },
   "6.7": {
     "0": "No network security controls exist beyond basic connectivity; traffic is unfiltered and unencrypted.",
-    "1": "A basic perimeter firewall exists, but rules are overly permissive, internal traffic is unmonitored, and encryption in transit is inconsistent.",
-    "2": "Perimeter filtering and external TLS/VPN encryption are in place, but firewall rule reviews, east-west traffic controls, or wireless/remote network protections are partial.",
-    "3": "Documented network security architecture enforces least-privilege filtering, encrypted data in transit, periodic firewall/rule reviews, and active traffic monitoring across all network zones.",
-    "4": "Zero-trust network controls combine automated policy enforcement, encrypted east-west and north-south traffic, anomaly detection, and continuous rule/architecture validation."
+    "1": "A basic perimeter firewall exists, but rules are overly permissive, internal/east-west and hybrid-cloud/OT traffic is unmonitored, and encryption in transit is inconsistent.",
+    "2": "Perimeter filtering and external HTTPS/VPN encryption are in place, but firewall rule reviews, east-west internal/API traffic controls, and hybrid-cloud or OT/edge link protections are partial.",
+    "3": "Documented network security architecture enforces least-privilege filtering, strong encryption in transit across perimeter, internal/API, hybrid-cloud, and remote/OT links, periodic firewall/rule reviews, and active traffic monitoring.",
+    "4": "Zero-trust network controls combine firewall-rules-as-code, encrypted east-west and north-south traffic, passive OT/cloud flow anomaly detection, and automated response to unauthorised lateral movement."
   },
   "6.8": {
-    "0": "Networks are completely flat; critical production, administration, corporate, and guest systems share the same zone.",
-    "1": "Basic VLANs separate guest Wi-Fi from corporate IT, but production, management, and sensitive workloads can reach each other freely.",
-    "2": "Major zones (such as corporate, DMZ, and core production) are separated by firewalls, but inter-zone rules are broad and container/workload micro-segmentation is missing.",
-    "3": "Critical networks, administration planes, and sensitive workloads are segmented into distinct zones with enforced least-privilege inter-zone rules, documented diagrams, and periodic access reviews.",
-    "4": "Fine-grained micro-segmentation and workload network policies enforce default-deny east-west isolation automatically, validated by continuous flow monitoring and architecture tests."
+    "0": "Networks are completely flat; critical production, OT, administration, corporate, and guest systems share the same zone.",
+    "1": "Basic VLANs separate guest Wi-Fi from corporate IT, but production, OT/industrial planes, management interfaces, and container workloads can reach each other freely.",
+    "2": "Major zones (such as corporate, DMZ, and core production) are separated by firewalls, but inter-zone rules are broad, IT-to-OT boundaries lack strict proxy/DMZ enforcement, and container/workload micro-segmentation is missing.",
+    "3": "Critical networks, OT/industrial zones, administration planes, and sensitive workloads are segmented into distinct zones with enforced least-privilege inter-zone rules, documented diagrams, and periodic access reviews.",
+    "4": "Fine-grained micro-segmentation, software-defined/workload network policies, and CI/CD-verified firewall rules enforce default-deny east-west and IT/OT isolation automatically, validated by continuous flow monitoring."
   },
   "6.9": {
     "0": "No malware protection or unauthorised-software controls are deployed.",
@@ -199,10 +199,10 @@ const RUBRICS = {
   },
   "7.2": {
     "0": "The effectiveness of security measures is not monitored or measured.",
-    "1": "Ad-hoc counts (such as ticket volumes or occasional scan snapshots) are compiled manually before audits without defined indicators or targets.",
-    "2": "Basic security metrics (such as training completion or IT patch rates) are reported periodically, but technical posture across all controls and root-cause gaps are not systematically measured.",
-    "3": "Defined KPIs and assessment methods systematically measure the effectiveness of technical and organisational controls, with documented results reported regularly to management.",
-    "4": "Automated continuous control monitoring feeds live effectiveness dashboards against target thresholds, triggering corrective actions automatically when control performance degrades."
+    "1": "Policies exist on paper only; ad-hoc counts or manual screenshots are compiled just before audits without defined indicators, targets, or technical verification.",
+    "2": "Basic security metrics (such as training completion or IT patch rates) are reported periodically, but technical posture across servers, clusters, IAM, and controls is not systematically measured.",
+    "3": "Defined KPIs and repeatable assessment methods systematically measure the effectiveness of technical and organisational controls (beyond paper policies), with documented evidence reported regularly to management.",
+    "4": "Automated continuous control monitoring pulls live API telemetry across IAM, patching, hardening, and network controls into executive dashboards, generating audit-ready evidence and triggering corrective actions when performance degrades."
   },
   "7.3": {
     "0": "Effectiveness-assessment policies and procedures are never reviewed or updated.",
@@ -219,11 +219,11 @@ const RUBRICS = {
     "4": "Ongoing awareness combines realistic simulations, targeted micro-learning, clear hygiene benchmarks, and behavioural metrics that drive continual improvement."
   },
   "8.2": {
-    "0": "No security training is provided to staff, administrators, or developers.",
-    "1": "Staff learn security practices informally on the job, with no role-based curriculum, schedule, or training records.",
-    "2": "General security training is tracked annually, but specialised role-based training (for example for admins, developers, incident responders, or management) is ad hoc.",
-    "3": "A documented training programme delivers role-based security training at defined intervals for general staff, technical specialists, and management, with completion records maintained and reviewed.",
-    "4": "Role-based training includes hands-on labs and secure-engineering/incident drills, maps to competency matrices, and adapts content based on incidents, audits, and emerging threats."
+    "0": "No security training is provided to staff, administrators, developers, or management.",
+    "1": "Staff learn security practices informally on the job, and management bodies have no cybersecurity training or completion records.",
+    "2": "Annual general security training is tracked for employees, but mandatory management-body (board/executive) risk-management training and role-based technical training (admins, developers, responders) are ad hoc or undocumented.",
+    "3": "A documented training programme delivers mandatory cybersecurity risk-management training for management bodies (with verifiable completion records) alongside periodic role-based training for general staff and technical specialists.",
+    "4": "Role-based and executive training includes hands-on labs, board cyber-crisis simulations, and secure-engineering drills, mapped to competency matrices and adapted from incidents, audits, and emerging threats."
   },
   "9.1": {
     "0": "No cryptography policy exists; use of encryption and digital signatures is ad hoc.",
@@ -289,32 +289,32 @@ const RUBRICS = {
     "4": "Automated identity governance enforces role-based provisioning, self-service approved requests, scheduled recertification campaigns with manager sign-off, and automated orphan-account detection."
   },
   "11.3": {
-    "0": "Privileged and administrator accounts are uncontrolled; shared root/admin passwords are used widely without logging.",
-    "1": "Named admin accounts exist on some systems, but shared root credentials, static SSH keys, or broad sudo rights remain common without session monitoring.",
-    "2": "Separate privileged accounts are used for core platforms, but credential vaulting, just-in-time elevation, and privileged session auditing are incomplete.",
-    "3": "Privileged and administration accounts are strictly restricted to authorised personnel, separated from standard user accounts, vaulted/protected, logged, and reviewed periodically.",
-    "4": "Just-in-time privileged elevation, vaulted ephemeral credentials, recorded/monitored admin sessions, and automated privileged-access anomaly alerting are enforced across all infrastructure."
+    "0": "Privileged and administrator accounts are uncontrolled; shared root/admin passwords and unmanaged SSH keys are used widely without logging.",
+    "1": "Named admin accounts exist on some systems, but shared root credentials, sprawling static SSH authorized_keys files, or broad sudo/cluster-admin rights remain common without session monitoring.",
+    "2": "Separate privileged accounts are used for core platforms, but credential vaulting, SSH key expiration/rotation, just-in-time elevation, and privileged session auditing are incomplete.",
+    "3": "Privileged and administration accounts (including root/sudo, SSH keys, and cluster/cloud admin roles) are strictly restricted to authorised personnel, separated from standard accounts, vaulted/rotated, logged, and reviewed periodically.",
+    "4": "Just-in-time privileged elevation, short-lived SSH certificates/ephemeral vaulted credentials, recorded admin sessions, and automated discovery/quarantine of unauthorised SSH keys are enforced across all infrastructure."
   },
   "11.4": {
-    "0": "Administration systems are unprotected; critical infrastructure is managed directly from general-purpose, internet-browsing devices.",
-    "1": "Some critical appliances have a jump host, but most servers, clusters, and management consoles are administered from standard user laptops.",
-    "2": "Bastion/jump hosts protect core network or production environments, but hardening, isolation, or dedicated admin workstation controls are partial.",
-    "3": "Administration systems and management interfaces are isolated on dedicated networks, hardened, strictly access-controlled, and accessed only from authorised, protected administration endpoints.",
-    "4": "Dedicated hardened privileged-access workstations and audited bastion/jump tiers enforce strict network isolation, hardware-backed MFA, and continuous posture verification before admin sessions open."
+    "0": "Administration systems and control planes are unprotected; critical infrastructure is managed directly from general-purpose, internet-browsing devices.",
+    "1": "Some network appliances use a jump host, but Linux servers, Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band BMC interfaces are administered from standard user laptops.",
+    "2": "Bastion/jump hosts protect core network or production environments, but hardening, network isolation of management/BMC/control-plane interfaces, or dedicated admin workstation controls are partial.",
+    "3": "Administration systems, control planes (Kubernetes, cloud, hypervisors), CI/CD infrastructure, and out-of-band management interfaces are isolated on dedicated networks, hardened, strictly access-controlled, and accessed only from authorised protected endpoints.",
+    "4": "Dedicated hardened privileged-access workstations and audited bastion tiers enforce strict network isolation, hardware-backed MFA, and continuous device-posture verification before any control-plane or admin session opens."
   },
   "11.5": {
-    "0": "Users share generic accounts; there is no unique identification or central account inventory.",
-    "1": "Corporate staff have individual emails/logins, but shared team logins, local server accounts, and unmanaged service accounts are widespread.",
-    "2": "Unique user IDs are enforced in the primary directory, but local OS accounts, vendor accounts, and non-human/service accounts lack a complete inventory and ownership.",
-    "3": "Every user and service has a unique identifier (shared accounts strictly prohibited or tightly justified/logged), backed by a maintained inventory of all active accounts and owners.",
-    "4": "Centralised federated identity and automated account discovery ensure 100% unique human and workload identities, eliminating unmanaged local accounts and tracking service-account ownership continuously."
+    "0": "Users share generic accounts; there is no unique identification or central inventory of human or machine accounts.",
+    "1": "Corporate staff have individual emails/logins, but shared team logins, local Linux/OS accounts, and unmanaged non-human identities (service accounts, API keys, CI/CD tokens) are widespread.",
+    "2": "Unique user IDs are enforced in the primary corporate directory, but local OS accounts, vendor accounts, and non-human/service identities lack a complete inventory, owner assignment, and expiry tracking.",
+    "3": "Every human user and non-human/service identity has a unique identifier (shared accounts prohibited or tightly justified/logged), backed by a maintained inventory of all active accounts, service principals, and owners.",
+    "4": "Centralised federated identity and automated identity discovery ensure 100% unique human and workload identities, eliminating unmanaged local accounts and automatically quarantining stale or orphaned service accounts."
   },
   "11.6": {
-    "0": "Authentication is weak or absent; default passwords, no lockout, or plaintext credentials exist.",
-    "1": "Basic password rules exist on corporate directory accounts, but local server accounts, legacy apps, and APIs use weak passwords or unmanaged static secrets.",
-    "2": "Central SSO and password policies cover main business portals, while server SSH keys, service credentials, and internal tools have inconsistent authentication rules.",
-    "3": "Strong authentication rules (complexity/length, account lockout/throttling, secure credential storage, and secret protection) are enforced consistently across all in-scope systems and reviewed periodically.",
-    "4": "Phishing-resistant authentication, centralised SSO/federation, automated secret rotation, and continuous credential-hygiene monitoring protect all human and machine authentication."
+    "0": "Authentication is weak or absent; default passwords, no lockout, or plaintext/hardcoded credentials exist.",
+    "1": "Basic password rules exist on corporate directory accounts, while local server accounts, static SSH keys, legacy apps, and CI/CD pipelines use weak passwords or hardcoded API secrets with no expiration.",
+    "2": "Central SSO and password policies cover main business portals, while server SSH keys, non-human/service credentials, and internal tools have inconsistent authentication rules and manual secret rotation.",
+    "3": "Strong authentication rules (complexity/length, lockout/throttling, secure credential storage, and secret-scanning/vaulting to prevent hardcoded credentials) are enforced consistently across human users, SSH keys, and service identities.",
+    "4": "Phishing-resistant authentication, centralised SSO/federation, automated secret discovery in repos/CI, short-lived dynamic secrets/SSH certificates, and continuous credential-hygiene monitoring protect all human and machine authentication."
   },
   "11.7": {
     "0": "Multi-factor authentication (MFA) is not used anywhere.",
