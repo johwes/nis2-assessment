@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NIS2 maturity report interchange format (nis2-assessment-export.json)",
+  "description": "Public, versioned contract between the survey (Tabs 1-2) and the Red Hat Gap-Mapper (Tab 3). See SPEC section 3.2. Consumers must recompute scores from responses and ignore computed when they differ.",
+  "type": "object",
+  "required": ["exportVersion", "assessmentSchemaVersion", "exportedAt", "metadata", "responses"],
+  "additionalProperties": false,
+  "properties": {
+    "exportVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semver of the export format. A major mismatch is rejected; a minor mismatch is accepted with a warning (runtime rule)."
+    },
+    "assessmentSchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["organization", "entityClassification", "targetBaseline"],
+      "additionalProperties": false,
+      "properties": {
+        "organization": { "type": "string", "minLength": 1 },
+        "entityClassification": { "enum": ["essential", "important"] },
+        "targetBaseline": { "type": "number", "minimum": 0, "maximum": 4 }
+      }
+    },
+    "responses": {
+      "type": "object",
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9_-]*$": { "$ref": "#/$defs/response" }
+      },
+      "additionalProperties": false
+    },
+    "computed": {
+      "type": "object",
+      "required": ["domainScores", "overall"],
+      "additionalProperties": false,
+      "properties": {
+        "domainScores": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_-]*$": { "type": ["number", "null"], "minimum": 0, "maximum": 4 }
+          },
+          "additionalProperties": false
+        },
+        "overall": { "type": ["number", "null"], "minimum": 0, "maximum": 4 }
+      }
+    }
+  },
+  "$defs": {
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Integer 0-4, null or absent when unanswered (SPEC section 3.2)."
+        },
+        "notes": { "type": "string" },
+        "na": {
+          "type": "boolean",
+          "description": "True when the question is marked Not applicable (FR-A6). Excluded from scoring."
+        },
+        "naJustification": { "type": "string" }
+      }
+    }
+  }
+}
