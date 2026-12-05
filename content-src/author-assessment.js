@@ -8,7 +8,7 @@
 //   ENISA intermediate evidence blocks (SPEC C-1a/C-2) with attribution in
 //   meta-adjacent UI strings (js/strings.js), README.md and reports.
 // - Vendor-neutral: no product or vendor names (checked by the generator and
-//   by tests/assessment-bank.test.js; full lint lands in NIS-011).
+//   by scripts/lint.js against config/neutrality-terms.json, NIS-011).
 // - Control categories follow SPEC 3.1: technical_core (own technical
 //   implementation), technical_ecosystem (needs supplier/partner or
 //   third-party capability), governance_physical (governance, people or
@@ -29,36 +29,37 @@ const OUTPUT = path.join(REPO_ROOT, "data", "nis2-assessment.json");
 const SCHEMA_VERSION = "1.2.0";
 const FRAMEWORK = "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)";
 
-// Banned vendor/product terms for the neutral bank (superset of the
-// scaffold neutrality check; configurable list itself lands in NIS-011).
-const BANNED_TERMS = [
-  "Red Hat",
-  "RedHat",
-  "OpenShift",
-  "Ansible",
-  "RHEL",
-  "RHTAP",
-  "Lightwell",
-  "Quay",
-  "Satellite",
-  "RHACS",
-  "Keycloak",
-  "Microsoft",
-  "Azure",
-  "AWS",
-  "Amazon Web Services",
-  "Google Cloud",
-  "GCP",
-  "Cisco",
-  "IBM",
-  "Oracle",
-  "VMware",
-  "CrowdStrike",
-  "SentinelOne",
-  "Splunk",
-  "Palo Alto",
-  "Fortinet",
-];
+// Banned vendor/product terms for the neutral bank, loaded from the
+// configurable NIS-011 list (config/neutrality-terms.json) so the generator
+// guard and the lint gate can never drift apart. Falls back to a small
+// built-in list only when the config file is missing (for example when this
+// script is vendored elsewhere).
+let BANNED_TERMS;
+try {
+  const termsData = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, "config", "neutrality-terms.json"), "utf8")
+  );
+  BANNED_TERMS = Array.isArray(termsData) ? termsData : termsData.terms;
+  if (!Array.isArray(BANNED_TERMS)) {
+    throw new Error("no terms array");
+  }
+} catch (err) {
+  BANNED_TERMS = [
+    "Red Hat",
+    "RedHat",
+    "OpenShift",
+    "Ansible",
+    "RHEL",
+    "Microsoft",
+    "Azure",
+    "AWS",
+    "Google Cloud",
+    "Cisco",
+    "IBM",
+    "Oracle",
+    "VMware",
+  ];
+}
 
 const DOMAIN_TITLES = {
   1: "Policy on the Security of Network and Information Systems",

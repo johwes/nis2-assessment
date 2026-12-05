@@ -3,9 +3,10 @@
 // Schema validation lives in scripts/schema-validate.js (`npm run validate`)
 // and the generated-files sync check in scripts/check-generated-sync.js
 // (`npm run check:sync`). CI (.github/workflows/ci.yml) runs
-// lint + validate + build:data + sync check + tests; later tasks add:
-// - neutrality lint (NIS-011),
-// - no-external-requests E2E (NIS-071).
+// lint + validate + build:data + sync check + tests.
+// Neutrality lint (NIS-011) is implemented below: the vendor-neutral
+// assessment bank must not contain the configurable vendor/product terms in
+// config/neutrality-terms.json.
 // Branding/assets lint (NIS-001b) is implemented below.
 //
 // This script guards the SPEC 2.5 basics:
@@ -145,6 +146,130 @@ function lintBrandAssets(rootDir) {
   return errors;
 }
 
+// NIS-011: neutrality lint. The vendor-neutral assessment bank
+// (data/nis2-assessment.json) must not contain vendor or product terms.
+// The term list is configurable in config/neutrality-terms.json so SAs can
+// extend it without code changes. Scope is the assessment bank only:
+// nominative product-name use in Tab 3, reports and the independence notice
+// (SPEC 1.3b) is allowed and never flagged here.
+const NEUTRALITY_TERMS_FILE = path.join(REPO_ROOT, "config", "neutrality-terms.json");
+const NEUTRALITY_BANK_FILE = path.join(REPO_ROOT, "data", "nis2-assessment.json");
+
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function loadNeutralityTerms(termsFile) {
+  const file = termsFile || NEUTRALITY_TERMS_FILE;
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  const terms = Array.isArray(data) ? data : data.terms;
+  if (!Array.isArray(terms) || terms.length === 0 || !terms.every((t) => typeof t === "string" && t.trim().length > 0)) {
+    throw new Error(`neutrality terms file must hold a non-empty string array: ${file}`);
+  }
+  const seen = new Set();
+  const unique = [];
+  for (const term of terms) {
+    const key = term.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(term);
+    }
+  }
+  return unique;
+}
+
+// Collect every user-visible string in the bank with its location, so a
+// violation points at the exact domain/question/field to fix.
+function collectBankStrings(bank) {
+  const out = [];
+  if (typeof bank.framework === "string") {
+    out.push({ location: "framework", text: bank.framework });
+  }
+  for (const level of bank.maturityLevels || []) {
+    if (typeof level.label === "string") {
+      out.push({ location: `maturityLevels[${level.level}].label`, text: level.label });
+    }
+    if (typeof level.summary === "string") {
+      out.push({ location: `maturityLevels[${level.level}].summary`, text: level.summary });
+    }
+  }
+  for (const domain of bank.domains || []) {
+    if (typeof domain.title === "string") {
+      out.push({ location: `domain "${domain.id}".title`, text: domain.title });
+    }
+    for (const question of domain.questions || []) {
+      const qid = question.id || "(missing id)";
+      if (typeof question.prompt === "string") {
+        out.push({ location: `question "${qid}".prompt`, text: question.prompt });
+      }
+      for (const [level, text] of Object.entries(question.rubric || {})) {
+        if (typeof text === "string") {
+          out.push({ location: `question "${qid}".rubric[${level}]`, text });
+        }
+      }
+      for (let i = 0; i < (question.auditEvidence || []).length; i++) {
+        if (typeof question.auditEvidence[i] === "string") {
+          out.push({ location: `question "${qid}".auditEvidence[${i}]`, text: question.auditEvidence[i] });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function snippetAround(text, index, length, radius) {
+  const start = Math.max(0, index - radius);
+  const end = Math.min(text.length, index + length + radius);
+  return (start > 0 ? "..." : "") + text.slice(start, end).replace(/\s+/g, " ") + (end < text.length ? "..." : "");
+}
+
+// Returns [{ term, location, snippet }]; empty means the bank is neutral.
+// Matching is case-insensitive on word boundaries, so "medal" does not trip
+// the "EDA" term but "Red Hat" and "red hat" both trip "Red Hat".
+function findNeutralityViolations(bank, terms) {
+  const violations = [];
+  const patterns = terms.map((term) => ({
+    term,
+    re: new RegExp(`\\b${escapeRegExp(term)}\\b`, "gi"),
+  }));
+  for (const { location, text } of collectBankStrings(bank)) {
+    for (const { term, re } of patterns) {
+      re.lastIndex = 0;
+      const match = re.exec(text);
+      if (match) {
+        violations.push({
+          term,
+          location,
+          snippet: snippetAround(text, match.index, match[0].length, 40),
+        });
+      }
+    }
+  }
+  return violations;
+}
+
+function lintNeutrality(options) {
+  const opts = options || {};
+  const bankFile = opts.bankPath || NEUTRALITY_BANK_FILE;
+  const termsFile = opts.termsPath || NEUTRALITY_TERMS_FILE;
+  const rel = (f) => path.relative(REPO_ROOT, f);
+  let terms;
+  try {
+    terms = loadNeutralityTerms(termsFile);
+  } catch (err) {
+    return [`${rel(termsFile)}: cannot load neutrality terms: ${err.message}`];
+  }
+  let bank;
+  try {
+    bank = JSON.parse(fs.readFileSync(bankFile, "utf8"));
+  } catch (err) {
+    return [`${rel(bankFile)}: cannot read assessment bank: ${err.message}`];
+  }
+  return findNeutralityViolations(bank, terms).map(
+    (v) => `${rel(bankFile)}: ${v.location} contains banned vendor/product term "${v.term}": "${v.snippet}"`
+  );
+}
+
 function main() {
   const errors = [];
   for (const file of readFiles()) {
@@ -153,6 +278,7 @@ function main() {
     errors.push(...lintContent(rel, content));
   }
   errors.push(...lintBrandAssets(REPO_ROOT));
+  errors.push(...lintNeutrality());
   if (errors.length > 0) {
     for (const err of errors) {
       console.error(`lint: ${err}`);
@@ -166,4 +292,12 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { lintContent, lintBrandAssets, isBrandAssetPath };
+module.exports = {
+  lintContent,
+  lintBrandAssets,
+  isBrandAssetPath,
+  loadNeutralityTerms,
+  collectBankStrings,
+  findNeutralityViolations,
+  lintNeutrality,
+};
