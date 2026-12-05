@@ -466,6 +466,12 @@ describe("NIS-013 FR-A2: notes and collapsible audit-evidence", () => {
     for (let i = 0; i < first.auditEvidence.length; i++) {
       assert.ok(drawer.textContent.includes(first.auditEvidence[i].slice(0, 30)));
     }
+    if (Array.isArray(first.guidance) && first.guidance.length > 0) {
+      assert.match(summaries[0].textContent, /Guidance & Audit evidence/);
+      const guidanceNodes = findAll(drawer, (n) => n.getAttribute("class") === "nis2-guidance-item");
+      assert.equal(guidanceNodes.length, first.guidance.length, "must render every guidance bullet via textContent");
+      assert.ok(drawer.textContent.includes(first.guidance[0].slice(0, 30)));
+    }
     assert.ok(drawer.textContent.includes(first.enisaRef), "drawer must cite the Annex section");
     assert.match(drawer.textContent, /ENISA/);
     assert.match(drawer.textContent, /CC BY 4\.0/);

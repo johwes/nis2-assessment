@@ -21,6 +21,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { RUBRICS } = require("./rubrics");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INTERMEDIATE = path.join(__dirname, "enisa-intermediate.json");
@@ -229,14 +230,147 @@ function normalizeSpace(s) {
   return String(s).replace(/\s+/g, " ").trim();
 }
 
-function shortenEvidence(text, maxLen) {
+function cleanFootnoteNoise(s) {
+  return normalizeSpace(s)
+    .replace(/\(\s*\d+\s*\)/g, "")
+    .replace(/\s+([.,;:])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function shortenSentence(text, maxLen) {
   const clean = normalizeSpace(text);
   if (clean.length <= maxLen) {
     return clean;
   }
   const cut = clean.slice(0, maxLen);
+  // Prefer a complete sentence boundary when available in the latter half.
+  const lastPeriod = cut.lastIndexOf(". ");
+  if (lastPeriod > maxLen * 0.45) {
+    return cut.slice(0, lastPeriod + 1).trim();
+  }
   const lastSpace = cut.lastIndexOf(" ");
-  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[;,.:\s]+$/, "") + ".";
+  let out = (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut)
+    .replace(/[;,.:\s]+$/, "")
+    .replace(/\b(?:for|and|or|of|to|in|with|by|the|a|an|as|e\.g\.|i\.e\.)$/i, "")
+    .replace(/[;,.:\s]+$/, "");
+  // Close an unclosed parenthesis if truncation occurred inside one.
+  const opens = (out.match(/\(/g) || []).length;
+  const closes = (out.match(/\)/g) || []).length;
+  if (opens > closes) {
+    const idx = out.lastIndexOf("(");
+    if (idx > maxLen * 0.4) {
+      out = out.slice(0, idx).replace(/[;,.:\s]+$/, "");
+    } else {
+      out += ")";
+    }
+  }
+  return out + ".";
+}
+
+function shortenEvidence(text, maxLen) {
+  return shortenSentence(text, maxLen);
+}
+
+// Merge a trailing-colon header with its immediately following semicolon
+// sub-bullets (e.g., "Logs ... may include:" + "timestamps;" + ...) into one
+// readable bullet while preserving the exact ENISA prefix for provenance.
+function foldEvidenceItems(rawList) {
+  const out = [];
+  let i = 0;
+  while (i < rawList.length) {
+    const cur = normalizeSpace(rawList[i]);
+    if (!cur) {
+      i += 1;
+      continue;
+    }
+    if (cur.endsWith(":") && i + 1 < rawList.length) {
+      const subs = [];
+      let j = i + 1;
+      while (j < rawList.length) {
+        const nxt = normalizeSpace(rawList[j]);
+        if (!nxt) {
+          j += 1;
+          continue;
+        }
+        const looksSub = /;$/.test(nxt) || (nxt.length < 70 && /^[a-z0-9]/.test(nxt));
+        if (!looksSub) {
+          break;
+        }
+        const cleanedSub = nxt.replace(/[;.\s]+$/, "").trim();
+        if (cleanedSub && !/^(and|or)$/i.test(cleanedSub)) {
+          subs.push(cleanedSub);
+        }
+        j += 1;
+        if (subs.length >= 4) {
+          // Skip remaining sub-bullets belonging to this list.
+          while (j < rawList.length && /;$/.test(normalizeSpace(rawList[j]))) {
+            j += 1;
+          }
+          break;
+        }
+      }
+      if (subs.length > 0) {
+        out.push(cur + " " + subs.join("; ") + ".");
+        i = j;
+        continue;
+      }
+    }
+    // Skip stray short semicolon fragments that weren't preceded by a header.
+    if (/;$/.test(cur) && cur.length < 40) {
+      i += 1;
+      continue;
+    }
+    out.push(cur);
+    i += 1;
+  }
+  return out;
+}
+
+// Collect 2-3 self-contained ENISA guidance bullets explaining what the control
+// means in practice (CC BY 4.0 adapted, NIS-017).
+function extractGuidance(deref) {
+  const seen = new Set();
+  const candidates = [];
+  for (const req of deref) {
+    for (const item of req.guidance || []) {
+      const clean = cleanFootnoteNoise(item);
+      if (!clean || clean.length < 35) {
+        continue;
+      }
+      if (clean.endsWith(":") || clean.endsWith(";")) {
+        continue;
+      }
+      // Skip bare cross-reference boilerplate like "See section X.Y."
+      if (/^(see|refer to)\s+/i.test(clean) && clean.length < 80) {
+        continue;
+      }
+      const key = clean.toLowerCase();
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      candidates.push(shortenSentence(clean, 300));
+      if (candidates.length >= 3) {
+        return candidates;
+      }
+    }
+  }
+  // Fallback if every guidance bullet was a colon header or short fragment:
+  // fold and take up to 2.
+  if (candidates.length === 0) {
+    const raw = deref.flatMap((r) => r.guidance || []);
+    for (const item of foldEvidenceItems(raw)) {
+      const clean = cleanFootnoteNoise(item);
+      if (clean.length >= 20) {
+        candidates.push(shortenSentence(clean, 300));
+        if (candidates.length >= 2) {
+          break;
+        }
+      }
+    }
+  }
+  return candidates;
 }
 
 function checkNeutral(text, where) {
@@ -275,11 +409,14 @@ function build() {
       const section = sectionById.get(sectionId);
       const deref = section.requirementIds.map((rid) => byId.get(rid)).filter(Boolean);
 
-      // Collect unique ENISA evidence across the section's requirements, in order.
+      // Collect unique ENISA evidence across the section's requirements, in order,
+      // folding trailing-colon headers with their semicolon sub-bullets so no
+      // fragmentary bullets (like "timestamps;") appear in the UI.
       const seen = new Set();
       const collected = [];
       for (const req of deref) {
-        for (const item of req.evidence || []) {
+        const folded = foldEvidenceItems(req.evidence || []);
+        for (const item of folded) {
           const clean = normalizeSpace(item);
           if (!clean || seen.has(clean.toLowerCase())) {
             continue;
@@ -288,21 +425,38 @@ function build() {
           collected.push(clean);
         }
       }
+      // Prefer complete, substantive items (>= 25 chars and not ending with ':')
+      // while preserving ENISA order.
+      const preferred = collected.filter((e) => e.length >= 25 && !e.endsWith(":"));
+      const pool = preferred.length >= 2 ? preferred : collected;
       // Sections 7.1 and 9.1 carry a single evidence block in the PDF; the
       // schema requires 2-5 items, so pad with an implementation-record
       // checklist item derived from the requirement to maintain and apply
       // the policy. All other sections use ENISA evidence verbatim (shortened).
-      const evidence = collected.slice(0, 3).map((e) => shortenEvidence(e, 220));
+      const evidence = pool.slice(0, 3).map((e) => shortenEvidence(e, 240));
       if (evidence.length < 2) {
         evidence.push("Review or approval records showing the policy is maintained and followed.");
       }
       const auditEvidence = evidence.slice(0, 5);
+      const guidance = extractGuidance(deref);
 
       const id = sectionId.replace(/\./g, "-") + "-" + meta.slug;
       const enisaRef = "Annex " + sectionId;
-      const rubric = makeRubric(meta.topic);
+      const rubric = RUBRICS[sectionId];
+      if (!rubric) {
+        throw new Error("author-assessment: missing concrete rubric for section " + sectionId);
+      }
 
-      for (const text of [meta.prompt, rubric["0"], rubric["1"], rubric["2"], rubric["3"], rubric["4"], ...auditEvidence]) {
+      for (const text of [
+        meta.prompt,
+        rubric["0"],
+        rubric["1"],
+        rubric["2"],
+        rubric["3"],
+        rubric["4"],
+        ...guidance,
+        ...auditEvidence,
+      ]) {
         checkNeutral(text, id);
       }
 
@@ -315,7 +469,7 @@ function build() {
         nistCsf: refs.nistCsf.slice(),
       };
 
-      return {
+      const questionObj = {
         id: id,
         enisaRef: enisaRef,
         controlCategory: meta.category,
@@ -324,6 +478,10 @@ function build() {
         auditEvidence: auditEvidence,
         standardRefs: standardRefs,
       };
+      if (guidance.length > 0) {
+        questionObj.guidance = guidance;
+      }
+      return questionObj;
     });
     return {
       id: "ch" + num + "-" + DOMAIN_SLUGS[num],

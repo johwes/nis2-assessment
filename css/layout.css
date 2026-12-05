@@ -1419,6 +1419,22 @@ a:focus-visible {
   margin-right: var(--nis2-gap-sm);
 }
 
+.nis2-guidance {
+  border-left: 3px solid var(--nis2-accent);
+  margin: var(--nis2-gap-sm) 0;
+  padding-left: var(--nis2-gap);
+}
+
+.nis2-guidance-heading,
+.nis2-evidence-heading {
+  font-weight: 600;
+  margin: var(--nis2-gap-sm) 0 0.25rem;
+}
+
+.nis2-guidance-item {
+  margin: 0.25rem 0;
+}
+
 #nis2-load-sample:hover,
 #nis2-export:hover,
 #nis2-report-download:hover {

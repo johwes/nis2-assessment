@@ -659,7 +659,15 @@
     var evidence = makeEl(doc, "details", "nis2-evidence");
     var summary = doc.createElement("summary");
     var evidenceList = Array.isArray(question.auditEvidence) ? question.auditEvidence : [];
-    setText(summary, "Audit evidence (" + evidenceList.length + ")");
+    var guidanceList = Array.isArray(question.guidance)
+      ? question.guidance.filter(function (g) { return typeof g === "string" && g.trim().length > 0; })
+      : [];
+    setText(
+      summary,
+      guidanceList.length > 0
+        ? "Guidance & Audit evidence (" + evidenceList.length + ")"
+        : "Audit evidence (" + evidenceList.length + ")"
+    );
     evidence.appendChild(summary);
     var source = makeEl(doc, "p", "nis2-source");
     setText(source, evidenceSourceLabel(question.enisaRef));
@@ -670,7 +678,22 @@
       setText(standards, standardsText);
       evidence.appendChild(standards);
     }
-    var list = doc.createElement("ul");
+    if (guidanceList.length > 0) {
+      var guidanceBox = makeEl(doc, "div", "nis2-guidance");
+      var guidanceHead = makeEl(doc, "p", "nis2-guidance-heading");
+      setText(guidanceHead, "What this means (ENISA guidance)");
+      guidanceBox.appendChild(guidanceHead);
+      for (var gi = 0; gi < guidanceList.length; gi++) {
+        var gItem = makeEl(doc, "p", "nis2-guidance-item");
+        setText(gItem, guidanceList[gi]);
+        guidanceBox.appendChild(gItem);
+      }
+      evidence.appendChild(guidanceBox);
+      var evidenceHead = makeEl(doc, "p", "nis2-evidence-heading");
+      setText(evidenceHead, "Examples of audit evidence");
+      evidence.appendChild(evidenceHead);
+    }
+    var list = makeEl(doc, "ul", "nis2-evidence-list");
     for (var i = 0; i < evidenceList.length; i++) {
       var item = doc.createElement("li");
       setText(item, evidenceList[i]);

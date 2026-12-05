@@ -49,11 +49,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the policy on the security of network and information systems, including its approval, communication, and annual review?",
           "rubric": {
-            "0": "No security policy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No formal network and information security policy exists; security expectations are unwritten or decided case by case.",
+            "1": "Informal security guidelines exist in some teams, but there is no management-approved policy covering the required Annex 1.1 topics.",
+            "2": "A documented security policy exists and covers most core systems, but management sign-off, staff acknowledgement, or annual review is inconsistent.",
+            "3": "A management-approved security policy covers all required elements (approach, objectives, risk appetite, roles, compliance), is communicated and acknowledged by staff and relevant external parties, and is reviewed at least annually.",
+            "4": "The security policy is actively governed with compliance KPIs, linked to business strategy, updated promptly after incidents or regulatory shifts, and backed by tracked acknowledgement and exception records."
           },
           "auditEvidence": [
             "Documented policy on the security of network and information systems which contains the elements required by points 1.1.1 (a) to 1.1.1 (k) of the Annex to the regulation.",
@@ -68,7 +68,12 @@
               "GV.PO-01",
               "GV.OC-01"
             ]
-          }
+          },
+          "guidance": [
+            "Set a policy on the security of network and information systems, covering all systems, assets and procedures that fall within the scope of the policy.",
+            "Make sure that relevant personnel and relevant interested external parties, acknowledge the policy on the security of network and information systems, typically through a signed document or digital acknowledgement, where applicable.",
+            "Depending on the context, external parties may mean suppliers, service providers, shareholders, authorities, visitors, external interest groups or forums."
+          ]
         },
         {
           "id": "1-2-roles-responsibilities",
@@ -76,16 +81,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the assignment of security roles, responsibilities, and reporting lines, including segregation of conflicting duties?",
           "rubric": {
-            "0": "No security roles and responsibilities in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security roles and responsibilities: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security roles and responsibilities: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security roles and responsibilities: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security roles and responsibilities: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Security roles and responsibilities are unassigned; no one is formally accountable for network and information security.",
+            "1": "Security duties are handled informally by IT staff alongside day-to-day operations, with overlapping or unclear authority and no segregation of conflicting duties.",
+            "2": "Key security roles (such as security lead and system owners) are defined in job descriptions, but reporting lines to management or segregation of duties are incomplete.",
+            "3": "Security roles, responsibilities, and management reporting lines are formally assigned, communicated, and resourced, with conflicting duties segregated and reviewed periodically.",
+            "4": "Role accountability is tracked with clear RACI matrices, regular segregation-of-duties checks, executive security reporting, and prompt reassignment on organisational changes."
           },
           "auditEvidence": [
-            "Job descriptions.",
             "List of security roles, who occupies them and contact information.",
-            "Formal appointment of the key security roles and responsibilities, for example, listed in the company organigram or management decision, etc."
+            "Formal appointment of the key security roles and responsibilities, for example, listed in the company organigram or management decision, etc.",
+            "List of appointments and description of responsibilities and tasks for security roles."
           ],
           "standardRefs": {
             "iso27001": [
@@ -96,7 +101,12 @@
               "GV.RR-01",
               "GV.RR-02"
             ]
-          }
+          },
+          "guidance": [
+            "Write job descriptions in a way that clearly outlines rights and responsibilities.",
+            "Assign security roles and responsibilities to personnel and include these roles in the organisational chart.",
+            "Describe roles and assign corresponding responsibilities (e.g. chief information security officer), based on the guidance of international frameworks and standards, including the European cybersecurity skills framework (ECSF)."
+          ]
         }
       ]
     },
@@ -112,11 +122,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the risk management framework, including documented assessments and a monitored risk treatment plan?",
           "rubric": {
-            "0": "No risk management framework in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial risk management framework: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing risk management framework: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined risk management framework: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised risk management framework: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No cybersecurity risk management framework or risk assessment process exists.",
+            "1": "Risks are discussed ad hoc after incidents or audits, with no consistent methodology, risk criteria, or documented risk register.",
+            "2": "Risk assessments are performed for major systems using a basic method, but risk acceptance criteria, treatment plans, or annual reassessments are uneven.",
+            "3": "A documented risk management framework defines methodology, risk criteria, and tolerance; assessments cover all in-scope systems, feed a tracked risk treatment plan, and are reviewed at least annually and on major change.",
+            "4": "Risk management is continuous and data-driven: threat intelligence, vulnerability telemetry, and incident trends dynamically update risk scores, treatment SLAs, and management decisions."
           },
           "auditEvidence": [
             "Documented risk management framework.",
@@ -131,7 +141,12 @@
               "GV.RM-01",
               "ID.RA-01"
             ]
-          }
+          },
+          "guidance": [
+            "The entity can use its current risk management framework or adopt a new one. A risk management framework is the structured approach used by an entity to identify, assess, manage and mitigate its cybersecurity risks.",
+            "Consider residual risks from third parties, for example, data breaches, unaddressed vulnerabilities, regulatory non-compliance from the from the third-party side and over-reliance on a single third party.",
+            "Ensure residual risks are accepted by management bodies or, where applicable, persons who are accountable and have the authority to manage risks, in line with the acceptable residual risk levels of the entity."
+          ]
         },
         {
           "id": "2-2-compliance-monitoring",
@@ -139,16 +154,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is compliance monitoring of network and information security requirements?",
           "rubric": {
-            "0": "No compliance monitoring in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial compliance monitoring: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing compliance monitoring: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined compliance monitoring: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised compliance monitoring: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Compliance with security policies and legal/contractual requirements is not monitored.",
+            "1": "Compliance is checked reactively only when an external audit, customer questionnaire, or incident forces a manual review.",
+            "2": "Periodic manual compliance checks cover major systems and policies, but exceptions are tracked informally and technical drift goes unnoticed between audits.",
+            "3": "Scheduled compliance monitoring verifies adherence to security policies, technical standards, and legal obligations across all in-scope systems, with documented exception approvals and remediation tracking.",
+            "4": "Continuous automated compliance monitoring checks technical baselines in near real time, flags policy drift automatically, and feeds time-bound exception and remediation dashboards."
           },
           "auditEvidence": [
             "Recent compliance review reports.",
-            "Logs of policy exceptions. Examples of such exceptions include, among others, the situations mentioned in the second paragraph of Article 2(2) and those under recital 5 of the regulation. Other examples include.",
-            "software updates: if a system relies on an older version of software that is incompatible with the latest update, an exception might be granted to delay the update until a compatible solution is found;"
+            "Logs of policy exceptions. Examples of such exceptions include, among others, the situations mentioned in the second paragraph of Article 2(2) and those under recital 5 of the regulation.",
+            "access control: if a particular user or system cannot support an authentication mechanism (e.g. multi-factor authentication (MFA)) due to technical limitations, an exception might be granted while alternative measures are implemented; and"
           ],
           "standardRefs": {
             "iso27001": [
@@ -159,7 +174,12 @@
               "GV.OV-01",
               "GV.OV-02"
             ]
-          }
+          },
+          "guidance": [
+            "compliance status, including policy exceptions,",
+            "Reports are generated and presented to management bodies at least annually.",
+            "who should carry out compliance reviews (internal or external); and"
+          ]
         },
         {
           "id": "2-3-independent-review",
@@ -167,15 +187,15 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are independent reviews of security measures and incident handling, including follow-up on findings?",
           "rubric": {
-            "0": "No independent security reviews in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial independent security reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing independent security reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined independent security reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised independent security reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Security measures and incident handling have never been independently reviewed.",
+            "1": "Informal peer checks or self-assessments happen occasionally, but reviewers are not independent and findings are not formally tracked.",
+            "2": "Independent internal or external reviews occur sporadically (for example for one compliance scope), but follow-up on findings lacks clear deadlines or management oversight.",
+            "3": "Planned independent reviews of security measures and incident handling are conducted at defined intervals by qualified, objective reviewers, with findings reported to management and tracked to closure.",
+            "4": "Independent reviews follow a risk-based multi-year assurance programme covering technical, operational, and supplier controls, with verified remediation and recurring-finding analysis."
           },
           "auditEvidence": [
             "Documented results of the review or audit.",
-            "Evidence of the competences of the independent reviewers, for example professional experience and academic qualifications, certifications such as certified information systems auditor, certified information systems.",
+            "Evidence of the competences of the independent reviewers, for example professional experience and academic qualifications, certifications such as certified information systems auditor, certified information systems security professional.",
             "Documented process for independent review of information and network security."
           ],
           "standardRefs": {
@@ -186,7 +206,12 @@
               "GV.OV-01",
               "ID.IM-01"
             ]
-          }
+          },
+          "guidance": [
+            "cybersecurity technical knowledge, for example cybersecurity frameworks (ISO/IEC 27001, National Institute of Standards and Technology (NIST) cybersecurity framework, etc.),",
+            "compliance and regulatory knowledge, for example the NIS2 Directive, the GDPR and the Digital Operational Resilience Act,",
+            "good understanding of good practices in auditing and"
+          ]
         }
       ]
     },
@@ -202,11 +227,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the incident handling policy, including roles, communication, and periodic testing?",
           "rubric": {
-            "0": "No incident handling policy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial incident handling policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing incident handling policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined incident handling policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised incident handling policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No incident handling policy or procedure exists; security incidents are improvised as they occur.",
+            "1": "Basic contact lists or IT outage steps exist, but cyber-specific roles, escalation paths, and regulatory notification steps are undocumented.",
+            "2": "A documented incident handling policy defines roles and escalation for common incidents, but communication plans or periodic testing are incomplete.",
+            "3": "An approved incident handling policy defines roles, escalation, internal/external communication, evidence preservation, and regulatory reporting timelines, and is tested and reviewed periodically.",
+            "4": "The incident handling policy is validated through regular realistic exercises (including executive and CSIRT coordination) and continuously refined from real incidents and threat trends."
           },
           "auditEvidence": [
             "Documented incident handling policy that contains, at least, the elements referred to in point 3.1.2 of the Annex to the regulation.",
@@ -221,7 +246,12 @@
               "RS.MA-01",
               "GV.PO-01"
             ]
-          }
+          },
+          "guidance": [
+            "Define clear objectives for the incident handling policy.",
+            "Ensure the policy complies with relevant laws, regulations and industry standards.",
+            "describing workflows which trigger business continuity (Annex to the regulation, points 4.1, 4.2 or 4.3) during an incident; and"
+          ]
         },
         {
           "id": "3-2-monitoring-logging",
@@ -229,16 +259,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are monitoring and logging, including log collection, protection, correlation, and retention?",
           "rubric": {
-            "0": "No monitoring and logging in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial monitoring and logging: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing monitoring and logging: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined monitoring and logging: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised monitoring and logging: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Systems and networks are not monitored for security events, and security logs are not collected or retained.",
+            "1": "Local logs exist on some servers or firewalls, but there is no central collection, time synchronisation, or active alerting.",
+            "2": "Core infrastructure logs are forwarded to a central log platform with basic alerts, but coverage misses key workloads (such as Linux hosts, containers, or OT) or log integrity protection is partial.",
+            "3": "Centralised monitoring and logging cover all in-scope networks, hosts, and applications with synchronised timestamps, tamper-resistant storage, correlation rules, defined retention, and documented alert triage.",
+            "4": "Automated detection engineering tunes correlation rules against current threat frameworks, verifies log pipeline health continuously, and links high-fidelity alerts directly to response workflows."
           },
           "auditEvidence": [
-            "Procedures in place.",
-            "Tools in place.",
-            "Configuration settings of the logging function that serve the identified objectives."
+            "Configuration settings of the logging function that serve the identified objectives.",
+            "Configuration settings of the logging function in line with documented standards and/or good practices.",
+            "Safeguards to protect the confidentiality, integrity and availability of logs."
           ],
           "standardRefs": {
             "iso27001": [
@@ -249,7 +279,12 @@
               "DE.CM-01",
               "DE.CM-02"
             ]
-          }
+          },
+          "guidance": [
+            "monitor for new vulnerability reports issued for any free and open source software components used by the entity,",
+            "forensic investigations support and",
+            "data for collection and relevant tools,"
+          ]
         },
         {
           "id": "3-3-event-reporting",
@@ -257,11 +292,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is event reporting by personnel and automated sources, including reporting channels and timelines?",
           "rubric": {
-            "0": "No event reporting in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial event reporting: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing event reporting: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined event reporting: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised event reporting: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "There is no defined channel for staff or systems to report suspicious security events.",
+            "1": "Employees email or message IT informally when something looks wrong; automated event feeds are noisy or unmonitored outside office hours.",
+            "2": "A service desk or security email channel exists for staff reports, but reporting timelines, automated alert routing, or 24/7 coverage are inconsistent.",
+            "3": "Clear, accessible reporting channels and timelines are communicated to all personnel and suppliers, supported by reliable automated alerting and timely escalation to the incident team.",
+            "4": "Frictionless reporting tools (such as one-click phishing and portal reporting) combine with automated alert enrichment, measured time-to-report metrics, and regular staff feedback."
           },
           "auditEvidence": [
             "Documented mechanism that outlines the process for reporting security events.",
@@ -277,7 +312,12 @@
               "RS.CO-02",
               "DE.AE-01"
             ]
-          }
+          },
+          "guidance": [
+            "impact, for example. the number of assets (potentially) affected; and",
+            "compliance violation of a regulation or the entity’s policies.",
+            "any relevant screenshots, logs or other evidence,"
+          ]
         },
         {
           "id": "3-4-event-classification",
@@ -285,11 +325,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are event assessment and classification, including criteria for declaring incidents?",
           "rubric": {
-            "0": "No event assessment and classification in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial event assessment and classification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing event assessment and classification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined event assessment and classification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised event assessment and classification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Security events are not assessed or classified; there are no criteria for declaring an incident.",
+            "1": "Analysts judge severity subjectively without written criteria, leading to inconsistent escalation and uncertainty over NIS2 notification thresholds.",
+            "2": "Basic severity tiers exist for IT outages and common cyber events, but criteria for significant incidents and regulatory reporting are still being aligned.",
+            "3": "Documented assessment and classification criteria define severity levels, impact thresholds (including NIS2 significant-incident criteria), and triage workflows, applied consistently and logged.",
+            "4": "Event classification is supported by automated enrichment and playbooks, regularly calibrated against exercises and regulatory guidance, with audited triage accuracy and speed."
           },
           "auditEvidence": [
             "Defined criteria in place.",
@@ -304,7 +344,12 @@
               "RS.AN-01",
               "DE.AE-02"
             ]
-          }
+          },
+          "guidance": [
+            "Use criteria to assess whether a suspicious event is an incident or not. The guidance in section 3.1.2 provides an indicative, non-exhaustive list of such criteria.",
+            "Determine the nature and severity of the event based on a categorisation system referred to in point 3.1.2 (a) of the Annex to the regulation.",
+            "gathering relevant information and evidence related to the event."
+          ]
         },
         {
           "id": "3-5-incident-response",
@@ -312,11 +357,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is incident response, including containment, eradication, recovery, and evidence handling?",
           "rubric": {
-            "0": "No incident response in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial incident response: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing incident response: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined incident response: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised incident response: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No incident response procedures exist for containment, eradication, recovery, or evidence handling.",
+            "1": "Responders improvise containment via manual logins and ad-hoc scripts, with high risk of incomplete eradication or lost forensic evidence.",
+            "2": "Documented response runbooks exist for common scenarios (such as phishing or malware), but containment, recovery verification, and forensic chain-of-custody are manual and uneven.",
+            "3": "Documented response procedures cover containment, eradication, clean recovery, and forensic evidence preservation across all critical systems, with trained responders and logged actions.",
+            "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict MTTR targets, and verified eradication checks."
           },
           "auditEvidence": [
             "Assignment of roles within the incident response team.",
@@ -332,7 +377,12 @@
               "RS.MI-01",
               "RS.AN-01"
             ]
-          }
+          },
+          "guidance": [
+            "Establish a dedicated incident response team comprising employees with the necessary technical expertise and authority to respond effectively to incidents, where appropriate.",
+            "Define roles and responsibilities within the incident response team, such as incident coordinators, analysts and communication liaisons, where appropriate.",
+            "Take into account industry-recognised standards when developing the incident response procedures."
+          ]
         },
         {
           "id": "3-6-post-incident-review",
@@ -340,11 +390,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are post-incident reviews, including root-cause analysis and lessons applied?",
           "rubric": {
-            "0": "No post-incident reviews in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial post-incident reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing post-incident reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined post-incident reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised post-incident reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No post-incident reviews are conducted after security incidents.",
+            "1": "Informal debriefs happen only after major outages, with no written root-cause analysis or tracked follow-up actions.",
+            "2": "Post-incident reports are written for high-severity incidents, but root-cause actions are tracked inconsistently and rarely fed back into risk assessments or training.",
+            "3": "Structured post-incident reviews are completed after significant incidents, documenting root cause, timeline, response effectiveness, and tracked remediation actions that update controls and policies.",
+            "4": "Blameless post-incident reviews systematically feed lessons into detection rules, automation playbooks, risk registers, and exercises, with management tracking closure and recurrence reduction."
           },
           "auditEvidence": [
             "Results of root cause analysis.",
@@ -359,7 +409,12 @@
               "ID.IM-01",
               "RS.MI-02"
             ]
-          }
+          },
+          "guidance": [
+            "Conduct root cause analysis and identify the root cause of the incident, where possible.",
+            "Identify contributing factors and areas for improvement in incident detection, response and recovery processes.",
+            "Investigate significant incidents and write final incident reports, including actions taken and recommendations to mitigate future occurrence of this type of incident."
+          ]
         }
       ]
     },
@@ -375,16 +430,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are business continuity and disaster recovery plans, including recovery objectives and testing?",
           "rubric": {
-            "0": "No business continuity and recovery plans in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial business continuity and recovery plans: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing business continuity and recovery plans: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined business continuity and recovery plans: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised business continuity and recovery plans: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No business continuity or disaster recovery plans exist.",
+            "1": "Informal recovery notes exist for a few critical servers, with no defined recovery time/point objectives (RTO/RPO) or business impact analysis.",
+            "2": "Business continuity and disaster recovery plans exist for core services with initial RTO/RPO targets, but secondary systems are omitted or plans are rarely tested.",
+            "3": "Approved business continuity and disaster recovery plans based on business impact analysis define RTO/RPO, recovery steps, and responsibilities for all critical services, and are tested and updated at least annually.",
+            "4": "Continuity and failover plans are validated through regular live or simulated failover drills against strict RTO/RPO metrics, including cyber-attack and supplier-outage scenarios."
           },
           "auditEvidence": [
             "Business continuity plan.",
-            "Disaster recovery plan.",
-            "Business continuity and disaster recovery plans are in line with documented standards and/or good practices."
+            "Business continuity and disaster recovery plans are in line with documented standards and/or good practices.",
+            "List of natural and/or major disasters that could affect the services and a list of disaster recovery capabilities (either those available internally or provided by third parties)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -395,7 +450,12 @@
               "RC.RP-01",
               "PR.IR-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised standards when developing the business continuity and disaster recovery plan.",
+            "Create a list of natural disasters (e.g. hurricane, fire, flooding) and other occurrences (e.g. human error) that could affect the services together with a list of disaster recovery capabilities (e.g. backups, tests, recovery objectives, etc.).",
+            "ISO 22301:2019 - Security and resilience — Business continuity management systems — Requirements,"
+          ]
         },
         {
           "id": "4-2-backup-redundancy",
@@ -403,16 +463,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are backup and redundancy arrangements, including off-site copies and restore testing?",
           "rubric": {
-            "0": "No backup and redundancy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial backup and redundancy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing backup and redundancy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined backup and redundancy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised backup and redundancy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No regular backups or redundancy arrangements exist for critical systems and data.",
+            "1": "Backups run on some systems without a consistent schedule, off-site copy, or verification that restores actually work.",
+            "2": "Scheduled backups and basic redundancy cover critical databases and servers, but off-site/offline isolation against ransomware or periodic restore tests are incomplete.",
+            "3": "Backup and redundancy plans cover all critical data, configurations, and systems with secure off-site/immutable copies, access restrictions, and documented periodic restore tests.",
+            "4": "Automated, immutable, and geo-redundant backups undergo scheduled automated restore verification, with measured recovery times and full coverage of infrastructure-as-code and container workloads."
           },
           "auditEvidence": [
             "Backups are physically separated from the systems that generated them.",
             "If the service is offered by a third party, SLAs.",
-            "Backup plans."
+            "Logs from backup software that show regular backups are being performed."
           ],
           "standardRefs": {
             "iso27001": [
@@ -423,7 +483,12 @@
               "PR.DS-01",
               "RC.RP-02"
             ]
-          }
+          },
+          "guidance": [
+            "Consider whether to invest in own redundancy or to engage third parties, for example cloud providers, to provide such redundancy, in alignment with the BIA (Annex to the regulation, point 4.1.3).",
+            "Recovery times should not exceed the recovery objectives referred to in 4.1.2 (f) of the Annex to the regulation.",
+            "Concerning retention periods consider what is referred to in point 3.2.5 of the Annex to the regulation."
+          ]
         },
         {
           "id": "4-3-crisis-management",
@@ -431,11 +496,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is crisis management, including crisis roles, communication, and exercises?",
           "rubric": {
-            "0": "No crisis management in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial crisis management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing crisis management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined crisis management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised crisis management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No crisis management plan, crisis team, or escalation structure exists.",
+            "1": "Senior leaders assemble ad hoc during severe disruptions with unclear decision authority and no prepared internal or external communication templates.",
+            "2": "A crisis management team and basic escalation procedures exist (often focused on physical/IT outages), but cyber crisis communication and exercises are limited.",
+            "3": "A documented crisis management process defines crisis roles, decision authority, out-of-band communication channels, stakeholder/authority notification, and regular crisis exercises.",
+            "4": "Multi-disciplinary crisis exercises (spanning technical, legal, PR, executive, and key suppliers) run regularly, with out-of-band comms tested and lessons applied to crisis playbooks."
           },
           "auditEvidence": [
             "Crisis management process is in line with documented standards and/or good practices.",
@@ -451,7 +516,12 @@
               "RC.CO-01",
               "RS.CO-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised standards when developing the crisis management process.",
+            "Be aware that each crisis may be different and further analysis may be required on an ad hoc basis.",
+            "Consider the various aspects (e.g. technical, operational, communication and remediation) of crisis management, including processes, roles and responsibilities."
+          ]
         }
       ]
     },
@@ -467,11 +537,11 @@
           "controlCategory": "technical_ecosystem",
           "prompt": "How mature is supply chain security, including supplier requirements, risk assessment, and contract terms?",
           "rubric": {
-            "0": "No supply chain security in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial supply chain security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing supply chain security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined supply chain security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised supply chain security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No supply chain security policy or supplier security requirements exist.",
+            "1": "Supplier security is considered ad hoc during procurement, with no standard security clauses, supplier risk assessments, or open-source software governance.",
+            "2": "Security clauses are included in major vendor contracts, but ongoing supplier risk monitoring, sub-processor visibility, and open-source/software supply chain controls are partial.",
+            "3": "A documented supply chain security policy defines risk-based supplier selection, contractual security/notification clauses, open-source component governance, and periodic supplier reviews.",
+            "4": "Continuous supplier risk monitoring integrates with SBOM/provenance verification, contractual SLA tracking, joint incident drills with critical providers, and formal exit plans."
           },
           "auditEvidence": [
             "Supply chain security policy in place and is in line with industry-recognised standards and/or good practices.",
@@ -488,7 +558,12 @@
               "GV.SC-01",
               "GV.SC-02"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised standards or good practices when developing the supply chain policy.",
+            "ICT supplier (including software and hardware supplier),",
+            "managed security service provider and"
+          ]
         },
         {
           "id": "5-2-supplier-registry",
@@ -496,11 +571,11 @@
           "controlCategory": "technical_ecosystem",
           "prompt": "How mature is the registry of direct suppliers and service providers, including contact points and supplied products?",
           "rubric": {
-            "0": "No supplier and service provider registry in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial supplier and service provider registry: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing supplier and service provider registry: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined supplier and service provider registry: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised supplier and service provider registry: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No registry of direct suppliers and service providers exists.",
+            "1": "Supplier details are scattered across procurement emails and finance spreadsheets with no security contacts or mapping to supported systems.",
+            "2": "A central list tracks major ICT suppliers and contracts, but security contact points, supplied products/services, or periodic review records are incomplete.",
+            "3": "An up-to-date registry of all direct ICT suppliers and service providers records supplied products/services, criticality, and security/incident contacts, and is reviewed periodically.",
+            "4": "The supplier registry is integrated with the asset inventory and risk register, tracks critical fourth-party/open-source dependencies, and triggers automated contact and review updates."
           },
           "auditEvidence": [
             "Registry of direct suppliers and service providers.",
@@ -516,7 +591,12 @@
               "GV.SC-01",
               "ID.AM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Keep the registry up to date to ensure all information is current and accurate, that is, add, update and remove suppliers and service provider from the registry in the event of changes.",
+            "Conduct reviews of the registry, at least annually or when significant changes occur to ensure all information is current and accurate.",
+            "In addition to the elements referred to in point 5.2 of the Annex to the regulation consider the start and end dates of the contract and the region of each direct supplier and service provider."
+          ]
         }
       ]
     },
@@ -532,11 +612,11 @@
           "controlCategory": "technical_ecosystem",
           "prompt": "How mature is security in acquisition of ICT products and services, including requirements and acceptance checks?",
           "rubric": {
-            "0": "No security in acquisition in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security in acquisition: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security in acquisition: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security in acquisition: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security in acquisition: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Security requirements are not considered when acquiring ICT products or services.",
+            "1": "Buyers occasionally ask vendors basic security questions, but there are no standard security criteria or pre-production acceptance checks.",
+            "2": "Security questionnaires are used for major commercial purchases, but acceptance testing, lifecycle/support-period checks, or open-source intake criteria are inconsistent.",
+            "3": "Documented acquisition procedures require security criteria in tenders/contracts, verification of security properties and support lifecycles before go-live, and documented acceptance sign-off.",
+            "4": "Standardised security-by-design procurement gates verify SBOMs, compliance attestations, and pre-deployment hardening automatically before any commercial or open-source component enters production."
           },
           "auditEvidence": [
             "Tender templates for the acquisition of ICT services, systems or products which address cybersecurity.",
@@ -552,7 +632,12 @@
               "GV.SC-02",
               "PR.PS-01"
             ]
-          }
+          },
+          "guidance": [
+            "Integrate cybersecurity as a permanent component of the purchase process by dedicating a specific section to addressing it. This includes any acquisition processes for selecting FOSS.",
+            "Document the process for secure acquisition of ICT services, systems or products and describe relevant procedures that support the process.",
+            "Take into account industry-recognised standards when developing the process."
+          ]
         },
         {
           "id": "6-2-secure-development",
@@ -560,16 +645,16 @@
           "controlCategory": "technical_ecosystem",
           "prompt": "How mature is the secure development lifecycle, including security requirements and code review?",
           "rubric": {
-            "0": "No secure development lifecycle in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial secure development lifecycle: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing secure development lifecycle: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined secure development lifecycle: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised secure development lifecycle: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No secure development lifecycle or coding/build security rules exist for in-house or customised software.",
+            "1": "Developers follow personal habits with no standard secure coding rules, threat modelling, code review, or build/dependency integrity checks.",
+            "2": "Code reviews and basic repository controls exist for main applications, but security requirements, threat modelling, dependency vetting, and signed builds are inconsistent.",
+            "3": "A documented secure development lifecycle enforces security requirements, peer/security code reviews, separated dev/test/prod environments, vetted dependencies, and build/artifact integrity controls.",
+            "4": "Automated CI/CD security gates enforce static/dynamic analysis, signed provenance, SBOM/VEX generation, and policy-as-code checks on every commit, with developer security metrics tracked."
           },
           "auditEvidence": [
             "Documented rules for the secure development of network and information systems which align with the entity’s policies and norms and are based on relevant standards and good practices.",
-            "Evidence that secure development rules have been adopted (indicative, non-exhaustive list):",
-            "documentation for each phase of the life cycle,"
+            "Evidence that secure development rules have been adopted (indicative, non-exhaustive list): documentation for each phase of the life cycle,; process and workflow diagrams,; audit and testing reports,; version control,.",
+            "project management tools."
           ],
           "standardRefs": {
             "iso27001": [
@@ -581,7 +666,12 @@
               "PR.PS-01",
               "PR.PS-02"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account the entity’s policies and norms (if available) and industry-recognised standards when developing the rules for the secure development of network and information systems.",
+            "A secure software development life cycle (SSDLC) process should be implemented by all entities. However, smaller entities can use a less demanding process such as implementing secure-by-design practices and security-testing processes.",
+            "Depending on the type of requirement, the rules for the secure development of software and systems should include appropriate software testing methods (e.g. black-box, ad-hoc testing, static versus dynamic application security testing)."
+          ]
         },
         {
           "id": "6-3-configuration-management",
@@ -589,16 +679,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is configuration management, including baselines, hardening, and change records?",
           "rubric": {
-            "0": "No configuration management in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial configuration management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing configuration management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined configuration management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised configuration management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No secure configuration baselines or configuration management processes exist; systems run with default or ad-hoc settings.",
+            "1": "Some servers are manually hardened at build time, but there are no standard baselines, change records, or drift checks.",
+            "2": "Hardening checklists exist for common OS/network platforms, but deployment relies on manual scripts and configuration drift occurs across fleets.",
+            "3": "Documented secure baseline configurations cover all in-scope OS, network, and platform assets; configurations are applied consistently, changes are recorded, and baselines are reviewed periodically.",
+            "4": "Declarative configuration-as-code enforces hardened baselines continuously across all hosts and clusters, automatically detects and remediates drift, and produces audit-ready compliance evidence."
           },
           "auditEvidence": [
             "System configuration process, based on good practices and standards, in place and maintained.",
             "System configuration tables containing configurations of hardware, software, services and networks.",
-            "Documented secure baseline configuration containing at least (indicative, non-exhaustive list):"
+            "Documented secure baseline configuration containing at least (indicative, non-exhaustive list): essential capabilities of operation; restricted use of functions; security by default; ports, protocols and/or services allowed."
           ],
           "standardRefs": {
             "iso27001": [
@@ -608,7 +698,12 @@
               "PR.PS-01",
               "PR.IR-01"
             ]
-          }
+          },
+          "guidance": [
+            "Establish documented processes based on best practices and information security standards.",
+            "processing and handling of information,",
+            "scheduling requirements, including interdependencies with other systems,"
+          ]
         },
         {
           "id": "6-4-change-maintenance",
@@ -616,16 +711,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are change, repair, and maintenance procedures, including testing and rollback?",
           "rubric": {
-            "0": "No change, repair, and maintenance control in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial change, repair, and maintenance control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing change, repair, and maintenance control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined change, repair, and maintenance control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised change, repair, and maintenance control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or rollback plans.",
+            "1": "Major outages trigger informal change coordination, but routine maintenance and emergency fixes lack testing, approval records, or rollback procedures.",
+            "2": "A change ticket process exists for core systems, but pre-production testing, rollback verification, or maintenance controls for secondary/open-source infrastructure are uneven.",
+            "3": "Formal change, repair, and maintenance procedures require impact assessment, approval, pre-deployment testing, documented rollback plans, and post-change verification across all in-scope systems.",
+            "4": "Automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, instant rollback, and full immutable change audit trails."
           },
           "auditEvidence": [
             "Documented change management procedures for network and information systems that are based on standards or good practices.",
             "For each relevant change, a record describing the steps and the result of the change.",
-            "A system maintenance procedure that addresses:"
+            "A system maintenance procedure that addresses: purpose; scope; roles; responsibilities."
           ],
           "standardRefs": {
             "iso27001": [
@@ -635,7 +730,12 @@
               "PR.PS-03",
               "ID.IM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised and national standards when developing the change management procedures.",
+            "requirements for performing rollbacks; and",
+            "documentation of the changes and approval of changes."
+          ]
         },
         {
           "id": "6-5-security-testing",
@@ -643,11 +743,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is security testing, including vulnerability scanning and penetration testing?",
           "rubric": {
-            "0": "No security testing in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security testing: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security testing: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security testing: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security testing: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No security testing (vulnerability scanning or penetration testing) is performed on systems or applications.",
+            "1": "One-off scans or tests happen only after an incident or when demanded by a customer, with no structured scope or remediation tracking.",
+            "2": "Periodic vulnerability scans or annual penetration tests cover internet-facing portals, but internal infrastructure, containers, or major release changes are missed.",
+            "3": "Risk-based security testing combines scheduled vulnerability scanning, pre-release security checks, and periodic independent penetration testing across in-scope assets, with findings tracked to closure.",
+            "4": "Continuous automated vulnerability, container, and dependency scanning runs in pipelines and production alongside recurring red/purple-team exercises, with SLA-tracked remediation metrics."
           },
           "auditEvidence": [
             "Documented security testing and procedures based on relevant standards and good practices.",
@@ -662,7 +762,12 @@
               "DE.CM-01",
               "ID.RA-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised standards when developing the testing policy.",
+            "Establish and maintain a testing programme appropriate to the entity’s size, complexity and maturity.",
+            "Make sure that network and information systems undergo continuous testing, particularly in environments utilizing continuous integration / continuous deployment practices."
+          ]
         },
         {
           "id": "6-6-patch-management",
@@ -670,16 +775,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is security patch management, including prioritisation and timely deployment?",
           "rubric": {
-            "0": "No security patch management in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security patch management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security patch management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security patch management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security patch management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No security patch management process exists; systems are rarely or never patched.",
+            "1": "Patches are applied reactively after publicized breaches or outages, using manual steps with no inventory coverage or target timelines.",
+            "2": "Routine patching covers standard office IT, but servers, open-source platforms, network appliances, or critical CVEs suffer delays, manual bottlenecks, or untested rollouts.",
+            "3": "A documented patch management procedure tied to the asset inventory prioritises patches by risk/exposure, tests before rollout, enforces timely deployment SLAs (or compensating controls), and logs all deployments.",
+            "4": "Automated, risk-prioritised patching (including live/rolling updates) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
           },
           "auditEvidence": [
             "Detailed procedures and guidelines for how patches are identified, evaluated, tested, deployed and verified.",
-            "Logs or records showing the history of patch deployments across various systems. These may include (indicative, non-exhaustive list):",
-            "timestamps;"
+            "Logs or records showing the history of patch deployments across various systems. These may include (indicative, non-exhaustive list): timestamps; responsible personnel; and; affected systems.",
+            "Evidence that the asset inventory (Annex to the regulation, point 12.4) is updated after a new security patch is announced, if possible accompanied by the time plan for applying it."
           ],
           "standardRefs": {
             "iso27001": [
@@ -689,7 +794,12 @@
               "PR.PS-03",
               "DE.CM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account well known standards when developing the security patch management procedures.",
+            "Actions may vary, depending on the network and information system (e.g. mandatory patching for all exposed systems or internet-connected devices such as firewalls or routers, and limited patching only in specific circumstances, for instance in isolated or legacy systems where regular patching may).",
+            "Establish a process, in combination with the asset inventory, for being informed when a new security patch is published and schedule patch roll-outs accordingly."
+          ]
         },
         {
           "id": "6-7-network-security",
@@ -697,11 +807,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is network security, including filtering, monitoring, and protection of data in transit?",
           "rubric": {
-            "0": "No network security in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial network security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing network security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined network security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised network security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No network security controls exist beyond basic connectivity; traffic is unfiltered and unencrypted.",
+            "1": "A basic perimeter firewall exists, but rules are overly permissive, internal traffic is unmonitored, and encryption in transit is inconsistent.",
+            "2": "Perimeter filtering and external TLS/VPN encryption are in place, but firewall rule reviews, east-west traffic controls, or wireless/remote network protections are partial.",
+            "3": "Documented network security architecture enforces least-privilege filtering, encrypted data in transit, periodic firewall/rule reviews, and active traffic monitoring across all network zones.",
+            "4": "Zero-trust network controls combine automated policy enforcement, encrypted east-west and north-south traffic, anomaly detection, and continuous rule/architecture validation."
           },
           "auditEvidence": [
             "Documented network security measures that are based on relevant standards and good practices.",
@@ -717,7 +827,12 @@
               "PR.AC-05",
               "PR.DS-02"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account well-known standards when implementing measures for network security.",
+            "Implement secure-by-design principles by integrating security at every layer of network design including the physical, data link, network, transport and application layers.",
+            "Implement secure configurations for wireless networks."
+          ]
         },
         {
           "id": "6-8-network-segmentation",
@@ -725,11 +840,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is network segmentation, including separation of critical zones and access enforcement?",
           "rubric": {
-            "0": "No network segmentation in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial network segmentation: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing network segmentation: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined network segmentation: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised network segmentation: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Networks are completely flat; critical production, administration, corporate, and guest systems share the same zone.",
+            "1": "Basic VLANs separate guest Wi-Fi from corporate IT, but production, management, and sensitive workloads can reach each other freely.",
+            "2": "Major zones (such as corporate, DMZ, and core production) are separated by firewalls, but inter-zone rules are broad and container/workload micro-segmentation is missing.",
+            "3": "Critical networks, administration planes, and sensitive workloads are segmented into distinct zones with enforced least-privilege inter-zone rules, documented diagrams, and periodic access reviews.",
+            "4": "Fine-grained micro-segmentation and workload network policies enforce default-deny east-west isolation automatically, validated by continuous flow monitoring and architecture tests."
           },
           "auditEvidence": [
             "Documented network segmentation rules based on relevant standards and good practices.",
@@ -744,7 +859,12 @@
               "PR.AC-05",
               "PR.IR-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account well known standards when segmenting networks.",
+            "Integrate the segmentation derived from the risk assessment into the network diagram.",
+            "Make sure that the segments are in line with the results of the risk assessment (Annex to the regulation, point 2.1)."
+          ]
         },
         {
           "id": "6-9-malware-protection",
@@ -752,11 +872,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is protection against malicious and unauthorised software, including endpoint controls and application control?",
           "rubric": {
-            "0": "No protection against malicious software in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial protection against malicious software: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing protection against malicious software: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined protection against malicious software: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised protection against malicious software: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No malware protection or unauthorised-software controls are deployed.",
+            "1": "Basic antivirus runs on some user laptops, while servers, Linux hosts, email gateways, and container runtimes have no malware or execution controls.",
+            "2": "Managed endpoint protection covers corporate workstations and mail gateways, but server/container runtime protection and application allow-listing are incomplete.",
+            "3": "Up-to-date protection against malicious and unauthorised software covers endpoints, servers, email/web gateways, and software execution (such as allow-listing or signed-only deployment), with central alerting.",
+            "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic execution enforcement, automated containment, and regular detection testing."
           },
           "auditEvidence": [
             "Endpoint protection systems (EPS), such as endpoint protection platform (EPP) and endpoint detection and response (EDR), across the network.",
@@ -771,7 +891,12 @@
               "PR.PS-01",
               "DE.CM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Employ mechanisms for detecting and protecting against malicious and unauthorised software at system entry and exit points and at workstations, servers and mobile computing devices on the network to detect and eradicate malicious code transported by electronic mail, electronic mail attachments, web.",
+            "disinfect and quarantine infected files; and",
+            "restore system settings and ensure that critical settings cannot be disabled or restricted."
+          ]
         },
         {
           "id": "6-10-vulnerability-disclosure",
@@ -779,11 +904,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are vulnerability handling and coordinated disclosure procedures, including intake and remediation tracking?",
           "rubric": {
-            "0": "No vulnerability handling and disclosure in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial vulnerability handling and disclosure: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing vulnerability handling and disclosure: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined vulnerability handling and disclosure: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised vulnerability handling and disclosure: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No vulnerability handling or coordinated disclosure process exists.",
+            "1": "Security advisories or external vulnerability reports arrive in random inboxes and are handled ad hoc with no triage, tracking, or disclosure contact.",
+            "2": "Internal vulnerability advisories are tracked manually in tickets, but external reporting channels (such as security.txt), SLA-based triage, or supplier coordination are incomplete.",
+            "3": "Documented vulnerability handling and coordinated disclosure procedures provide a public intake channel, structured triage and severity scoring, tracked remediation, and coordinated disclosure with suppliers/authorities.",
+            "4": "Automated vulnerability intake correlates SBOM/VEX data with threat intelligence for rapid triage, tracks time-to-remediate SLAs across internal and supplier advisories, and maintains an active coordinated disclosure programme."
           },
           "auditEvidence": [
             "Documentation of a risk-assessment framework used to evaluate the severity, impact and probability of exploitation of identified vulnerabilities (e.g. CVSS scores).",
@@ -799,7 +924,12 @@
               "RS.AN-01",
               "ID.RA-01"
             ]
-          }
+          },
+          "guidance": [
+            "Adopt a framework for assessing the severity of vulnerabilities based on models (e.g. CVSS, exploit prediction scoring system (EPSS) or SANS vulnerability assessment framework) and supplemented by environmental and threat metrics as appropriate.",
+            "As a minimum, address vulnerabilities assigned to higher classifications (e.g. ‘critical’ and ‘high’ in the CVSS) or equivalent (e.g. as defined by the national CSIRT) without undue delay. Where possible, accepting the risk of such vulnerabilities and not addressing them is not advisable.",
+            "Share information obtained from technical vulnerability scans with designated personnel throughout the entity and with authorities to help eliminate similar vulnerabilities in other information systems."
+          ]
         }
       ]
     },
@@ -815,11 +945,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the policy for assessing the effectiveness of cybersecurity risk-management measures?",
           "rubric": {
-            "0": "No effectiveness-assessment policy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial effectiveness-assessment policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing effectiveness-assessment policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined effectiveness-assessment policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised effectiveness-assessment policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No policy exists for assessing the effectiveness of cybersecurity risk-management measures.",
+            "1": "Effectiveness is assumed from occasional audit passes, with no written policy defining what should be assessed, how often, or by whom.",
+            "2": "A high-level statement calls for periodic security reviews, but scope, assessment methods, and reporting expectations to management are vague.",
+            "3": "An approved policy defines how the effectiveness of all cybersecurity risk-management measures is assessed, including scope, methods, cadence, roles, and management reporting.",
+            "4": "The effectiveness-assessment policy ties technical metrics, audit outcomes, and exercise results directly to executive risk appetite and continual governance improvement."
           },
           "auditEvidence": [
             "Documented policy and procedures for effectiveness assessments based on good practices and standards ( 73).",
@@ -833,7 +963,11 @@
               "GV.OV-01",
               "ID.IM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Take into account industry-recognised standards when developing the policy and procedures for assessing the efficient implementation of the measures.",
+            "Implement a policy for assessing the effectiveness of implementation of measures that is proportionate to the risk posture of the entity in line with the risk assessment."
+          ]
         },
         {
           "id": "7-2-effectiveness-measurement",
@@ -841,11 +975,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are the methods for monitoring and measuring the effectiveness of security measures, including reporting to management?",
           "rubric": {
-            "0": "No effectiveness monitoring and measurement in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial effectiveness monitoring and measurement: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing effectiveness monitoring and measurement: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined effectiveness monitoring and measurement: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised effectiveness monitoring and measurement: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "The effectiveness of security measures is not monitored or measured.",
+            "1": "Ad-hoc counts (such as ticket volumes or occasional scan snapshots) are compiled manually before audits without defined indicators or targets.",
+            "2": "Basic security metrics (such as training completion or IT patch rates) are reported periodically, but technical posture across all controls and root-cause gaps are not systematically measured.",
+            "3": "Defined KPIs and assessment methods systematically measure the effectiveness of technical and organisational controls, with documented results reported regularly to management.",
+            "4": "Automated continuous control monitoring feeds live effectiveness dashboards against target thresholds, triggering corrective actions automatically when control performance degrades."
           },
           "auditEvidence": [
             "Evidence that management has received reporting on the effective implementation of the measures.",
@@ -860,7 +994,12 @@
               "GV.OV-02",
               "ID.IM-02"
             ]
-          }
+          },
+          "guidance": [
+            "When selecting measures for assessing effectiveness of implementation take into account the cost of their implementation.",
+            "ISO/IEC 27004:2016, Information technology - Security techniques - Information security management - Monitoring, measurement, analysis and evaluation.",
+            "Information Technology Infrastructure Library (ITIL)."
+          ]
         },
         {
           "id": "7-3-effectiveness-review",
@@ -868,11 +1007,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the periodic review and update of the effectiveness-assessment policy and procedures?",
           "rubric": {
-            "0": "No effectiveness-assessment reviews in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial effectiveness-assessment reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing effectiveness-assessment reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined effectiveness-assessment reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised effectiveness-assessment reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Effectiveness-assessment policies and procedures are never reviewed or updated.",
+            "1": "Updates happen only after a major regulatory finding or leadership change, with no scheduled review cycle.",
+            "2": "Reviews occur informally every couple of years, but changes are rarely linked to incidents, risk-register shifts, or new threats.",
+            "3": "Effectiveness-assessment policies and procedures are reviewed and updated at planned intervals and after significant incidents or operational changes, with review records kept.",
+            "4": "Review cycles continuously calibrate assessment criteria and KPIs against evolving threats, audit lessons, and business changes, with management sign-off on improvements."
           },
           "auditEvidence": [
             "Logs or records from previous policy reviews.",
@@ -887,7 +1026,12 @@
               "GV.OV-03",
               "ID.IM-01"
             ]
-          }
+          },
+          "guidance": [
+            "changes to the environment of operation; and",
+            "trends related to threats and vulnerabilities (take into account root cause analysis).",
+            "Update the policy and procedures based on findings from security tests (Annex to the regulation, point 6.5.2 (c)) and the independent review of the policy on the security of the network and information systems (Annex to the regulation, point 2.3.3), if applicable."
+          ]
         }
       ]
     },
@@ -903,11 +1047,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are awareness raising and basic cyber hygiene practices for personnel?",
           "rubric": {
-            "0": "No awareness and cyber hygiene in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial awareness and cyber hygiene: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing awareness and cyber hygiene: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined awareness and cyber hygiene: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised awareness and cyber hygiene: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No cybersecurity awareness or basic cyber hygiene guidance is provided to personnel.",
+            "1": "Occasional warning emails are sent after a phishing wave, with no structured hygiene guidance or onboarding awareness.",
+            "2": "Annual general awareness briefings cover phishing and passwords, but hygiene practices (clean desk, safe remote work, update hygiene) are unevenly reinforced.",
+            "3": "A documented awareness programme covers all personnel (including management) on cyber hygiene, social engineering, and reporting channels, delivered at onboarding and regularly thereafter with participation records.",
+            "4": "Ongoing awareness combines realistic simulations, targeted micro-learning, clear hygiene benchmarks, and behavioural metrics that drive continual improvement."
           },
           "auditEvidence": [
             "Awareness raising programme, for example a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
@@ -923,7 +1067,12 @@
               "PR.AT-01",
               "PR.AT-02"
             ]
-          }
+          },
+          "guidance": [
+            "use multiple communication channels (emails, newsletters and intranet) to keep employees informed about cybersecurity updates, risks and cyber hygiene practices for users.",
+            "use of relevant strong authentication means and methods, multi factor passwords etc,",
+            "protection from phishing and social engineering,"
+          ]
         },
         {
           "id": "8-2-security-training",
@@ -931,11 +1080,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is security training, including role-based content, frequency, and records?",
           "rubric": {
-            "0": "No security training in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial security training: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing security training: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined security training: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised security training: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No security training is provided to staff, administrators, or developers.",
+            "1": "Staff learn security practices informally on the job, with no role-based curriculum, schedule, or training records.",
+            "2": "General security training is tracked annually, but specialised role-based training (for example for admins, developers, incident responders, or management) is ad hoc.",
+            "3": "A documented training programme delivers role-based security training at defined intervals for general staff, technical specialists, and management, with completion records maintained and reviewed.",
+            "4": "Role-based training includes hands-on labs and secure-engineering/incident drills, maps to competency matrices, and adapts content based on incidents, audits, and emerging threats."
           },
           "auditEvidence": [
             "A comprehensive outline of the training programme, detailing the objectives for different roles and how to reach them, content and frequency of the training.",
@@ -950,7 +1099,12 @@
               "PR.AT-01",
               "PR.AT-02"
             ]
-          }
+          },
+          "guidance": [
+            "Assess which roles within the entity require security-relevant skills and expertise.",
+            "Offer training that focuses on the specific security skills required by the identified roles.",
+            "Consider globally recognized qualifications and certifications, and the ECSF."
+          ]
         }
       ]
     },
@@ -966,11 +1120,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is the cryptography policy, covering adequate use of cryptography for confidentiality, authenticity, and integrity?",
           "rubric": {
-            "0": "No cryptography policy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial cryptography policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing cryptography policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined cryptography policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised cryptography policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No cryptography policy exists; use of encryption and digital signatures is ad hoc.",
+            "1": "Teams enable encryption informally where convenient, with no policy defining where confidentiality, integrity, or authenticity cryptography is required.",
+            "2": "A basic encryption guideline covers external web traffic and laptops, but internal data at rest, service-to-service traffic, and signing requirements are not fully covered.",
+            "3": "An approved cryptography policy defines when and how cryptography must be used to protect confidentiality, integrity, and authenticity across data in transit, at rest, and in signing, aligned with risk assessments.",
+            "4": "The cryptography policy is enforced through platform-wide crypto profiles, covers post-quantum readiness planning, and is continuously verified against asset classifications."
           },
           "auditEvidence": [
             "Documented policy on cryptography and procedures related to cryptography.",
@@ -984,7 +1138,10 @@
               "PR.DS-01",
               "PR.DS-02"
             ]
-          }
+          },
+          "guidance": [
+            "Ensure that the comprehensive policy and procedures related to cryptography are in line with relevant regulations and state-of-the-art standards."
+          ]
         },
         {
           "id": "9-2-crypto-requirements",
@@ -992,11 +1149,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are the defined cryptographic requirements, including algorithms, key lengths, protocols, and key management?",
           "rubric": {
-            "0": "No cryptographic requirements and key management in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial cryptographic requirements and key management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing cryptographic requirements and key management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined cryptographic requirements and key management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised cryptographic requirements and key management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No cryptographic standards (algorithms, key lengths, protocols) or key management procedures exist.",
+            "1": "Default or legacy ciphers and self-signed certificates are used inconsistently, with keys stored manually and rotated only after expiry outages.",
+            "2": "Approved TLS/cipher guidelines exist for external services, but internal servers, SSH keys, and key lifecycle processes (generation, storage, rotation, revocation) are manual and uneven.",
+            "3": "Documented cryptographic requirements specify approved algorithms, protocols, and key lengths, backed by formal key management procedures covering generation, secure storage, rotation, backup, and revocation.",
+            "4": "Automated system-wide crypto policies and certificate/key lifecycle management enforce strong approved algorithms everywhere, prevent weak ciphers, and rotate keys/certificates automatically with full audit logs."
           },
           "auditEvidence": [
             "Documented policy on cryptography in line with relevant regulations and state-of-the-art standards.",
@@ -1011,7 +1168,12 @@
               "PR.DS-01",
               "PR.AC-01"
             ]
-          }
+          },
+          "guidance": [
+            "detect unauthorized changes to data at rest marked as critical; and",
+            "ensure secure disposal of the data after its lawful use.",
+            "Set up a mechanism (either manual or automated) for the selection, establishment and management (including updating) of cryptographic keys."
+          ]
         },
         {
           "id": "9-3-crypto-review",
@@ -1019,11 +1181,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is the periodic review of cryptography in line with the state of the art?",
           "rubric": {
-            "0": "No cryptography reviews in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial cryptography reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing cryptography reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined cryptography reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised cryptography reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Cryptographic algorithms, protocols, and key lengths are never reviewed against the state of the art.",
+            "1": "Deprecated protocols or weak ciphers are replaced only when a scanner, browser, or external auditor flags an urgent breakage.",
+            "2": "External certificates and major protocols are checked occasionally, but there is no scheduled review of internal cryptography or legacy applications.",
+            "3": "Cryptographic policies, algorithms, protocols, and implementations are reviewed at planned intervals against current standards and state-of-the-art guidance, with documented migration plans for deprecated items.",
+            "4": "A maintained cryptographic inventory (CBOM) supports automated discovery of weak/expiring crypto, proactive deprecation roadmaps, and crypto-agility readiness."
           },
           "auditEvidence": [
             "Logs of changes made to the cryptography policy and procedures",
@@ -1039,7 +1201,12 @@
               "ID.IM-01",
               "PR.DS-01"
             ]
-          }
+          },
+          "guidance": [
+            "Ensure the cryptography policy aligns with relevant industry standards and with advancements in the field.",
+            "Review the cryptography policy and procedures at least annually.",
+            "Maintain a procedure that specifies how reviews of the cryptography policy and procedures are conducted, including responsible personnel and review intervals."
+          ]
         }
       ]
     },
@@ -1055,15 +1222,15 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is human resources security, including screening at hiring and ongoing responsibilities?",
           "rubric": {
-            "0": "No human resources security in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial human resources security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing human resources security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined human resources security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised human resources security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No human resources security practices exist; staff and contractors have no defined security responsibilities.",
+            "1": "Confidentiality clauses appear in some contracts, but security expectations before, during, and after employment are inconsistent.",
+            "2": "Standard employment contracts include security clauses and onboarding covers basic rules, but contractor/third-party HR security controls are uneven.",
+            "3": "Documented HR security procedures ensure security responsibilities are communicated before hiring, included in employment/contractor agreements, and maintained throughout employment.",
+            "4": "HR and security workflows are tightly integrated across the full personnel lifecycle (employees and contractors), with audited compliance and automated onboarding/offboarding triggers."
           },
           "auditEvidence": [
             "List of employees whose roles require specific security skills and their assignment to roles.",
-            "Documented evidence of regular training sessions on security of network and information systems for employees, direct suppliers and service providers, wherever applicable. This includes attendance records, training.",
+            "Documented evidence of regular training sessions on security of network and information systems for employees, direct suppliers and service providers, wherever applicable.",
             "Signed acknowledgements from employees, direct suppliers and service providers, wherever applicable, confirming they have read, understood and agreed to comply with the policy."
           ],
           "standardRefs": {
@@ -1075,7 +1242,12 @@
               "PR.AT-01",
               "GV.RR-01"
             ]
-          }
+          },
+          "guidance": [
+            "Define clear security roles and responsibilities for employees, aligned with the entity’s security policies and each employee’s functional role.",
+            "Establish onboarding and continuous education programmes that include both security awareness and role-specific cybersecurity training tailored to different risk exposures.",
+            "Implement periodic assessments to evaluate understanding of security responsibilities, supported by mandatory refresher training as needed."
+          ]
         },
         {
           "id": "10-2-background-verification",
@@ -1083,11 +1255,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is verification of background and qualifications, proportionate to role risk?",
           "rubric": {
-            "0": "No background verification in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial background verification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing background verification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined background verification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised background verification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No background or qualification verification is performed for hires or contractors.",
+            "1": "Basic CV or reference checks happen informally for some hires, with no risk-based criteria for privileged or sensitive roles.",
+            "2": "Background checks are performed for senior or core operations hires, but criteria, contractor coverage, or verification records are inconsistent.",
+            "3": "Documented background and qualification verification procedures are applied proportionately to role risk (in line with applicable law) for employees and contractors, with completion records kept.",
+            "4": "Risk-tiered screening covers initial hiring, internal transfers to privileged roles, and periodic re-verification where legally permitted, integrated with access approval gates."
           },
           "auditEvidence": [
             "Documented background verification process.",
@@ -1102,7 +1274,12 @@
               "GV.RR-01",
               "PR.AT-01"
             ]
-          }
+          },
+          "guidance": [
+            "Identify which roles, responsibilities and authorities require verification of background, based on the criteria in point 10.2.2 (a) of the Annex to the regulation.",
+            "Perform background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c) of the Annex to the regulation.",
+            "roles with access to sensitive information,"
+          ]
         },
         {
           "id": "10-3-termination-procedures",
@@ -1110,11 +1287,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are termination and change-of-employment procedures, including access revocation and asset return?",
           "rubric": {
-            "0": "No termination and transfer procedures in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial termination and transfer procedures: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing termination and transfer procedures: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined termination and transfer procedures: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised termination and transfer procedures: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No formal termination or role-change procedures exist; leavers often retain active accounts and access.",
+            "1": "Managers email IT when someone leaves, but access revocation across local accounts, SSH keys, and cloud/vendor tools is delayed or incomplete.",
+            "2": "HR notifies IT on termination to disable corporate directory accounts, but role-change reviews and revocation of non-SSO/local accounts are manual and error-prone.",
+            "3": "Documented termination and transfer procedures define timely revocation or adjustment of physical and logical access across all systems, asset return, and post-employment obligations, with verified completion records.",
+            "4": "HR-driven automated identity lifecycle workflows revoke or adjust logical and physical access immediately on termination or transfer, verified by regular reconciliation against active HR rosters."
           },
           "auditEvidence": [
             "Documents, such as terms and conditions of employment, contracts or agreements, outlining responsibilities and duties still valid after termination of employment or contract.",
@@ -1130,7 +1307,12 @@
               "PR.AC-04",
               "GV.RR-03"
             ]
-          }
+          },
+          "guidance": [
+            "Include specific clauses in employment contracts that outline the ongoing security responsibilities and duties of employees after their employment ends or their role changes.",
+            "Ensure these clauses cover the protection of confidential information, return of company property and restrictions on accessing the entity’s network and information systems.",
+            "Revoke access to network and information systems in a timely manner upon termination or role change."
+          ]
         },
         {
           "id": "10-4-disciplinary-process",
@@ -1138,16 +1320,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the disciplinary process for violations of security policies?",
           "rubric": {
-            "0": "No disciplinary process in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial disciplinary process: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing disciplinary process: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined disciplinary process: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised disciplinary process: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No disciplinary process exists for intentional or repeated violations of security policies.",
+            "1": "Policy breaches are handled informally by line managers with inconsistent outcomes and no documented procedure.",
+            "2": "General HR misconduct rules exist, but they do not explicitly reference security policy violations or involve security/legal review.",
+            "3": "A formal, communicated disciplinary process covers violations of network and information security policies fairly and consistently in line with employment law, with records maintained.",
+            "4": "The disciplinary process is integrated with incident investigation and HR governance, communicated during onboarding/training, and periodically reviewed for fairness and effectiveness."
           },
           "auditEvidence": [
             "Disciplinary process documentation outlining the types of violations that may be subject to disciplinary actions, and what steps to take when a violation occurs.",
             "Evidence that the policy has been communicated to all employees, which could include email records, meeting minutes or training session materials.",
-            "Records of any violations of the network and information system security policies that have occurred and the corresponding disciplinary actions taken, demonstrating adherence to the disciplinary process. Examples of."
+            "Records of any violations of the network and information system security policies that have occurred and the corresponding disciplinary actions taken, demonstrating adherence to the disciplinary process."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1157,7 +1339,12 @@
               "GV.RR-02",
               "PR.AT-01"
             ]
-          }
+          },
+          "guidance": [
+            "Make sure that the process holds employees accountable for violations of the network and information system security policies.",
+            "Involve human resources in implementing the disciplinary process, ensuring it aligns with legal and regulatory requirements (e.g. national labour laws and the GDPR).",
+            "Communicate and raise awareness of the process among employees."
+          ]
         }
       ]
     },
@@ -1173,11 +1360,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is the access control policy, including least privilege and periodic review?",
           "rubric": {
-            "0": "No access control policy in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial access control policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing access control policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined access control policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised access control policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No access control policy exists; logical and physical access is granted informally.",
+            "1": "Basic rules exist for corporate email or file shares, but least privilege, need-to-know, and periodic access review principles are not formally defined.",
+            "2": "A written access control policy states least-privilege principles, but enforcement across legacy applications, servers, and third parties is uneven.",
+            "3": "An approved access control policy defines logical and physical access rules based on least privilege, need-to-know, and segregation of duties across all in-scope systems, and is reviewed periodically.",
+            "4": "The access control policy is enforced through role- and attribute-based access models, continuous policy-compliance checks, and regular executive review of access risk."
           },
           "auditEvidence": [
             "Access control policy document or documents outlining the access control requirements, procedures and responsibilities.",
@@ -1193,7 +1380,12 @@
               "GV.PO-01",
               "PR.AC-01"
             ]
-          }
+          },
+          "guidance": [
+            "Implement and maintain logical and physical access restrictions to network and information system based on access-control policies that take into account industry good practices.",
+            "Ensure that these policies are documented, communicated to all relevant stakeholders and include clear guidelines on the appropriate use of access privileges.",
+            "Implement access control rules by defining and mapping appropriate access rights and restrictions to human users or network and information system processes (e.g. a machine, device or a service). To simplify access control management, assign specific roles to groups."
+          ]
         },
         {
           "id": "11-2-access-rights",
@@ -1201,16 +1393,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is management of access rights, including provisioning, review, and removal?",
           "rubric": {
-            "0": "No management of access rights in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial management of access rights: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing management of access rights: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined management of access rights: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised management of access rights: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No formal process exists to provision, modify, review, or remove user access rights.",
+            "1": "Access is granted via informal requests and rarely reviewed or removed when users change roles, leading to widespread privilege creep.",
+            "2": "Tickets are used to request access for core corporate apps, but periodic access recertifications and provisioning/removal on servers or legacy tools are manual and inconsistent.",
+            "3": "Documented access lifecycle procedures govern formal approval, provisioning, modification on role change, timely revocation, and periodic access-rights reviews across all in-scope systems with audit logs.",
+            "4": "Automated identity governance enforces role-based provisioning, self-service approved requests, scheduled recertification campaigns with manager sign-off, and automated orphan-account detection."
           },
           "auditEvidence": [
             "Clear definitions of user roles and their corresponding access rights.",
             "A central record (register or database) detailing all granted access rights, including user names, roles, access levels and dates of access changes.",
-            "Approved access request forms supporting entries in the access rights register. Granting, withdrawals and changes of access should be appropriately documented and visible in the register and consistent with the process."
+            "Approved access request forms supporting entries in the access rights register. Granting, withdrawals and changes of access should be appropriately documented and visible in the register and consistent with the process for granting."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1220,7 +1412,12 @@
               "PR.AC-01",
               "PR.AC-04"
             ]
-          }
+          },
+          "guidance": [
+            "Ensure each user only has access to information necessary for their role (‘need-to-know’).",
+            "Restrict user permissions to the minimum necessary for their duties (‘least privilege’). Regularly review and adjust access rights as needed.",
+            "consider giving temporary access rights for a time and revoking them at the expiry date, in particular for temporary personnel or temporary access required by personnel."
+          ]
         },
         {
           "id": "11-3-privileged-accounts",
@@ -1228,11 +1425,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is control of privileged and administration accounts, including vaulting and session monitoring?",
           "rubric": {
-            "0": "No privileged account control in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial privileged account control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing privileged account control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined privileged account control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised privileged account control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Privileged and administrator accounts are uncontrolled; shared root/admin passwords are used widely without logging.",
+            "1": "Named admin accounts exist on some systems, but shared root credentials, static SSH keys, or broad sudo rights remain common without session monitoring.",
+            "2": "Separate privileged accounts are used for core platforms, but credential vaulting, just-in-time elevation, and privileged session auditing are incomplete.",
+            "3": "Privileged and administration accounts are strictly restricted to authorised personnel, separated from standard user accounts, vaulted/protected, logged, and reviewed periodically.",
+            "4": "Just-in-time privileged elevation, vaulted ephemeral credentials, recorded/monitored admin sessions, and automated privileged-access anomaly alerting are enforced across all infrastructure."
           },
           "auditEvidence": [
             "Clear policy on privileged account usage and access rules for privileged accounts.",
@@ -1248,7 +1445,12 @@
               "PR.AC-04",
               "PR.AC-01"
             ]
-          }
+          },
+          "guidance": [
+            "Allocate privileged access rights to users as needed and, on an event-by-event basis in line with the access control policy referred to in point 11.1 of the Annex to the regulation.",
+            "Identify users who need privileged access to a network and information system (e.g. operating systems, database management systems and applications). This should include any privileged physical access to, e.g.",
+            "Where appropriate, maintain an authorization process and a record of all allocated privileged access rights, consistent with the process for granting and revoking access rights (Annex to the regulation, point 11.2.2)."
+          ]
         },
         {
           "id": "11-4-admin-systems",
@@ -1256,11 +1458,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is the protection of administration systems and dedicated administration workstations?",
           "rubric": {
-            "0": "No administration system protection in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial administration system protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing administration system protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined administration system protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised administration system protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Administration systems are unprotected; critical infrastructure is managed directly from general-purpose, internet-browsing devices.",
+            "1": "Some critical appliances have a jump host, but most servers, clusters, and management consoles are administered from standard user laptops.",
+            "2": "Bastion/jump hosts protect core network or production environments, but hardening, isolation, or dedicated admin workstation controls are partial.",
+            "3": "Administration systems and management interfaces are isolated on dedicated networks, hardened, strictly access-controlled, and accessed only from authorised, protected administration endpoints.",
+            "4": "Dedicated hardened privileged-access workstations and audited bastion/jump tiers enforce strict network isolation, hardware-backed MFA, and continuous posture verification before admin sessions open."
           },
           "auditEvidence": [
             "Regularly maintained logs that track access to system administration systems ( 93).",
@@ -1275,7 +1477,12 @@
               "PR.AC-01",
               "PR.PS-01"
             ]
-          }
+          },
+          "guidance": [
+            "Access to system administration systems must be strictly controlled in line with the access control policy. Only authorized personnel should be granted such access and all activity must be logged and regularly reviewed.",
+            "Measures should be in place to detect unauthorized access and ensure accountability through audit trails and periodic security assessments.",
+            "Access logs from system administration systems should be integrated into the entity's centralized log management or SIEM solution. Automated alerts must be configured to detect and notify of any suspicious or unauthorized access attempts, ensuring a timely response and ongoing compliance."
+          ]
         },
         {
           "id": "11-5-identification",
@@ -1283,11 +1490,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is identification, including unique identities and inventory of accounts?",
           "rubric": {
-            "0": "No identification in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial identification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing identification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined identification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised identification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Users share generic accounts; there is no unique identification or central account inventory.",
+            "1": "Corporate staff have individual emails/logins, but shared team logins, local server accounts, and unmanaged service accounts are widespread.",
+            "2": "Unique user IDs are enforced in the primary directory, but local OS accounts, vendor accounts, and non-human/service accounts lack a complete inventory and ownership.",
+            "3": "Every user and service has a unique identifier (shared accounts strictly prohibited or tightly justified/logged), backed by a maintained inventory of all active accounts and owners.",
+            "4": "Centralised federated identity and automated account discovery ensure 100% unique human and workload identities, eliminating unmanaged local accounts and tracking service-account ownership continuously."
           },
           "auditEvidence": [
             "Documented policy or procedure related to identity management, if available.",
@@ -1302,7 +1509,12 @@
               "PR.AC-01",
               "ID.AM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Establish and maintain an inventory of all identities managed in the entity.",
+            "The inventory should include both user and privileged or system administrator identities. The inventory should contain, as a minimum, the person’s name, username, start/stop dates and the level of privileges for each identity.",
+            "The inventory should also include all service identities and have these identity records as a minimum including department owner, review date, purpose and the level of privileges for each service identity."
+          ]
         },
         {
           "id": "11-6-authentication",
@@ -1310,11 +1522,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is authentication, including password rules, lockout, and secure credential storage?",
           "rubric": {
-            "0": "No authentication in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial authentication: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing authentication: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined authentication: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised authentication: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Authentication is weak or absent; default passwords, no lockout, or plaintext credentials exist.",
+            "1": "Basic password rules exist on corporate directory accounts, but local server accounts, legacy apps, and APIs use weak passwords or unmanaged static secrets.",
+            "2": "Central SSO and password policies cover main business portals, while server SSH keys, service credentials, and internal tools have inconsistent authentication rules.",
+            "3": "Strong authentication rules (complexity/length, account lockout/throttling, secure credential storage, and secret protection) are enforced consistently across all in-scope systems and reviewed periodically.",
+            "4": "Phishing-resistant authentication, centralised SSO/federation, automated secret rotation, and continuous credential-hygiene monitoring protect all human and machine authentication."
           },
           "auditEvidence": [
             "Access control policy documents outlining secure authentication procedures and technologies.",
@@ -1330,7 +1542,12 @@
               "PR.AC-01",
               "PR.AC-02"
             ]
-          }
+          },
+          "guidance": [
+            "token-based authentication, such as a one-time passcode (OTP),",
+            "Fast Identity Online 2 security keys,",
+            "Use unique authentication credentials for all the entity’s assets. Best-practice implementation includes, as a minimum, an 8-character password for accounts using MFA and a 14-character password for accounts not using MFA."
+          ]
         },
         {
           "id": "11-7-mfa",
@@ -1338,11 +1555,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is multi-factor authentication for privileged, remote, and critical access?",
           "rubric": {
-            "0": "No multi-factor authentication in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial multi-factor authentication: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing multi-factor authentication: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined multi-factor authentication: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised multi-factor authentication: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Multi-factor authentication (MFA) is not used anywhere.",
+            "1": "MFA is enabled optionally or only for a few executives/cloud admins, leaving VPN, remote access, and most privileged logins password-only.",
+            "2": "MFA is enforced on corporate VPN and email, but missing on direct server SSH, Kubernetes/platform APIs, internal admin consoles, or third-party remote access.",
+            "3": "MFA is mandatory and enforced for all privileged accounts, remote access, and critical network and information systems, with secure recovery procedures and documented exceptions.",
+            "4": "Phishing-resistant MFA (such as FIDO2/WebAuthn or smartcards) is enforced across all privileged, remote, and critical access paths with continuous conditional-access verification."
           },
           "auditEvidence": [
             "Logs showing MFA being used to access network and information systems.",
@@ -1357,7 +1574,12 @@
               "PR.AC-02",
               "PR.AC-03"
             ]
-          }
+          },
+          "guidance": [
+            "biometrics: fingerprints, facial recognition, etc.",
+            "Consider continuous authentication for avoiding specific threats such as session hijacking, credential theft and insider threats.",
+            "Determine which network and information systems require the use of MFA protection based on the classification of the asset to be accessed. Wherever possible, use phishing-resistant MFA."
+          ]
         }
       ]
     },
@@ -1373,11 +1595,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is asset classification, including ownership and handling labels?",
           "rubric": {
-            "0": "No asset classification in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial asset classification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing asset classification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined asset classification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised asset classification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No asset classification scheme exists; information and systems are treated identically regardless of sensitivity.",
+            "1": "Staff informally know which systems are sensitive, but there are no defined classification levels, ownership rules, or labelling guidelines.",
+            "2": "A classification scheme (such as public/internal/confidential) is documented, but ownership assignment and labelling across systems, databases, and repositories are partial.",
+            "3": "A documented asset classification scheme defines sensitivity/criticality levels, assigns asset owners, and is applied consistently across in-scope information, systems, and services with periodic reviews.",
+            "4": "Classification metadata is integrated into the CMDB, data-loss prevention, and access policies, automatically enforcing handling and encryption rules based on asset sensitivity."
           },
           "auditEvidence": [
             "Documented classification levels for the assets.",
@@ -1393,7 +1615,12 @@
               "ID.AM-01",
               "PR.DS-01"
             ]
-          }
+          },
+          "guidance": [
+            "Create and document classification levels for the assets, including conventions for classification.",
+            "complying with legal requirements concerning the confidentiality, integrity or availability of the information.",
+            "confidential - accessible only to those whose duties require access."
+          ]
         },
         {
           "id": "12-2-asset-handling",
@@ -1401,11 +1628,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is handling of assets in line with classification, including media and information transfer?",
           "rubric": {
-            "0": "No handling of assets in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial handling of assets: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing handling of assets: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined handling of assets: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised handling of assets: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No rules exist for handling, storing, transferring, or disposing of assets according to sensitivity.",
+            "1": "Staff store and transfer sensitive files via ad-hoc methods (such as personal drives or unencrypted exports) with no standard handling or disposal rules.",
+            "2": "Handling guidelines exist for core customer/regulated data, but backups, developer test data, physical documents, and secure disposal procedures are inconsistent.",
+            "3": "Documented asset handling procedures govern storage, transmission, labelling, retention, and secure disposal/sanitisation in line with asset classification, with records kept for sensitive disposal.",
+            "4": "Automated data-handling controls, encrypted transfer channels, and certified media sanitisation workflows enforce classification rules continuously with full lifecycle audit trails."
           },
           "auditEvidence": [
             "Policy on the proper handling of assets.",
@@ -1421,7 +1648,12 @@
               "PR.DS-01",
               "PR.DS-02"
             ]
-          }
+          },
+          "guidance": [
+            "Ensure that employees, direct suppliers, service providers and any other third parties who use or handle the entity’s assets are aware of the policy.",
+            "Consider mobile devices, such as smartphones and tablets, and determine a strategy for mobile device management, including Bring-Your-Own-Device (BYOD).",
+            "Identify, document and implement a policy for handling assets throughout their life cycle (acquisition, use, storage, transportation and disposal)."
+          ]
         },
         {
           "id": "12-3-removable-media",
@@ -1429,16 +1661,16 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is the removable media policy, including authorisation and encryption?",
           "rubric": {
-            "0": "No removable media control in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial removable media control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing removable media control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined removable media control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised removable media control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No removable media policy or technical control exists; unencrypted USB drives can be used freely on any system.",
+            "1": "Staff are verbally discouraged from using personal USB drives, but there is no formal policy, encryption rule, or technical restriction.",
+            "2": "Removable media is restricted on corporate laptops, but servers, field/OT maintenance devices, or exception tracking lack consistent authorisation and encryption.",
+            "3": "A documented removable media policy restricts use to authorised business cases, requires encryption and malware scanning before use, enforces technical port controls where feasible, and logs exceptions.",
+            "4": "Endpoint and host device-control policies block unauthorised removable media automatically, enforce hardware/software encryption on approved devices, and alert on policy violations."
           },
           "auditEvidence": [
             "Documented policy on the management of removable media, including at least the items in point 12.3.2 of the Annex to the regulation.",
             "User manuals or instructions provided to employees and third parties concerning the correct usage of the removable media.",
-            "Documentation showing that employees and third parties have completed training sessions on the policy or forms or electronic records that employees and third parties have signed to acknowledge they have read and."
+            "Documentation showing that employees and third parties have completed training sessions on the policy or forms or electronic records that employees and third parties have signed to acknowledge they have read and understood the policy."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1449,7 +1681,12 @@
               "PR.DS-01",
               "PR.AC-02"
             ]
-          }
+          },
+          "guidance": [
+            "Define, document and implement a policy on the management of removable media.",
+            "Communicate the policy to employees and third parties who handle removable storage media to ensure that they are aware of the policy.",
+            "definitions and scope of removable media,"
+          ]
         },
         {
           "id": "12-4-asset-inventory",
@@ -1457,11 +1694,11 @@
           "controlCategory": "technical_core",
           "prompt": "How mature is the asset inventory, including completeness, ownership, and review?",
           "rubric": {
-            "0": "No asset inventory in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial asset inventory: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing asset inventory: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined asset inventory: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised asset inventory: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No asset inventory exists; the organisation does not know what hardware, software, or services it runs.",
+            "1": "Partial spreadsheets track laptops or major vendor appliances, while virtual machines, Linux hosts, containers, cloud services, and open-source software are untracked.",
+            "2": "A CMDB tracks core hardware and commercial software, but ownership, virtual/container workloads, and periodic reconciliation against the live network are incomplete.",
+            "3": "A complete, up-to-date inventory covers all in-scope hardware, software, networks, and services with assigned owners, classification, and lifecycle status, reviewed and reconciled periodically.",
+            "4": "Automated asset and software discovery (including SBOM/package inventories) continuously reconciles live infrastructure against the CMDB, flagging shadow IT and end-of-life assets in real time."
           },
           "auditEvidence": [
             "Documentation for the inventory of assets",
@@ -1476,7 +1713,12 @@
               "ID.AM-01",
               "ID.AM-02"
             ]
-          }
+          },
+          "guidance": [
+            "Ensure that all assets, including hardware, software, data and services, are listed in the inventory.",
+            "Regularly verify the accuracy of the inventory entries.",
+            "Update the inventory promptly to reflect any changes, such as new assets, decommissioned assets or changes in asset status (section 6.4)"
+          ]
         },
         {
           "id": "12-5-asset-return",
@@ -1484,11 +1726,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are procedures for deposit, return, or deletion of assets on termination of employment?",
           "rubric": {
-            "0": "No asset return on termination in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial asset return on termination: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing asset return on termination: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined asset return on termination: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised asset return on termination: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No procedures exist to recover or securely wipe organisational assets when personnel leave or change roles.",
+            "1": "Equipment return is handled informally by line managers; laptops, phones, badges, or local data copies are sometimes missed.",
+            "2": "HR tracks laptop and badge return for employees, but contractors, mobile devices, and secure deletion of organisational data on BYOD/virtual assets are inconsistent.",
+            "3": "Documented procedures ensure timely return, deposit, or verified secure deletion of all physical and digital organisational assets upon termination or transfer, with signed return/wipe records.",
+            "4": "HR offboarding triggers automated asset-return tracking, remote device lock/wipe verification, and reconciliation against the asset inventory before offboarding tickets can close."
           },
           "auditEvidence": [
             "Documented procedures for the timely return of assets upon termination of employment.",
@@ -1504,7 +1746,12 @@
               "PR.DS-01",
               "ID.AM-01"
             ]
-          }
+          },
+          "guidance": [
+            "Define procedures to ensure that assets are deposited, returned or irrevocably deleted on termination of employment or contractual relationships.",
+            "In cases where employees (and other third parties) use their own personal equipment, follow procedures to ensure that all relevant information is traced and transferred to the entity and securely deleted from the equipment.",
+            "Keep a record of the implementation of the policy (list of employees who have left or contractors whose contracts have ended and list of the assets they returned, including return date)."
+          ]
         }
       ]
     },
@@ -1520,11 +1767,11 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is protection of supporting utilities (power, cooling, connectivity) against failure?",
           "rubric": {
-            "0": "No supporting utility protection in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial supporting utility protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing supporting utility protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined supporting utility protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised supporting utility protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Critical facilities have no protection against power, cooling, or connectivity utility failures.",
+            "1": "Basic surge protection or a small UPS exists in server closets, but generator backup, redundant cooling, or utility maintenance checks are absent.",
+            "2": "Main data centres have UPS and cooling, but redundancy (N+1), dual telecom paths, or periodic generator/failover testing are incomplete across sites.",
+            "3": "Critical facilities are protected against utility failures with redundant power (UPS/generators), climate control, dual connectivity, and scheduled maintenance and load testing with logs.",
+            "4": "Continuously monitored redundant utilities with automated failover telemetry, regular full-load failover drills, and strict vendor SLAs protect all core and edge facilities."
           },
           "auditEvidence": [
             "List of supporting utilities and associated risk assessment results.",
@@ -1539,7 +1786,12 @@
               "PR.IR-02",
               "PR.IR-01"
             ]
-          }
+          },
+          "guidance": [
+            "telecommunications – internet and network connectivity.",
+            "Include the potential failure and disruption of supporting utilities in the risk assessment.",
+            "Consider the availability of supporting utilities in the business continuity plan (section 4.1)."
+          ]
         },
         {
           "id": "13-2-physical-threats",
@@ -1547,16 +1799,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature is protection against physical and environmental threats (fire, flood, physical damage)?",
           "rubric": {
-            "0": "No physical and environmental protection in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial physical and environmental protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing physical and environmental protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined physical and environmental protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised physical and environmental protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "Facilities have no protection against physical or environmental threats such as fire, flood, heat, or physical damage.",
+            "1": "Basic office smoke detectors exist, but server rooms lack dedicated fire suppression, water-leak detection, or environmental risk assessments.",
+            "2": "Core data centres have fire suppression and temperature sensors, but secondary equipment rooms or periodic environmental inspections are uneven.",
+            "3": "Risk-based physical and environmental controls (fire detection/suppression, flood/humidity/temperature sensors, protective siting) cover all critical facilities, with regular inspections and maintenance records.",
+            "4": "Real-time environmental telemetry feeds 24/7 facility monitoring with automated alerts, redundant suppression/containment systems, and periodic independent physical risk reviews."
           },
           "auditEvidence": [
-            "Risk assessment report that includes:",
             "identification and evaluation of physical locations, such as data centres, offices and server rooms,",
-            "analysis of potential physical and environmental threats and"
+            "analysis of potential physical and environmental threats and",
+            "mapping of critical assets to physical locations."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1566,7 +1818,12 @@
               "PR.IR-02",
               "ID.RA-01"
             ]
-          }
+          },
+          "guidance": [
+            "Consider risks associated with current and forecasted physical and environmental threats to the network and information systems, where relevant.",
+            "Include in the assessment the (physical) locations of the entity’s facilities.",
+            "Based on the results of the risk assessment determine the assets that need to be protected from physical and environmental threats."
+          ]
         },
         {
           "id": "13-3-perimeter-access",
@@ -1574,16 +1831,16 @@
           "controlCategory": "governance_physical",
           "prompt": "How mature are perimeter and physical access controls, including entry logging and visitor supervision?",
           "rubric": {
-            "0": "No perimeter and physical access control in place. Activity is missing or purely ad hoc with no records.",
-            "1": "Initial perimeter and physical access control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
-            "2": "Developing perimeter and physical access control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
-            "3": "Defined perimeter and physical access control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
-            "4": "Optimised perimeter and physical access control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+            "0": "No physical perimeter or access controls exist; unauthorised persons can enter server rooms or critical areas unchallenged.",
+            "1": "Doors have basic keys or shared PIN codes with no entry logs, visitor sign-in, or regular review of who holds physical access.",
+            "2": "Badge access and reception sign-in protect main buildings, but server-room cabinet access, visitor escort enforcement, or periodic physical-access reviews are inconsistent.",
+            "3": "Physical perimeters and critical zones enforce individual badge/access controls, logged entry/exit, escorted visitor procedures, and periodic access-rights reviews.",
+            "4": "Multi-layered physical security (mantraps/biometrics, CCTV integrated with access logs, automated revocation on HR offboarding, and regular physical penetration/tailgating tests) protects all critical sites."
           },
           "auditEvidence": [
             "Documented policy for physical security measures, including a description of facilities and network and information systems in scope.",
-            "Risk assessment results",
-            "Existence of physical security measures"
+            "Existence of physical security measures",
+            "Procedures for granting, reviewing and revoking physical access rights in accordance with point 11.2 in the Annex to the regulation."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1594,7 +1851,12 @@
               "PR.AC-01",
               "PR.IR-02"
             ]
-          }
+          },
+          "guidance": [
+            "Implement perimeter physical access control, where relevant, taking into account the measures for protection against physical and environmental threats (section 13.2).",
+            "Ensure that physical access control is integrated with logical and network access control, in line with human resources security procedures (section 10.1) to support the detection of irregular activities and enhance overall organisational security.",
+            "In the risk assessment, consider risks associated with unauthorised physical access to, damage to and interference with network and information systems."
+          ]
         }
       ]
     }

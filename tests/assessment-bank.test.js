@@ -119,6 +119,28 @@ describe("NIS-010 question content (SPEC C-1a, C-2)", () => {
         }
         const levels = ["0", "1", "2", "3", "4"].map((l) => q.rubric[l].trim().toLowerCase());
         assert.equal(new Set(levels).size, 5, `rubric levels must be distinct for ${q.id}`);
+        assert.ok(
+          !/^Initial .+?: informal steps exist for some systems or teams/.test(q.rubric["1"]),
+          `NIS-017: rubric must be control-specific (not generic template) for ${q.id}`
+        );
+      }
+    }
+  });
+
+  it("NIS-017: each question carries 1-5 concise ENISA guidance bullets and non-fragmentary evidence", () => {
+    const bank = loadJson("data/nis2-assessment.json");
+    for (const d of bank.domains) {
+      for (const q of d.questions) {
+        assert.ok(
+          Array.isArray(q.guidance) && q.guidance.length >= 1 && q.guidance.length <= 5,
+          `${q.id}: expected 1-5 guidance bullets`
+        );
+        for (const g of q.guidance) {
+          assert.ok(typeof g === "string" && g.length >= 20, `${q.id}: guidance bullet too short`);
+        }
+        for (const e of q.auditEvidence) {
+          assert.ok(!/[:;]$/.test(e), `${q.id}: auditEvidence must not end with colon/semicolon fragment: ${e}`);
+        }
       }
     }
   });

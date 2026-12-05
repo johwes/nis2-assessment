@@ -51,6 +51,7 @@ flowchart LR
 | [x] NIS-014 | Metadata form and entity classification, targets | P0 | S | FR-A3. Changing the classification updates the default target. |
 | [x] NIS-015 | N/A with justification | P1 | S | FR-A6. N/A answers are excluded from scores and shown in the report. |
 | [x] NIS-016 | Progress indicators | P1 | S | FR-A5. Per-chapter and overall completion is shown. |
+| [x] NIS-017 | Concrete control-specific 0–4 rubrics, ENISA guidance in drawer, and clean `auditEvidence` | P1 | M | All 53 questions carry control-specific 0–4 rubrics (no generic template; level 3 anchored to ENISA), 1–5 concise ENISA-derived `guidance` bullets rendered in the expandable drawer via `textContent`, and no clipped `auditEvidence` fragments. Schema, neutrality lint and tests pass. |
 
 ## E2: Scoring & Visualisation (M1)
 | ID | Task | Pri | Size | Acceptance criteria |

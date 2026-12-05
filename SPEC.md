@@ -144,6 +144,7 @@ All three files carry a `schemaVersion` and are validated against JSON Schemas i
       "controlCategory": "technical_core | technical_ecosystem | governance_physical",
       "prompt": "...",
       "rubric": { "0": "...", "1": "...", "2": "...", "3": "...", "4": "..." },
+      "guidance": ["..."],
       "auditEvidence": ["..."]
     }]
   }]
@@ -153,6 +154,8 @@ Rules:
 - Question and domain `id`s are **stable, immutable keys**. They are the join keys for exports and for the overlay.
 - Questions may not contain product names (enforced by a lint test).
 - `controlCategory` is neutral. It drives the responsibility split in Tab 3.
+- `rubric` entries (`0`–`4`) give concrete, control-specific maturity descriptions with level 3 anchored to the ENISA requirement baseline.
+- `guidance` (optional) holds 1–5 concise implementation-guidance bullets adapted from the ENISA PDF (CC BY 4.0) explaining what the control means in practice; rendered in the question's expandable drawer alongside `auditEvidence`.
 
 ### 3.2 Maturity report: `nis2-assessment-export.json` (the interchange format)
 This is the interface between the survey and the Red Hat tool. It is a **public, versioned contract**.

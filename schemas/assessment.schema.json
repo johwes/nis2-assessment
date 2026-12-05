@@ -77,6 +77,13 @@
         },
         "prompt": { "type": "string", "minLength": 1 },
         "rubric": { "$ref": "#/$defs/rubric" },
+        "guidance": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Concise implementation guidance bullets adapted from ENISA Technical Implementation Guidance (CC BY 4.0) explaining what the control means in practice."
+        },
         "auditEvidence": {
           "type": "array",
           "minItems": 2,
