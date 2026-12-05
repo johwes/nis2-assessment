@@ -1,0 +1,295 @@
+{
+  "registryVersion": "1.0.0",
+  "reviewCadence": "quarterly",
+  "lastReviewed": "2026-12-05",
+  "nextReviewDue": "2027-03-05",
+  "catalogVersion": "1.2.0",
+  "entries": [
+    {
+      "solutionId": "rh-lightwell",
+      "productName": "Red Hat Lightwell",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Exact-version backported fixes for open-source libraries starting with Java; signed artifacts; Network (self-service) and Clearinghouse (custom requests) offerings.",
+      "notes": "No .rhlw suffix (unverified). SLSA L3 belongs to Trusted Libraries only, not Lightwell.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightwell confirmed) and section 2 (rh-lightwell row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-trusted-libraries",
+      "productName": "Red Hat Trusted Libraries",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Curated, continuously tested Python and Java dependencies; SLSA L3 builds; SBOMs.",
+      "notes": "Only solution allowed to claim SLSA L3 (NIS-040 guardrail).",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Trusted Libraries found) and section 2 (rh-trusted-libraries row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-hardened-images",
+      "productName": "Red Hat Hardened Images",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Minimal near-zero-CVE container images with SBOMs (Project Hummingbird); availability to be verified.",
+      "notes": "Lifecycle stays preview until the owner confirms GA; verify Hummingbird naming every quarter.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Hummingbird found, verify GA) and section 2 (rh-hardened-images row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-tssc",
+      "productName": "Red Hat Trusted Software Supply Chain",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Profile Analyzer (SBOM/VEX/CVE), Artifact Signer (Sigstore keyless signing), Application Pipeline, Developer Hub golden paths.",
+      "notes": "Old name RHTAP is renamed/repackaged; use Trusted Application Pipeline and mention Advanced Developer Suite packaging. RHTAP must never appear as a current name.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHTPA/RHTAS confirmed, RHTAP renamed) and section 2 (rh-tssc row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-quay",
+      "productName": "Red Hat Quay",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Container registry with Clair vulnerability scanning and image signing.",
+      "notes": "",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Quay with Clair confirmed) and section 2 (rh-quay row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-rhel",
+      "productName": "Red Hat Enterprise Linux",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "SELinux, auditd, system-wide crypto policies with FIPS mode and RHEL 10 PQC (ML-KEM, ML-DSA), live patching, OpenSCAP, image mode (bootc), firewalld/nftables.",
+      "notes": "Do not claim session recording (unverified). PQC wording is medium confidence; re-check every quarter.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHEL, image mode, PQC found) and section 2 (rh-rhel row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-insights",
+      "productName": "Red Hat Insights",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Vulnerability, compliance and advisor service; generates Ansible remediation playbooks.",
+      "notes": "Insights is the compliance service; Lightspeed is an AI assistant and must never be listed as the compliance product.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightspeed misleading, use Insights) and section 2 (rh-insights row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-satellite",
+      "productName": "Red Hat Satellite",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Patch and content lifecycle management with inventory of managed hosts.",
+      "notes": "",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Satellite confirmed) and section 2 (rh-satellite row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-openshift",
+      "productName": "Red Hat OpenShift",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "RBAC, OVN-Kubernetes NetworkPolicy, Compliance Operator (CIS/NIST/BSI/ANSSI-aligned), Logging with SIEM forwarding, Virtualization, OADP backup, etcd encryption, GitOps.",
+      "notes": "Never claim a dedicated NIS2 Compliance Operator profile (unconfirmed). State aligned profiles only.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (OpenShift and Compliance Operator confirmed, no NIS2 profile) and section 2 (rh-openshift row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-acs",
+      "productName": "Red Hat Advanced Cluster Security for Kubernetes",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Image and configuration checks, admission control, runtime response, flow visualisation and policy generation, vulnerability data.",
+      "notes": "",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHACS confirmed) and section 2 (rh-acs row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-aap",
+      "productName": "Red Hat Ansible Automation Platform",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Declarative automation with drift enforcement, RBAC with audit trail, Event-Driven Ansible containment, DR failover, backup/restore orchestration, rolling patching, scheduled audits.",
+      "notes": "Event-Driven Ansible is part of the platform, not a standalone product.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (AAP and EDA confirmed) and section 2 (rh-aap row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-idm",
+      "productName": "Red Hat Enterprise Linux Identity Management",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "FreeIPA-based central identity: Kerberos, HBAC, centrally managed sudo rules, integrated CA, provisioning/de-provisioning.",
+      "notes": "Full privileged-access vaults are ecosystem tooling, not IdM.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (IdM confirmed) and section 2 (rh-idm row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-keycloak",
+      "productName": "Red Hat build of Keycloak",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Central SSO with OIDC and SAML federation and multi-factor authentication (OTP, WebAuthn).",
+      "notes": "",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Keycloak confirmed) and section 2 (rh-keycloak row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    },
+    {
+      "solutionId": "rh-coco",
+      "productName": "Red Hat OpenShift Confidential Containers",
+      "lastChecked": "2026-12-05",
+      "status": "proposed",
+      "claimsSummary": "Sandboxed containers with Confidential Containers and Trustee for data-in-use protection; does not replace physical controls.",
+      "notes": "Always keep the physical-controls boundary sentence.",
+      "sources": [
+        {
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Confidential Containers/Trustee found) and section 2 (rh-coco row)",
+          "checkedOn": "2026-12-05",
+          "sourceUrl": null,
+          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+        }
+      ]
+    }
+  ],
+  "revalidationChecklist": [
+    {
+      "id": "names-rhtap",
+      "check": "Re-check the Trusted Application Pipeline naming: the old name RHTAP is renamed/repackaged (Trusted Application Pipeline, bundled with Developer Hub in Advanced Developer Suite). Never use RHTAP as a current product name.",
+      "why": "RESEARCH section 1 flags RHTAP renaming as the highest churn risk."
+    },
+    {
+      "id": "lightspeed-insights",
+      "check": "Confirm Insights (vulnerability/compliance/remediation) versus Lightspeed (AI assistant). The catalogue must use Insights, never Lightspeed, for compliance.",
+      "why": "Background files misused Lightspeed; RESEARCH section 1 corrects this."
+    },
+    {
+      "id": "nis2-profile",
+      "check": "Never claim a dedicated NIS2 Compliance Operator profile. Allowed wording: profiles aligned to CIS, NIST 800-53, BSI and ANSSI.",
+      "why": "A dedicated NIS2 profile was not confirmed (RESEARCH section 1)."
+    },
+    {
+      "id": "lightwell-scope",
+      "check": "Re-check Lightwell scope: exact-version backports starting with Java, Network versus Clearinghouse offerings; no .rhlw suffix; SLSA L3 stays attributed to Trusted Libraries only.",
+      "why": "Suffix and SLSA scope were unverified (RESEARCH section 1, NIS-040 guardrails)."
+    },
+    {
+      "id": "hardened-images-ga",
+      "check": "Re-check Hardened Images / Project Hummingbird availability and lifecycle. Keep lifecycle preview/emerging until the owner confirms GA.",
+      "why": "Availability was flagged verify-before-release (RESEARCH section 1)."
+    },
+    {
+      "id": "docsUrl-fill",
+      "check": "Fill or re-check each solution docsUrl from redhat.com by hand (link only, never fetched at runtime; https only). Leave docsUrl omitted until verified.",
+      "why": "SPEC 3.3 allows docsUrl to be omitted until human review; RESEARCH asks for hand-filled URLs."
+    },
+    {
+      "id": "unverified-extras",
+      "check": "Do not add session recording, USBGuard, or ReaR claims unless the owner confirms them with a dated source URL.",
+      "why": "These were unverified in RESEARCH section 3 (RHEL session recording, USBGuard, ReaR)."
+    },
+    {
+      "id": "crypto-pqc",
+      "check": "Re-check RHEL crypto wording: system-wide crypto policies, FIPS mode, and RHEL 10 post-quantum algorithms (ML-KEM, ML-DSA) with medium confidence.",
+      "why": "PQC wording needs owner confirmation (RESEARCH section 1)."
+    },
+    {
+      "id": "compliance-profiles",
+      "check": "Re-check the Compliance Operator profile list (CIS, NIST 800-53, BSI/ANSSI-aligned) and OADP/Virtualization/Logging inclusion in the OpenShift entry.",
+      "why": "Profile lists drift; NIS2 profile must never be invented."
+    },
+    {
+      "id": "coco-boundary",
+      "check": "Keep the Confidential Containers boundary sentence: data-in-use protection does not replace physical controls.",
+      "why": "Honesty guardrail from NIS-040; physical gaps stay out_of_scope."
+    },
+    {
+      "id": "eda-packaging",
+      "check": "Keep Event-Driven Ansible described as part of Ansible Automation Platform, not as a standalone product.",
+      "why": "Packaging/naming churn risk (RESEARCH section 1)."
+    },
+    {
+      "id": "quarterly-dates",
+      "check": "Each quarter update lastReviewed, nextReviewDue (+3 months), each entry lastChecked and each source checkedOn; keep status proposed until the owner sets verified (NIS-083); run npm run validate and npm test.",
+      "why": "Acceptance requires every claim to carry a date and a source; status flips only on owner sign-off."
+    }
+  ]
+}

@@ -367,6 +367,8 @@ function main(argv) {
     path.join("data", "samples", "sample-assessment.json"),
     path.join("schemas", "solutions.schema.json"),
     path.join("data", "redhat-solutions.json"),
+    path.join("schemas", "claims.schema.json"),
+    path.join("data", "redhat-claims.json"),
   ];
   if (pairs.length % 2 !== 0) {
     console.error("usage: node scripts/schema-validate.js [<schema> <document> ...]");

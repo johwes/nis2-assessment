@@ -1,0 +1,97 @@
+# Red Hat claims registry and quarterly re-validation (NIS-047)
+
+Owned by the repository owner with a Red Hat product-owner sign-off gate
+(NIS-083). All catalogue and mapping entries stay `proposed` until that
+sign-off. Never invent product claims or product page URLs.
+
+## Registry
+
+Machine-readable record: `data/redhat-claims.json` (schema:
+`schemas/claims.schema.json`, validated by `npm run validate`).
+
+- `registryVersion`: `1.0.0`.
+- `reviewCadence`: `quarterly`.
+- `lastReviewed`: `2026-12-05`.
+- `nextReviewDue`: `2027-03-05` (lastReviewed + 3 months).
+- `catalogVersion`: `1.2.0` (the `data/redhat-solutions.json` version checked).
+- `entries`: one per NIS-040 solution (14). Each entry carries
+  `solutionId`, `productName`, `lastChecked` (date), `status`
+  (`proposed`), a `claimsSummary` (no new claims, only a summary of the
+  catalogue capabilities/evidence), and at least one `sources[]` item with
+  `reference` (for example `RESEARCH_REDHAT_MAPPING.md §1`), `checkedOn`
+  (date) and `sourceUrl`.
+- `sourceUrl` rule: a primary `https://` vendor page URL when the owner has
+  confirmed it by opening the page; otherwise `null` with a note saying the
+  owner must fill it by hand (NIS-083). Guessing URLs is forbidden, so
+  `null` + note is the honest pending state (mirrors SPEC §3.3, where
+  `docsUrl` may be omitted until human review).
+
+## Quarterly process
+
+1. For each of the 14 entries, open the vendor/product source, re-check
+   the name, lifecycle (`ga` / `preview` / `emerging`) and every capability
+   and evidence sentence against `data/redhat-solutions.json`.
+2. Work through the checklist below. Pay special attention to rename risks
+   (example: the old name RHTAP is now Trusted Application Pipeline,
+   bundled with Developer Hub in Advanced Developer Suite).
+3. Update the registry: `lastReviewed`, `nextReviewDue`, each entry
+   `lastChecked`, each source `checkedOn`, and any confirmed `sourceUrl`.
+   Keep `status: "proposed"` everywhere until the owner explicitly sets
+   `verified` in NIS-083.
+4. If a claim changed, update the catalogue/mapping first
+   (`data/redhat-solutions.json` per SPEC §3.3), then the registry summary.
+   Never add session recording, USBGuard, ReaR, an `.rhlw` suffix, SLSA L3
+   outside Trusted Libraries, a dedicated NIS2 Compliance Operator profile,
+   or Lightspeed-as-compliance without a dated owner source.
+5. Run `npm run validate` (covers `data/redhat-claims.json`) and `npm test`
+   (covers `tests/claims-registry.test.js`), then commit.
+
+## Re-validation checklist
+
+- [ ] **RHTAP renaming:** use "Trusted Application Pipeline" (with Developer
+  Hub in Advanced Developer Suite packaging). The old name RHTAP must never
+  appear as a current product name.
+- [ ] **Lightspeed vs Insights:** compliance/vulnerability/remediation is
+  **Insights**. Lightspeed is an AI assistant, not a compliance product.
+- [ ] **No NIS2 profile:** never claim a dedicated NIS2 Compliance Operator
+  profile. Allowed: "profiles aligned to CIS, NIST 800-53, BSI and ANSSI".
+- [ ] **Lightwell scope:** exact-version backports starting with Java;
+  Network (self-service) vs Clearinghouse (custom requests); signed
+  artifacts. No `.rhlw` suffix. SLSA L3 belongs to Trusted Libraries only.
+- [ ] **Hardened Images / Hummingbird:** re-check availability; keep
+  `preview`/`emerging` until the owner confirms GA.
+- [ ] **docsUrl:** fill per-solution `docsUrl` from redhat.com by hand
+  (link only, never fetched at runtime, `https://` only); omit until verified.
+- [ ] **Unverified extras:** no session recording, USBGuard, or ReaR claims
+  without a dated owner source.
+- [ ] **Crypto / PQC:** re-check RHEL system-wide crypto policies, FIPS mode,
+  and RHEL 10 post-quantum wording (ML-KEM, ML-DSA; medium confidence).
+- [ ] **Compliance Operator list:** re-check the CIS/NIST/BSI/ANSSI profile
+  list and the OpenShift OADP / Virtualization / Logging / GitOps wording.
+- [ ] **Confidential Containers boundary:** keep "does not replace physical
+  controls".
+- [ ] **Event-Driven Ansible:** part of Ansible Automation Platform, not a
+  standalone product.
+- [ ] **Dates and status:** bump `lastReviewed` / `nextReviewDue` /
+  `lastChecked` / `checkedOn`; keep `proposed` until NIS-083 sign-off.
+
+## Current snapshot (2026-12-05)
+
+| Solution | Checked | Status | Source |
+|---|---|---|---|
+| Red Hat Lightwell (`rh-lightwell`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Trusted Libraries (`rh-trusted-libraries`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Hardened Images (`rh-hardened-images`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Trusted Software Supply Chain (`rh-tssc`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Quay (`rh-quay`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Enterprise Linux (`rh-rhel`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Insights (`rh-insights`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Satellite (`rh-satellite`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat OpenShift (`rh-openshift`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Advanced Cluster Security for Kubernetes (`rh-acs`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Ansible Automation Platform (`rh-aap`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Enterprise Linux Identity Management (`rh-idm`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat build of Keycloak (`rh-keycloak`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat OpenShift Confidential Containers (`rh-coco`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+
+Next review due: **2027-03-05**.
