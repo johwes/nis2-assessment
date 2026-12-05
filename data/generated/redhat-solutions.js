@@ -5,7 +5,323 @@
   root.NIS2_SOLUTIONS = {
   "catalogVersion": "1.2.0",
   "compatibleAssessmentSchema": "1.x",
-  "solutions": {},
+  "solutions": {
+    "rh-lightwell": {
+      "name": "Red Hat Lightwell",
+      "layer": "Software Supply Chain",
+      "tagline": "Exact-version backported fixes for open-source libraries, starting with Java, with signed artifacts (Network / Clearinghouse).",
+      "capabilities": [
+        "Exact-version backported security fixes for open-source libraries, starting with Java",
+        "Signed artifacts for consumed libraries and patches",
+        "Self-service signed libraries and patches (Lightwell Network)",
+        "Custom vulnerability and package requests, verification and disclosure coordination (Lightwell Clearinghouse)"
+      ],
+      "evidenceGenerated": [
+        "Signed library artifacts",
+        "Backport fix and patch records"
+      ],
+      "ecosystemIntegrations": [
+        "Build systems consuming signed libraries",
+        "Software composition analysis tooling"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-trusted-libraries": {
+      "name": "Red Hat Trusted Libraries",
+      "layer": "Software Supply Chain",
+      "tagline": "Curated, continuously tested Python and Java dependencies with SLSA L3 builds and SBOMs.",
+      "capabilities": [
+        "Curated Python and Java dependencies",
+        "Continuously tested library releases",
+        "SLSA L3 builds",
+        "SBOMs for consumed libraries"
+      ],
+      "evidenceGenerated": [
+        "SBOMs for library releases",
+        "SLSA L3 build provenance records"
+      ],
+      "ecosystemIntegrations": [
+        "Build systems consuming curated libraries",
+        "Software composition analysis tooling"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-hardened-images": {
+      "name": "Red Hat Hardened Images",
+      "layer": "Software Supply Chain",
+      "tagline": "Minimal, near-zero-CVE container images with SBOMs (Project Hummingbird); verify availability before release.",
+      "capabilities": [
+        "Minimal container images with near-zero CVEs",
+        "SBOMs for shipped images"
+      ],
+      "evidenceGenerated": [
+        "SBOMs for image releases",
+        "Image provenance records"
+      ],
+      "ecosystemIntegrations": [
+        "Container scanners consuming image SBOMs",
+        "Container registries hosting hardened images"
+      ],
+      "lifecycle": "preview",
+      "status": "proposed"
+    },
+    "rh-tssc": {
+      "name": "Red Hat Trusted Software Supply Chain",
+      "layer": "Software Supply Chain and SDLC",
+      "tagline": "Secure pipelines with Profile Analyzer, Artifact Signer, Application Pipeline and Developer Hub (Advanced Developer Suite packaging).",
+      "capabilities": [
+        "SBOM, VEX and CVE analysis (Trusted Profile Analyzer)",
+        "Sigstore-based keyless signing and provenance (Trusted Artifact Signer)",
+        "Secure pipelines (Trusted Application Pipeline)",
+        "Golden paths for the secure development lifecycle (Developer Hub)"
+      ],
+      "evidenceGenerated": [
+        "SBOMs and VEX documents",
+        "Signed provenance and attestations",
+        "Pipeline audit records"
+      ],
+      "ecosystemIntegrations": [
+        "CI systems running secured pipelines",
+        "Vulnerability scanners consuming SBOM and VEX output"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-quay": {
+      "name": "Red Hat Quay",
+      "layer": "Software Supply Chain",
+      "tagline": "Container registry with Clair scanning and signing.",
+      "capabilities": [
+        "Container image registry",
+        "Vulnerability scanning with Clair",
+        "Image signing"
+      ],
+      "evidenceGenerated": [
+        "Clair vulnerability scan reports",
+        "Image signature records"
+      ],
+      "ecosystemIntegrations": [
+        "CI systems pushing and pulling images",
+        "External scanners consuming registry content"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-rhel": {
+      "name": "Red Hat Enterprise Linux",
+      "layer": "Platform",
+      "tagline": "Hardened OS with SELinux, auditd, crypto policies and FIPS mode, live patching, OpenSCAP and image mode.",
+      "capabilities": [
+        "SELinux mandatory access control",
+        "Auditing with auditd",
+        "System-wide crypto policies, FIPS mode and post-quantum cryptography in RHEL 10 (ML-KEM, ML-DSA)",
+        "Live patching for the kernel",
+        "Compliance scanning with OpenSCAP",
+        "Immutable OS and hardened images with image mode (bootc) and Image Builder",
+        "Host controls with firewalld and nftables"
+      ],
+      "evidenceGenerated": [
+        "auditd logs",
+        "OpenSCAP compliance reports",
+        "Patch deployment and rollback records",
+        "Crypto policy and FIPS mode configuration"
+      ],
+      "ecosystemIntegrations": [
+        "SIEM receiving forwarded audit logs",
+        "Ticketing systems tracking patch work"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-insights": {
+      "name": "Red Hat Insights",
+      "layer": "Platform and operations",
+      "tagline": "Vulnerability, compliance and advisor service that generates Ansible remediation playbooks.",
+      "capabilities": [
+        "Vulnerability assessment for the managed estate",
+        "Compliance assessment and reporting",
+        "Advisor recommendations",
+        "Generated Ansible remediation playbooks"
+      ],
+      "evidenceGenerated": [
+        "Vulnerability reports",
+        "Compliance reports",
+        "Remediation playbooks and execution logs"
+      ],
+      "ecosystemIntegrations": [
+        "Ansible Automation Platform executing remediation playbooks",
+        "Ticketing systems tracking findings"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-satellite": {
+      "name": "Red Hat Satellite",
+      "layer": "Platform and operations",
+      "tagline": "Patch and content lifecycle management with inventory of managed hosts.",
+      "capabilities": [
+        "Patch management for the managed estate",
+        "Content lifecycle management",
+        "Inventory of managed hosts"
+      ],
+      "evidenceGenerated": [
+        "Patch deployment logs",
+        "Content lifecycle records",
+        "Managed-host inventory"
+      ],
+      "ecosystemIntegrations": [
+        "Vulnerability services feeding patch priorities",
+        "Ticketing systems tracking patch work"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-openshift": {
+      "name": "Red Hat OpenShift",
+      "layer": "Platform",
+      "tagline": "Container platform with RBAC, NetworkPolicy segmentation, Compliance Operator, Logging, Virtualization and OADP backup.",
+      "capabilities": [
+        "Role-based access control for clusters and workloads",
+        "Workload segmentation with OVN-Kubernetes NetworkPolicy and multi-network support",
+        "Continuous compliance scanning with the Compliance Operator (profiles aligned to CIS, NIST 800-53, BSI and ANSSI)",
+        "Audit logging with OpenShift Logging and forwarding to a SIEM",
+        "Virtual machines alongside containers with OpenShift Virtualization",
+        "Backup and restore for OpenShift workloads with OADP",
+        "etcd encryption and certificate lifecycle management",
+        "Declarative configuration with GitOps"
+      ],
+      "evidenceGenerated": [
+        "Compliance Operator scan reports",
+        "Audit logs",
+        "RBAC and NetworkPolicy configuration",
+        "Backup and restore records"
+      ],
+      "ecosystemIntegrations": [
+        "SIEM receiving forwarded audit and container logs",
+        "Git repositories driving GitOps configuration",
+        "Third-party backup targets for off-cluster copies"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-acs": {
+      "name": "Red Hat Advanced Cluster Security for Kubernetes",
+      "layer": "Platform and runtime",
+      "tagline": "Image and configuration checks with admission control, runtime response and flow visualisation.",
+      "capabilities": [
+        "Image and configuration checks",
+        "Admission control for cluster workloads",
+        "Runtime detection and response",
+        "Network flow visualisation and policy generation",
+        "Vulnerability and exposure data as compliance inputs"
+      ],
+      "evidenceGenerated": [
+        "Image scan reports",
+        "Policy violation reports",
+        "Runtime incident records",
+        "Network flow views and generated policies"
+      ],
+      "ecosystemIntegrations": [
+        "SIEM receiving runtime and policy findings",
+        "Ticketing systems tracking response work"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-aap": {
+      "name": "Red Hat Ansible Automation Platform",
+      "layer": "Automation",
+      "tagline": "Declarative automation including Event-Driven Ansible for containment, patching, backup and audit execution.",
+      "capabilities": [
+        "Declarative configuration with drift detection and enforcement",
+        "Role-based access control with an automation audit trail",
+        "Automated containment with Event-Driven Ansible",
+        "Disaster-recovery failover automation",
+        "Backup and restore orchestration",
+        "Rolling patching orchestration",
+        "Scheduled compliance audits",
+        "Inventory of managed hosts"
+      ],
+      "evidenceGenerated": [
+        "Automation job logs and audit trail",
+        "Disaster-recovery execution records",
+        "Patch rollout records"
+      ],
+      "ecosystemIntegrations": [
+        "Event sources triggering Event-Driven Ansible (including SIEM events)",
+        "Ticketing systems tracking automation work"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-idm": {
+      "name": "Red Hat Enterprise Linux Identity Management",
+      "layer": "Identity and crypto",
+      "tagline": "FreeIPA-based central identity with Kerberos, HBAC, sudo rules and an integrated certificate authority.",
+      "capabilities": [
+        "Central identity and group management",
+        "Kerberos authentication",
+        "Host-based access control (HBAC) rules",
+        "Centrally managed sudo rules",
+        "Integrated certificate authority",
+        "Access provisioning and de-provisioning"
+      ],
+      "evidenceGenerated": [
+        "Identity and group records",
+        "HBAC and sudo policy records",
+        "Certificate issuance records",
+        "Access change logs"
+      ],
+      "ecosystemIntegrations": [
+        "Managed Linux hosts enrolling in the domain",
+        "HR systems feeding joiner-mover-leaver events"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-keycloak": {
+      "name": "Red Hat build of Keycloak",
+      "layer": "Identity",
+      "tagline": "Central SSO with OIDC, SAML and multi-factor authentication.",
+      "capabilities": [
+        "Central single sign-on for applications",
+        "Federation with OIDC and SAML",
+        "Multi-factor authentication with one-time passwords and WebAuthn"
+      ],
+      "evidenceGenerated": [
+        "Authentication logs",
+        "MFA configuration records",
+        "Federation configuration records"
+      ],
+      "ecosystemIntegrations": [
+        "Applications federated over OIDC and SAML",
+        "Existing identity providers used for federation"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    },
+    "rh-coco": {
+      "name": "Red Hat OpenShift Confidential Containers",
+      "layer": "Sovereignty",
+      "tagline": "Sandboxed containers with Confidential Containers and Trustee for data-in-use protection; does not replace physical controls.",
+      "capabilities": [
+        "Sandboxed containers isolating workloads from infrastructure operators",
+        "Data-in-use protection with Confidential Containers and Trustee"
+      ],
+      "evidenceGenerated": [
+        "Confidential workload deployment records",
+        "Data-in-use protection configuration"
+      ],
+      "ecosystemIntegrations": [
+        "Hardware with confidential-computing support",
+        "External key management for workload keys"
+      ],
+      "lifecycle": "ga",
+      "status": "proposed"
+    }
+  },
   "questionMappings": []
 }
 ;
