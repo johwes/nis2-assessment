@@ -99,6 +99,42 @@
     return "Source: ENISA Technical Implementation Guidance v1.0 (June 2025).";
   }
 
+  // NIS-008: format the optional standardRefs identifiers for the drawer.
+  // Identifiers only (for example "A.5.1", "GV.PO-01"); never control text.
+  // Callers must assign the return value via textContent (NFR-6).
+  function formatStandardRefs(standardRefs) {
+    if (!standardRefs || typeof standardRefs !== "object") {
+      return "";
+    }
+    var parts = [];
+    if (Array.isArray(standardRefs.iso27001) && standardRefs.iso27001.length > 0) {
+      var iso = [];
+      for (var i = 0; i < standardRefs.iso27001.length; i++) {
+        if (typeof standardRefs.iso27001[i] === "string" && standardRefs.iso27001[i]) {
+          iso.push(String(standardRefs.iso27001[i]));
+        }
+      }
+      if (iso.length > 0) {
+        parts.push("ISO/IEC 27001:2022: " + iso.join(", "));
+      }
+    }
+    if (Array.isArray(standardRefs.nistCsf) && standardRefs.nistCsf.length > 0) {
+      var csf = [];
+      for (var j = 0; j < standardRefs.nistCsf.length; j++) {
+        if (typeof standardRefs.nistCsf[j] === "string" && standardRefs.nistCsf[j]) {
+          csf.push(String(standardRefs.nistCsf[j]));
+        }
+      }
+      if (csf.length > 0) {
+        parts.push("NIST CSF 2.0: " + csf.join(", "));
+      }
+    }
+    if (parts.length === 0) {
+      return "";
+    }
+    return "Related standards (informative): " + parts.join(" | ") + ".";
+  }
+
   function setText(el, text) {
     // Single choke point for user-visible text (NFR-6 audit).
     el.textContent = text == null ? "" : String(text);
@@ -280,6 +316,12 @@
     var source = makeEl(doc, "p", "nis2-source");
     setText(source, evidenceSourceLabel(question.enisaRef));
     evidence.appendChild(source);
+    var standardsText = formatStandardRefs(question.standardRefs);
+    if (standardsText) {
+      var standards = makeEl(doc, "p", "nis2-standards");
+      setText(standards, standardsText);
+      evidence.appendChild(standards);
+    }
     var list = doc.createElement("ul");
     for (var i = 0; i < evidenceList.length; i++) {
       var item = doc.createElement("li");
@@ -354,7 +396,8 @@
     optionLabel: optionLabel,
     normalizeResponse: normalizeResponse,
     countQuestions: countQuestions,
-    evidenceSourceLabel: evidenceSourceLabel
+    evidenceSourceLabel: evidenceSourceLabel,
+    formatStandardRefs: formatStandardRefs
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

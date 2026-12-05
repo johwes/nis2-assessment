@@ -39,7 +39,7 @@ flowchart LR
 | [x] NIS-009 | Licence and attribution package | P0 | S | `data/LICENSE-CONTENT.md` (CC BY 4.0, ENISA) and the attribution text from SPEC §7b in `README.md` and a shared strings module for UI footer, evidence drawer and reports. `vendor/` keeps Chart.js's MIT licence text. (Owner legal review happens in NIS-083.) |
 | [x] NIS-001b | Add the independence and trademark notice (SPEC §1.3b) and branding lint check | P0 | S | The notice text appears in `README.md` and the shared strings module (rendered in footer and reports when built). A lint check in `npm run lint` fails if Red Hat logos or brand assets exist in the repo. |
 | [x] NIS-007 | Review the reference site (`index.html`, `style.css`, `app.js`) for reusable patterns | P1 | S | A short note lists what to reuse (layout, print report, radar styling) and what to change (CDN, 7 dimensions, results logic). Skip cleanly if offline. |
-| [ ] NIS-008 | Add ISO 27001:2022 and NIST CSF 2.0 identifiers per question (own mapping or ENISA's, not copied from CISO Assistant) | P2 | M | `standardRefs` shown in the evidence drawer. Sources are recorded. No ISO text is reproduced. |
+| [x] NIS-008 | Add ISO 27001:2022 and NIST CSF 2.0 identifiers per question (own mapping or ENISA's, not copied from CISO Assistant) | P2 | M | `standardRefs` shown in the evidence drawer. Sources are recorded. No ISO text is reproduced. |
 
 ## E1: Neutral Assessment Content & Renderer (M1)
 | ID | Task | Pri | Size | Acceptance criteria |

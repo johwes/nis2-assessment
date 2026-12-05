@@ -153,6 +153,68 @@ const SECTIONS = {
   "13.3": { slug: "perimeter-access", category: "governance_physical", topic: "perimeter and physical access control", prompt: "How mature are perimeter and physical access controls, including entry logging and visitor supervision?" },
 };
 
+// NIS-008: own informative mapping from ENISA sections to ISO/IEC 27001:2022
+// Annex A control identifiers and NIST CSF 2.0 category identifiers.
+// Identifiers only (no control text, SPEC 7b). Authored by the repo from the
+// ENISA section topics and the public identifier lists; never copied from
+// CISO Assistant (AGPL). ENISA remains the source of record; see
+// docs/standard-refs.md for sources and method.
+const STANDARD_REFS = {
+  "1.1": { iso27001: ["A.5.1"], nistCsf: ["GV.PO-01", "GV.OC-01"] },
+  "1.2": { iso27001: ["A.5.2", "A.5.3"], nistCsf: ["GV.RR-01", "GV.RR-02"] },
+  "2.1": { iso27001: ["A.5.7"], nistCsf: ["GV.RM-01", "ID.RA-01"] },
+  "2.2": { iso27001: ["A.5.33", "A.5.35"], nistCsf: ["GV.OV-01", "GV.OV-02"] },
+  "2.3": { iso27001: ["A.5.35"], nistCsf: ["GV.OV-01", "ID.IM-01"] },
+  "3.1": { iso27001: ["A.5.24"], nistCsf: ["RS.MA-01", "GV.PO-01"] },
+  "3.2": { iso27001: ["A.8.15", "A.8.16"], nistCsf: ["DE.CM-01", "DE.CM-02"] },
+  "3.3": { iso27001: ["A.6.8", "A.5.25"], nistCsf: ["RS.CO-02", "DE.AE-01"] },
+  "3.4": { iso27001: ["A.5.25"], nistCsf: ["RS.AN-01", "DE.AE-02"] },
+  "3.5": { iso27001: ["A.5.26", "A.5.28"], nistCsf: ["RS.MI-01", "RS.AN-01"] },
+  "3.6": { iso27001: ["A.5.27"], nistCsf: ["ID.IM-01", "RS.MI-02"] },
+  "4.1": { iso27001: ["A.5.29", "A.5.30"], nistCsf: ["RC.RP-01", "PR.IR-01"] },
+  "4.2": { iso27001: ["A.8.13", "A.8.14"], nistCsf: ["PR.DS-01", "RC.RP-02"] },
+  "4.3": { iso27001: ["A.5.24", "A.5.29"], nistCsf: ["RC.CO-01", "RS.CO-01"] },
+  "5.1": { iso27001: ["A.5.19", "A.5.20", "A.5.21"], nistCsf: ["GV.SC-01", "GV.SC-02"] },
+  "5.2": { iso27001: ["A.5.19", "A.5.22"], nistCsf: ["GV.SC-01", "ID.AM-01"] },
+  "6.1": { iso27001: ["A.5.20", "A.5.23"], nistCsf: ["GV.SC-02", "PR.PS-01"] },
+  "6.2": { iso27001: ["A.8.25", "A.8.26", "A.8.28"], nistCsf: ["PR.PS-01", "PR.PS-02"] },
+  "6.3": { iso27001: ["A.8.9"], nistCsf: ["PR.PS-01", "PR.IR-01"] },
+  "6.4": { iso27001: ["A.8.32"], nistCsf: ["PR.PS-03", "ID.IM-01"] },
+  "6.5": { iso27001: ["A.8.29"], nistCsf: ["DE.CM-01", "ID.RA-01"] },
+  "6.6": { iso27001: ["A.8.8"], nistCsf: ["PR.PS-03", "DE.CM-01"] },
+  "6.7": { iso27001: ["A.8.20", "A.8.21"], nistCsf: ["PR.AC-05", "PR.DS-02"] },
+  "6.8": { iso27001: ["A.8.22"], nistCsf: ["PR.AC-05", "PR.IR-01"] },
+  "6.9": { iso27001: ["A.8.7"], nistCsf: ["PR.PS-01", "DE.CM-01"] },
+  "6.10": { iso27001: ["A.8.8", "A.5.26"], nistCsf: ["RS.AN-01", "ID.RA-01"] },
+  "7.1": { iso27001: ["A.5.35"], nistCsf: ["GV.OV-01", "ID.IM-01"] },
+  "7.2": { iso27001: ["A.5.35"], nistCsf: ["GV.OV-02", "ID.IM-02"] },
+  "7.3": { iso27001: ["A.5.35"], nistCsf: ["GV.OV-03", "ID.IM-01"] },
+  "8.1": { iso27001: ["A.6.3", "A.7.7"], nistCsf: ["PR.AT-01", "PR.AT-02"] },
+  "8.2": { iso27001: ["A.6.3"], nistCsf: ["PR.AT-01", "PR.AT-02"] },
+  "9.1": { iso27001: ["A.8.24"], nistCsf: ["PR.DS-01", "PR.DS-02"] },
+  "9.2": { iso27001: ["A.8.24"], nistCsf: ["PR.DS-01", "PR.AC-01"] },
+  "9.3": { iso27001: ["A.8.24", "A.5.35"], nistCsf: ["ID.IM-01", "PR.DS-01"] },
+  "10.1": { iso27001: ["A.6.1", "A.6.2"], nistCsf: ["PR.AT-01", "GV.RR-01"] },
+  "10.2": { iso27001: ["A.6.1"], nistCsf: ["GV.RR-01", "PR.AT-01"] },
+  "10.3": { iso27001: ["A.6.5", "A.5.18"], nistCsf: ["PR.AC-04", "GV.RR-03"] },
+  "10.4": { iso27001: ["A.6.4"], nistCsf: ["GV.RR-02", "PR.AT-01"] },
+  "11.1": { iso27001: ["A.5.15", "A.5.17"], nistCsf: ["GV.PO-01", "PR.AC-01"] },
+  "11.2": { iso27001: ["A.5.18"], nistCsf: ["PR.AC-01", "PR.AC-04"] },
+  "11.3": { iso27001: ["A.8.2", "A.8.5"], nistCsf: ["PR.AC-04", "PR.AC-01"] },
+  "11.4": { iso27001: ["A.8.2"], nistCsf: ["PR.AC-01", "PR.PS-01"] },
+  "11.5": { iso27001: ["A.5.16"], nistCsf: ["PR.AC-01", "ID.AM-01"] },
+  "11.6": { iso27001: ["A.5.17", "A.8.5"], nistCsf: ["PR.AC-01", "PR.AC-02"] },
+  "11.7": { iso27001: ["A.8.5"], nistCsf: ["PR.AC-02", "PR.AC-03"] },
+  "12.1": { iso27001: ["A.5.12", "A.5.9"], nistCsf: ["ID.AM-01", "PR.DS-01"] },
+  "12.2": { iso27001: ["A.5.13", "A.5.14"], nistCsf: ["PR.DS-01", "PR.DS-02"] },
+  "12.3": { iso27001: ["A.7.10", "A.8.1"], nistCsf: ["PR.DS-01", "PR.AC-02"] },
+  "12.4": { iso27001: ["A.5.9"], nistCsf: ["ID.AM-01", "ID.AM-02"] },
+  "12.5": { iso27001: ["A.5.11", "A.6.5"], nistCsf: ["PR.DS-01", "ID.AM-01"] },
+  "13.1": { iso27001: ["A.7.11"], nistCsf: ["PR.IR-02", "PR.IR-01"] },
+  "13.2": { iso27001: ["A.7.5"], nistCsf: ["PR.IR-02", "ID.RA-01"] },
+  "13.3": { iso27001: ["A.7.1", "A.7.2"], nistCsf: ["PR.AC-01", "PR.IR-02"] },
+};
+
 function makeRubric(topic) {
   return {
     0: "No " + topic + " in place. Activity is missing or purely ad hoc with no records.",
@@ -244,6 +306,15 @@ function build() {
         checkNeutral(text, id);
       }
 
+      const refs = STANDARD_REFS[sectionId];
+      if (!refs || !Array.isArray(refs.iso27001) || !Array.isArray(refs.nistCsf)) {
+        throw new Error("author-assessment: missing STANDARD_REFS for section " + sectionId);
+      }
+      const standardRefs = {
+        iso27001: refs.iso27001.slice(),
+        nistCsf: refs.nistCsf.slice(),
+      };
+
       return {
         id: id,
         enisaRef: enisaRef,
@@ -251,6 +322,7 @@ function build() {
         prompt: meta.prompt,
         rubric: rubric,
         auditEvidence: auditEvidence,
+        standardRefs: standardRefs,
       };
     });
     return {
@@ -289,4 +361,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { build, SECTIONS, DOMAIN_TITLES, makeRubric, BANNED_TERMS };
+module.exports = { build, SECTIONS, STANDARD_REFS, DOMAIN_TITLES, makeRubric, BANNED_TERMS };

@@ -317,6 +317,12 @@ main section[role="tabpanel"]:focus-visible {
   font-size: 0.875rem;
 }
 
+.nis2-standards {
+  color: var(--nis2-muted);
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0;
+}
+
 /* NIS-014 metadata form: organisation, entity classification, target override. */
 .nis2-metadata {
   background: var(--nis2-surface);

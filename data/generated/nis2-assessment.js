@@ -59,7 +59,16 @@
             "Documented policy on the security of network and information systems which contains the elements required by points 1.1.1 (a) to 1.1.1 (k) of the Annex to the regulation.",
             "The date of the formal approval by the management bodies of the relevant entities, indicated in the policy on the security of network and information systems.",
             "Where applicable, acknowledgement forms or employment contracts, signed by personnel, which confirm they have read and understood the security policies."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.1"
+            ],
+            "nistCsf": [
+              "GV.PO-01",
+              "GV.OC-01"
+            ]
+          }
         },
         {
           "id": "1-2-roles-responsibilities",
@@ -77,7 +86,17 @@
             "Job descriptions.",
             "List of security roles, who occupies them and contact information.",
             "Formal appointment of the key security roles and responsibilities, for example, listed in the company organigram or management decision, etc."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.2",
+              "A.5.3"
+            ],
+            "nistCsf": [
+              "GV.RR-01",
+              "GV.RR-02"
+            ]
+          }
         }
       ]
     },
@@ -103,7 +122,16 @@
             "Documented risk management framework.",
             "Documented results from previous risk assessments.",
             "Documented risk treatment plan."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.7"
+            ],
+            "nistCsf": [
+              "GV.RM-01",
+              "ID.RA-01"
+            ]
+          }
         },
         {
           "id": "2-2-compliance-monitoring",
@@ -121,7 +149,17 @@
             "Recent compliance review reports.",
             "Logs of policy exceptions. Examples of such exceptions include, among others, the situations mentioned in the second paragraph of Article 2(2) and those under recital 5 of the regulation. Other examples include.",
             "software updates: if a system relies on an older version of software that is incompatible with the latest update, an exception might be granted to delay the update until a compatible solution is found;"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.33",
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "GV.OV-01",
+              "GV.OV-02"
+            ]
+          }
         },
         {
           "id": "2-3-independent-review",
@@ -139,7 +177,16 @@
             "Documented results of the review or audit.",
             "Evidence of the competences of the independent reviewers, for example professional experience and academic qualifications, certifications such as certified information systems auditor, certified information systems.",
             "Documented process for independent review of information and network security."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "GV.OV-01",
+              "ID.IM-01"
+            ]
+          }
         }
       ]
     },
@@ -165,7 +212,16 @@
             "Documented incident handling policy that contains, at least, the elements referred to in point 3.1.2 of the Annex to the regulation.",
             "Documented standards and/or good practices that are taken into consideration for this policy.",
             "Cross references between the incident handling policy and the business continuity and disaster recovery plan, if available."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.24"
+            ],
+            "nistCsf": [
+              "RS.MA-01",
+              "GV.PO-01"
+            ]
+          }
         },
         {
           "id": "3-2-monitoring-logging",
@@ -183,7 +239,17 @@
             "Procedures in place.",
             "Tools in place.",
             "Configuration settings of the logging function that serve the identified objectives."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.15",
+              "A.8.16"
+            ],
+            "nistCsf": [
+              "DE.CM-01",
+              "DE.CM-02"
+            ]
+          }
         },
         {
           "id": "3-3-event-reporting",
@@ -201,7 +267,17 @@
             "Documented mechanism that outlines the process for reporting security events.",
             "Examples of templates for reporting ( 29).",
             "Personnel aware of the mechanism and who to contact if they notice something suspicious."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.8",
+              "A.5.25"
+            ],
+            "nistCsf": [
+              "RS.CO-02",
+              "DE.AE-01"
+            ]
+          }
         },
         {
           "id": "3-4-event-classification",
@@ -219,7 +295,16 @@
             "Defined criteria in place.",
             "A categorisation system referred to in point 3.1.2 (a) of the Annex to the regulation.",
             "Documented procedures or guidelines related to event assessment, including steps for gathering information, analysing impact and determining severity."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.25"
+            ],
+            "nistCsf": [
+              "RS.AN-01",
+              "DE.AE-02"
+            ]
+          }
         },
         {
           "id": "3-5-incident-response",
@@ -237,7 +322,17 @@
             "Assignment of roles within the incident response team.",
             "Documented standards and/or good practices that are taken into account.",
             "Playbooks or incident response plans for common types of incidents."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.26",
+              "A.5.28"
+            ],
+            "nistCsf": [
+              "RS.MI-01",
+              "RS.AN-01"
+            ]
+          }
         },
         {
           "id": "3-6-post-incident-review",
@@ -255,7 +350,16 @@
             "Results of root cause analysis.",
             "Individual reports of the handling of significant incidents.",
             "Documented lessons learnt from incidents."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.27"
+            ],
+            "nistCsf": [
+              "ID.IM-01",
+              "RS.MI-02"
+            ]
+          }
         }
       ]
     },
@@ -281,7 +385,17 @@
             "Business continuity plan.",
             "Disaster recovery plan.",
             "Business continuity and disaster recovery plans are in line with documented standards and/or good practices."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.29",
+              "A.5.30"
+            ],
+            "nistCsf": [
+              "RC.RP-01",
+              "PR.IR-01"
+            ]
+          }
         },
         {
           "id": "4-2-backup-redundancy",
@@ -299,7 +413,17 @@
             "Backups are physically separated from the systems that generated them.",
             "If the service is offered by a third party, SLAs.",
             "Backup plans."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.13",
+              "A.8.14"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "RC.RP-02"
+            ]
+          }
         },
         {
           "id": "4-3-crisis-management",
@@ -317,7 +441,17 @@
             "Crisis management process is in line with documented standards and/or good practices.",
             "Documented crisis management process.",
             "List of members of the crisis management team, including their roles, contact information and alternatives."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.24",
+              "A.5.29"
+            ],
+            "nistCsf": [
+              "RC.CO-01",
+              "RS.CO-01"
+            ]
+          }
         }
       ]
     },
@@ -343,7 +477,18 @@
             "Supply chain security policy in place and is in line with industry-recognised standards and/or good practices.",
             "Evidence (e.g. email, contract or announcements) of the communication of the role of the entity to the direct suppliers and service providers, where possible.",
             "A policy containing the elements referred to in point 5.1.2 of the Annex to the regulation."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.19",
+              "A.5.20",
+              "A.5.21"
+            ],
+            "nistCsf": [
+              "GV.SC-01",
+              "GV.SC-02"
+            ]
+          }
         },
         {
           "id": "5-2-supplier-registry",
@@ -361,7 +506,17 @@
             "Registry of direct suppliers and service providers.",
             "Evidence of registry updates following direct supplier and service provider changes.",
             "Review plans or schedules."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.19",
+              "A.5.22"
+            ],
+            "nistCsf": [
+              "GV.SC-01",
+              "ID.AM-01"
+            ]
+          }
         }
       ]
     },
@@ -387,7 +542,17 @@
             "Tender templates for the acquisition of ICT services, systems or products which address cybersecurity.",
             "Documented process which is based on relevant standards and good practices.",
             "Past or ongoing tenders for acquiring ICT services, systems or products, that address cybersecurity by referring, as a minimum, to the elements outlined in point 6.1.2 of the Annex to the regulation."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.20",
+              "A.5.23"
+            ],
+            "nistCsf": [
+              "GV.SC-02",
+              "PR.PS-01"
+            ]
+          }
         },
         {
           "id": "6-2-secure-development",
@@ -405,7 +570,18 @@
             "Documented rules for the secure development of network and information systems which align with the entity’s policies and norms and are based on relevant standards and good practices.",
             "Evidence that secure development rules have been adopted (indicative, non-exhaustive list):",
             "documentation for each phase of the life cycle,"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.25",
+              "A.8.26",
+              "A.8.28"
+            ],
+            "nistCsf": [
+              "PR.PS-01",
+              "PR.PS-02"
+            ]
+          }
         },
         {
           "id": "6-3-configuration-management",
@@ -423,7 +599,16 @@
             "System configuration process, based on good practices and standards, in place and maintained.",
             "System configuration tables containing configurations of hardware, software, services and networks.",
             "Documented secure baseline configuration containing at least (indicative, non-exhaustive list):"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.9"
+            ],
+            "nistCsf": [
+              "PR.PS-01",
+              "PR.IR-01"
+            ]
+          }
         },
         {
           "id": "6-4-change-maintenance",
@@ -441,7 +626,16 @@
             "Documented change management procedures for network and information systems that are based on standards or good practices.",
             "For each relevant change, a record describing the steps and the result of the change.",
             "A system maintenance procedure that addresses:"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.32"
+            ],
+            "nistCsf": [
+              "PR.PS-03",
+              "ID.IM-01"
+            ]
+          }
         },
         {
           "id": "6-5-security-testing",
@@ -459,7 +653,16 @@
             "Documented security testing and procedures based on relevant standards and good practices.",
             "Guidelines and standards that the entity adheres to for conducting security tests.",
             "Documented security testing policy and procedures that include the elements referred to in point 5.2 (a) of the Annex to the regulation."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.29"
+            ],
+            "nistCsf": [
+              "DE.CM-01",
+              "ID.RA-01"
+            ]
+          }
         },
         {
           "id": "6-6-patch-management",
@@ -477,7 +680,16 @@
             "Detailed procedures and guidelines for how patches are identified, evaluated, tested, deployed and verified.",
             "Logs or records showing the history of patch deployments across various systems. These may include (indicative, non-exhaustive list):",
             "timestamps;"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.8"
+            ],
+            "nistCsf": [
+              "PR.PS-03",
+              "DE.CM-01"
+            ]
+          }
         },
         {
           "id": "6-7-network-security",
@@ -495,7 +707,17 @@
             "Documented network security measures that are based on relevant standards and good practices.",
             "Up-to-date network diagrams, including OOB connections.",
             "Firewall(s) configured in accordance with the network traffic rules of the entity’s policies."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.20",
+              "A.8.21"
+            ],
+            "nistCsf": [
+              "PR.AC-05",
+              "PR.DS-02"
+            ]
+          }
         },
         {
           "id": "6-8-network-segmentation",
@@ -513,7 +735,16 @@
             "Documented network segmentation rules based on relevant standards and good practices.",
             "Risk assessments that justify the segmentation decisions.",
             "Interviews with IT and security staff to understand the rationale behind network segmentation."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.22"
+            ],
+            "nistCsf": [
+              "PR.AC-05",
+              "PR.IR-01"
+            ]
+          }
         },
         {
           "id": "6-9-malware-protection",
@@ -531,7 +762,16 @@
             "Endpoint protection systems (EPS), such as endpoint protection platform (EPP) and endpoint detection and response (EDR), across the network.",
             "Malware detection system present and up to date.",
             "Tools for monitoring unauthorised software is in place and up to date."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.7"
+            ],
+            "nistCsf": [
+              "PR.PS-01",
+              "DE.CM-01"
+            ]
+          }
         },
         {
           "id": "6-10-vulnerability-disclosure",
@@ -549,7 +789,17 @@
             "Documentation of a risk-assessment framework used to evaluate the severity, impact and probability of exploitation of identified vulnerabilities (e.g. CVSS scores).",
             "Logs of a vulnerability assessed as critical to check if it was addressed.",
             "Licences or subscriptions for vulnerability-scanning tools."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.8",
+              "A.5.26"
+            ],
+            "nistCsf": [
+              "RS.AN-01",
+              "ID.RA-01"
+            ]
+          }
         }
       ]
     },
@@ -574,7 +824,16 @@
           "auditEvidence": [
             "Documented policy and procedures for effectiveness assessments based on good practices and standards ( 73).",
             "Review or approval records showing the policy is maintained and followed."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "GV.OV-01",
+              "ID.IM-01"
+            ]
+          }
         },
         {
           "id": "7-2-effectiveness-measurement",
@@ -592,7 +851,16 @@
             "Evidence that management has received reporting on the effective implementation of the measures.",
             "Evidence that monitoring and measurement results are reported to the management bodies (Annex to the regulation, point 2.3.3 concerning compliance monitoring).",
             "Documented objectives and KPIs for the implementation of the measures."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "GV.OV-02",
+              "ID.IM-02"
+            ]
+          }
         },
         {
           "id": "7-3-effectiveness-review",
@@ -610,7 +878,16 @@
             "Logs or records from previous policy reviews.",
             "Plans or schedules for future effectiveness assessment reviews.",
             "Risk-treatment plan that takes into account the results of the effectiveness assessments."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "GV.OV-03",
+              "ID.IM-01"
+            ]
+          }
         }
       ]
     },
@@ -636,7 +913,17 @@
             "Awareness raising programme, for example a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
             "Awareness raising programme, that is, a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
             "Copies of the awareness-raising materials distributed to employees, including handouts, emails, presentations and online modules."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.3",
+              "A.7.7"
+            ],
+            "nistCsf": [
+              "PR.AT-01",
+              "PR.AT-02"
+            ]
+          }
         },
         {
           "id": "8-2-security-training",
@@ -654,7 +941,16 @@
             "A comprehensive outline of the training programme, detailing the objectives for different roles and how to reach them, content and frequency of the training.",
             "Assessment of effect and feedback from trainings.",
             "Comprehensive outline of the training programme, detailing the objectives of different roles and how to reach them, and the content and frequency of the training."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.3"
+            ],
+            "nistCsf": [
+              "PR.AT-01",
+              "PR.AT-02"
+            ]
+          }
         }
       ]
     },
@@ -679,7 +975,16 @@
           "auditEvidence": [
             "Documented policy on cryptography and procedures related to cryptography.",
             "Review or approval records showing the policy is maintained and followed."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.24"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "PR.DS-02"
+            ]
+          }
         },
         {
           "id": "9-2-crypto-requirements",
@@ -697,7 +1002,16 @@
             "Documented policy on cryptography in line with relevant regulations and state-of-the-art standards.",
             "Documented guidelines for encryption.",
             "Acceptable encryption algorithms, key lengths, protocols ( 88) or family of protocols ( 89) in line with the state of the art."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.24"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "PR.AC-01"
+            ]
+          }
         },
         {
           "id": "9-3-crypto-review",
@@ -715,7 +1029,17 @@
             "Logs of changes made to the cryptography policy and procedures",
             "Test plans and results that demonstrate the implementation and effectiveness of updated cryptographic measures.",
             "Records of notifications or reminders sent to relevant personnel about upcoming reviews of the cryptography policy and procedures."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.24",
+              "A.5.35"
+            ],
+            "nistCsf": [
+              "ID.IM-01",
+              "PR.DS-01"
+            ]
+          }
         }
       ]
     },
@@ -741,7 +1065,17 @@
             "List of employees whose roles require specific security skills and their assignment to roles.",
             "Documented evidence of regular training sessions on security of network and information systems for employees, direct suppliers and service providers, wherever applicable. This includes attendance records, training.",
             "Signed acknowledgements from employees, direct suppliers and service providers, wherever applicable, confirming they have read, understood and agreed to comply with the policy."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.1",
+              "A.6.2"
+            ],
+            "nistCsf": [
+              "PR.AT-01",
+              "GV.RR-01"
+            ]
+          }
         },
         {
           "id": "10-2-background-verification",
@@ -759,7 +1093,16 @@
             "Documented background verification process.",
             "Results of background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c).",
             "Records of an analysis conducted to determine which roles, responsibilities and authorities require background verification."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.1"
+            ],
+            "nistCsf": [
+              "GV.RR-01",
+              "PR.AT-01"
+            ]
+          }
         },
         {
           "id": "10-3-termination-procedures",
@@ -777,7 +1120,17 @@
             "Documents, such as terms and conditions of employment, contracts or agreements, outlining responsibilities and duties still valid after termination of employment or contract.",
             "Records confirming the timely return of the entity’s assets.",
             "Records confirming the timely revocation of access rights."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.5",
+              "A.5.18"
+            ],
+            "nistCsf": [
+              "PR.AC-04",
+              "GV.RR-03"
+            ]
+          }
         },
         {
           "id": "10-4-disciplinary-process",
@@ -795,7 +1148,16 @@
             "Disciplinary process documentation outlining the types of violations that may be subject to disciplinary actions, and what steps to take when a violation occurs.",
             "Evidence that the policy has been communicated to all employees, which could include email records, meeting minutes or training session materials.",
             "Records of any violations of the network and information system security policies that have occurred and the corresponding disciplinary actions taken, demonstrating adherence to the disciplinary process. Examples of."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.6.4"
+            ],
+            "nistCsf": [
+              "GV.RR-02",
+              "PR.AT-01"
+            ]
+          }
         }
       ]
     },
@@ -821,7 +1183,17 @@
             "Access control policy document or documents outlining the access control requirements, procedures and responsibilities.",
             "Access control policy document outlining the access control requirements, procedures and responsibilities.",
             "User access records showing the list of users and their corresponding levels of access to various network and information systems."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.15",
+              "A.5.17"
+            ],
+            "nistCsf": [
+              "GV.PO-01",
+              "PR.AC-01"
+            ]
+          }
         },
         {
           "id": "11-2-access-rights",
@@ -839,7 +1211,16 @@
             "Clear definitions of user roles and their corresponding access rights.",
             "A central record (register or database) detailing all granted access rights, including user names, roles, access levels and dates of access changes.",
             "Approved access request forms supporting entries in the access rights register. Granting, withdrawals and changes of access should be appropriately documented and visible in the register and consistent with the process."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.18"
+            ],
+            "nistCsf": [
+              "PR.AC-01",
+              "PR.AC-04"
+            ]
+          }
         },
         {
           "id": "11-3-privileged-accounts",
@@ -857,7 +1238,17 @@
             "Clear policy on privileged account usage and access rules for privileged accounts.",
             "List of users with privileged access and what systems they can access.",
             "Documented approval records for granting privileged access."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.2",
+              "A.8.5"
+            ],
+            "nistCsf": [
+              "PR.AC-04",
+              "PR.AC-01"
+            ]
+          }
         },
         {
           "id": "11-4-admin-systems",
@@ -875,7 +1266,16 @@
             "Regularly maintained logs that track access to system administration systems ( 93).",
             "Audit reports from internal or external security audits that assess compliance with the policy.",
             "Regularly maintained logs that track access to system administration systems."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.2"
+            ],
+            "nistCsf": [
+              "PR.AC-01",
+              "PR.PS-01"
+            ]
+          }
         },
         {
           "id": "11-5-identification",
@@ -893,7 +1293,16 @@
             "Documented policy or procedure related to identity management, if available.",
             "Reports from internal or external audits verifying that the management of identities aligns with the policy and regulatory requirements.",
             "Identity records, for example user profiles with unique identifiers (e.g. usernames and employee IDs) and evidence of linking these identities to specific individuals (e.g. HR records)."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.16"
+            ],
+            "nistCsf": [
+              "PR.AC-01",
+              "ID.AM-01"
+            ]
+          }
         },
         {
           "id": "11-6-authentication",
@@ -911,7 +1320,17 @@
             "Access control policy documents outlining secure authentication procedures and technologies.",
             "Logs from authentication systems showing successful and failed authentication attempts, which demonstrate secure implementation.",
             "Evidence of the systems in place that enforce access controls, such as IAM solutions."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.17",
+              "A.8.5"
+            ],
+            "nistCsf": [
+              "PR.AC-01",
+              "PR.AC-02"
+            ]
+          }
         },
         {
           "id": "11-7-mfa",
@@ -929,7 +1348,16 @@
             "Logs showing MFA being used to access network and information systems.",
             "Configuration of authentication solutions implementing MFA.",
             "Access control policy outlining how different MFA methods are assigned, including whether phishing-resistant MFA is used."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.8.5"
+            ],
+            "nistCsf": [
+              "PR.AC-02",
+              "PR.AC-03"
+            ]
+          }
         }
       ]
     },
@@ -955,7 +1383,17 @@
             "Documented classification levels for the assets.",
             "The latest, updated record of the entity’s assets and their classification based on the identified classification levels.",
             "Documentation showing the schedule for reviews."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.12",
+              "A.5.9"
+            ],
+            "nistCsf": [
+              "ID.AM-01",
+              "PR.DS-01"
+            ]
+          }
         },
         {
           "id": "12-2-asset-handling",
@@ -973,7 +1411,17 @@
             "Policy on the proper handling of assets.",
             "User manuals or instructions provided to employees, direct suppliers, service providers and any other third parties who use or handles the entity’s assets.",
             "Documentation showing that employees have completed training sessions on the asset handling policy."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.13",
+              "A.5.14"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "PR.DS-02"
+            ]
+          }
         },
         {
           "id": "12-3-removable-media",
@@ -991,7 +1439,17 @@
             "Documented policy on the management of removable media, including at least the items in point 12.3.2 of the Annex to the regulation.",
             "User manuals or instructions provided to employees and third parties concerning the correct usage of the removable media.",
             "Documentation showing that employees and third parties have completed training sessions on the policy or forms or electronic records that employees and third parties have signed to acknowledge they have read and."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.7.10",
+              "A.8.1"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "PR.AC-02"
+            ]
+          }
         },
         {
           "id": "12-4-asset-inventory",
@@ -1009,7 +1467,16 @@
             "Documentation for the inventory of assets",
             "Up to date inventory of assets",
             "Records of reviews or history of changes."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.9"
+            ],
+            "nistCsf": [
+              "ID.AM-01",
+              "ID.AM-02"
+            ]
+          }
         },
         {
           "id": "12-5-asset-return",
@@ -1027,7 +1494,17 @@
             "Documented procedures for the timely return of assets upon termination of employment.",
             "Logs or records indicating that data on returned assets was deleted according to the procedures.",
             "Completed exit checklist forms that include asset return and data deletion steps, signed by the departing employee and relevant supervisors."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.5.11",
+              "A.6.5"
+            ],
+            "nistCsf": [
+              "PR.DS-01",
+              "ID.AM-01"
+            ]
+          }
         }
       ]
     },
@@ -1053,7 +1530,16 @@
             "List of supporting utilities and associated risk assessment results.",
             "Measures to protect against the failure and disruption of supporting utilities.",
             "Description of different types of supporting utilities."
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.7.11"
+            ],
+            "nistCsf": [
+              "PR.IR-02",
+              "PR.IR-01"
+            ]
+          }
         },
         {
           "id": "13-2-physical-threats",
@@ -1071,7 +1557,16 @@
             "Risk assessment report that includes:",
             "identification and evaluation of physical locations, such as data centres, offices and server rooms,",
             "analysis of potential physical and environmental threats and"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.7.5"
+            ],
+            "nistCsf": [
+              "PR.IR-02",
+              "ID.RA-01"
+            ]
+          }
         },
         {
           "id": "13-3-perimeter-access",
@@ -1089,7 +1584,17 @@
             "Documented policy for physical security measures, including a description of facilities and network and information systems in scope.",
             "Risk assessment results",
             "Existence of physical security measures"
-          ]
+          ],
+          "standardRefs": {
+            "iso27001": [
+              "A.7.1",
+              "A.7.2"
+            ],
+            "nistCsf": [
+              "PR.AC-01",
+              "PR.IR-02"
+            ]
+          }
         }
       ]
     }
