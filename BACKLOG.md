@@ -128,3 +128,4 @@ NIS-001, 002, 003, 004, 005, 010 (start), 012, 020, 031.
 ## Blocked / notes
 _(The agent appends dated one-line notes here when a task is blocked or a decision is needed.)_
 - 2026-12-05: NIS-008 deferred (P2) — needs NIS-010 bank (done) and NIS-013 evidence drawer for `standardRefs` display; revisit after NIS-013.
+- 2026-12-05: NIS-085 blocked — Release 1.0 tag waits on (HUMAN) NIS-083 sign-off (SPEC §9 criterion 6, C-3/C-4); do not tag until SME + Red Hat owner sign-off recorded.
