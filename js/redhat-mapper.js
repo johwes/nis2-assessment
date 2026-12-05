@@ -2438,8 +2438,11 @@
 
   // Render the "Download playbook (Markdown)" controls (FR-R7). Options:
   // { doc, getMarkdown (function returning { markdown, filename }), metadata,
-  //   dateValue, filename, onDownload, URLImpl, BlobImpl }.
-  // Only touches `host` (FR-R8). Returns { element, button, statusEl }.
+  //   dateValue, filename, onDownload, URLImpl, BlobImpl, printImpl }.
+  // NIS-051 adds a "Print playbook view" button that calls printImpl (or
+  // window.print) so the playbook prints to a clean PDF via the browser
+  // (css/print.css). Only touches `host` (FR-R8).
+  // Returns { element, button, printButton, statusEl }.
   function renderPlaybookControls(host, options) {
     if (!host) {
       return null;
@@ -2510,8 +2513,38 @@
       });
     }
     wrap.appendChild(button);
+    // NIS-051 print-to-PDF button (FR-R7 printable PDF via browser print).
+    // Calls opts.printImpl when provided (tests), else window.print().
+    // Never throws outward; never touches nodes outside `host` (FR-R8).
+    var printButton = doc.createElement("button");
+    printButton.setAttribute("type", "button");
+    printButton.setAttribute("id", "nis2-playbook-print");
+    setText(printButton, "Print playbook view (PDF via browser print)");
+    if (typeof printButton.addEventListener === "function") {
+      printButton.addEventListener("click", function () {
+        var printed = false;
+        try {
+          if (opts && typeof opts.printImpl === "function") {
+            opts.printImpl();
+            printed = true;
+          } else if (typeof root.print === "function") {
+            root.print();
+            printed = true;
+          } else if (typeof print === "function") {
+            print();
+            printed = true;
+          }
+        } catch (errPrint) {
+          printed = false;
+        }
+        if (!printed) {
+          setText(status, "Printing is not available in this browser. Use the Markdown download instead. Current view was left unchanged.");
+        }
+      });
+    }
+    wrap.appendChild(printButton);
     host.appendChild(wrap);
-    return { element: wrap, button: button, statusEl: status };
+    return { element: wrap, button: button, printButton: printButton, statusEl: status };
   }
 
   NIS2.redhatMapper = {

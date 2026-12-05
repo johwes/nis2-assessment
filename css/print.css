@@ -1,10 +1,200 @@
-/* Print report stylesheet. Full executive report styling lands in NIS-060. */
+/* Print stylesheet: clean PDF through browser print (NIS-051 playbook).
+ * Full executive report styling (chart, score table, gaps, evidence) lands
+ * in NIS-060. These rules focus on a clean Tab 3 / playbook PDF:
+ * - hide tab chrome and every interactive control (upload, filter, buttons),
+ * - keep content, coverage, cards, panels and footer attribution readable,
+ * - avoid breaking cards across pages,
+ * - print badges and colours in a greyscale-safe way.
+ * Loaded via <link media="print"> so screen rendering is untouched (SPEC 2.5).
+ */
+@page {
+  size: A4;
+  margin: 15mm 12mm 15mm 12mm;
+}
+
 @media print {
-  nav {
-    display: none;
+  :root {
+    --nis2-bg: #ffffff;
+    --nis2-surface: #ffffff;
+    --nis2-fg: #000000;
+    --nis2-muted: #333333;
+    --nis2-tab-bg: #ffffff;
+    --nis2-tab-active-bg: #ffffff;
+    --nis2-accent-soft: #ffffff;
+    --nis2-accent: #000000;
+    --nis2-accent-dark: #000000;
+    --nis2-border: #666666;
+  }
+
+  html {
+    scroll-behavior: auto;
   }
 
   body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.4;
+    margin: 0;
     max-width: none;
+    padding: 0;
+  }
+
+  /* Chrome that must never appear on paper. */
+  nav,
+  .tabs,
+  .skip-link,
+  button,
+  input[type="file"],
+  #state-controls,
+  #export-controls,
+  #import-controls,
+  #share-controls,
+  #baseline-controls,
+  .nis2-state-controls,
+  .nis2-baseline-controls,
+  .nis2-share-controls,
+  .nis2-redhat-upload,
+  .nis2-redhat-upload-host,
+  .nis2-redhat-filter,
+  .nis2-playbook-controls,
+  .nis2-playbook-host button {
+    display: none !important;
+  }
+
+  .site-header h1 {
+    font-size: 16pt;
+    margin: 0 0 4pt;
+  }
+
+  .site-header .tagline {
+    color: #333333;
+  }
+
+  main section[role="tabpanel"] {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  main section[role="tabpanel"][hidden] {
+    display: none !important;
+  }
+
+  .nis2-redhat,
+  .nis2-redhat-stack,
+  .nis2-redhat-gaps,
+  .nis2-redhat-coverage,
+  .nis2-redhat-ecosystem,
+  .nis2-redhat-outofscope,
+  .nis2-redhat-warnings,
+  .nis2-redhat-source-wrap,
+  .nis2-playbook-host {
+    background: #ffffff !important;
+    border: none !important;
+    display: block;
+    margin: 0 0 10pt;
+    padding: 0;
+  }
+
+  .nis2-redhat-heading {
+    font-size: 13pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* One gap / product per page block where possible. */
+  .nis2-redhat-stack-item,
+  .nis2-redhat-gap-item,
+  .nis2-redhat-eco-item,
+  .nis2-redhat-oos-item,
+  .nis2-redhat-card,
+  .nis2-gap-item,
+  .nis2-domain,
+  .nis2-question {
+    background: #ffffff !important;
+    border: 1pt solid #666666 !important;
+    border-radius: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 0 8pt;
+    padding: 6pt 8pt;
+  }
+
+  .nis2-redhat-stack-list,
+  .nis2-redhat-gap-list,
+  .nis2-redhat-eco-list,
+  .nis2-redhat-oos-list,
+  .nis2-gap-list,
+  .nis2-redhat-cards {
+    display: block;
+  }
+
+  /* Badges stay legible with or without colour. */
+  .nis2-badge,
+  .nis2-badges {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1pt solid #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .nis2-redhat-how,
+  .nis2-redhat-meta,
+  .nis2-redhat-layer,
+  .nis2-redhat-hint,
+  .nis2-redhat-empty,
+  .nis2-redhat-coverage-detail,
+  .nis2-redhat-nomap,
+  .nis2-source,
+  .nis2-standards,
+  .site-footer {
+    color: #000000 !important;
+  }
+
+  /* Keep evidence and capability lists together with their heading. */
+  ul,
+  ol {
+    break-inside: auto;
+  }
+
+  li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
+
+  canvas,
+  img,
+  svg {
+    max-width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .site-footer {
+    border-top: 1pt solid #000000;
+    font-size: 8pt;
+    margin-top: 12pt;
+    padding-top: 6pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

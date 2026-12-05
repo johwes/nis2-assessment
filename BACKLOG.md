@@ -86,7 +86,7 @@ flowchart LR
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
 | [x] NIS-050 | Gap-to-Solution Playbook (Markdown) | P0 | M | FR-R7. Includes weak domains, mapped capabilities, shared-responsibility boundaries and a customer-confirmation note. |
-| [ ] NIS-051 | Playbook print stylesheet | P1 | S | Clean PDF through browser print. |
+| [x] NIS-051 | Playbook print stylesheet | P1 | S | Clean PDF through browser print. |
 
 ## E6: Executive Reporting (M3)
 | ID | Task | Pri | Size | Acceptance criteria |
