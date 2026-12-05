@@ -113,6 +113,28 @@ function lintContent(rel, content) {
       errors.push(`${rel}: ES import/export syntax is forbidden (SPEC 2.5); use window.NIS2 namespace`);
     }
   }
+  // NIS-082 (NFR-6): no HTML-string sinks with user data. All user-visible
+  // text must go through textContent (static attributes via setAttribute).
+  // These patterns are matched even inside comments so a reintroduction is
+  // caught during review; runtime files must not mention them at all.
+  if (/\binnerHTML\b/.test(content)) {
+    errors.push(`${rel}: innerHTML is forbidden (NFR-6); render with textContent`);
+  }
+  if (/\bouterHTML\b/.test(content)) {
+    errors.push(`${rel}: outerHTML is forbidden (NFR-6); render with textContent`);
+  }
+  if (/\binsertAdjacentHTML\b/.test(content)) {
+    errors.push(`${rel}: insertAdjacentHTML is forbidden (NFR-6); use createElement + textContent`);
+  }
+  if (/\bdocument\s*\.\s*write(?:ln)?\s*\(/.test(content)) {
+    errors.push(`${rel}: document.write is forbidden (NFR-6); use createElement + textContent`);
+  }
+  if (/(?:^|[^a-zA-Z0-9_$])eval\s*\(/.test(content)) {
+    errors.push(`${rel}: eval is forbidden (NFR-6/CSP); no dynamic code`);
+  }
+  if (/\bnew\s+Function\s*\(/.test(content)) {
+    errors.push(`${rel}: new Function is forbidden (NFR-6/CSP); no dynamic code`);
+  }
   return errors;
 }
 

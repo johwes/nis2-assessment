@@ -31,6 +31,22 @@
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
+  // NIS-082: block prototype-pollution keys in imported answer maps.
+  // "__proto__" matches RESPONSE_ID_RE, so an explicit guard is required.
+  // All answer-map writers and readers must go through this check; the
+  // objects stay plain {} so JSON round-trips and deepEqual tests are
+  // unaffected. Never throws. (String comparison on purpose: an object
+  // literal cannot hold an own "__proto__" key, so a lookup table would miss.)
+  function isSafeResponseKey(key) {
+    if (typeof key !== "string") {
+      return false;
+    }
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      return false;
+    }
+    return true;
+  }
+
   // Lightweight response normaliser (mirrors assessment-ui/scoring so this
   // module stays dependency-free). N/A entries keep their score so unchecking
   // restores it; scoring ignores the score while na is true.
@@ -60,6 +76,9 @@
     }
     for (var key in raw) {
       if (Object.prototype.hasOwnProperty.call(raw, key)) {
+        if (!isSafeResponseKey(key)) {
+          continue;
+        }
         out[String(key)] = normalizeEntry(raw[key]);
       }
     }
@@ -934,7 +953,9 @@
       var questions = Array.isArray(domain.questions) ? domain.questions : [];
       for (var i = 0; i < questions.length; i++) {
         if (questions[i] && typeof questions[i].id === "string" && questions[i].id) {
-          known[questions[i].id] = true;
+          if (isSafeResponseKey(questions[i].id)) {
+            known[questions[i].id] = true;
+          }
         }
       }
     }
@@ -992,6 +1013,10 @@
         if (!Object.prototype.hasOwnProperty.call(doc.responses, key)) {
           continue;
         }
+        if (!isSafeResponseKey(key)) {
+          errors.push("Invalid question ID \"" + key + "\" (reserved key).");
+          continue;
+        }
         if (!RESPONSE_ID_RE.test(key)) {
           errors.push("Invalid question ID \"" + key + "\" (expected letters, digits, \"-\" or \"_\").");
           continue;
@@ -1046,6 +1071,9 @@
     var rawResponses = isPlainObject(src.responses) ? src.responses : {};
     for (var key in rawResponses) {
       if (!Object.prototype.hasOwnProperty.call(rawResponses, key)) {
+        continue;
+      }
+      if (!isSafeResponseKey(key)) {
         continue;
       }
       if (known && !Object.prototype.hasOwnProperty.call(known, key)) {
@@ -2036,6 +2064,9 @@
         if (!Object.prototype.hasOwnProperty.call(normalized, key)) {
           continue;
         }
+        if (!isSafeResponseKey(key)) {
+          continue;
+        }
         if (!RESPONSE_ID_RE.test(String(key))) {
           continue;
         }
@@ -2102,6 +2133,9 @@
     for (var key in parsed.r) {
       if (!Object.prototype.hasOwnProperty.call(parsed.r, key)) {
         continue;
+      }
+      if (!isSafeResponseKey(key)) {
+        return { ok: false, state: null, errors: ["Share link has an invalid question ID \"" + key + "\" (reserved key). Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
       }
       if (!RESPONSE_ID_RE.test(key)) {
         return { ok: false, state: null, errors: ["Share link has an invalid question ID \"" + key + "\". Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
@@ -2395,6 +2429,7 @@
     EXPORT_ORG_FALLBACK: EXPORT_ORG_FALLBACK,
     currentStorage: currentStorage,
     defaultState: defaultState,
+    isSafeResponseKey: isSafeResponseKey,
     normalizeResponses: normalizeResponses,
     normalizeMetadata: normalizeMetadata,
     toStorable: toStorable,
