@@ -270,15 +270,116 @@
     return metadata;
   }
 
+  function currentTargetValue(metadata, bank) {
+    if (metadata && typeof metadata.targetBaseline === "number" && isFinite(metadata.targetBaseline)) {
+      return metadata.targetBaseline;
+    }
+    if (NIS2.metadata && typeof NIS2.metadata.effectiveTarget === "function") {
+      try {
+        return NIS2.metadata.effectiveTarget(metadata, bank);
+      } catch (err) {
+        return 3.0;
+      }
+    }
+    return 3.0;
+  }
+
+  // NIS-021: render the 13-axis radar chart (FR-S3) into #overview-root.
+  // Uses the shared responses + metadata so Tab 2 stays live as Tab 1
+  // changes. Safe to call repeatedly; re-renders from scratch. Returns the
+  // radar record, or null when the host, bank or renderer is missing.
+  function initOverview(doc, options) {
+    var opts = options || {};
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    if (!NIS2.radar || typeof NIS2.radar.render !== "function") {
+      return null;
+    }
+    var host = scope.getElementById("overview-root");
+    if (!host) {
+      return null;
+    }
+    var bank = opts.bank || root.NIS2_ASSESSMENT || null;
+    var responses = opts.responses || NIS2.app.currentResponses || {};
+    var metadata = opts.metadata || NIS2.app.currentMetadata || null;
+    try {
+      return NIS2.radar.render(host, {
+        bank: bank,
+        responses: responses,
+        target: currentTargetValue(metadata, bank),
+        doc: scope
+      });
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // NIS-021 live update: push the shared responses/target into the existing
+  // chart without rebuilding the canvas (focus and tab state preserved).
+  // Returns the new model, or null when the overview was never rendered.
+  function refreshOverview(doc, options) {
+    var opts = options || {};
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    if (!NIS2.radar || typeof NIS2.radar.refresh !== "function") {
+      return null;
+    }
+    var host = scope.getElementById("overview-root");
+    if (!host) {
+      return null;
+    }
+    var bank = opts.bank || root.NIS2_ASSESSMENT || null;
+    var responses = opts.responses || NIS2.app.currentResponses || {};
+    var metadata = opts.metadata || NIS2.app.currentMetadata || null;
+    try {
+      return NIS2.radar.refresh(host, bank, responses, currentTargetValue(metadata, bank));
+    } catch (err) {
+      return null;
+    }
+  }
+
   function init() {
     if (typeof document === "undefined") {
       return;
     }
     populateFooter(document);
     initTabs(document, typeof location !== "undefined" ? location : { hash: "" });
+    var bank = root.NIS2_ASSESSMENT || null;
+    // Shared in-memory answers for Tabs 1-2 (persisted to localStorage from
+    // NIS-030 onwards). One object reference keeps the radar live.
+    if (!NIS2.app.currentResponses || typeof NIS2.app.currentResponses !== "object") {
+      NIS2.app.currentResponses = {};
+    }
+    var responses = NIS2.app.currentResponses;
     // NIS-014: organisation metadata + entity classification/targets (FR-A3).
     // Rendered above the questions; classification changes update the target.
-    var metadata = initMetadata(document);
+    var metadataHost = document.getElementById("metadata-root");
+    var metadata = null;
+    if (metadataHost && NIS2.metadata && typeof NIS2.metadata.render === "function") {
+      var initial =
+        typeof NIS2.metadata.defaultMetadata === "function"
+          ? NIS2.metadata.defaultMetadata(bank)
+          : { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
+      try {
+        NIS2.metadata.render(hostSafe(metadataHost), {
+          bank: bank,
+          metadata: initial,
+          onChange: function (next) {
+            NIS2.app.currentMetadata = next;
+            refreshOverview(document);
+          }
+        });
+        metadata = initial;
+      } catch (err) {
+        metadata = initMetadata(document);
+      }
+    } else {
+      metadata = initMetadata(document);
+    }
     if (metadata) {
       NIS2.app.currentMetadata = metadata;
     }
@@ -286,9 +387,26 @@
     if (NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
       var host = document.getElementById("assessment-root");
       if (host && !host.hasChildNodes()) {
-        NIS2.assessmentUI.render(host);
+        try {
+          NIS2.assessmentUI.render(host, {
+            bank: bank,
+            responses: responses,
+            doc: document,
+            onAnswer: function () {
+              refreshOverview(document);
+            }
+          });
+        } catch (err2) {
+          NIS2.assessmentUI.render(host);
+        }
       }
     }
+    // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
+    initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
+  }
+
+  function hostSafe(node) {
+    return node;
   }
 
   NIS2.app = {
@@ -305,7 +423,11 @@
     initTabs: initTabs,
     populateFooter: populateFooter,
     initMetadata: initMetadata,
+    currentTargetValue: currentTargetValue,
+    initOverview: initOverview,
+    refreshOverview: refreshOverview,
     currentMetadata: null,
+    currentResponses: null,
     init: init
   };
 
