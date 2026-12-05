@@ -17,6 +17,10 @@
 
   // Normalise a location hash ("#overview", "overview", "#/overview") to a
   // tab panel id, or null when it does not name a tab.
+  // NIS-034 FR-I4: share links append `?s=<payload>` (`#overview?s=...`,
+  // `#s=...`). The tab is the part before `?`, `&` or `;` so share links
+  // still resolve to a tab (bare `#s=...` resolves to null and the caller
+  // falls back to Assessment).
   function normalizeHash(hash) {
     if (hash === null || hash === undefined) {
       return null;
@@ -25,11 +29,50 @@
     if (text.charAt(0) === "#") {
       text = text.slice(1);
     }
+    var cut = text.search(/[?&;]/);
+    if (cut !== -1) {
+      text = text.slice(0, cut);
+    }
     if (text.charAt(0) === "/") {
       text = text.slice(1);
     }
-    text = text.toLowerCase();
+    text = text.replace(/^\s+|\s+$/g, "").toLowerCase();
     return isValidTabId(text) ? text : null;
+  }
+
+  // NIS-034 FR-I4: read the share payload from a hash without lowercasing
+  // it (base64url is case-sensitive). Returns the payload string or null.
+  function sharePayloadFromHash(hash) {
+    try {
+      if (NIS2.state && typeof NIS2.state.parseShareHash === "function") {
+        var parsed = NIS2.state.parseShareHash(hash);
+        if (parsed && typeof parsed.payload === "string" && parsed.payload) {
+          return parsed.payload;
+        }
+        return null;
+      }
+    } catch (err) {
+      return null;
+    }
+    if (hash === null || hash === undefined) {
+      return null;
+    }
+    try {
+      var text = String(hash).replace(/^\s+|\s+$/g, "");
+      if (text.charAt(0) === "#") {
+        text = text.slice(1);
+      }
+      if (text.charAt(0) === "/") {
+        text = text.slice(1);
+      }
+      var match = /(?:^|[?&;])s=([^&#;]*)/.exec(text);
+      if (match && match[1]) {
+        return match[1];
+      }
+    } catch (err2) {
+      return null;
+    }
+    return null;
   }
 
   // Wrap-around neighbour for arrow-key navigation (direction: +1 / -1).
@@ -104,7 +147,21 @@
       }
     }
     if (opts.updateHash !== false && loc) {
+      // NIS-034 FR-I4: keep a read-only share payload across tab switches
+      // so the copied link stays shareable from any tab.
+      var sharePayload = sharePayloadFromHash(loc.hash);
       var nextHash = "#" + panelId;
+      if (sharePayload) {
+        try {
+          if (NIS2.state && typeof NIS2.state.buildShareHash === "function") {
+            nextHash = NIS2.state.buildShareHash(sharePayload, panelId);
+          } else {
+            nextHash = "#" + panelId + "?s=" + sharePayload;
+          }
+        } catch (errShare) {
+          nextHash = "#" + panelId;
+        }
+      }
       if (loc.hash !== nextHash) {
         if (hist && typeof hist.replaceState === "function") {
           try {
@@ -422,7 +479,12 @@
 
   // NIS-030 FR-A4: persist the live answers + metadata to localStorage.
   // Never throws; a missing or full store simply means no persistence.
+  // NIS-034 FR-I4: a read-only share link never writes to storage so the
+  // viewer's own saved progress survives opening someone else's link.
   function persistNow(bank, controls) {
+    if (NIS2.app.isReadOnlyShare === true) {
+      return;
+    }
     try {
       if (NIS2.state && typeof NIS2.state.save === "function") {
         NIS2.state.save(
@@ -441,6 +503,135 @@
     } catch (err2) {
       // Status line is best-effort only.
     }
+  }
+
+  // NIS-034 FR-I4: disable the Tab 1 editors for a read-only share copy.
+  // Only #metadata-root and #assessment-root are locked; the New/Clear,
+  // export, import and share controls stay enabled so the viewer can fork
+  // or export the shared answers. Works without querySelector for the
+  // node --test fake DOM. Returns true when at least one host was found.
+  function setReadOnlyDisabled(doc, disabled) {
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return false;
+    }
+    var found = false;
+    var hosts = [];
+    try {
+      var metaHost = scope.getElementById("metadata-root");
+      if (metaHost) {
+        hosts.push(metaHost);
+      }
+      var assessHost = scope.getElementById("assessment-root");
+      if (assessHost) {
+        hosts.push(assessHost);
+      }
+    } catch (err) {
+      return false;
+    }
+    if (hosts.length === 0) {
+      return false;
+    }
+    found = true;
+    for (var h = 0; h < hosts.length; h++) {
+      var stack = [hosts[h]];
+      while (stack.length > 0) {
+        var node = stack.pop();
+        if (!node) {
+          continue;
+        }
+        var tag = "";
+        try {
+          tag = node.tagName ? String(node.tagName).toUpperCase() : "";
+        } catch (errTag) {
+          tag = "";
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "SELECT") {
+          try {
+            node.disabled = disabled ? true : false;
+          } catch (errDis) {
+            // Fake DOM without a disabled property: attribute carries it.
+          }
+          try {
+            if (disabled) {
+              node.setAttribute("disabled", "disabled");
+            } else if (typeof node.removeAttribute === "function") {
+              node.removeAttribute("disabled");
+            }
+          } catch (errAttr) {
+            // Ignore when unsupported.
+          }
+        }
+        var kids = null;
+        try {
+          kids = node.children || node.childNodes || [];
+        } catch (errKids) {
+          kids = [];
+        }
+        for (var i = 0; i < kids.length; i++) {
+          stack.push(kids[i]);
+        }
+      }
+    }
+    return found;
+  }
+
+  // NIS-034 FR-I4: enter read-only mode after a share link loads. Shows the
+  // banner in the share status line and locks the Tab 1 editors.
+  function enterReadOnlyShare(doc, shareState, payload) {
+    NIS2.app.isReadOnlyShare = true;
+    NIS2.app.sharePayload = typeof payload === "string" ? payload : null;
+    setReadOnlyDisabled(doc, true);
+    try {
+      var host = doc && typeof doc.getElementById === "function" ? doc.getElementById("share-controls") : null;
+      var status = null;
+      if (host && host.children) {
+        var stack = [host];
+        while (stack.length > 0) {
+          var node = stack.pop();
+          var id = "";
+          try {
+            id = node.getAttribute ? (node.getAttribute("id") || "") : "";
+          } catch (errId) {
+            id = "";
+          }
+          if (id === "nis2-share-status" && node.textContent !== undefined) {
+            status = node;
+            break;
+          }
+          var kids = node.children || [];
+          for (var i = 0; i < kids.length; i++) {
+            stack.push(kids[i]);
+          }
+        }
+      }
+      if (status && NIS2.state && typeof NIS2.state.shareReadOnlyBannerText === "function") {
+        status.textContent = NIS2.state.shareReadOnlyBannerText();
+      }
+    } catch (err) {
+      // Banner is best-effort; the flag above still enforces read-only.
+    }
+    return true;
+  }
+
+  function exitReadOnlyShare(doc) {
+    var was = NIS2.app.isReadOnlyShare === true;
+    NIS2.app.isReadOnlyShare = false;
+    NIS2.app.sharePayload = null;
+    setReadOnlyDisabled(doc, false);
+    try {
+      var loc = typeof location !== "undefined" ? location : null;
+      if (loc && typeof loc.hash === "string" && sharePayloadFromHash(loc.hash)) {
+        var tab = normalizeHash(loc.hash) || (NIS2.app && NIS2.app.currentTabId) || "assessment";
+        if (!isValidTabId(tab)) {
+          tab = "assessment";
+        }
+        loc.hash = "#" + tab;
+      }
+    } catch (err) {
+      // URL cleanup is best-effort only.
+    }
+    return was;
   }
 
   function renderMetadataInto(doc, bank, metadata, onChange) {
@@ -633,10 +824,13 @@
   // NIS-032 FR-I2: replace the live answers + metadata with an already
   // validated import. Called only for valid files, so the current state is
   // untouched on any error. Re-renders Tab 1 + Tab 2 and persists.
+  // NIS-034 FR-I4: importing takes ownership, so a read-only share view is
+  // exited (editors re-enabled) before persisting.
   function applyImportedState(doc, bank, importedState) {
     if (!importedState || typeof importedState !== "object") {
       return false;
     }
+    exitReadOnlyShare(doc);
     var responses = NIS2.app.currentResponses;
     if (!responses || typeof responses !== "object") {
       NIS2.app.currentResponses = {};
@@ -692,6 +886,9 @@
   }
 
   function resetAssessment(doc, bank) {
+    // NIS-034 FR-I4: New/Clear forks a read-only share copy into an
+    // editable survey (editors re-enabled, share payload dropped).
+    exitReadOnlyShare(doc);
     var responses = NIS2.app.currentResponses;
     if (responses && typeof responses === "object") {
       for (var key in responses) {
@@ -743,6 +940,73 @@
       }
     } catch (err3) {
       // Ignore.
+    }
+  }
+
+  // NIS-034 FR-I4: render the "Copy share link" controls in Tab 1.
+  // Builds a compact read-only URL-hash link from the live answers
+  // (no network, works from file://). The button updates the readonly
+  // input and the status line (with a size warning for large states).
+  // Returns the controls record (or null).
+  function initShareControls(doc, bank) {
+    if (!NIS2.state || typeof NIS2.state.renderShareControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("share-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      try {
+        var fallback = doc.getElementById("import-controls") || doc.getElementById("export-controls");
+        host = doc.createElement("div");
+        host.setAttribute("id", "share-controls");
+        if (fallback && fallback.parentNode && typeof fallback.parentNode.insertBefore === "function") {
+          if (typeof fallback.nextSibling !== "undefined") {
+            fallback.parentNode.insertBefore(host, fallback.nextSibling);
+          } else {
+            fallback.parentNode.appendChild(host);
+          }
+        } else if (doc.getElementById("assessment")) {
+          doc.getElementById("assessment").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.state.renderShareControls(host, {
+        doc: doc,
+        getBank: function () {
+          return bank || root.NIS2_ASSESSMENT || null;
+        },
+        getState: function () {
+          return { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+        },
+        getTabId: function () {
+          try {
+            return getActiveTabId(doc) || "assessment";
+          } catch (errTab) {
+            return "assessment";
+          }
+        },
+        getBaseUrl: function () {
+          try {
+            if (typeof location !== "undefined" && location.href) {
+              return String(location.href).split("#")[0];
+            }
+          } catch (errBase) {
+            // Fall through to empty below.
+          }
+          return "";
+        }
+      });
+    } catch (err3) {
+      return null;
     }
   }
 
@@ -843,6 +1107,57 @@
     if (!initial) {
       initial = { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
     }
+    // NIS-034 FR-I4: a `#s=` payload loads a read-only copy. It overrides
+    // the autosaved state in memory only (never writes to storage) and
+    // locks the Tab 1 editors. An invalid payload is ignored
+    // non-destructively: the saved progress stays and the share status
+    // explains the failure after the controls render.
+    var sharePayload = null;
+    var shareDecoded = null;
+    var shareError = null;
+    try {
+      var locForShare = typeof location !== "undefined" ? location : null;
+      var rawHash = locForShare && typeof locForShare.hash === "string" ? locForShare.hash : "";
+      sharePayload = sharePayloadFromHash(rawHash);
+    } catch (errShareHash) {
+      sharePayload = null;
+    }
+    if (sharePayload) {
+      try {
+        if (NIS2.state && typeof NIS2.state.decodeSharePayload === "function") {
+          var shareResult = NIS2.state.decodeSharePayload(sharePayload, bank);
+          if (shareResult && shareResult.ok === true && shareResult.state) {
+            shareDecoded = shareResult.state;
+          } else {
+            shareError = true;
+          }
+        }
+      } catch (errShareDec) {
+        shareError = true;
+      }
+    }
+    if (shareDecoded) {
+      for (var skey in responses) {
+        if (Object.prototype.hasOwnProperty.call(responses, skey)) {
+          delete responses[skey];
+        }
+      }
+      var shareIncoming = shareDecoded.responses && typeof shareDecoded.responses === "object"
+        ? shareDecoded.responses
+        : {};
+      for (var sid in shareIncoming) {
+        if (Object.prototype.hasOwnProperty.call(shareIncoming, sid)) {
+          var sentry = shareIncoming[sid] || {};
+          responses[sid] = {
+            score: sentry.score !== undefined ? sentry.score : null,
+            notes: typeof sentry.notes === "string" ? sentry.notes : "",
+            na: sentry.na === true,
+            naJustification: typeof sentry.naJustification === "string" ? sentry.naJustification : ""
+          };
+        }
+      }
+      initial = shareDecoded.metadata;
+    }
     var metadata = renderMetadataInto(document, bank, initial, function (next) {
       NIS2.app.currentMetadata = next;
       persistNow(bank, NIS2.app.stateControls || null);
@@ -862,8 +1177,19 @@
     NIS2.app.exportControls = initExportControls(document, bank);
     // NIS-032 FR-I2: Import JSON with validation (non-destructive).
     NIS2.app.importControls = initImportControls(document, bank);
+    // NIS-034 FR-I4: Copy share link (read-only URL-hash link + size warning).
+    NIS2.app.shareControls = initShareControls(document, bank);
     // NIS-033 FR-I3: baseline import + overlay in Tab 2.
     NIS2.app.baselineControls = initBaselineControls(document, bank);
+    if (shareDecoded) {
+      enterReadOnlyShare(document, shareDecoded, sharePayload);
+    } else if (shareError && NIS2.app.shareControls && NIS2.app.shareControls.statusEl) {
+      try {
+        NIS2.app.shareControls.statusEl.textContent = NIS2.state.shareInvalidStatusText();
+      } catch (errShareStatus) {
+        // Static default text stays; never throw.
+      }
+    }
     // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
     initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
   }
@@ -876,6 +1202,7 @@
     TAB_IDS: TAB_IDS,
     isValidTabId: isValidTabId,
     normalizeHash: normalizeHash,
+    sharePayloadFromHash: sharePayloadFromHash,
     nextTabId: nextTabId,
     getActiveTabId: getActiveTabId,
     getTabElements: getTabElements,
@@ -890,9 +1217,13 @@
     initOverview: initOverview,
     refreshOverview: refreshOverview,
     persistNow: persistNow,
+    setReadOnlyDisabled: setReadOnlyDisabled,
+    enterReadOnlyShare: enterReadOnlyShare,
+    exitReadOnlyShare: exitReadOnlyShare,
     initStateControls: initStateControls,
     initExportControls: initExportControls,
     initImportControls: initImportControls,
+    initShareControls: initShareControls,
     initBaselineControls: initBaselineControls,
     getBaselineResponses: getBaselineResponses,
     setBaseline: setBaseline,
@@ -902,9 +1233,12 @@
     currentMetadata: null,
     currentResponses: null,
     currentBaseline: null,
+    isReadOnlyShare: false,
+    sharePayload: null,
     stateControls: null,
     exportControls: null,
     importControls: null,
+    shareControls: null,
     baselineControls: null,
     init: init
   };

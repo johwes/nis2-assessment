@@ -67,7 +67,7 @@ flowchart LR
 | [x] NIS-031 | Export JSON per contract §3.2 | P0 | S | FR-I1. Validates against the export schema. Filename pattern is respected. |
 | [x] NIS-032 | Import with validation | P0 | M | FR-I2. Non-destructive on error. Handles unknown IDs and version mismatch per spec. 2 MB limit. |
 | [x] NIS-033 | Baseline import and radar overlay with deltas | P1 | M | FR-I3. A previous polygon and a per-domain delta are shown. |
-| [ ] NIS-034 | URL-hash share link | P2 | M | FR-I4. Read-only. A size warning is shown for large states. |
+| [x] NIS-034 | URL-hash share link | P2 | M | FR-I4. Read-only. A size warning is shown for large states. |
 | [ ] NIS-035 | Export versioning and migration notes | P1 | S | An older minor version imports with a warning. A major mismatch is rejected. |
 
 ## E4: Red Hat Solutions Overlay (M2)

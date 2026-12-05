@@ -1468,6 +1468,684 @@
     return { element: wrap, input: input, clearButton: clearButton, statusEl: status };
   }
 
+  // --- NIS-034 URL-hash share link (FR-I4, P2) -------------------------------
+  // Compact read-only link: the current answers are packed into
+  // location.hash as base64url JSON (`#assessment?s=<payload>` or
+  // `#s=<payload>`). No network, works from file:// (SPEC 2.5). Opening
+  // the link loads a read-only copy (app.js sets isReadOnlyShare); the
+  // viewer's saved progress is never overwritten until they press
+  // New/Clear or Import. Large states trigger a size warning so users
+  // fall back to Export JSON.
+
+  var SHARE_VERSION = 1;
+  var SHARE_HASH_PARAM = "s";
+  // Links longer than this warn (some browsers, chats and proxies
+  // truncate around 2000 characters). No hard cap: the link still works.
+  var SHARE_WARN_CHARS = 2000;
+
+  function base64UrlEncodeText(text) {
+    var input = String(text);
+    try {
+      if (typeof Buffer !== "undefined" && typeof Buffer.from === "function") {
+        return Buffer.from(input, "utf8").toString("base64")
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+    } catch (err) {
+      // Fall through to the dependency-free path below.
+    }
+    try {
+      var bytes = null;
+      if (typeof TextEncoder !== "undefined") {
+        try {
+          bytes = new TextEncoder().encode(input);
+        } catch (errEnc) {
+          bytes = null;
+        }
+      }
+      var binary = "";
+      if (bytes && typeof bytes.length === "number") {
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i] & 0xff);
+        }
+      } else {
+        binary = utf8EncodeBinary(input);
+      }
+      var btoaFn = (typeof btoa !== "undefined") ? btoa : (root.btoa || null);
+      if (btoaFn) {
+        return String(btoaFn(binary)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+    } catch (err2) {
+      // Fall through to the pure-JS encoder below.
+    }
+    try {
+      return pureBase64UrlEncode(input);
+    } catch (err3) {
+      return null;
+    }
+  }
+
+  function base64UrlDecodeText(payload) {
+    if (typeof payload !== "string") {
+      return null;
+    }
+    var s = payload.replace(/^\s+|\s+$/g, "");
+    if (s.length === 0) {
+      return null;
+    }
+    if (!/^[A-Za-z0-9\-_]*={0,2}$/.test(s)) {
+      return null;
+    }
+    if (s.length % 4 === 1) {
+      return null;
+    }
+    var b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4 !== 0) {
+      b64 += "=";
+    }
+    try {
+      if (typeof Buffer !== "undefined" && typeof Buffer.from === "function") {
+        return Buffer.from(b64, "base64").toString("utf8");
+      }
+    } catch (err) {
+      // Fall through to the dependency-free path below.
+    }
+    try {
+      var atobFn = (typeof atob !== "undefined") ? atob : (root.atob || null);
+      if (atobFn) {
+        var binary = atobFn(b64);
+        if (typeof TextDecoder !== "undefined") {
+          try {
+            var arr = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) {
+              arr[i] = binary.charCodeAt(i) & 0xff;
+            }
+            return new TextDecoder().decode(arr);
+          } catch (errDec) {
+            // Fall through to the escape fallback below.
+          }
+        }
+        try {
+          return decodeURIComponent(escape(binary));
+        } catch (errUri) {
+          return binary;
+        }
+      }
+    } catch (err2) {
+      // Fall through to the pure-JS decoder below.
+    }
+    try {
+      return pureBase64UrlDecode(s);
+    } catch (err3) {
+      return null;
+    }
+  }
+
+  // Dependency-free UTF-8 + base64url codec (no Buffer, btoa or TextEncoder
+  // needed). Keeps share links working in tiny sandboxes, old browsers and
+  // the node --test fake DOM. Classic script, zero dependencies (SPEC 2.5).
+  var B64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function utf8EncodeBinary(str) {
+    var input = String(str);
+    var out = "";
+    for (var i = 0; i < input.length; i++) {
+      var code = input.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < input.length) {
+        var next = input.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
+          i++;
+        }
+      }
+      if (code < 0x80) {
+        out += String.fromCharCode(code);
+      } else if (code < 0x800) {
+        out += String.fromCharCode(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code < 0x10000) {
+        out += String.fromCharCode(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      } else {
+        out += String.fromCharCode(
+          0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f),
+          0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function utf8DecodeBinary(binary) {
+    var out = "";
+    var i = 0;
+    while (i < binary.length) {
+      var c = binary.charCodeAt(i) & 0xff;
+      if (c < 0x80) {
+        out += String.fromCharCode(c);
+        i++;
+      } else if ((c & 0xe0) === 0xc0) {
+        var c2 = binary.charCodeAt(i + 1) & 0xff;
+        out += String.fromCharCode(((c & 0x1f) << 6) | (c2 & 0x3f));
+        i += 2;
+      } else if ((c & 0xf0) === 0xe0) {
+        var d2 = binary.charCodeAt(i + 1) & 0xff;
+        var d3 = binary.charCodeAt(i + 2) & 0xff;
+        out += String.fromCharCode(((c & 0x0f) << 12) | ((d2 & 0x3f) << 6) | (d3 & 0x3f));
+        i += 3;
+      } else {
+        var e2 = binary.charCodeAt(i + 1) & 0xff;
+        var e3 = binary.charCodeAt(i + 2) & 0xff;
+        var e4 = binary.charCodeAt(i + 3) & 0xff;
+        var point = ((c & 0x07) << 18) | ((e2 & 0x3f) << 12) | ((e3 & 0x3f) << 6) | (e4 & 0x3f);
+        point -= 0x10000;
+        out += String.fromCharCode(0xd800 + ((point >> 10) & 0x3ff), 0xdc00 + (point & 0x3ff));
+        i += 4;
+      }
+    }
+    return out;
+  }
+
+  function pureBase64UrlEncode(text) {
+    var binary = utf8EncodeBinary(String(text));
+    var out = "";
+    for (var i = 0; i < binary.length; i += 3) {
+      var b0 = binary.charCodeAt(i) & 0xff;
+      var b1 = i + 1 < binary.length ? binary.charCodeAt(i + 1) & 0xff : 0;
+      var b2 = i + 2 < binary.length ? binary.charCodeAt(i + 2) & 0xff : 0;
+      var triple = (b0 << 16) | (b1 << 8) | b2;
+      out += B64URL_ALPHABET.charAt((triple >> 18) & 0x3f);
+      out += B64URL_ALPHABET.charAt((triple >> 12) & 0x3f);
+      out += i + 1 < binary.length ? B64URL_ALPHABET.charAt((triple >> 6) & 0x3f) : "";
+      out += i + 2 < binary.length ? B64URL_ALPHABET.charAt(triple & 0x3f) : "";
+    }
+    return out;
+  }
+
+  function pureBase64UrlDecode(payload) {
+    var s = String(payload).replace(/^\s+|\s+$/g, "").replace(/=+$/, "");
+    if (s.length === 0 || s.length % 4 === 1 || !/^[A-Za-z0-9\-_]*$/.test(s)) {
+      return null;
+    }
+    var binary = "";
+    var i = 0;
+    while (i < s.length) {
+      var c0 = B64URL_ALPHABET.indexOf(s.charAt(i++));
+      var c1 = i < s.length ? B64URL_ALPHABET.indexOf(s.charAt(i++)) : -1;
+      var c2 = i < s.length ? B64URL_ALPHABET.indexOf(s.charAt(i++)) : -1;
+      var c3 = i < s.length ? B64URL_ALPHABET.indexOf(s.charAt(i++)) : -1;
+      if (c0 < 0 || c1 < 0) {
+        return null;
+      }
+      var triple = (c0 << 18) | (c1 << 12) | ((c2 >= 0 ? c2 : 0) << 6) | (c3 >= 0 ? c3 : 0);
+      binary += String.fromCharCode((triple >> 16) & 0xff);
+      if (c2 >= 0) {
+        binary += String.fromCharCode((triple >> 8) & 0xff);
+      }
+      if (c3 >= 0) {
+        binary += String.fromCharCode(triple & 0xff);
+      }
+    }
+    return utf8DecodeBinary(binary);
+  }
+
+  // Compact per-answer shape: { s: score|null, n: notes, a: 0|1, j: justification }.
+  // Accepts the long export shape too ({ score, notes, na, naJustification })
+  // so hand-built links keep working. Returns a normalised entry or null
+  // when the shape is invalid.
+  function normalizeShareEntry(raw) {
+    if (!isPlainObject(raw)) {
+      return null;
+    }
+    var hasShort = Object.prototype.hasOwnProperty.call(raw, "s") ||
+      Object.prototype.hasOwnProperty.call(raw, "n") ||
+      Object.prototype.hasOwnProperty.call(raw, "a") ||
+      Object.prototype.hasOwnProperty.call(raw, "j");
+    var hasLong = Object.prototype.hasOwnProperty.call(raw, "score") ||
+      Object.prototype.hasOwnProperty.call(raw, "notes") ||
+      Object.prototype.hasOwnProperty.call(raw, "na") ||
+      Object.prototype.hasOwnProperty.call(raw, "naJustification");
+    var score;
+    var notes;
+    var na;
+    var just;
+    if (hasShort && !hasLong) {
+      for (var k in raw) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) {
+          continue;
+        }
+        if (k !== "s" && k !== "n" && k !== "a" && k !== "j") {
+          return null;
+        }
+      }
+      score = Object.prototype.hasOwnProperty.call(raw, "s") ? raw.s : null;
+      notes = Object.prototype.hasOwnProperty.call(raw, "n") ? raw.n : "";
+      na = Object.prototype.hasOwnProperty.call(raw, "a") ? raw.a : false;
+      just = Object.prototype.hasOwnProperty.call(raw, "j") ? raw.j : "";
+      if (na === 1) {
+        na = true;
+      } else if (na === 0) {
+        na = false;
+      }
+      if (na !== true && na !== false) {
+        return null;
+      }
+    } else if (hasLong && !hasShort) {
+      for (var k2 in raw) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k2)) {
+          continue;
+        }
+        if (k2 !== "score" && k2 !== "notes" && k2 !== "na" && k2 !== "naJustification") {
+          return null;
+        }
+      }
+      score = Object.prototype.hasOwnProperty.call(raw, "score") ? raw.score : null;
+      notes = Object.prototype.hasOwnProperty.call(raw, "notes") ? raw.notes : "";
+      na = Object.prototype.hasOwnProperty.call(raw, "na") ? raw.na : false;
+      just = Object.prototype.hasOwnProperty.call(raw, "naJustification") ? raw.naJustification : "";
+      if (na !== true && na !== false) {
+        return null;
+      }
+    } else if (!hasShort && !hasLong) {
+      return null;
+    } else {
+      return null;
+    }
+    if (score !== null && score !== undefined) {
+      if (typeof score !== "number" || !isFinite(score) ||
+          Math.floor(score) !== score || score < 0 || score > 4) {
+        return null;
+      }
+    } else {
+      score = null;
+    }
+    if (typeof notes !== "string" || typeof just !== "string") {
+      return null;
+    }
+    if (na !== true && na !== false) {
+      return null;
+    }
+    return { score: score, notes: notes, na: na, naJustification: just };
+  }
+
+  function toCompactShareEntry(entry) {
+    var norm = normalizeEntry(entry);
+    var hasData = norm.score !== null || norm.notes !== "" || norm.na === true || norm.naJustification !== "";
+    if (!hasData) {
+      return null;
+    }
+    var out = { s: norm.score };
+    if (norm.notes !== "") {
+      out.n = norm.notes;
+    }
+    if (norm.na === true) {
+      out.a = 1;
+    }
+    if (norm.naJustification !== "") {
+      out.j = norm.naJustification;
+    }
+    return out;
+  }
+
+  // Pack { metadata, responses } into a URL-safe payload. Only answered
+  // questions are stored (like export), so an empty survey is a tiny link.
+  // Returns a base64url string, or null when encoding is unavailable.
+  // Never throws.
+  function encodeShareState(stateInput, bank) {
+    try {
+      var src = isPlainObject(stateInput) ? stateInput : {};
+      var metadata = normalizeMetadata(src.metadata, bank || null);
+      var normalized = normalizeResponses(src.responses);
+      var compact = {};
+      for (var key in normalized) {
+        if (!Object.prototype.hasOwnProperty.call(normalized, key)) {
+          continue;
+        }
+        if (!RESPONSE_ID_RE.test(String(key))) {
+          continue;
+        }
+        var entry = toCompactShareEntry(normalized[key]);
+        if (entry !== null) {
+          compact[String(key)] = entry;
+        }
+      }
+      var payload = {
+        v: SHARE_VERSION,
+        m: { o: metadata.organization, c: metadata.entityClassification, t: metadata.targetBaseline },
+        r: compact
+      };
+      var json = JSON.stringify(payload);
+      return base64UrlEncodeText(json);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // Inverse of encodeShareState. Unknown question IDs are dropped with a
+  // warning (like import); any structural problem fails the whole link so
+  // the live answers stay untouched. Never throws, never mutates inputs.
+  function decodeSharePayload(payloadText, bank) {
+    var errors = [];
+    var warnings = [];
+    var unknownIds = [];
+    if (typeof payloadText !== "string" || payloadText.replace(/^\s+|\s+$/g, "").length === 0) {
+      return { ok: false, state: null, errors: ["Share link is empty or could not be read. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    var json = base64UrlDecodeText(payloadText);
+    if (typeof json !== "string" || json.length === 0) {
+      return { ok: false, state: null, errors: ["Share link is not valid (could not be decoded). Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    var parsed = null;
+    try {
+      parsed = JSON.parse(json);
+    } catch (err) {
+      return { ok: false, state: null, errors: ["Share link is not valid (damaged data). Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (!isPlainObject(parsed)) {
+      return { ok: false, state: null, errors: ["Share link is not valid (unexpected shape). Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (parsed.v !== SHARE_VERSION) {
+      return { ok: false, state: null, errors: ["Unsupported share link version \"" + String(parsed.v) + "\" (expected version " + String(SHARE_VERSION) + "). Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (!isPlainObject(parsed.m)) {
+      return { ok: false, state: null, errors: ["Share link is missing its organisation details. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (typeof parsed.m.o !== "string") {
+      return { ok: false, state: null, errors: ["Share link has an invalid organisation name. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (parsed.m.c !== "essential" && parsed.m.c !== "important") {
+      return { ok: false, state: null, errors: ["Share link has an invalid entity classification. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (typeof parsed.m.t !== "number" || !isFinite(parsed.m.t) || parsed.m.t < 0 || parsed.m.t > 4) {
+      return { ok: false, state: null, errors: ["Share link has an invalid target value. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (!isPlainObject(parsed.r)) {
+      return { ok: false, state: null, errors: ["Share link is missing its answers. Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+    }
+    var known = collectKnownQuestionIds(bank);
+    var responses = {};
+    for (var key in parsed.r) {
+      if (!Object.prototype.hasOwnProperty.call(parsed.r, key)) {
+        continue;
+      }
+      if (!RESPONSE_ID_RE.test(key)) {
+        return { ok: false, state: null, errors: ["Share link has an invalid question ID \"" + key + "\". Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+      }
+      if (known && !Object.prototype.hasOwnProperty.call(known, key)) {
+        unknownIds.push(key);
+        warnings.push("Unknown question \"" + key + "\" was ignored (not in this survey version).");
+        continue;
+      }
+      var norm = normalizeShareEntry(parsed.r[key]);
+      if (!norm) {
+        return { ok: false, state: null, errors: ["Share link has an invalid answer for \"" + key + "\". Current answers were left unchanged."], warnings: warnings, unknownIds: unknownIds };
+      }
+      responses[String(key)] = { score: norm.score, notes: norm.notes, na: norm.na, naJustification: norm.naJustification };
+    }
+    var metadata = normalizeMetadata({ organization: parsed.m.o, entityClassification: parsed.m.c, targetBaseline: parsed.m.t }, bank || null);
+    return { ok: true, state: { metadata: metadata, responses: responses }, errors: [], warnings: warnings, unknownIds: unknownIds };
+  }
+
+  // Hash helpers. Tab and payload share one hash so tab switches keep the
+  // read-only link: `#overview?s=<payload>`. Bare `#s=<payload>` loads the
+  // Assessment tab. The payload alphabet (base64url without padding) never
+  // contains `?`, `&` or `;`, so splitting on them is safe.
+  function buildShareHash(payload, tabId) {
+    var body = typeof payload === "string" ? payload : "";
+    if (typeof tabId === "string" && (tabId === "assessment" || tabId === "overview" || tabId === "redhat")) {
+      if (body) {
+        return "#" + tabId + "?" + SHARE_HASH_PARAM + "=" + body;
+      }
+      return "#" + tabId;
+    }
+    if (body) {
+      return "#" + SHARE_HASH_PARAM + "=" + body;
+    }
+    return "#assessment";
+  }
+
+  function parseShareHash(hash) {
+    var out = { tabId: null, payload: null };
+    if (hash === null || hash === undefined) {
+      return out;
+    }
+    var text = String(hash).replace(/^\s+|\s+$/g, "");
+    if (text.charAt(0) === "#") {
+      text = text.slice(1);
+    }
+    if (text.charAt(0) === "/") {
+      text = text.slice(1);
+    }
+    if (!text) {
+      return out;
+    }
+    var payload = null;
+    try {
+      var match = /(?:^|[?&;])s=([^&#;]*)/.exec(text);
+      if (match) {
+        var raw = match[1].replace(/^\s+|\s+$/g, "");
+        payload = raw ? raw : null;
+      }
+    } catch (err) {
+      payload = null;
+    }
+    var head = text.split(/[?&;#]/)[0].replace(/^\s+|\s+$/g, "");
+    if (head.charAt(0) === "/") {
+      head = head.slice(1);
+    }
+    var lowered = head.toLowerCase();
+    if (lowered === "assessment" || lowered === "overview" || lowered === "redhat") {
+      out.tabId = lowered;
+    }
+    out.payload = payload;
+    return out;
+  }
+
+  function buildShareUrl(baseUrl, tabId, payload) {
+    var base = typeof baseUrl === "string" ? baseUrl : "";
+    var hashIndex = base.indexOf("#");
+    if (hashIndex !== -1) {
+      base = base.slice(0, hashIndex);
+    }
+    if (!base) {
+      base = "";
+    }
+    return base + buildShareHash(payload, tabId);
+  }
+
+  function shareSizeWarning(totalChars) {
+    var length = typeof totalChars === "number" && isFinite(totalChars) ? totalChars : 0;
+    if (length > SHARE_WARN_CHARS) {
+      return "Share link is " + String(length) + " characters; links over " +
+        String(SHARE_WARN_CHARS) + " characters may not paste reliably in some browsers or chat apps. " +
+        "Use Export JSON for large notes.";
+    }
+    return null;
+  }
+
+  function shareDefaultStatusText() {
+    return "Copy a read-only share link for the current answers. Opening the link loads a read-only copy; your saved progress stays untouched.";
+  }
+
+  function shareReadyStatusText(urlLength, warning) {
+    var head = "Share link ready (" + String(urlLength) + " characters). Opening the link loads a read-only copy; your saved progress stays untouched.";
+    if (warning) {
+      return head + " " + warning;
+    }
+    return head;
+  }
+
+  function shareInvalidStatusText() {
+    return "Share link is not valid. Showing your saved progress instead. Current answers were left unchanged.";
+  }
+
+  function shareReadOnlyBannerText() {
+    return "Read-only share link: edits are disabled so the shared answers stay intact. Use New / Clear to start your own copy.";
+  }
+
+  // Render the share-link controls (FR-I4). Options:
+  // { getBank, getState, getTabId, getBaseUrl, doc, clipboard, onCopy }.
+  // The link is built on click from the live state; the input is readonly
+  // and the status line carries the size warning. Never throws.
+  function renderShareControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    var wrap = makeEl(doc, "div", "nis2-share-controls");
+
+    var label = doc.createElement("label");
+    label.setAttribute("for", "nis2-share-url");
+    setText(label, "Share link (read-only)");
+    wrap.appendChild(label);
+
+    var hint = makeEl(doc, "p", "nis2-share-hint");
+    setText(hint, "Copy a read-only link that restores these answers on any device. Large notes make long links; export JSON instead when the link gets too long.");
+    wrap.appendChild(hint);
+
+    var row = makeEl(doc, "div", "nis2-share-row");
+    var input = doc.createElement("input");
+    input.setAttribute("type", "text");
+    input.setAttribute("id", "nis2-share-url");
+    input.setAttribute("name", "nis2-share-url");
+    input.setAttribute("readonly", "readonly");
+    try {
+      input.readOnly = true;
+    } catch (errReadOnly) {
+      // Attribute above carries the state when unsupported.
+    }
+    try {
+      input.value = "";
+    } catch (errVal) {
+      // Ignore when unsupported.
+    }
+    row.appendChild(input);
+
+    var button = doc.createElement("button");
+    button.setAttribute("type", "button");
+    button.setAttribute("id", "nis2-share-copy");
+    setText(button, "Copy share link");
+    row.appendChild(button);
+    wrap.appendChild(row);
+
+    var status = makeEl(doc, "p", "nis2-share-status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("id", "nis2-share-status");
+    setText(status, shareDefaultStatusText());
+    wrap.appendChild(status);
+
+    function show(message) {
+      setText(status, message);
+    }
+
+    function currentBank() {
+      try {
+        if (typeof opts.getBank === "function") {
+          return opts.getBank();
+        }
+      } catch (errBank) {
+        // Fall through to the global bank below.
+      }
+      return root.NIS2_ASSESSMENT || null;
+    }
+
+    if (typeof button.addEventListener === "function") {
+      button.addEventListener("click", function () {
+        var bank = currentBank();
+        var live = null;
+        try {
+          live = typeof opts.getState === "function" ? opts.getState() : null;
+        } catch (errState) {
+          live = null;
+        }
+        var tabId = null;
+        try {
+          tabId = typeof opts.getTabId === "function" ? opts.getTabId() : null;
+        } catch (errTab) {
+          tabId = null;
+        }
+        var baseUrl = "";
+        try {
+          if (typeof opts.getBaseUrl === "function") {
+            baseUrl = opts.getBaseUrl() || "";
+          } else if (typeof location !== "undefined" && location.href) {
+            baseUrl = String(location.href).split("#")[0];
+          }
+        } catch (errBase) {
+          baseUrl = "";
+        }
+        var payload = null;
+        try {
+          payload = encodeShareState(live || { metadata: {}, responses: {} }, bank || null);
+        } catch (errEnc) {
+          payload = null;
+        }
+        if (typeof payload !== "string" || !payload) {
+          show("Share link could not be built in this browser. Use Export JSON instead. Current answers were left unchanged.");
+          return;
+        }
+        var url = "";
+        try {
+          url = buildShareUrl(baseUrl, tabId, payload);
+        } catch (errUrl) {
+          url = buildShareHash(payload, tabId);
+        }
+        try {
+          input.value = url;
+        } catch (errSet) {
+          // Ignore when unsupported.
+        }
+        try {
+          if (typeof input.setAttribute === "function") {
+            input.setAttribute("value", url);
+          }
+        } catch (errAttr) {
+          // Ignore when unsupported.
+        }
+        var warning = shareSizeWarning(url.length);
+        show(shareReadyStatusText(url.length, warning));
+        var copied = false;
+        try {
+          var clip = opts.clipboard || (typeof navigator !== "undefined" ? navigator.clipboard : null) || root.navigator && root.navigator.clipboard;
+          if (clip && typeof clip.writeText === "function") {
+            var maybe = clip.writeText(url);
+            if (maybe && typeof maybe.then === "function") {
+              if (typeof maybe.catch === "function") {
+                maybe.catch(function () {
+                  // Clipboard denial is not fatal; the URL stays selected.
+                });
+              }
+            }
+            copied = true;
+          }
+        } catch (errClip) {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            if (typeof input.select === "function") {
+              input.select();
+            }
+          } catch (errSel) {
+            // Best effort only.
+          }
+        }
+        if (typeof opts.onCopy === "function") {
+          try {
+            opts.onCopy({ url: url, payload: payload, warning: warning, copied: copied });
+          } catch (errCb) {
+            // Status line already reflects the link; never throw.
+          }
+        }
+      });
+    }
+    host.appendChild(wrap);
+    return { element: wrap, input: input, button: button, statusEl: status };
+  }
+
   NIS2.state = {
     STORAGE_KEY: STORAGE_KEY,
     STATE_VERSION: STATE_VERSION,
@@ -1510,7 +2188,23 @@
     renderImportControls: renderImportControls,
     baselineDefaultStatusText: baselineDefaultStatusText,
     baselineSetStatusText: baselineSetStatusText,
-    renderBaselineControls: renderBaselineControls
+    renderBaselineControls: renderBaselineControls,
+    SHARE_VERSION: SHARE_VERSION,
+    SHARE_HASH_PARAM: SHARE_HASH_PARAM,
+    SHARE_WARN_CHARS: SHARE_WARN_CHARS,
+    base64UrlEncodeText: base64UrlEncodeText,
+    base64UrlDecodeText: base64UrlDecodeText,
+    encodeShareState: encodeShareState,
+    decodeSharePayload: decodeSharePayload,
+    buildShareHash: buildShareHash,
+    parseShareHash: parseShareHash,
+    buildShareUrl: buildShareUrl,
+    shareSizeWarning: shareSizeWarning,
+    shareDefaultStatusText: shareDefaultStatusText,
+    shareReadyStatusText: shareReadyStatusText,
+    shareInvalidStatusText: shareInvalidStatusText,
+    shareReadOnlyBannerText: shareReadOnlyBannerText,
+    renderShareControls: renderShareControls
   };
 })(typeof window !== "undefined" ? window : globalThis);
 
