@@ -140,10 +140,17 @@ In live workshops, respondents frequently hit a question that *does* apply to th
 
 ---
 
-## 5. Multi-Profile Storage, Merge Rules & Export (`exportVersion: "1.3.0"`)
+## 5. Multi-Profile Storage, Multiple Instances, Merge Rules & Export (`exportVersion: "1.3.0"`)
 
-### 5.1 Storage model
-Instead of a single flat `responses` map that forces teams to overwrite each other on shared controls (`6-6`, `6-3`, `12-4`, etc.), state stores per-profile buckets:
+### 5.1 Profile templates vs. profile instances
+Real organisations often have **multiple teams sharing the same role template** — for example, a *Billing App Team* and a *Customer Portal Team* both answering `app-devsecops`, or a *Core Linux Team* and an *Edge Kubernetes Team* both answering `platform-ops`.
+
+Separating the **profile template** (`profileId`) from the **profile instance** (`instanceId` + human-readable `name`) supports both single-team and multi-team estates cleanly with zero extra complexity in the merge engine:
+- By default, selecting a profile creates/opens one default instance (e.g., `"Application & DevSecOps Teams"`).
+- Users can optionally click **"+ Add team instance"** from any profile template (e.g., `"Billing App Team"` and `"Customer Portal Team"` both backed by `app-devsecops`), compare instances side-by-side, merge all instances of one role, or merge all instances across the organisation.
+
+### 5.2 Storage & export model
+Instead of a single flat `responses` map that forces teams to overwrite each other on shared controls (`6-6`, `6-3`, `12-4`, etc.), state stores per-instance buckets:
 
 ```jsonc
 {
@@ -160,51 +167,89 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
   "responses": {
     "6-6-patch-management": {
       "score": 1,
-      "notes": "[Platform Ops] Rocky Linux rebuild lag. [Network] Vendor appliances patched quarterly."
+      "notes": "[Platform Ops] Rocky Linux rebuild lag. [Billing App Team] Unpatched Java deps. [Network] Vendor appliances patched quarterly."
     }
   },
-  // Optional v1.3.0 multi-profile payload: lossless per-team answers.
-  "profileResponses": {
-    "platform-ops": {
-      "label": "Linux, Cloud & Container Platform Teams",
+  // Optional v1.3.0 multi-profile payload: lossless per-instance answers.
+  // Multiple instances may share the same profileId (e.g. two app-devsecops teams).
+  "profileInstances": [
+    {
+      "instanceId": "platform-ops-core",
+      "profileId": "platform-ops",
+      "name": "Platform Ops",
       "updatedAt": "2026-12-05T10:00:00.000Z",
       "responses": {
         "6-6-patch-management": { "score": 1, "notes": "Rocky Linux rebuild lag." }
       }
     },
-    "network-infra": {
-      "label": "Network & Perimeter Security Teams",
+    {
+      "instanceId": "app-devsecops-billing",
+      "profileId": "app-devsecops",
+      "name": "Billing App Team",
+      "updatedAt": "2026-12-05T10:45:00.000Z",
+      "responses": {
+        "6-6-patch-management": { "score": 1, "notes": "Unpatched Java deps." }
+      }
+    },
+    {
+      "instanceId": "app-devsecops-portal",
+      "profileId": "app-devsecops",
+      "name": "Customer Portal Team",
+      "updatedAt": "2026-12-05T11:15:00.000Z",
+      "responses": {
+        "6-2-secure-development": { "score": 3, "notes": "Signed CI builds with SBOMs." }
+      }
+    },
+    {
+      "instanceId": "network-infra-default",
+      "profileId": "network-infra",
+      "name": "Network",
       "updatedAt": "2026-12-05T11:30:00.000Z",
       "responses": {
         "6-6-patch-management": { "score": 3, "notes": "Vendor appliances patched quarterly." }
       }
     }
-  },
+  ],
   "mergeStrategy": "weakest-link" // "weakest-link" (default, min) | "mean"
 }
 ```
 
-### 5.2 Merge rules for overlapping questions
-When multiple profiles answer the same question ID:
-1. **Numeric scores — Weakest-link (`min`, default):** Aligns with our *"score against your weakest in-scope environment"* rule (e.g., Platform Ops `1` + Network `3` → Merged `1`).
-   - **Divergence indicator:** When profiles disagree (`min !== max`), Tab 2 and reports display the spread (e.g., `1 (range 1–3 across 2 teams: Platform Ops 1, Network 3)`).
+### 5.3 Merge rules for overlapping questions
+When multiple profile instances answer the same question ID:
+1. **Numeric scores — Weakest-link (`min`, default):** Aligns with our *"score against your weakest in-scope environment"* rule (e.g., Platform Ops `1` + Billing App `1` + Network `3` → Merged `1`).
+   - **Divergence indicator:** When instances disagree (`min !== max`), Tab 2 and reports display the spread (e.g., `1 (range 1–3 across 3 teams: Platform Ops 1, Billing App Team 1, Network 3)`).
    - **Optional toggle:** Users may switch the merged view to **Mean (`avg`)** to compare average vs. weakest-link maturity.
-2. **Notes concatenation:** Merged notes preserve every team's context prefixed by profile label (`[Platform Ops] … / [Network] …`).
-3. **`N/A` merge rule:** If Team A marks `N/A` and Team B gives a numeric score `2`, the merged result is **`2`** (applicable). A question is `N/A` in the merged view *only* when every answering profile marked it `N/A`.
-4. **`Don't know` merge rule:** If Team A marks `unknown: true` and Team B gives a numeric score `2`, Team B's answer resolves it (`2`). If *all* answering profiles mark `unknown: true`, the question remains flagged in the merged **"Needs Follow-Up"** panel.
+2. **Notes concatenation:** Merged notes preserve every team's context prefixed by instance name (`[Platform Ops] … / [Billing App Team] … / [Network] …`).
+3. **`N/A` merge rule:** If Instance A marks `N/A` and Instance B gives a numeric score `2`, the merged result is **`2`** (applicable). A question is `N/A` in the merged view *only* when every answering instance marked it `N/A`.
+4. **`Don't know` merge rule:** If Instance A marks `unknown: true` and Instance B gives a numeric score `2`, Instance B's answer resolves it (`2`). If *all* answering instances mark `unknown: true`, the question remains flagged in the merged **"Needs Follow-Up"** panel.
 
-### 5.3 Import & Export workflows
+### 5.4 Import & Export workflows
 - **Export modes:**
-  - **Export Full Bundle (All Profiles + Merged):** Saves all `profileResponses` plus computed merged `responses` (`exportVersion: "1.3.0"`).
-  - **Export Active Profile Only:** Lets a single team hand off just their slice to a CISO or SA.
+  - **Export Full Bundle (All Instances + Merged):** Saves all `profileInstances` plus computed merged `responses` (`exportVersion: "1.3.0"`).
+  - **Export Active Instance Only:** Lets a single team (e.g. *Billing App Team*) hand off just their slice to a CISO or SA.
 - **Import modes:**
   - **Replace session** (current behaviour): Loads a full v1.2.0 or v1.3.0 file.
-  - **Merge profile into current session:** Imports another team's exported file into its matching `profileResponses[profileId]` bucket without wiping other teams' work.
-- **Share links note:** Multi-profile notes will routinely exceed the ~2,000-character URL-hash warning, so JSON export/import remains the primary multi-team handoff mechanism.
+  - **Import / add team instance into current session:** Imports another team's exported file as a new (or updated matching) entry in `profileInstances` without wiping other teams' work.
+- **Share links note:** Multi-instance notes will routinely exceed the ~2,000-character URL-hash warning, so JSON export/import remains the primary multi-team handoff mechanism.
 
 ---
 
-## 6. Proposed UI Across Tabs 1, 2, and 3
+## 6. Chart & Spider/Radar Visualisation for Partial Profiles
+
+Today `js/radar.js` renders a fixed **13-axis** radar chart with `spanGaps: false`. If a profile only covers 3–6 chapters (for example `iam-security` touches only Ch 10, 11, 12; `app-devsecops` touches only Ch 5, 6, 9, 11), a 13-axis chart with `spanGaps: false` produces isolated dots and broken segments instead of a polygon — while `spanGaps: true` would draw misleading lines across unscoped chapters.
+
+### Proposed chart rules
+1. **Merged / Full view → Full 13-axis radar** (unchanged).
+2. **Single-profile view with ≥ 3 chapters in scope** (all 6 proposed team profiles have 3–13 chapters: `iam-security` = 3, `app-devsecops` = 4, `secops-csirt` = 5, `network-infra` = 6, `platform-ops` = 8, `grc-hr-facilities` = 13):
+   - **Dynamic in-scope axes:** Plot only the chapters belonging to the active profile so Chart.js renders a clean, closed polygon with zero dead axes.
+   - **Clear scope subtitle:** Display e.g. *"Showing 4 of 13 ENISA chapters — Billing App Team (Application & DevSecOps)"* so nobody confuses a 4-axis team radar with a full 13-chapter score.
+3. **Edge case (< 3 chapters in scope):** If a narrow custom filter or a 1-chapter profile (such as `facilities-physical` covering Chapter 13 only) is active, a spider polygon is geometrically impossible:
+   - Automatically fall back to a **horizontal bar chart** (`type: "bar"`, `indexAxis: "y"`, `0–4` scale with target marker, using the same vendored Chart.js) plotting either the 1–2 chapters or individual questions in that profile.
+4. **Partial-chapter transparency:** When a profile covers only part of a chapter (e.g., `platform-ops` covers 2 of 7 questions in Chapter 11), display coverage in the accessible data table and tooltip (e.g., `2/2 in profile · 2/7 in full bank`) so viewers understand the exact scope of that axis score.
+
+---
+
+## 7. Proposed UI Across Tabs 1, 2, and 3
 
 1. **Tab 1 (`#profile-controls`):**
    - Select **Active Profile** (`Full / Merged`, `Technical Controls`, or any of the 6 team profiles), plus optional multi-tag checkboxes for ad-hoc workshop combinations.
@@ -219,7 +264,7 @@ When multiple profiles answer the same question ID:
 
 ---
 
-## 7. Open Decisions Before Implementation
+## 8. Open Decisions Before Implementation
 
 1. **`facilities-physical` split:** Keep Chapter 13 inside `grc-hr-facilities` (6 team profiles + `technical-controls`), or split Chapter 13 into a 7th `facilities-physical` profile?
 2. **Custom saved profiles:** Are the built-in profiles + multi-tag checkboxes sufficient, or should users also be able to save custom named profiles in `localStorage`?
