@@ -1,0 +1,90 @@
+name: Deploy to GitHub Pages
+
+# NIS-073: publish the static app to GitHub Pages on merge to main.
+# Tests run first (lint, schema validation, build:data sync check and unit
+# tests); the deploy job runs only when the build job (including tests)
+# succeeds. All paths are relative (SPEC 2.5), so the same files work under
+# the Pages sub-path https://<user>.github.io/<repo>/ with no base-path
+# configuration.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: test and package site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Show versions
+        run: node --version && npm --version
+
+      - name: Install dev dependencies (Playwright not needed for Pages unit gate; runtime stays dependency-free)
+        run: npm install --no-audit --no-fund
+
+      - name: Lint (SPEC 2.5 runtime hygiene)
+        run: npm run lint
+
+      - name: Validate data against JSON Schemas
+        run: npm run validate
+
+      - name: Rebuild generated data bundles
+        run: npm run build:data
+
+      - name: Check generated files are in sync (SPEC 2.5)
+        run: |
+          npm run check:sync
+          git diff --exit-code -- data/generated
+
+      - name: Unit, schema and data tests
+        run: npm test
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble static site (SPEC 2.5 dist copy of the repo root)
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp index.html dist/
+          cp -r css js data vendor dist/
+          touch dist/.nojekyll
+          test -f dist/index.html
+          test -f dist/css/tokens.css
+          test -f dist/js/app.js
+          test -f dist/data/generated/nis2-assessment.js
+          test -f dist/vendor/chart.umd.min.js
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
