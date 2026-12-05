@@ -560,6 +560,178 @@
     }
   }
 
+  // --- NIS-045 catalogue/assessment compatibility check (P1) ---
+  // A warning is shown for a catalogue/bank version mismatch and for
+  // unmapped questions (SPEC 3.3). Pure and never throws: missing or
+  // malformed versions yield a "could not be verified" warning rather than
+  // an exception, so Tab 3 stays standalone and usable from file://.
+  var SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
+  var COMPAT_RANGE_RE = /^[0-9]+\.(x|X|\*|[0-9]+)(\.([0-9]+|x|X|\*))?$/;
+
+  function parseSemverStrict(version) {
+    if (typeof version !== "string") {
+      return null;
+    }
+    var text = version.replace(/^\s+|\s+$/g, "");
+    var m = /^(\d+)\.(\d+)\.(\d+)$/.exec(text);
+    if (!m) {
+      return null;
+    }
+    return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) };
+  }
+
+  function isWildcardPart(part) {
+    return part === "x" || part === "X" || part === "*";
+  }
+
+  // True when bankVersion (semver "X.Y.Z") is covered by compatibleRange
+  // ("1.x", "1.2", "1.2.0", "1.2.x"). A missing third range part means any
+  // patch; an "x" part matches anything in that position and beyond.
+  // Anything unparsable returns false so the caller warns. Never throws.
+  function isCompatibleAssessment(bankVersion, compatibleRange) {
+    try {
+      if (typeof bankVersion !== "string" || typeof compatibleRange !== "string") {
+        return false;
+      }
+      var bankText = bankVersion.replace(/^\s+|\s+$/g, "");
+      var rangeText = compatibleRange.replace(/^\s+|\s+$/g, "");
+      if (!SEMVER_RE.test(bankText) || !COMPAT_RANGE_RE.test(rangeText)) {
+        return false;
+      }
+      var bankParts = bankText.split(".");
+      var rangeParts = rangeText.split(".");
+      // A two-part range ("1.x", "1.2") covers any patch.
+      while (rangeParts.length < 3) {
+        rangeParts.push("x");
+      }
+      for (var i = 0; i < 3; i++) {
+        var rangePart = rangeParts[i];
+        if (isWildcardPart(rangePart)) {
+          return true;
+        }
+        if (String(Number(rangePart)) !== String(Number(bankParts[i])) ||
+            Number(rangePart) !== Number(bankParts[i])) {
+          return false;
+        }
+      }
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function bankQuestionIds(bank) {
+    var out = [];
+    var domains = domainsOf(bank);
+    for (var d = 0; d < domains.length; d++) {
+      var questions = (domains[d] && Array.isArray(domains[d].questions)) ? domains[d].questions : [];
+      for (var q = 0; q < questions.length; q++) {
+        var qid = questions[q] && questions[q].id ? String(questions[q].id) : "";
+        if (qid && out.indexOf(qid) === -1) {
+          out.push(qid);
+        }
+      }
+    }
+    return out;
+  }
+
+  // Full compatibility report for Tab 3. Returns { bankVersion,
+  // compatibleRange, catalogVersion, compatible, unmappedQuestionIds,
+  // orphanMappingIds, warnings }. `compatible` is true only when both
+  // versions are present, well-formed and the bank version falls inside the
+  // catalogue range AND every bank question has a mapping AND no mapping
+  // points at an unknown bank question. Pure and never throws.
+  function checkCatalogueCompatibility(bank, catalogue) {
+    var result = {
+      bankVersion: null,
+      compatibleRange: null,
+      catalogVersion: null,
+      compatible: true,
+      unmappedQuestionIds: [],
+      orphanMappingIds: [],
+      warnings: []
+    };
+    try {
+      var bankVersion = bank && typeof bank.schemaVersion === "string"
+        ? bank.schemaVersion.replace(/^\s+|\s+$/g, "") : null;
+      var range = catalogue && typeof catalogue.compatibleAssessmentSchema === "string"
+        ? catalogue.compatibleAssessmentSchema.replace(/^\s+|\s+$/g, "") : null;
+      var catalogVersion = catalogue && typeof catalogue.catalogVersion === "string"
+        ? catalogue.catalogVersion.replace(/^\s+|\s+$/g, "") : null;
+      result.bankVersion = bankVersion && bankVersion ? bankVersion : null;
+      result.compatibleRange = range && range ? range : null;
+      result.catalogVersion = catalogVersion && catalogVersion ? catalogVersion : null;
+
+      var ids = bankQuestionIds(bank);
+      var byMapping = mappingById(catalogue);
+      var unmapped = [];
+      for (var u = 0; u < ids.length; u++) {
+        if (!Object.prototype.hasOwnProperty.call(byMapping, ids[u])) {
+          unmapped.push(ids[u]);
+        }
+      }
+      result.unmappedQuestionIds = unmapped;
+
+      var known = {};
+      for (var k = 0; k < ids.length; k++) {
+        known[ids[k]] = true;
+      }
+      var orphans = [];
+      var mappings = mappingsOf(catalogue);
+      for (var m = 0; m < mappings.length; m++) {
+        var mapping = mappings[m];
+        if (!isPlainObject(mapping) || typeof mapping.questionId !== "string" || !mapping.questionId) {
+          continue;
+        }
+        var qid = String(mapping.questionId);
+        if (!Object.prototype.hasOwnProperty.call(known, qid) && orphans.indexOf(qid) === -1) {
+          // Only flag orphans when the bank actually lists questions; a
+          // missing/empty bank cannot judge the catalogue.
+          if (ids.length > 0) {
+            orphans.push(qid);
+          }
+        }
+      }
+      result.orphanMappingIds = orphans;
+
+      var warnings = [];
+      var bankOk = typeof result.bankVersion === "string" && SEMVER_RE.test(result.bankVersion);
+      var rangeOk = typeof result.compatibleRange === "string" && COMPAT_RANGE_RE.test(result.compatibleRange);
+      var versionCompatible = false;
+      if (!bankOk) {
+        warnings.push("Assessment bank version is missing or invalid; catalogue compatibility could not be verified. " +
+          "Mappings may be incomplete; check that the bank carries a semver schemaVersion.");
+      } else if (!rangeOk) {
+        warnings.push("Catalogue compatibility range is missing or invalid; compatibility with assessment bank version \"" +
+          String(result.bankVersion) + "\" could not be verified. Mappings may be incomplete.");
+      } else if (!isCompatibleAssessment(result.bankVersion, result.compatibleRange)) {
+        var catalogSuffix = result.catalogVersion ? " (catalogue version \"" + String(result.catalogVersion) + "\")" : "";
+        warnings.push("Catalogue compatibility warning: assessment bank version \"" + String(result.bankVersion) +
+          "\" is not covered by catalogue compatibility range \"" + String(result.compatibleRange) + "\"" +
+          catalogSuffix + ". Mappings may be incomplete; update the catalogue or the assessment bank so the versions align.");
+      } else {
+        versionCompatible = true;
+      }
+      if (unmapped.length > 0) {
+        var shown = unmapped.slice(0, 10).join(", ");
+        var more = unmapped.length > 10 ? " (+" + String(unmapped.length - 10) + " more)" : "";
+        warnings.push(String(unmapped.length) + " question(s) have no mapping and were treated as unmapped: " +
+          shown + more + ".");
+      }
+      if (orphans.length > 0) {
+        var oshown = orphans.slice(0, 10).join(", ");
+        var omore = orphans.length > 10 ? " (+" + String(orphans.length - 10) + " more)" : "";
+        warnings.push(String(orphans.length) + " mapped question(s) are not in the assessment bank and were ignored: " +
+          oshown + omore + ".");
+      }
+      result.compatible = versionCompatible && unmapped.length === 0 && orphans.length === 0;
+      result.warnings = warnings;
+      return result;
+    } catch (err) {
+      return result;
+    }
+  }
+
   // Convenience bundle for Tab 3 (FR-R2 + FR-R3): gaps plus the ranked
   // stack, with data-quality warnings (unknown solutions, duplicate or
   // missing mappings). Pure and never throws.
@@ -571,7 +743,8 @@
       totalGaps: 0,
       coverage: summarizeCoverage([]),
       warnings: [],
-      unmappedQuestionIds: []
+      unmappedQuestionIds: [],
+      compatibility: null
     };
     try {
       var t = normalizeTarget(target, DEFAULT_TARGET);
@@ -580,6 +753,24 @@
       var ranked = rankProducts(gaps, catalogue);
       var warnings = [];
       var unmapped = [];
+      // NIS-045: version mismatch + unmapped/orphan warnings come from the
+      // single compatibility helper so runtime, UI and tests share one rule.
+      var compatibility = null;
+      try {
+        compatibility = checkCatalogueCompatibility(bank, catalogue);
+      } catch (errCompat) {
+        compatibility = null;
+      }
+      if (compatibility && Array.isArray(compatibility.warnings)) {
+        for (var c = 0; c < compatibility.warnings.length; c++) {
+          if (typeof compatibility.warnings[c] === "string" && compatibility.warnings[c]) {
+            warnings.push(compatibility.warnings[c]);
+          }
+        }
+      }
+      if (compatibility && Array.isArray(compatibility.unmappedQuestionIds)) {
+        unmapped = compatibility.unmappedQuestionIds.slice();
+      }
       var solutions = solutionsOf(catalogue);
       var hasSolutions = catalogue && isPlainObject(catalogue.solutions);
       // Unknown solution references (dropped from gaps/ranking).
@@ -611,24 +802,6 @@
           seen[m.questionId] = true;
         }
       }
-      // Bank questions with no mapping at all.
-      var domains = domainsOf(bank);
-      var byMapping = mappingById(catalogue);
-      for (var d2 = 0; d2 < domains.length; d2++) {
-        var questions = (domains[d2] && Array.isArray(domains[d2].questions)) ? domains[d2].questions : [];
-        for (var q = 0; q < questions.length; q++) {
-          var qid = questions[q] && questions[q].id ? String(questions[q].id) : "";
-          if (!qid) {
-            continue;
-          }
-          if (!Object.prototype.hasOwnProperty.call(byMapping, qid)) {
-            unmapped.push(qid);
-          }
-        }
-      }
-      if (unmapped.length > 0) {
-        warnings.push(unmapped.length + " question(s) have no mapping and were treated as unmapped.");
-      }
       return {
         gaps: gaps,
         rankedProducts: ranked,
@@ -636,7 +809,8 @@
         totalGaps: gaps.length,
         coverage: summarizeCoverage(gaps),
         warnings: warnings,
-        unmappedQuestionIds: unmapped
+        unmappedQuestionIds: unmapped,
+        compatibility: compatibility
       };
     } catch (err) {
       return empty;
@@ -1677,6 +1851,8 @@
     lifecycleBadgeText: lifecycleBadgeText,
     filterGapsByVerification: filterGapsByVerification,
     filterProductsByVerification: filterProductsByVerification,
+    isCompatibleAssessment: isCompatibleAssessment,
+    checkCatalogueCompatibility: checkCatalogueCompatibility,
     analyze: analyze,
     getBank: getBank,
     getCatalogue: getCatalogue,

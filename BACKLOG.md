@@ -80,7 +80,7 @@ flowchart LR
 | [x] NIS-042 | `redhat-mapper.js` core logic (pure) | P0 | M | Gap detection (FR-R2) and product ranking (FR-R3). Unit tests include ties and N/A. |
 | [x] NIS-043 | Tab 3 UI: input source, ranked stack, per-gap cards | P0 | L | FR-R1, R3 and R4. Works standalone through upload. Never leaks into Tabs 1-2. |
 | [x] NIS-044 | Ecosystem and out-of-scope panels, coverage summary | P0 | M | FR-R5 and R6. Always visible when applicable gaps exist. |
-| [ ] NIS-045 | Catalogue and assessment compatibility check | P1 | S | A warning is shown for a version mismatch and for unmapped questions. |
+| [x] NIS-045 | Catalogue and assessment compatibility check | P1 | S | A warning is shown for a version mismatch and for unmapped questions. |
 
 ## E5: Playbook Export (M2)
 | ID | Task | Pri | Size | Acceptance criteria |
