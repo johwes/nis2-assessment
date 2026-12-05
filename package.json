@@ -8,7 +8,8 @@
     "test": "node --test tests/*.test.js",
     "lint": "node scripts/lint.js",
     "validate": "node scripts/schema-validate.js",
-    "check:sync": "node scripts/check-generated-sync.js"
+    "check:sync": "node scripts/check-generated-sync.js",
+    "parse:enisa": "node content-src/parse-enisa.js"
   },
   "engines": {
     "node": ">=18"

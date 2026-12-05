@@ -4,4 +4,8 @@ node_modules/
 ENISA_*.pdf
 background*.md
 bakground*.md
+# NIS-006: local, uncommitted parse inputs (pdftotext output, CISO cross-check).
+# The PDF and any CISO Assistant YAML must never be committed (SPEC 7b).
+content-src/*.txt
+content-src/cross-check*
 
