@@ -155,7 +155,7 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
 ```jsonc
 {
   "exportVersion": "1.3.0",
-  "assessmentSchemaVersion": "1.2.0",
+  "assessmentSchemaVersion": "1.3.0",
   "exportedAt": "2026-12-05T12:00:00.000Z",
   "metadata": {
     "organization": "Acme Telco",
@@ -164,10 +164,11 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
   },
   // Always populated with the computed MERGED responses so v1.2.0 consumers
   // and standalone Tab 3 uploads continue to work without breaking.
+  // Long per-instance notes are capped on merge with "… (truncated)".
   "responses": {
     "6-6-patch-management": {
       "score": 1,
-      "notes": "[Platform Ops] Rocky Linux rebuild lag. [Billing App Team] Unpatched Java deps. [Network] Vendor appliances patched quarterly."
+      "notes": "[Platform Ops] Rocky Linux rebuild lag… (truncated) [Billing App Team] Unpatched Java deps. [Network] Vendor appliances patched quarterly."
     }
   },
   // Optional v1.3.0 multi-profile payload: lossless per-instance answers.
@@ -215,8 +216,9 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
 ```
 
 ### 5.3 Backwards-compatibility & schema guardrails (critical)
-1. **Export schema (`schemas/export.schema.json`):** Because `export.schema.json` sets `additionalProperties: false`, implementing `exportVersion: "1.3.0"` **must** add `profileInstances` and `mergeStrategy` as optional top-level properties in `schemas/export.schema.json` (keeping them absent = valid `1.2.0`) alongside a small `SPEC.md` §3.2 amendment.
-2. **Never emit `unknown: true` in top-level `responses`:** In `js/state.js`, `IMPORT_RESPONSE_FIELDS` is strictly `["score", "notes", "na", "naJustification"]`; any entry carrying `unknown` in top-level `responses` would fail a `1.2.0` runtime import. Therefore, top-level `responses` **must never** carry `unknown` (both in full-bundle and single-instance exports): unresolved `unknown` items are omitted from top-level `responses` (or carried only via notes handoff) and stored exclusively inside `profileInstances[].responses`, which `1.2.0` apps safely ignore.
+1. **Assessment schema (`schemas/assessment.schema.json` → `1.3.0`):** Adding optional `profiles` and per-question `tags` to `data/nis2-assessment.json` bumps `assessmentSchemaVersion` from `1.2.0` to `1.3.0` (minor bump within `1.x`, preserving `redhat-solutions.json` `compatibleAssessmentSchema: "1.x"` and `1.2.0` export compatibility).
+2. **Export schema (`schemas/export.schema.json` → `1.3.0`):** Because `export.schema.json` sets `additionalProperties: false`, implementing `exportVersion: "1.3.0"` **must** add `profileInstances` and `mergeStrategy` as optional top-level properties in `schemas/export.schema.json` (keeping them absent = valid `1.2.0`) alongside a small `SPEC.md` §3.2 amendment.
+3. **Never emit `unknown: true` in top-level `responses` (two `$defs`):** In `js/state.js`, `IMPORT_RESPONSE_FIELDS` is strictly `["score", "notes", "na", "naJustification"]`; any entry carrying `unknown` in top-level `responses` would fail a `1.2.0` runtime import. Therefore, `schemas/export.schema.json` should keep two separate `$defs`: the existing strict `response` `$def` (no `unknown`) for top-level `responses`, and an extended `instanceResponse` `$def` (permitting `unknown: boolean`) for `profileInstances[].responses`. Unresolved `unknown` items are omitted from top-level `responses` (carrying any handoff note only) and stored exclusively inside `profileInstances[].responses`, which `1.2.0` apps safely ignore.
 
 ### 5.4 Merge rules for overlapping questions
 When multiple profile instances answer the same question ID:
