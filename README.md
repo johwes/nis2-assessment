@@ -12,14 +12,80 @@ charting run in the browser.
 
 ## Run locally
 
-No install step is needed to run the app. Use either:
+No install step is needed to run the app. The generated data bundles
+(`data/generated/*.js`) are committed, so a fresh `git clone` runs with
+no tooling and no network. All code loads with classic `<script>` tags
+and relative paths (SPEC 2.5), so the same files work from `file://`,
+from GitHub Pages and from any static server.
 
-- Double-click `index.html` (works from `file://`), or
-- Serve the folder statically: `python3 -m http.server` then open
-  `http://localhost:8000/`.
+### Option A — double-click `index.html` (`file://`)
 
-Data files are loaded with classic `<script>` tags from
-`data/generated/*.js`, so no `fetch` is required. See SPEC section 2.5.
+1. Clone the repository: `git clone <your-fork-url> && cd nis2` (or
+   download and unzip it).
+2. Double-click `index.html`, or open it with
+   `File > Open File` in Chromium, Firefox, WebKit/Safari or Edge.
+3. No server and no network are needed. A strict
+   `<meta http-equiv="Content-Security-Policy">` tag keeps the page
+   self-contained, and JSON import/export use the File API and Blob
+   downloads, which both work from `file://`.
+
+### Option B — serve the folder statically
+
+Any static server works. From the repository root run:
+
+```sh
+python3 -m http.server 8000
+```
+
+then open `http://localhost:8000/`. Alternatives such as
+`npx serve .`, `python -m http.server` or your host's static file
+server behave the same. No build step is required to view the app;
+run `npm run build:data` only after editing `data/*.json`.
+
+### Keeping your answers (localStorage caveat)
+
+- Answers autosave to `localStorage` on every change (see
+  `js/state.js`, guarded with `try/catch` so a blocked store never
+  breaks the survey).
+- From `file://`, each browser may scope `localStorage` differently
+  per file path, and private/incognito windows may block or discard
+  it. Moving or renaming the folder can also hide a previously saved
+  state.
+- For anything you want to keep, use **Export JSON**
+  (`nis2-assessment-<org>-<date>.json`) and re-import it later. The
+  exported report is the portable source of truth, not the browser
+  store.
+
+## Deploy your own
+
+The app is a static folder (`index.html`, `css/`, `js/`, `data/`,
+`vendor/`). It needs no backend and makes no runtime network calls,
+so any static host works. All paths are relative, so the app also
+works under a sub-path such as `https://<user>.github.io/<repo>/`.
+
+### GitHub Pages (fork steps)
+
+1. Fork this repository on GitHub (`Fork > Create a new fork`).
+2. In your fork go to `Settings > Pages` and, under
+   `Build and deployment`, select `GitHub Actions` as the source.
+3. Push to (or merge into) `main`. The Pages workflow runs the tests
+   first and then publishes the repository root.
+4. Open `https://<your-user>.github.io/<your-repo>/`. Because links,
+   scripts and stylesheets are relative, no base-path configuration
+   is needed.
+5. To update, edit `data/*.json`, run `npm run build:data`, commit
+   the regenerated `data/generated/*.js` files, and push — Pages
+   redeploys from `main`.
+
+### Any static host
+
+Copy the repository folder to any static host (for example an
+internal web server, object storage with static-website hosting, or
+`python3 -m http.server` behind a reverse proxy). Serve it as-is;
+no environment variables, redirects or server-side rewrites are
+required. Keep the directory structure intact so the relative
+`data/generated/*.js` and `vendor/chart.umd.min.js` references keep
+resolving.
 
 ## Edit content
 
