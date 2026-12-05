@@ -2561,6 +2561,10 @@
 
   // Pack { metadata, responses } into a URL-safe payload. Only answered
   // questions are stored (like export), so an empty survey is a tiny link.
+  // NIS-091: share links encode the merged view + active profile ID only
+  // (multi-instance payloads would exceed the ~2000-char warning); JSON
+  // export/import stays the multi-team handoff path. `activeProfileId` is
+  // carried as an optional `p` field and restored on open.
   // Returns a base64url string, or null when encoding is unavailable.
   // Never throws.
   function encodeShareState(stateInput, bank) {
@@ -2589,6 +2593,9 @@
         m: { o: metadata.organization, c: metadata.entityClassification, t: metadata.targetBaseline },
         r: compact
       };
+      if (typeof src.activeProfileId === "string" && src.activeProfileId.replace(/^\s+|\s+$/g, "")) {
+        payload.p = src.activeProfileId.replace(/^\s+|\s+$/g, "").slice(0, 80);
+      }
       var json = JSON.stringify(payload);
       return base64UrlEncodeText(json);
     } catch (err) {
@@ -2661,7 +2668,12 @@
       responses[String(key)] = { score: norm.score, notes: norm.notes, na: norm.na, naJustification: norm.naJustification };
     }
     var metadata = normalizeMetadata({ organization: parsed.m.o, entityClassification: parsed.m.c, targetBaseline: parsed.m.t }, bank || null);
-    return { ok: true, state: { metadata: metadata, responses: responses }, errors: [], warnings: warnings, unknownIds: unknownIds };
+    // NIS-091: optional active profile ID (merged-view share links only).
+    var activeProfileId = null;
+    if (typeof parsed.p === "string" && parsed.p.replace(/^\s+|\s+$/g, "")) {
+      activeProfileId = parsed.p.replace(/^\s+|\s+$/g, "").slice(0, 80);
+    }
+    return { ok: true, state: { metadata: metadata, responses: responses, activeProfileId: activeProfileId }, errors: [], warnings: warnings, unknownIds: unknownIds };
   }
 
   // Hash helpers. Tab and payload share one hash so tab switches keep the

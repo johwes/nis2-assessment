@@ -978,6 +978,26 @@
     return { element: wrap, checkbox: box };
   }
 
+  // --- NIS-091 mandatory scope + mergeStrategy banner (prototype spec 7) --
+  // Shown on screen and in print/PDF above the Tab 3 analysis so a
+  // team-scoped playbook is never mistaken for a full assessment.
+  // Pure, never throws, textContent only at the call site.
+  var SCOPE_BANNER_ATTR = "data-scope-banner";
+
+  function buildScopeBanner(doc, text) {
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var banner = makeEl(doc, "p", "nis2-scope-banner");
+    try {
+      banner.setAttribute(SCOPE_BANNER_ATTR, "true");
+    } catch (err) {
+      // Marker is best-effort only.
+    }
+    setText(banner, text == null ? "" : String(text));
+    return banner;
+  }
+
   function questionLookup(bank) {
     var out = {};
     var domains = domainsOf(bank);
@@ -1787,6 +1807,14 @@
       wrap.appendChild(filterNote);
     }
 
+    // NIS-091: mandatory scope + mergeStrategy banner (screen + print/PDF).
+    if (typeof opts.scopeText === "string" && opts.scopeText) {
+      var scopeBanner = buildScopeBanner(doc, opts.scopeText);
+      if (scopeBanner) {
+        wrap.appendChild(scopeBanner);
+      }
+    }
+
     wrap.appendChild(buildCoverageSection(doc, gaps));
     wrap.appendChild(buildStackSection(doc, ranked));
     wrap.appendChild(buildGapsSection(doc, gaps, catalogue, bank));
@@ -1828,7 +1856,9 @@
               sourceName: sourceName,
               exportedAt: exportedAt,
               extraWarnings: warnings,
-              hideUnverified: hideUnverified
+              hideUnverified: hideUnverified,
+              scopeText: (typeof opts.scopeText === "string" ? opts.scopeText : null),
+              mergeStrategy: (typeof opts.mergeStrategy === "string" ? opts.mergeStrategy : null)
             });
           } catch (errPlaybook) {
             markdown = "";
@@ -1873,7 +1903,9 @@
       testFile: opts.testFile,
       extraWarnings: opts.extraWarnings,
       hideUnverified: opts.hideUnverified,
-      onFilterChange: opts.onFilterChange
+      onFilterChange: opts.onFilterChange,
+      scopeText: opts.scopeText,
+      mergeStrategy: opts.mergeStrategy
     });
   }
 
@@ -2195,6 +2227,12 @@
       if (hideUnverified === true) {
         lines.push("Showing verified mappings only (" + String(gaps.length) + " gaps). Untick the filter in Tab 3 to review proposed mappings.");
       }
+      // NIS-091: mandatory scope + mergeStrategy banner in every playbook.
+      var playbookScope = (typeof opts.scopeText === "string" && opts.scopeText) ? opts.scopeText :
+        "Viewing: Full assessment · Merge strategy: weakest-link";
+      var playbookMerge = (typeof opts.mergeStrategy === "string" && opts.mergeStrategy) ? opts.mergeStrategy : "weakest-link";
+      lines.push(playbookScope);
+      lines.push("Merge strategy: " + playbookMerge + ".");
       lines.push("");
       lines.push(coverageSummaryText(coverage));
       lines.push("");
@@ -2578,6 +2616,8 @@
 
   NIS2.redhatMapper = {
     DEFAULT_TARGET: DEFAULT_TARGET,
+    SCOPE_BANNER_ATTR: SCOPE_BANNER_ATTR,
+    buildScopeBanner: buildScopeBanner,
     normalizeResponse: normalizeResponse,
     isApplicable: isApplicable,
     isAnswered: isAnswered,

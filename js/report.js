@@ -495,6 +495,12 @@
       }
       contextBits.push("target " + formatScore(target));
       lines.push(contextBits.join(", ") + ".");
+      // NIS-091: mandatory scope + mergeStrategy banner in every report.
+      var reportScope = (opts.scopeText && typeof opts.scopeText === "string" && opts.scopeText) ? opts.scopeText :
+        "Viewing: Full assessment · Merge strategy: weakest-link";
+      var reportMerge = (typeof opts.mergeStrategy === "string" && opts.mergeStrategy) ? opts.mergeStrategy : "weakest-link";
+      lines.push(reportScope);
+      lines.push("Merge strategy: " + reportMerge + ".");
       lines.push("");
 
       // No bank: attribution-only fallback (preserves the NIS-009 contract).
@@ -623,6 +629,23 @@
           lines.push("- " + item.questionId + (item.enisaRef ? " (" + item.enisaRef + ")" : "") + ": " + whyText);
         }
         lines.push("");
+      }
+
+      // NIS-091: Open / Needs Follow-Up in every report when provided.
+      if (Array.isArray(opts.unknownIds)) {
+        lines.push("## Open / Needs Follow-Up");
+        lines.push("");
+        if (opts.unknownIds.length === 0) {
+          lines.push("No open follow-ups. Every reviewed question has a score or is marked Not applicable.");
+          lines.push("");
+        } else {
+          lines.push("Applicable questions marked Don't know / Needs follow-up. Excluded from scores until another team answers.");
+          lines.push("");
+          for (var fi = 0; fi < opts.unknownIds.length; fi++) {
+            lines.push("- " + reportInline(opts.unknownIds[fi]));
+          }
+          lines.push("");
+        }
       }
 
       lines.push("## Applicability");

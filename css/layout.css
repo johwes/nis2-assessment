@@ -1499,3 +1499,65 @@ select:focus-visible {
     display: none;
   }
 }
+
+/* NIS-091: Merged vs Single Instance views (prototype spec sections 6-8). */
+.nis2-scope-banner {
+  background: var(--nis2-accent-soft);
+  border: 1px solid var(--nis2-border);
+  border-left: 4px solid var(--nis2-accent);
+  border-radius: var(--nis2-radius);
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 0 0 var(--nis2-gap);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-view-controls {
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nis2-gap-sm) var(--nis2-gap);
+  margin: 0 0 var(--nis2-gap);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-view-row {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nis2-view-row label {
+  font-weight: 600;
+}
+
+.nis2-radar-scope {
+  color: var(--nis2-muted);
+  font-size: 0.9rem;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-overview-followup {
+  margin: 0 0 var(--nis2-gap);
+}
+
+.nis2-followup-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.nis2-followup-item {
+  margin-bottom: 0.5rem;
+}
+
+.nis2-followup-prompt {
+  font-weight: 600;
+  margin: 0;
+}
+
+.nis2-followup-meta {
+  color: var(--nis2-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}

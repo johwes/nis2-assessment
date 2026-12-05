@@ -380,6 +380,180 @@
     return true;
   }
 
+  // --- NIS-091 Merged vs Single Instance views (prototype spec sections 6-8)
+  // Shared view state for Tab 2 / Tab 3: profileView carries the selection
+  // (Tab 1 #profile-controls), mergeStrategy carries weakest-link / mean.
+  // getActiveView() resolves responses + scope without throwing; when no
+  // team instances exist the live flat answers are the Full view (legacy
+  // path, so the sample/E2E flows are unchanged).
+  function currentViewInstances() {
+    try {
+      if (NIS2.app.profileView && Array.isArray(NIS2.app.profileView.instances) && NIS2.app.profileView.instances.length > 0) {
+        return NIS2.app.profileView.instances;
+      }
+    } catch (err) {
+      // Fall through to app.profileInstances below.
+    }
+    if (Array.isArray(NIS2.app.profileInstances) && NIS2.app.profileInstances.length > 0) {
+      return NIS2.app.profileInstances;
+    }
+    return [];
+  }
+
+  function currentMergeStrategy() {
+    return NIS2.app.mergeStrategy === "mean" ? "mean" : "weakest-link";
+  }
+
+  function getActiveView(bank) {
+    var fallback = NIS2.app.currentResponses || {};
+    var instances = currentViewInstances();
+    var view = { mode: "full", responses: fallback, unknownIds: [], divergences: {}, inScopeQuestionIds: null, instanceCount: 0, instanceLabel: "Full assessment", strategy: currentMergeStrategy() };
+    try {
+      if (NIS2.profiles && typeof NIS2.profiles.resolveView === "function") {
+        var pv = NIS2.app.profileView || {};
+        view = NIS2.profiles.resolveView(bank, {
+          instances: instances,
+          mergeStrategy: currentMergeStrategy(),
+          activeProfileId: pv.activeProfileId || "merged",
+          activeInstanceId: pv.activeInstanceId || null,
+          activeTags: pv.activeTags || [],
+          fallbackResponses: fallback
+        });
+      }
+    } catch (err) {
+      // Legacy flat view above stays.
+    }
+    return view;
+  }
+
+  function isScopedView(view) {
+    if (!view || typeof view !== "object") {
+      return false;
+    }
+    if (Array.isArray(currentViewInstances()) && currentViewInstances().length > 0) {
+      return true;
+    }
+    if (view.mode && view.mode !== "full") {
+      return true;
+    }
+    return false;
+  }
+
+  function viewScopeText(view) {
+    try {
+      if (NIS2.profiles && typeof NIS2.profiles.scopeBannerText === "function") {
+        return NIS2.profiles.scopeBannerText(view, { mergeStrategy: currentMergeStrategy() });
+      }
+    } catch (err) {
+      // Fall through to the local fallback below.
+    }
+    return "Viewing: Full assessment · Merge strategy: " + currentMergeStrategy();
+  }
+
+  // Apply a Tab 2 / Tab 3 view-switcher change to the shared profileView,
+  // then re-render Tab 1 filter, Tab 2 and Tab 3 together. Never throws.
+  function applyViewChange(change) {
+    try {
+      if (!NIS2.app.profileView || typeof NIS2.app.profileView !== "object") {
+        NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
+      }
+      var view = NIS2.app.profileView;
+      if (change && Object.prototype.hasOwnProperty.call(change, "mergeStrategy")) {
+        NIS2.app.mergeStrategy = change.mergeStrategy === "mean" ? "mean" : "weakest-link";
+      }
+      if (change && Object.prototype.hasOwnProperty.call(change, "activeProfileId")) {
+        view.activeProfileId = change.activeProfileId;
+        view.activeInstanceId = null;
+      }
+      if (change && Object.prototype.hasOwnProperty.call(change, "activeInstanceId")) {
+        view.activeInstanceId = change.activeInstanceId;
+        if (change.activeProfileId === null || change.activeProfileId === undefined) {
+          view.activeProfileId = null;
+        }
+      }
+      var doc = typeof document !== "undefined" ? document : null;
+      var bank = null;
+      try {
+        bank = root.NIS2_ASSESSMENT || null;
+      } catch (errBank) {
+        bank = null;
+      }
+      if (doc && bank) {
+        try {
+          if (typeof refreshOverview === "function") {
+            refreshOverview(doc);
+          }
+        } catch (errO) {
+          // Ignore.
+        }
+        try {
+          if (typeof refreshRedhatTab === "function") {
+            refreshRedhatTab(doc);
+          }
+        } catch (errR) {
+          // Ignore.
+        }
+        try {
+          renderViewControls(doc, bank);
+        } catch (errV) {
+          // Ignore.
+        }
+      }
+    } catch (err) {
+      // View switching is best-effort; Tab 1 answers are never touched.
+    }
+  }
+
+  // Render the Tab 2 (#view-controls) and Tab 3 (#redhat-view-controls)
+  // switchers. Native selects (keyboard-operable, NFR-3); textContent only.
+  function renderViewControls(doc, bank) {
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    var result = {};
+    try {
+      var profiles = [];
+      if (NIS2.profiles && typeof NIS2.profiles.getProfiles === "function") {
+        profiles = NIS2.profiles.getProfiles(bank || root.NIS2_ASSESSMENT || null) || [];
+      }
+      var pv = NIS2.app.profileView || { activeProfileId: "merged", activeInstanceId: null, activeTags: [] };
+      var hosts = [
+        { id: "view-controls", key: "tab2" },
+        { id: "redhat-view-controls", key: "tab3" }
+      ];
+      for (var h = 0; h < hosts.length; h++) {
+        var host = null;
+        try {
+          host = scope.getElementById(hosts[h].id);
+        } catch (errHost) {
+          host = null;
+        }
+        if (!host) {
+          continue;
+        }
+        try {
+          if (NIS2.overview && typeof NIS2.overview.renderViewControls === "function") {
+            result[hosts[h].key] = NIS2.overview.renderViewControls(host, {
+              doc: scope,
+              instances: currentViewInstances(),
+              profiles: profiles,
+              activeProfileId: pv.activeProfileId || "merged",
+              activeInstanceId: pv.activeInstanceId || null,
+              mergeStrategy: currentMergeStrategy(),
+              onChange: applyViewChange
+            });
+          }
+        } catch (errRender) {
+          // One host failing must not block the other.
+        }
+      }
+    } catch (err) {
+      return null;
+    }
+    return result;
+  }
+
   // NIS-021: render the 13-axis radar chart (FR-S3) into #overview-root.
   // Uses the shared responses + metadata so Tab 2 stays live as Tab 1
   // changes. Safe to call repeatedly; re-renders from scratch. Returns the
@@ -389,6 +563,10 @@
   // NIS-033: overlays the in-memory baseline polygon + per-domain deltas
   // (FR-I3) when a baseline was imported; pass options.baselineResponses
   // to override the stored baseline for one render.
+  // NIS-091: Tab 2 follows the active Merged / Single Instance view with its
+  // mergeStrategy; profile-scoped views render dynamic in-scope axes (bar
+  // fallback for <3 chapters), divergence badges and the follow-up panel
+  // plus the mandatory scope banner.
   function initOverview(doc, options) {
     var opts = options || {};
     var scope = doc || (typeof document !== "undefined" ? document : null);
@@ -403,17 +581,38 @@
       return null;
     }
     var bank = opts.bank || root.NIS2_ASSESSMENT || null;
-    var responses = opts.responses || NIS2.app.currentResponses || {};
     var metadata = opts.metadata || NIS2.app.currentMetadata || null;
     var baselineResponses = Object.prototype.hasOwnProperty.call(opts, "baselineResponses")
       ? opts.baselineResponses
       : getBaselineResponses();
+    var view = null;
+    var responses = opts.responses || NIS2.app.currentResponses || {};
+    var profileQuestionIds = null;
+    var scopeText = null;
+    var divergences = null;
+    var unknownIds = null;
+    try {
+      view = getActiveView(bank);
+      if (isScopedView(view) || currentViewInstances().length > 0) {
+        responses = view.responses || responses;
+        profileQuestionIds = view.inScopeQuestionIds || null;
+        scopeText = viewScopeText(view);
+        divergences = view.divergences || null;
+        unknownIds = view.unknownIds || [];
+      }
+    } catch (errView) {
+      // Legacy flat path above stays.
+    }
+    if (Object.prototype.hasOwnProperty.call(opts, "responses")) {
+      responses = opts.responses;
+    }
     try {
       var record = NIS2.radar.render(host, {
         bank: bank,
         responses: responses,
         target: currentTargetValue(metadata, bank),
         baselineResponses: baselineResponses,
+        profileQuestionIds: profileQuestionIds,
         doc: scope
       });
       try {
@@ -423,6 +622,9 @@
             responses: responses,
             target: currentTargetValue(metadata, bank),
             baselineResponses: baselineResponses,
+            scopeText: scopeText,
+            divergences: divergences,
+            unknownIds: unknownIds === null ? undefined : unknownIds,
             doc: scope
           });
         }
@@ -442,6 +644,8 @@
   // canvas element is preserved). NIS-033: also refreshes the baseline
   // overlay + deltas; pass options.baselineResponses to override the stored
   // baseline for one refresh (undefined falls back to the stored baseline).
+  // NIS-091: refreshes the active Merged / Single Instance view (scope-aware
+  // axes, divergence badges, follow-up panel, scope banner).
   function refreshOverview(doc, options) {
     var opts = options || {};
     var scope = doc || (typeof document !== "undefined" ? document : null);
@@ -456,20 +660,43 @@
       return null;
     }
     var bank = opts.bank || root.NIS2_ASSESSMENT || null;
-    var responses = opts.responses || NIS2.app.currentResponses || {};
     var metadata = opts.metadata || NIS2.app.currentMetadata || null;
     var baselineResponses = Object.prototype.hasOwnProperty.call(opts, "baselineResponses")
       ? opts.baselineResponses
       : getBaselineResponses();
+    var view = null;
+    var responses = opts.responses || NIS2.app.currentResponses || {};
+    var profileQuestionIds = null;
+    var scopeText = null;
+    var divergences = null;
+    var unknownIds = null;
+    try {
+      view = getActiveView(bank);
+      if (isScopedView(view) || currentViewInstances().length > 0) {
+        if (!Object.prototype.hasOwnProperty.call(opts, "responses")) {
+          responses = view.responses || responses;
+        }
+        profileQuestionIds = view.inScopeQuestionIds || null;
+        scopeText = viewScopeText(view);
+        divergences = view.divergences || null;
+        unknownIds = view.unknownIds || [];
+      }
+    } catch (errView) {
+      // Legacy flat path above stays.
+    }
     try {
       var model = NIS2.radar.refresh(host, bank, responses, currentTargetValue(metadata, bank), {
-        baselineResponses: baselineResponses
+        baselineResponses: baselineResponses,
+        profileQuestionIds: profileQuestionIds
       });
       try {
         if (NIS2.overview && typeof NIS2.overview.refresh === "function") {
           NIS2.overview.refresh(host, bank, responses, currentTargetValue(metadata, bank), {
             doc: scope,
-            baselineResponses: baselineResponses
+            baselineResponses: baselineResponses,
+            scopeText: scopeText,
+            divergences: divergences,
+            unknownIds: unknownIds === null ? undefined : unknownIds
           });
         }
       } catch (errOverview) {
@@ -810,6 +1037,22 @@
         // Keep the previous controls; view state already updated.
       }
       rerenderQuestions();
+      // NIS-091: a Tab 1 profile/instance change re-scopes Tab 2 + Tab 3.
+      try {
+        refreshOverview(doc);
+      } catch (errO) {
+        // Ignore.
+      }
+      try {
+        refreshRedhatTab(doc);
+      } catch (errR) {
+        // Ignore.
+      }
+      try {
+        renderViewControls(doc, bank);
+      } catch (errV) {
+        // Ignore.
+      }
     }
     try {
       return NIS2.profiles.renderProfileControls(host, {
@@ -1106,6 +1349,22 @@
     if (importedState.profileInstances) {
       NIS2.app.profileInstances = importedState.profileInstances;
       NIS2.app.mergeStrategy = importedState.mergeStrategy || "weakest-link";
+      // NIS-091: mirror imported buckets into the Tab 1/2/3 view switchers.
+      try {
+        if (!NIS2.app.profileView || typeof NIS2.app.profileView !== "object") {
+          NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
+        }
+        NIS2.app.profileView.instances = Array.isArray(importedState.profileInstances)
+          ? JSON.parse(JSON.stringify(importedState.profileInstances))
+          : [];
+      } catch (errView) {
+        // Buckets above still drive export; switchers fall back to merged.
+      }
+      try {
+        renderViewControls(doc, bank);
+      } catch (errVC) {
+        // Ignore.
+      }
     }
     var meta = importedState.metadata;
     if (!NIS2.app.currentMetadata || typeof NIS2.app.currentMetadata !== "object") {
@@ -1237,6 +1496,37 @@
           return bank || root.NIS2_ASSESSMENT || null;
         },
         getState: function () {
+          // NIS-091: share links encode the merged view + active profile ID
+          // only (never per-instance buckets); JSON export/import stays the
+          // multi-team handoff path.
+          try {
+            var liveBank = bank || root.NIS2_ASSESSMENT || null;
+            var view = getActiveView(liveBank);
+            if (isScopedView(view) || currentViewInstances().length > 0) {
+              var activeProfileId = "merged";
+              try {
+                var pv = NIS2.app.profileView || {};
+                if (typeof pv.activeInstanceId === "string" && pv.activeInstanceId) {
+                  var found = null;
+                  var list = currentViewInstances();
+                  for (var i = 0; i < list.length; i++) {
+                    if (list[i] && list[i].instanceId === pv.activeInstanceId) {
+                      found = list[i];
+                      break;
+                    }
+                  }
+                  activeProfileId = (found && found.profileId) || pv.activeProfileId || "merged";
+                } else if (typeof pv.activeProfileId === "string" && pv.activeProfileId) {
+                  activeProfileId = pv.activeProfileId;
+                }
+              } catch (errPid) {
+                activeProfileId = "merged";
+              }
+              return { metadata: NIS2.app.currentMetadata, responses: view.responses || {}, activeProfileId: activeProfileId };
+            }
+          } catch (errView) {
+            // Fall through to the flat live state below.
+          }
           return { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
         },
         getTabId: function () {
@@ -1352,11 +1642,28 @@
           var liveResponses = NIS2.app.currentResponses || {};
           var liveMetadata = NIS2.app.currentMetadata || null;
           var target = currentTargetValue(liveMetadata, liveBank);
+          // NIS-091: the Markdown report mirrors the active Tab 2 view with
+          // the mandatory scope + mergeStrategy banner and follow-up list.
+          var scopeText = null;
+          var unknownIds = null;
+          try {
+            var view = getActiveView(liveBank);
+            if (isScopedView(view) || currentViewInstances().length > 0) {
+              liveResponses = view.responses || liveResponses;
+              scopeText = viewScopeText(view);
+              unknownIds = view.unknownIds || [];
+            }
+          } catch (errView) {
+            // Legacy flat path above stays.
+          }
           var markdown = "";
           try {
             markdown = NIS2.report.buildReportMarkdown(liveBank, liveResponses, {
               metadata: liveMetadata || {},
-              target: target
+              target: target,
+              scopeText: scopeText,
+              mergeStrategy: currentMergeStrategy(),
+              unknownIds: unknownIds === null ? undefined : unknownIds
             });
           } catch (errBuild) {
             markdown = "";
@@ -1408,16 +1715,35 @@
         target: uploadedTarget,
         sourceName: upload.sourceName || "uploaded report",
         exportedAt: upload.exportedAt || null,
-        isUpload: true
+        isUpload: true,
+        scopeText: null,
+        mergeStrategy: currentMergeStrategy()
       };
     }
+    // NIS-091: Tab 3 follows the active Merged / Single Instance view unless
+    // an upload pins it (FR-R1 standalone). The ranked stack, gap cards and
+    // playbook scope to the same responses as Tab 2.
+    var view = null;
+    var viewResponses = NIS2.app.currentResponses || {};
+    var scopeText = null;
+    try {
+      view = getActiveView(getRedhatBank(null));
+      if (isScopedView(view) || currentViewInstances().length > 0) {
+        viewResponses = view.responses || viewResponses;
+        scopeText = viewScopeText(view);
+      }
+    } catch (errView) {
+      // Legacy flat path above stays.
+    }
     return {
-      responses: NIS2.app.currentResponses || {},
+      responses: viewResponses,
       metadata: NIS2.app.currentMetadata || null,
       target: currentTargetValue(NIS2.app.currentMetadata, getRedhatBank(null)),
       sourceName: "current session",
       exportedAt: null,
-      isUpload: false
+      isUpload: false,
+      scopeText: scopeText,
+      mergeStrategy: currentMergeStrategy()
     };
   }
 
@@ -1484,6 +1810,8 @@
         metadata: effective.metadata,
         exportedAt: effective.exportedAt,
         sourceName: effective.sourceName,
+        scopeText: effective.scopeText,
+        mergeStrategy: effective.mergeStrategy,
         doc: scope,
         hideUnverified: getRedhatHideUnverified(),
         onFilterChange: function (checked) {
@@ -1535,7 +1863,9 @@
         metadata: Object.prototype.hasOwnProperty.call(opts, "metadata") ? opts.metadata : effective.metadata,
         target: Object.prototype.hasOwnProperty.call(opts, "target") ? opts.target : effective.target,
         sourceName: Object.prototype.hasOwnProperty.call(opts, "sourceName") ? opts.sourceName : effective.sourceName,
-        exportedAt: Object.prototype.hasOwnProperty.call(opts, "exportedAt") ? opts.exportedAt : effective.exportedAt
+        exportedAt: Object.prototype.hasOwnProperty.call(opts, "exportedAt") ? opts.exportedAt : effective.exportedAt,
+        scopeText: Object.prototype.hasOwnProperty.call(opts, "scopeText") ? opts.scopeText : effective.scopeText,
+        mergeStrategy: Object.prototype.hasOwnProperty.call(opts, "mergeStrategy") ? opts.mergeStrategy : effective.mergeStrategy
       };
     }
     try {
@@ -1547,6 +1877,8 @@
         metadata: effective.metadata,
         exportedAt: effective.exportedAt,
         sourceName: effective.sourceName,
+        scopeText: effective.scopeText,
+        mergeStrategy: effective.mergeStrategy,
         doc: scope,
         hideUnverified: Object.prototype.hasOwnProperty.call(opts, "hideUnverified")
           ? opts.hideUnverified === true
@@ -1667,6 +1999,16 @@
         }
       }
       initial = shareDecoded.metadata;
+      // NIS-091: share links carry the merged view + active profile ID.
+      if (shareDecoded.activeProfileId && !NIS2.app.profileView) {
+        NIS2.app.profileView = { activeProfileId: shareDecoded.activeProfileId, activeInstanceId: null, activeTags: [], instances: [] };
+      } else if (shareDecoded.activeProfileId && NIS2.app.profileView && !NIS2.app.profileView.activeInstanceId) {
+        NIS2.app.profileView.activeProfileId = shareDecoded.activeProfileId;
+      }
+    }
+    // NIS-091 defaults: weakest-link merge for the Merged organisation view.
+    if (typeof NIS2.app.mergeStrategy !== "string") {
+      NIS2.app.mergeStrategy = "weakest-link";
     }
     var metadata = renderMetadataInto(document, bank, initial, function (next) {
       NIS2.app.currentMetadata = next;
@@ -1711,6 +2053,12 @@
     NIS2.app.baselineControls = initBaselineControls(document, bank);
     // NIS-061 FR-P2: Markdown executive report download in Tab 2.
     NIS2.app.reportControls = initReportControls(document, bank);
+    // NIS-091: Merged vs Single Instance switchers for Tab 2 + Tab 3.
+    try {
+      NIS2.app.viewControls = renderViewControls(document, bank);
+    } catch (errView) {
+      NIS2.app.viewControls = null;
+    }
     if (shareDecoded) {
       enterReadOnlyShare(document, shareDecoded, sharePayload);
     } else if (shareError && NIS2.app.shareControls && NIS2.app.shareControls.statusEl) {
@@ -1767,6 +2115,12 @@
     getBaselineResponses: getBaselineResponses,
     setBaseline: setBaseline,
     clearBaseline: clearBaseline,
+    currentViewInstances: currentViewInstances,
+    currentMergeStrategy: currentMergeStrategy,
+    getActiveView: getActiveView,
+    viewScopeText: viewScopeText,
+    applyViewChange: applyViewChange,
+    renderViewControls: renderViewControls,
     applyImportedState: applyImportedState,
     resetAssessment: resetAssessment,
     getRedhatBank: getRedhatBank,
@@ -1782,6 +2136,8 @@
     currentMetadata: null,
     currentResponses: null,
     currentBaseline: null,
+    mergeStrategy: "weakest-link",
+    viewControls: null,
     redhatUpload: null,
     redhatHideUnverified: false,
     redhatTab: null,

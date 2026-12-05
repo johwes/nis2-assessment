@@ -534,6 +534,304 @@
     return { element: wrap, viewSelect: viewSelect, addButton: addButton, guard: guard };
   }
 
+  // --- NIS-091 per-instance & Merged views (prototype spec sections 6-8) --
+  // View resolution for Tab 2 / Tab 3: Merged organisation view (default)
+  // vs. single instance / single profile-template view vs. ad-hoc tag view.
+  // Pure and never throws. Input: { instances, mergeStrategy,
+  // activeProfileId, activeInstanceId, activeTags, fallbackResponses }.
+  // Returns { mode, responses, unknownIds, divergences, inScopeQuestionIds,
+  // inScopeDomainIds, instanceCount, instanceLabel, strategy }.
+  // - mode "merged": all instances merged (weakest-link default / mean).
+  // - mode "single": one team instance (its own responses, no merge).
+  // - mode "profile": one profile template (instances of that profile merged).
+  // - mode "tags": ad-hoc multi-tag workshop filter over merged responses.
+  // - mode "full": no instances (live flat responses).
+  function domainsInScope(bank, questionIds) {
+    var domains = (bank && Array.isArray(bank.domains)) ? bank.domains : [];
+    var wanted = null;
+    if (Array.isArray(questionIds)) {
+      wanted = {};
+      for (var i = 0; i < questionIds.length; i++) {
+        if (typeof questionIds[i] === "string" && questionIds[i]) {
+          wanted[questionIds[i]] = true;
+        }
+      }
+    }
+    var out = [];
+    for (var d = 0; d < domains.length; d++) {
+      var domain = domains[d] || {};
+      var questions = Array.isArray(domain.questions) ? domain.questions : [];
+      var hits = 0;
+      for (var q = 0; q < questions.length; q++) {
+        if (questions[q] && typeof questions[q].id === "string" && (!wanted || wanted[questions[q].id])) {
+          hits++;
+        }
+      }
+      if (hits > 0) {
+        out.push(domain);
+      }
+    }
+    return out;
+  }
+
+  function domainIdsInScope(bank, questionIds) {
+    var scoped = domainsInScope(bank, questionIds);
+    var out = [];
+    for (var i = 0; i < scoped.length; i++) {
+      if (scoped[i] && typeof scoped[i].id === "string" && scoped[i].id) {
+        out.push(scoped[i].id);
+      }
+    }
+    return out;
+  }
+
+  // Partial-chapter coverage for one domain: how many of the profile's
+  // questions in this domain are answered (X), out of the profile scope
+  // (Y) and the full bank (Z): "X/Y in profile · X/Z overall".
+  function domainCoverage(bank, domainId, questionIds, responses) {
+    var domains = (bank && Array.isArray(bank.domains)) ? bank.domains : [];
+    var domain = null;
+    for (var d = 0; d < domains.length; d++) {
+      if (domains[d] && domains[d].id === domainId) {
+        domain = domains[d];
+        break;
+      }
+    }
+    if (!domain) {
+      return { answered: 0, inProfile: 0, overall: 0, text: "0/0 in profile · 0/0 overall" };
+    }
+    var questions = Array.isArray(domain.questions) ? domain.questions : [];
+    var wanted = null;
+    if (Array.isArray(questionIds)) {
+      wanted = {};
+      for (var i = 0; i < questionIds.length; i++) {
+        if (typeof questionIds[i] === "string" && questionIds[i]) {
+          wanted[questionIds[i]] = true;
+        }
+      }
+    }
+    var inProfile = 0;
+    var answered = 0;
+    var resp = responses && typeof responses === "object" ? responses : {};
+    for (var q = 0; q < questions.length; q++) {
+      var qid = questions[q] && typeof questions[q].id === "string" ? questions[q].id : "";
+      if (!qid) {
+        continue;
+      }
+      if (wanted && !wanted[qid]) {
+        continue;
+      }
+      inProfile++;
+      var entry = resp[qid];
+      var norm = null;
+      try {
+        norm = normalizeInstanceEntry(entry);
+      } catch (errN) {
+        norm = null;
+      }
+      if (norm && ((typeof norm.score === "number") || norm.na === true || norm.unknown === true)) {
+        answered++;
+      } else if (typeof entry === "number") {
+        answered++;
+      }
+    }
+    return {
+      answered: answered,
+      inProfile: inProfile,
+      overall: questions.length,
+      text: String(answered) + "/" + String(inProfile) + " in profile · " + String(answered) + "/" + String(questions.length) + " overall"
+    };
+  }
+
+  function instanceById(instances, instanceId) {
+    if (!Array.isArray(instances) || typeof instanceId !== "string" || !instanceId) {
+      return null;
+    }
+    for (var i = 0; i < instances.length; i++) {
+      if (instances[i] && instances[i].instanceId === instanceId) {
+        return instances[i];
+      }
+    }
+    return null;
+  }
+
+  function instanceLabelOf(inst, fallback) {
+    if (inst && typeof inst.name === "string" && inst.name.replace(/^\s+|\s+$/g, "")) {
+      return inst.name;
+    }
+    if (inst && typeof inst.instanceId === "string" && inst.instanceId) {
+      return inst.instanceId;
+    }
+    return fallback || "team";
+  }
+
+  function profileLabelOf(bank, profileId, fallback) {
+    var found = getProfileById(bank, profileId);
+    if (found && typeof found.label === "string" && found.label) {
+      return found.label;
+    }
+    return fallback || String(profileId || "profile");
+  }
+
+  function resolveView(bank, options) {
+    var empty = {
+      mode: "full",
+      responses: {},
+      unknownIds: [],
+      divergences: {},
+      inScopeQuestionIds: allQuestionIds(bank),
+      inScopeDomainIds: domainIdsInScope(bank, null),
+      instanceCount: 0,
+      instanceLabel: "Full assessment",
+      strategy: DEFAULT_MERGE_STRATEGY
+    };
+    try {
+      var opts = isPlainObject(options) ? options : {};
+      var strategy = normalizeStrategy(opts.mergeStrategy);
+      var instances = Array.isArray(opts.instances) ? opts.instances : [];
+      var fallback = isPlainObject(opts.fallbackResponses) ? opts.fallbackResponses : {};
+      var tags = Array.isArray(opts.activeTags) ? opts.activeTags : [];
+      empty.strategy = strategy;
+      if (typeof opts.activeInstanceId === "string" && opts.activeInstanceId) {
+        var inst = instanceById(instances, opts.activeInstanceId);
+        if (inst) {
+          var singleResp = isPlainObject(inst.responses) ? JSON.parse(JSON.stringify(inst.responses)) : {};
+          var unknowns = [];
+          for (var key in singleResp) {
+            if (!Object.prototype.hasOwnProperty.call(singleResp, key)) {
+              continue;
+            }
+            var entry = null;
+            try {
+              entry = normalizeInstanceEntry(singleResp[key]);
+            } catch (errE) {
+              entry = null;
+            }
+            if (entry && entry.unknown === true && entry.na !== true && entry.score === null) {
+              unknowns.push(key);
+            }
+          }
+          unknowns.sort();
+          var scoped = questionsForProfile(bank, inst.profileId);
+          return {
+            mode: "single",
+            responses: singleResp,
+            unknownIds: unknowns,
+            divergences: {},
+            inScopeQuestionIds: scoped,
+            inScopeDomainIds: domainIdsInScope(bank, scoped),
+            instanceCount: 1,
+            instanceLabel: instanceLabelOf(inst, inst.instanceId),
+            strategy: strategy
+          };
+        }
+      }
+      if (tags.length > 0) {
+        var tagScoped = questionsForTags(bank, tags);
+        var mergedForTags = mergeInstances(instances, strategy);
+        var tagResponses = instances.length > 0 ? mergedForTags.merged : fallback;
+        return {
+          mode: "tags",
+          responses: tagResponses,
+          unknownIds: mergedForTags.unknownIds,
+          divergences: mergedForTags.divergences,
+          inScopeQuestionIds: tagScoped,
+          inScopeDomainIds: domainIdsInScope(bank, tagScoped),
+          instanceCount: instances.length,
+          instanceLabel: "Workshop filter (" + tags.length + " tags)",
+          strategy: strategy
+        };
+      }
+      if (typeof opts.activeProfileId === "string" && opts.activeProfileId &&
+          opts.activeProfileId !== "merged" && opts.activeProfileId !== "all" && opts.activeProfileId !== "full") {
+        var profScoped = questionsForProfile(bank, opts.activeProfileId);
+        var subset = [];
+        for (var s = 0; s < instances.length; s++) {
+          if (instances[s] && instances[s].profileId === opts.activeProfileId) {
+            subset.push(instances[s]);
+          }
+        }
+        if (subset.length > 0) {
+          var subMerged = mergeInstances(subset, strategy);
+          return {
+            mode: "profile",
+            responses: subMerged.merged,
+            unknownIds: subMerged.unknownIds,
+            divergences: subMerged.divergences,
+            inScopeQuestionIds: profScoped,
+            inScopeDomainIds: domainIdsInScope(bank, profScoped),
+            instanceCount: subset.length,
+            instanceLabel: profileLabelOf(bank, opts.activeProfileId, opts.activeProfileId),
+            strategy: strategy
+          };
+        }
+        return {
+          mode: "profile",
+          responses: fallback,
+          unknownIds: [],
+          divergences: {},
+          inScopeQuestionIds: profScoped,
+          inScopeDomainIds: domainIdsInScope(bank, profScoped),
+          instanceCount: 0,
+          instanceLabel: profileLabelOf(bank, opts.activeProfileId, opts.activeProfileId),
+          strategy: strategy
+        };
+      }
+      if (instances.length > 0) {
+        var allMerged = mergeInstances(instances, strategy);
+        return {
+          mode: "merged",
+          responses: allMerged.merged,
+          unknownIds: allMerged.unknownIds,
+          divergences: allMerged.divergences,
+          inScopeQuestionIds: allQuestionIds(bank),
+          inScopeDomainIds: domainIdsInScope(bank, null),
+          instanceCount: instances.length,
+          instanceLabel: "Merged Organisation",
+          strategy: strategy
+        };
+      }
+      empty.responses = fallback;
+      empty.inScopeQuestionIds = allQuestionIds(bank);
+      empty.inScopeDomainIds = domainIdsInScope(bank, null);
+      return empty;
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  // Mandatory scope + mergeStrategy banner for screen, print/PDF and
+  // Markdown reports/playbooks (prototype spec 5.4 + section 7).
+  // Examples: "Viewing: Merged Organisation (2 teams, weakest-link) · 53 questions"
+  // / "Viewing: Billing App Team — team answers (10 questions) · Merge strategy: weakest-link".
+  function scopeBannerText(view, options) {
+    try {
+      var v = isPlainObject(view) ? view : {};
+      var strategy = normalizeStrategy(v.strategy || (isPlainObject(options) ? options.mergeStrategy : null));
+      var count = typeof v.instanceCount === "number" ? v.instanceCount : 0;
+      var label = typeof v.instanceLabel === "string" && v.instanceLabel ? v.instanceLabel : "Full assessment";
+      var mode = typeof v.mode === "string" ? v.mode : "full";
+      var scopeSize = Array.isArray(v.inScopeQuestionIds) ? v.inScopeQuestionIds.length : 0;
+      var head = "Viewing: " + label;
+      if (mode === "merged") {
+        head += " (Merged, " + String(count) + (count === 1 ? " team" : " teams") + ")";
+      } else if (mode === "single") {
+        head += " — team answers";
+      } else if (mode === "profile") {
+        head += count > 0 ? " (profile view, " + String(count) + (count === 1 ? " team" : " teams") + ")" : " (profile view)";
+      } else if (mode === "tags") {
+        head += " (workshop filter)";
+      } else {
+        head += " (Full assessment)";
+      }
+      head += " · " + String(scopeSize) + " questions";
+      head += " · Merge strategy: " + strategy;
+      return head;
+    } catch (err) {
+      return "Viewing: Full assessment · Merge strategy: weakest-link";
+    }
+  }
+
   NIS2.profiles = {
     MERGE_STRATEGIES: MERGE_STRATEGIES,
     DEFAULT_MERGE_STRATEGY: DEFAULT_MERGE_STRATEGY,
@@ -550,7 +848,12 @@
     mergeImportedInstance: mergeImportedInstance,
     normalizeStrategy: normalizeStrategy,
     truncateNote: truncateNote,
-    renderProfileControls: renderProfileControls
+    renderProfileControls: renderProfileControls,
+    domainsInScope: domainsInScope,
+    domainIdsInScope: domainIdsInScope,
+    domainCoverage: domainCoverage,
+    resolveView: resolveView,
+    scopeBannerText: scopeBannerText
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

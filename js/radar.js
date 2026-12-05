@@ -244,14 +244,279 @@
     };
   }
 
+  // --- NIS-091 profile-scoped chart model (prototype spec section 6) ----
+  // Dynamic in-scope axes for single-profile views (≥3 chapters → radar),
+  // horizontal bar fallback when <3 chapters are in scope. Partial-chapter
+  // coverage ("X/Y in profile · X/Z overall") rides on each axis for
+  // tooltips and the accessible data table. Pure, never throws.
+  // Options: { questionIds, baselineResponses, fallbackTarget }.
+  // Returns the radar-shaped model plus chartType, inScopeChapters,
+  // totalChapters, coverage[] and scopeSubtitle.
+  function chartTypeForScope(inScopeDomainCount) {
+    return (typeof inScopeDomainCount === "number" && inScopeDomainCount < 3) ? "bar" : "radar";
+  }
+
+  function inScopeDomainScore(domain, responses, wanted) {
+    if (!domain || !Array.isArray(domain.questions) || domain.questions.length === 0) {
+      return { score: null, answered: 0, inProfile: 0, overall: domain && Array.isArray(domain.questions) ? domain.questions.length : 0 };
+    }
+    var resp = responsesOf(responses);
+    var sum = 0;
+    var count = 0;
+    var inProfile = 0;
+    for (var i = 0; i < domain.questions.length; i++) {
+      var q = domain.questions[i] || {};
+      if (!q.id) {
+        continue;
+      }
+      if (wanted && !wanted[q.id]) {
+        continue;
+      }
+      inProfile++;
+      var norm;
+      if (NIS2.scoring && typeof NIS2.scoring.normalizeResponse === "function") {
+        try {
+          norm = NIS2.scoring.normalizeResponse(resp[q.id]);
+        } catch (err) {
+          norm = { score: null, na: false };
+        }
+      } else if (typeof resp[q.id] === "number" && resp[q.id] >= 0 && resp[q.id] <= 4 && Math.floor(resp[q.id]) === resp[q.id]) {
+        norm = { score: resp[q.id], na: false };
+      } else if (resp[q.id] && typeof resp[q.id] === "object") {
+        var s = resp[q.id].score;
+        if (typeof s !== "number" || s < 0 || s > 4 || Math.floor(s) !== s) {
+          s = null;
+        }
+        norm = { score: s, na: resp[q.id].na === true };
+      } else {
+        norm = { score: null, na: false };
+      }
+      if (norm.na === true || norm.score === null || norm.score === undefined) {
+        continue;
+      }
+      sum += norm.score;
+      count += 1;
+    }
+    return {
+      score: count > 0 ? sum / count : null,
+      answered: count,
+      inProfile: inProfile,
+      overall: domain.questions.length
+    };
+  }
+
+  function buildViewModel(bank, responses, target, options) {
+    var opts = options || {};
+    if (bank === null) {
+      return null;
+    }
+    var realBank = getBank(bank);
+    if (!realBank) {
+      return null;
+    }
+    var questionIds = Array.isArray(opts.questionIds) ? opts.questionIds : null;
+    var wanted = null;
+    if (questionIds) {
+      wanted = {};
+      for (var w = 0; w < questionIds.length; w++) {
+        if (typeof questionIds[w] === "string" && questionIds[w]) {
+          wanted[questionIds[w]] = true;
+        }
+      }
+    }
+    var domains = domainsOf(realBank);
+    var kept = [];
+    for (var d = 0; d < domains.length; d++) {
+      var domain = domains[d] || {};
+      var questions = Array.isArray(domain.questions) ? domain.questions : [];
+      var hits = 0;
+      for (var q = 0; q < questions.length; q++) {
+        if (questions[q] && typeof questions[q].id === "string" && (!wanted || wanted[questions[q].id])) {
+          hits++;
+        }
+      }
+      if (hits > 0) {
+        kept.push(domain);
+      }
+    }
+    var resp = responsesOf(responses);
+    var fallback = opts.fallbackTarget !== undefined ? opts.fallbackTarget : 3.0;
+    var t = normalizeTarget(target, fallback);
+    if (NIS2.scoring && typeof NIS2.scoring.DEFAULT_TARGET === "number") {
+      t = normalizeTarget(target, fallback !== undefined ? fallback : NIS2.scoring.DEFAULT_TARGET);
+      if (target === undefined || target === null || target === "") {
+        var def = NIS2.scoring.DEFAULT_TARGET;
+        t = normalizeTarget(def, def);
+      }
+    }
+    var labels = [];
+    var keys = [];
+    var current = [];
+    var targetValues = [];
+    var coverage = [];
+    for (var i = 0; i < kept.length; i++) {
+      var dom = kept[i] || {};
+      labels.push(axisLabel(dom, domains.indexOf(dom) === -1 ? i : domains.indexOf(dom)));
+      keys.push(typeof dom.id === "string" ? dom.id : "");
+      var detail = inScopeDomainScore(dom, resp, wanted);
+      current.push(typeof detail.score === "number" && isFinite(detail.score) ? detail.score : null);
+      targetValues.push(t);
+      coverage.push({
+        answered: detail.answered,
+        inProfile: detail.inProfile,
+        overall: detail.overall,
+        text: String(detail.answered) + "/" + String(detail.inProfile) + " in profile · " + String(detail.answered) + "/" + String(detail.overall) + " overall"
+      });
+    }
+    var scored = 0;
+    for (var j = 0; j < current.length; j++) {
+      if (typeof current[j] === "number") {
+        scored += 1;
+      }
+    }
+    var baselineResp = baselineResponsesOf(opts);
+    var baseline = null;
+    var deltas = null;
+    var baselineScored = 0;
+    var hasBaseline = false;
+    if (baselineResp) {
+      baseline = [];
+      deltas = [];
+      for (var b = 0; b < kept.length; b++) {
+        var bDetail = inScopeDomainScore(kept[b] || {}, baselineResp, wanted);
+        var bn = typeof bDetail.score === "number" && isFinite(bDetail.score) ? bDetail.score : null;
+        baseline.push(bn);
+        if (typeof bn === "number") {
+          baselineScored += 1;
+        }
+        deltas.push(null);
+      }
+      if (baselineScored > 0) {
+        hasBaseline = true;
+        for (var c = 0; c < current.length; c++) {
+          if (typeof current[c] === "number" && typeof baseline[c] === "number") {
+            deltas[c] = current[c] - baseline[c];
+          } else {
+            deltas[c] = null;
+          }
+        }
+      } else {
+        for (var z = 0; z < deltas.length; z++) {
+          deltas[z] = null;
+        }
+      }
+    }
+    var chartType = chartTypeForScope(kept.length);
+    var totalChapters = domains.length;
+    var subtitle = "";
+    if (questionIds) {
+      subtitle = "Showing " + String(kept.length) + " of " + String(totalChapters) + " ENISA chapters";
+    }
+    return {
+      labels: labels,
+      keys: keys,
+      current: current,
+      target: targetValues,
+      targetValue: t,
+      scored: scored,
+      total: kept.length,
+      baseline: baseline,
+      deltas: deltas,
+      baselineScored: baselineScored,
+      hasBaseline: hasBaseline,
+      chartType: chartType,
+      inScopeChapters: kept.length,
+      totalChapters: totalChapters,
+      coverage: coverage,
+      scopeSubtitle: subtitle
+    };
+  }
+
+  function scopeSubtitleText(model) {
+    if (!model || typeof model.scopeSubtitle !== "string" || !model.scopeSubtitle) {
+      return "";
+    }
+    return model.scopeSubtitle;
+  }
+
+  // Pure horizontal bar fallback for narrow scopes (<3 chapters, prototype
+  // spec section 6): one bar per in-scope domain on a shared 0-4 scale with
+  // the target alongside. Same vendored Chart.js, no network. Never throws.
+  function buildBarConfig(model, options) {
+    var safe = model && typeof model === "object" ? model : { labels: [], current: [], target: [] };
+    var labels = Array.isArray(safe.labels) ? safe.labels.slice() : [];
+    var current = Array.isArray(safe.current) ? safe.current.slice() : [];
+    var target = Array.isArray(safe.target) ? safe.target.slice() : [];
+    var datasets = [
+      {
+        label: "Current",
+        data: current,
+        borderWidth: 1
+      },
+      {
+        label: "Target",
+        data: target,
+        borderWidth: 1,
+        borderDash: [6, 4]
+      }
+    ];
+    if (safe.hasBaseline === true && Array.isArray(safe.baseline)) {
+      datasets.push({
+        label: "Baseline",
+        data: safe.baseline.slice(),
+        borderWidth: 1,
+        borderDash: [2, 3]
+      });
+    }
+    return {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        spanGaps: false,
+        indexAxis: "y",
+        scales: {
+          x: {
+            min: SCALE_MIN,
+            max: SCALE_MAX,
+            ticks: {
+              stepSize: 1
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            enabled: true
+          }
+        }
+      }
+    };
+  }
+
   // Pure Chart.js configuration for a radar model. No Chart dependency;
   // render() passes the result to `new Chart(ctx, config)`.
   // When model.hasBaseline is true (FR-I3) a third "Baseline" polygon is
   // added; otherwise the config stays at Current + Target (backwards
   // compatible with NIS-021 tests).
+  // NIS-091: models with chartType "bar" (narrow <3-chapter scopes) return
+  // the horizontal bar fallback instead; all other models return radar.
   function buildChartConfig(model, options) {
-    var opts = options || {};
     var safe = model && typeof model === "object" ? model : { labels: [], current: [], target: [] };
+    if (safe.chartType === "bar") {
+      return buildBarConfig(safe, options);
+    }
+    var opts = options || {};
     var labels = Array.isArray(safe.labels) ? safe.labels.slice() : [];
     var current = Array.isArray(safe.current) ? safe.current.slice() : [];
     var target = Array.isArray(safe.target) ? safe.target.slice() : [];
@@ -354,11 +619,16 @@
     if (!model || !Array.isArray(model.labels)) {
       return "Maturity radar chart: no data.";
     }
+    var kind = model.chartType === "bar" ? "bar" : "radar";
+    var kindNoun = kind === "bar" ? "Maturity bar chart" : "Maturity radar chart";
     var withBaseline = model.hasBaseline === true && Array.isArray(model.baseline);
     var parts = [];
     for (var i = 0; i < model.labels.length; i++) {
       var c = model.current && typeof model.current[i] === "number" ? String(model.current[i]) : "no data";
       var piece = String(model.labels[i]) + ": current " + c;
+      if (model.coverage && model.coverage[i] && typeof model.coverage[i].text === "string") {
+        piece += " (" + model.coverage[i].text + ")";
+      }
       if (withBaseline) {
         var b = typeof model.baseline[i] === "number" ? String(model.baseline[i]) : "no data";
         piece += ", baseline " + b;
@@ -369,7 +639,7 @@
       piece += ", target " + String(model.targetValue);
       parts.push(piece);
     }
-    return "Maturity radar chart, " + String(model.labels.length) + " domains. " + parts.join("; ") + ".";
+    return kindNoun + ", " + String(model.labels.length) + " domains. " + parts.join("; ") + ".";
   }
 
   function setText(el, text) {
@@ -426,9 +696,18 @@
       if (withBaseline && model.deltas && i < model.deltas.length && typeof model.deltas[i] === "number" && isFinite(model.deltas[i])) {
         delta = model.deltas[i];
       }
+      // NIS-091: partial-chapter coverage rides on the axis when the model
+      // carries it (profile views); otherwise plain labels (backwards
+      // compatible with NIS-023 tests).
+      var coverageText = "";
+      if (model.coverage && model.coverage[i] && typeof model.coverage[i].text === "string") {
+        coverageText = model.coverage[i].text;
+      }
       rows.push({
         key: model.keys && i < model.keys.length ? String(model.keys[i]) : "",
         label: String(model.labels[i]),
+        domainText: coverageText ? String(model.labels[i]) + " (" + coverageText + ")" : String(model.labels[i]),
+        coverageText: coverageText,
         current: typeof current === "number" && isFinite(current) ? current : null,
         currentText: formatTableScore(current),
         baseline: baseline,
@@ -452,6 +731,8 @@
   // Returns { details, table, currentCells, targetCells, baselineCells, deltaCells }.
   function buildDataTable(doc, model) {
     var withBaseline = !!(model && model.hasBaseline === true && Array.isArray(model.baseline));
+    var isBar = !!(model && model.chartType === "bar");
+    var hasCoverage = !!(model && Array.isArray(model.coverage) && model.coverage.length > 0);
     var details = makeEl(doc, "details", DATA_DETAILS_CLASS);
     var summary = doc.createElement("summary");
     setText(summary, "Chart data table (text alternative)");
@@ -461,9 +742,9 @@
     table.setAttribute("class", DATA_TABLE_CLASS);
     var caption = doc.createElement("caption");
     if (withBaseline) {
-      setText(caption, "Maturity scores by domain: current score, previous baseline, change (current minus baseline) and target on a 0 to 4 scale. Matches the radar chart above.");
+      setText(caption, "Maturity scores by domain: current score, previous baseline, change (current minus baseline) and target on a 0 to 4 scale. Matches the " + (isBar ? "bar chart" : "radar chart") + " above." + (hasCoverage ? " Domain names carry partial-chapter coverage (answered/in-profile · answered/overall)." : ""));
     } else {
-      setText(caption, "Maturity scores by domain: current score and target on a 0 to 4 scale. Matches the radar chart above.");
+      setText(caption, "Maturity scores by domain: current score and target on a 0 to 4 scale. Matches the " + (isBar ? "bar chart" : "radar chart") + " above." + (hasCoverage ? " Domain names carry partial-chapter coverage (answered/in-profile · answered/overall)." : ""));
     }
     table.appendChild(caption);
     var thead = doc.createElement("thead");
@@ -490,7 +771,7 @@
         var tr = doc.createElement("tr");
         var domainCell = doc.createElement("th");
         domainCell.setAttribute("scope", "row");
-        setText(domainCell, row.label);
+        setText(domainCell, row.domainText || row.label);
         tr.appendChild(domainCell);
         var currentCell = doc.createElement("td");
         setText(currentCell, row.currentText);
@@ -601,7 +882,10 @@
 
   // Render the radar chart into host (Tab 2 #overview-root).
   // Options: { bank, responses, target, fallbackTarget, baselineResponses,
-  // doc, Chart }. baselineResponses (FR-I3) overlays the previous polygon.
+  // profileQuestionIds (NIS-091: in-scope filter), scopeSubtitle, doc, Chart }.
+  // NIS-091: with profileQuestionIds the model is the profile-scoped view
+  // (dynamic in-scope axes, bar fallback for <3 chapters) plus a scope
+  // subtitle; without it the full 13-axis radar renders unchanged.
   // Creates a canvas + live-region status + an accessible data-table
   // alternative (NIS-023, FR-S4), then instantiates Chart.js when
   // available. Stores { model, config, chart, canvas, status, dataTable }
@@ -624,10 +908,19 @@
     if (!bank) {
       return null;
     }
-    var model = buildRadarModel(bank, opts.responses, opts.target, {
-      fallbackTarget: opts.fallbackTarget,
-      baselineResponses: opts.baselineResponses
-    });
+    var model = null;
+    if (Array.isArray(opts.profileQuestionIds)) {
+      model = buildViewModel(bank, opts.responses, opts.target, {
+        fallbackTarget: opts.fallbackTarget,
+        baselineResponses: opts.baselineResponses,
+        questionIds: opts.profileQuestionIds
+      });
+    } else {
+      model = buildRadarModel(bank, opts.responses, opts.target, {
+        fallbackTarget: opts.fallbackTarget,
+        baselineResponses: opts.baselineResponses
+      });
+    }
     if (!model) {
       return null;
     }
@@ -642,6 +935,15 @@
     var heading = makeEl(doc, "h3", "nis2-radar-heading");
     setText(heading, "Maturity by domain (0\u20134)");
     wrap.appendChild(heading);
+    if (typeof model.scopeSubtitle === "string" && model.scopeSubtitle) {
+      var scopeLine = makeEl(doc, "p", "nis2-radar-scope");
+      setText(scopeLine, model.scopeSubtitle);
+      wrap.appendChild(scopeLine);
+    } else if (typeof opts.scopeSubtitle === "string" && opts.scopeSubtitle) {
+      var explicitScope = makeEl(doc, "p", "nis2-radar-scope");
+      setText(explicitScope, opts.scopeSubtitle);
+      wrap.appendChild(explicitScope);
+    }
 
     var canvasHolder = makeEl(doc, "div", "nis2-radar-canvas-holder");
     var canvas = doc.createElement("canvas");
@@ -721,10 +1023,11 @@
   // Live update: recompute the model and push it into the existing Chart
   // instance (no rebuild, so focus and tab state are preserved). Updates the
   // canvas aria-label, the live-region status and the accessible data
-  // table (NIS-023) in place. Accepts options.baselineResponses (FR-I3);
-  // when the baseline column layout changes the table is rebuilt via render
-  // so columns stay correct. Returns the new model, or null when the host
-  // was never rendered or the bank is missing.
+  // table (NIS-023) in place. Accepts options.baselineResponses (FR-I3)
+  // and options.profileQuestionIds (NIS-091 scope filter); when the
+  // baseline column layout or the chart type/axis set changes the table is
+  // rebuilt via render so columns stay correct. Returns the new model, or
+  // null when the host was never rendered or the bank is missing.
   function refresh(host, bank, responses, target, options) {
     if (!host || !host._nis2Radar) {
       return null;
@@ -738,17 +1041,30 @@
       return null;
     }
     var record = host._nis2Radar;
-    var model = buildRadarModel(realBank, responses, target, {
-      fallbackTarget: opts.fallbackTarget,
-      baselineResponses: opts.baselineResponses
-    });
+    var model = null;
+    if (Array.isArray(opts.profileQuestionIds)) {
+      model = buildViewModel(realBank, responses, target, {
+        fallbackTarget: opts.fallbackTarget,
+        baselineResponses: opts.baselineResponses,
+        questionIds: opts.profileQuestionIds
+      });
+    } else {
+      model = buildRadarModel(realBank, responses, target, {
+        fallbackTarget: opts.fallbackTarget,
+        baselineResponses: opts.baselineResponses
+      });
+    }
     if (!model) {
       return null;
     }
     var wantBaseline = model.hasBaseline === true;
     var hadBaseline = !!(record.model && record.model.hasBaseline === true);
-    if (wantBaseline !== hadBaseline) {
-      // Column layout (and dataset count) changed: rebuild through render so
+    var wantType = model.chartType || "radar";
+    var hadType = (record.model && record.model.chartType) || "radar";
+    var wantLabels = Array.isArray(model.labels) ? model.labels.join("|") : "";
+    var hadLabels = (record.model && Array.isArray(record.model.labels)) ? record.model.labels.join("|") : "";
+    if (wantBaseline !== hadBaseline || wantType !== hadType || wantLabels !== hadLabels) {
+      // Column/layout or axis-set change: rebuild through render so
       // the canvas, table columns and Chart datasets stay consistent.
       // Preserve focus best-effort: render() rebuilds nodes, which is the
       // only correct path when columns change.
@@ -773,6 +1089,8 @@
         target: target,
         fallbackTarget: opts.fallbackTarget,
         baselineResponses: opts.baselineResponses,
+        profileQuestionIds: opts.profileQuestionIds,
+        scopeSubtitle: opts.scopeSubtitle,
         doc: doc,
         Chart: chartCtor
       }) ? JSON.parse(JSON.stringify(model)) : null;
@@ -897,7 +1215,11 @@
     normalizeTarget: normalizeTarget,
     axisLabel: axisLabel,
     buildRadarModel: buildRadarModel,
+    buildViewModel: buildViewModel,
+    chartTypeForScope: chartTypeForScope,
+    scopeSubtitleText: scopeSubtitleText,
     buildChartConfig: buildChartConfig,
+    buildBarConfig: buildBarConfig,
     statusText: statusText,
     ariaLabelText: ariaLabelText,
     formatTableScore: formatTableScore,

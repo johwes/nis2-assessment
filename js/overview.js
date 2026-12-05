@@ -627,7 +627,7 @@
     return section;
   }
 
-  function buildGapSection(doc, gapList, onNavigate) {
+  function buildGapSection(doc, gapList, onNavigate, divergences) {
     var section = makeEl(doc, "section", "nis2-overview-gaps");
     section.setAttribute(SCORE_OVERVIEW_ATTR, GAP_SECTION_VALUE);
     var heading = makeEl(doc, "h3", "nis2-overview-heading");
@@ -650,8 +650,14 @@
         li.setAttribute("class", "nis2-gap-item");
         li.setAttribute("data-gap", item.questionId);
         var rankEl = makeEl(doc, "p", "nis2-gap-rank");
-        setText(rankEl, String(rank + 1) + ". Gap " + formatGap(item.gap) +
-          " \u2014 score " + formatScore(item.score) + ", target " + formatScore(item.target));
+        var rankLine = String(rank + 1) + ". Gap " + formatGap(item.gap) +
+          " \u2014 score " + formatScore(item.score) + ", target " + formatScore(item.target);
+        // NIS-091: divergence badge on overlapping questions answered
+        // differently by multiple teams (weakest-link vs spread).
+        if (divergences && typeof divergences === "object") {
+          rankLine += divergenceText(item.questionId, divergences);
+        }
+        setText(rankEl, rankLine);
         li.appendChild(rankEl);
         var promptEl = makeEl(doc, "p", "nis2-gap-prompt");
         setText(promptEl, item.prompt || item.questionId);
@@ -690,6 +696,254 @@
     return section;
   }
 
+  // --- NIS-091 Merged vs Single Instance views (prototype spec 7) -----
+  // Mandatory scope + mergeStrategy banner (screen + print/PDF). All text
+  // via textContent (NFR-6); classic script, never throws outward.
+  var SCOPE_BANNER_ATTR = "data-scope-banner";
+
+  function buildScopeBanner(doc, text) {
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var banner = makeEl(doc, "p", "nis2-scope-banner");
+    try {
+      banner.setAttribute(SCOPE_BANNER_ATTR, "true");
+    } catch (err) {
+      // Marker is best-effort only.
+    }
+    setText(banner, text == null ? "" : String(text));
+    return banner;
+  }
+
+  // Divergence indicator for overlapping questions (prototype spec 5.4):
+  // " (range 1–3 across 3 teams: Platform Ops 1, Billing App Team 1, Network 3)".
+  // Short form without names when per-instance detail is absent.
+  function divergenceText(questionId, divergences) {
+    try {
+      var entry = divergences && typeof divergences === "object" ? divergences[questionId] : null;
+      if (!entry || typeof entry !== "object") {
+        return "";
+      }
+      var min = entry.min;
+      var max = entry.max;
+      if (typeof min !== "number" || typeof max !== "number" || min === max) {
+        return "";
+      }
+      var count = typeof entry.count === "number" ? entry.count : 0;
+      var head = " (range " + String(min) + "\u2013" + String(max) + " across " + String(count) + (count === 1 ? " team" : " teams");
+      if (Array.isArray(entry.perInstance) && entry.perInstance.length > 0) {
+        var bits = [];
+        for (var i = 0; i < entry.perInstance.length; i++) {
+          var p = entry.perInstance[i] || {};
+          var nm = typeof p.name === "string" && p.name ? p.name : (p.instanceId || "team");
+          bits.push(String(nm) + " " + String(p.score));
+        }
+        head += ": " + bits.join(", ");
+      }
+      return head + ")";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  // "Open / Needs Follow-Up" panel for unresolved unknown items (prototype
+  // spec 4): questions where every answering instance marked Don't know.
+  function buildFollowUpSection(doc, unknownIds, bank) {
+    var section = makeEl(doc, "section", "nis2-overview-followup");
+    section.setAttribute(SCORE_OVERVIEW_ATTR, "followup");
+    var heading = makeEl(doc, "h3", "nis2-overview-heading");
+    setText(heading, "Open / Needs Follow-Up");
+    section.appendChild(heading);
+    var ids = Array.isArray(unknownIds) ? unknownIds : [];
+    if (ids.length === 0) {
+      var none = makeEl(doc, "p", "nis2-overview-empty");
+      setText(none, "No open follow-ups. Every reviewed question has a score or is marked Not applicable.");
+      section.appendChild(none);
+      return section;
+    }
+    var hint = makeEl(doc, "p", "nis2-overview-hint");
+    setText(hint, "Applicable questions marked Don't know / Needs follow-up. Excluded from scores until another team answers. Add an Owner note in Tab 1 (e.g. Owner: <team>).");
+    section.appendChild(hint);
+    var lookup = {};
+    try {
+      var domains = domainsOf(bank);
+      for (var d = 0; d < domains.length; d++) {
+        var qs = (domains[d] && Array.isArray(domains[d].questions)) ? domains[d].questions : [];
+        for (var i = 0; i < qs.length; i++) {
+          if (qs[i] && qs[i].id) {
+            lookup[String(qs[i].id)] = { domain: domains[d], question: qs[i] };
+          }
+        }
+      }
+    } catch (errLookup) {
+      lookup = {};
+    }
+    var list = doc.createElement("ol");
+    list.setAttribute("class", "nis2-followup-list");
+    for (var k = 0; k < ids.length; k++) {
+      (function (qid) {
+        var li = doc.createElement("li");
+        li.setAttribute("class", "nis2-followup-item");
+        li.setAttribute("data-followup", qid);
+        var found = lookup[qid] || {};
+        var prompt = (found.question && typeof found.question.prompt === "string" && found.question.prompt) ? found.question.prompt : qid;
+        var promptEl = makeEl(doc, "p", "nis2-followup-prompt");
+        setText(promptEl, prompt);
+        li.appendChild(promptEl);
+        var metaParts = [];
+        if (found.domain) {
+          metaParts.push(domainLabel(found.domain, 0));
+        }
+        if (found.question && found.question.enisaRef) {
+          metaParts.push(String(found.question.enisaRef));
+        }
+        metaParts.push(qid);
+        var metaEl = makeEl(doc, "p", "nis2-followup-meta");
+        setText(metaEl, metaParts.join(" \u00B7 "));
+        li.appendChild(metaEl);
+        list.appendChild(li);
+      })(ids[k]);
+    }
+    section.appendChild(list);
+    return section;
+  }
+
+  // Merged vs Single Instance view switcher + mergeStrategy toggle
+  // (weakest-link / mean). Native selects stay keyboard-operable (NFR-3).
+  // Options: { instances, profiles, activeProfileId, activeInstanceId,
+  // mergeStrategy, doc, onChange }. Returns { element } or null.
+  function renderViewControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = options || {};
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var instances = Array.isArray(opts.instances) ? opts.instances : [];
+    var profiles = Array.isArray(opts.profiles) ? opts.profiles : [];
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    var wrap = makeEl(doc, "div", "nis2-view-controls");
+    var viewRow = makeEl(doc, "div", "nis2-view-row");
+    var viewLabel = doc.createElement("label");
+    viewLabel.setAttribute("for", "nis2-overview-view");
+    setText(viewLabel, "View");
+    viewRow.appendChild(viewLabel);
+    var viewSelect = doc.createElement("select");
+    viewSelect.setAttribute("id", "nis2-overview-view");
+    function addOption(value, label) {
+      var opt = doc.createElement("option");
+      opt.setAttribute("value", value);
+      setText(opt, label);
+      viewSelect.appendChild(opt);
+      return opt;
+    }
+    addOption("merged", "Merged organisation view");
+    addOption("all", "Full assessment (all questions)");
+    for (var p = 0; p < profiles.length; p++) {
+      if (profiles[p] && profiles[p].id) {
+        addOption(profiles[p].id, "Profile: " + (profiles[p].label || profiles[p].id));
+      }
+    }
+    for (var k = 0; k < instances.length; k++) {
+      var inst = instances[k] || {};
+      if (inst.instanceId) {
+        addOption("instance:" + inst.instanceId, (inst.name || inst.instanceId) + " — team answers");
+      }
+    }
+    var initial = "merged";
+    if (typeof opts.activeInstanceId === "string" && opts.activeInstanceId) {
+      initial = "instance:" + opts.activeInstanceId;
+    } else if (typeof opts.activeProfileId === "string" && opts.activeProfileId) {
+      initial = opts.activeProfileId;
+    }
+    try {
+      viewSelect.value = initial;
+    } catch (err) {
+      // Ignore when unsupported.
+    }
+    viewSelect.setAttribute("value", initial);
+    if (typeof viewSelect.addEventListener === "function") {
+      viewSelect.addEventListener("change", function () {
+        var v = "";
+        try {
+          v = typeof viewSelect.value === "string" ? viewSelect.value : viewSelect.getAttribute("value");
+        } catch (err2) {
+          v = "";
+        }
+        try {
+          viewSelect.setAttribute("value", v);
+        } catch (err3) {
+          // Ignore.
+        }
+        if (typeof opts.onChange === "function") {
+          try {
+            if (v.indexOf("instance:") === 0) {
+              opts.onChange({ activeInstanceId: v.slice("instance:".length), activeProfileId: null });
+            } else {
+              opts.onChange({ activeProfileId: v, activeInstanceId: null });
+            }
+          } catch (errCb) {
+            // Never throw from UI events.
+          }
+        }
+      });
+    }
+    viewRow.appendChild(viewSelect);
+    wrap.appendChild(viewRow);
+
+    var mergeRow = makeEl(doc, "div", "nis2-view-row");
+    var mergeLabel = doc.createElement("label");
+    mergeLabel.setAttribute("for", "nis2-overview-merge");
+    setText(mergeLabel, "Merge strategy");
+    mergeRow.appendChild(mergeLabel);
+    var mergeSelect = doc.createElement("select");
+    mergeSelect.setAttribute("id", "nis2-overview-merge");
+    var strategies = ["weakest-link", "mean"];
+    for (var s = 0; s < strategies.length; s++) {
+      var mopt = doc.createElement("option");
+      mopt.setAttribute("value", strategies[s]);
+      setText(mopt, strategies[s] === "mean" ? "Mean (average)" : "Weakest-link (minimum)");
+      mergeSelect.appendChild(mopt);
+    }
+    var initialMerge = opts.mergeStrategy === "mean" ? "mean" : "weakest-link";
+    try {
+      mergeSelect.value = initialMerge;
+    } catch (errM) {
+      // Ignore.
+    }
+    mergeSelect.setAttribute("value", initialMerge);
+    if (typeof mergeSelect.addEventListener === "function") {
+      mergeSelect.addEventListener("change", function () {
+        var mv = "weakest-link";
+        try {
+          mv = typeof mergeSelect.value === "string" ? mergeSelect.value : mergeSelect.getAttribute("value");
+        } catch (errM2) {
+          mv = "weakest-link";
+        }
+        try {
+          mergeSelect.setAttribute("value", mv);
+        } catch (errM3) {
+          // Ignore.
+        }
+        if (typeof opts.onChange === "function") {
+          try {
+            opts.onChange({ mergeStrategy: mv === "mean" ? "mean" : "weakest-link" });
+          } catch (errCb2) {
+            // Never throw.
+          }
+        }
+      });
+    }
+    mergeRow.appendChild(mergeSelect);
+    wrap.appendChild(mergeRow);
+    host.appendChild(wrap);
+    return { element: wrap, viewSelect: viewSelect, mergeSelect: mergeSelect };
+  }
+
   function removeOverviewNodes(host) {
     if (!host || !host.children) {
       return 0;
@@ -705,11 +959,28 @@
       } catch (err) {
         marker = null;
       }
-      if (marker === SCORE_SECTION_VALUE || marker === GAP_SECTION_VALUE) {
+      if (marker === SCORE_SECTION_VALUE || marker === GAP_SECTION_VALUE || marker === "followup") {
         try {
           host.removeChild(child);
           removed += 1;
         } catch (err2) {
+          // Ignore when unsupported.
+        }
+        continue;
+      }
+      // Scope banners are standalone <p> markers (NIS-091): drop them with
+      // the sections so a refresh never stacks duplicate banners.
+      var banner = null;
+      try {
+        banner = child.getAttribute ? child.getAttribute(SCOPE_BANNER_ATTR) : null;
+      } catch (err3) {
+        banner = null;
+      }
+      if (banner === "true") {
+        try {
+          host.removeChild(child);
+          removed += 1;
+        } catch (err4) {
           // Ignore when unsupported.
         }
       }
@@ -729,7 +1000,8 @@
 
   // Render the score table + ranked gap list into host (Tab 2 #overview-root).
   // Appends after the radar chart; never wipes sibling (radar) nodes.
-  // Options: { bank, responses, target, baselineResponses, doc, onNavigate }.
+  // Options: { bank, responses, target, baselineResponses, doc, onNavigate,
+  // scopeText (NIS-091 banner), divergences, unknownIds }.
   // baselineResponses (FR-I3) adds Baseline/Change columns + deltas.
   // Returns { scoreModel, gaps } or null when the bank is missing.
   function render(host, options) {
@@ -755,16 +1027,28 @@
     buildGapList._lastGaps = gaps;
     removeOverviewNodes(host);
     var total = totalQuestionsOf(bank);
+    // NIS-091: mandatory scope + mergeStrategy banner first (screen + print).
+    if (typeof opts.scopeText === "string" && opts.scopeText) {
+      var banner = buildScopeBanner(doc, opts.scopeText);
+      if (banner) {
+        host.appendChild(banner);
+      }
+    }
     // Refresh the cached gap count used by the summary line.
     var scoreSection = buildScoreSection(doc, scoreModel, total);
-    var gapSection = buildGapSection(doc, gaps, opts.onNavigate);
+    var gapSection = buildGapSection(doc, gaps, opts.onNavigate, opts.divergences);
     host.appendChild(scoreSection);
     host.appendChild(gapSection);
+    // NIS-091: Open / Needs Follow-Up panel (always rendered when provided).
+    if (Object.prototype.hasOwnProperty.call(opts, "unknownIds")) {
+      host.appendChild(buildFollowUpSection(doc, opts.unknownIds, bank));
+    }
     return { scoreModel: JSON.parse(JSON.stringify(scoreModel)), gaps: JSON.parse(JSON.stringify(gaps)) };
   }
 
   // Live update: rebuild only the overview sections, preserving the radar
-  // canvas and tab focus. Options may carry baselineResponses (FR-I3).
+  // canvas and tab focus. Options may carry baselineResponses (FR-I3) plus
+  // NIS-091 scopeText/divergences/unknownIds.
   // Returns the new model, or null when the host was never rendered or the
   // bank is missing.
   function refresh(host, bank, responses, target, options) {
@@ -791,13 +1075,23 @@
     buildGapList._lastGaps = gaps;
     removeOverviewNodes(host);
     var total = totalQuestionsOf(realBank);
+    if (typeof opts.scopeText === "string" && opts.scopeText) {
+      var banner = buildScopeBanner(doc, opts.scopeText);
+      if (banner) {
+        host.appendChild(banner);
+      }
+    }
     host.appendChild(buildScoreSection(doc, scoreModel, total));
-    host.appendChild(buildGapSection(doc, gaps, opts.onNavigate));
+    host.appendChild(buildGapSection(doc, gaps, opts.onNavigate, opts.divergences));
+    if (Object.prototype.hasOwnProperty.call(opts, "unknownIds")) {
+      host.appendChild(buildFollowUpSection(doc, opts.unknownIds, realBank));
+    }
     return { scoreModel: JSON.parse(JSON.stringify(scoreModel)), gaps: JSON.parse(JSON.stringify(gaps)) };
   }
 
   NIS2.overview = {
     SCORE_OVERVIEW_ATTR: SCORE_OVERVIEW_ATTR,
+    SCOPE_BANNER_ATTR: SCOPE_BANNER_ATTR,
     getBankFrom: getBank,
     normalizeTarget: normalizeTarget,
     formatScore: formatScore,
@@ -808,6 +1102,10 @@
     buildGapList: buildGapList,
     summaryText: summaryText,
     defaultNavigate: defaultNavigate,
+    buildScopeBanner: buildScopeBanner,
+    divergenceText: divergenceText,
+    buildFollowUpSection: buildFollowUpSection,
+    renderViewControls: renderViewControls,
     render: render,
     refresh: refresh
   };
