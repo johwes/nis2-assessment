@@ -106,6 +106,97 @@
     return total;
   }
 
+  // NIS-016 progress indicators (FR-A5). A question counts as complete when
+  // it has a 0-4 score or is marked Not applicable (FR-A6); N/A answers are
+  // resolved even though they are excluded from scoring. Anything else is
+  // unanswered: excluded from averages and flagged as such (SPEC 4.1 FR-A5).
+  function isComplete(entry) {
+    var norm = normalizeResponse(entry);
+    if (norm.na === true) {
+      return true;
+    }
+    return norm.score !== null && norm.score !== undefined;
+  }
+
+  function percentOf(answered, total) {
+    if (!total || total <= 0) {
+      return 0;
+    }
+    return Math.round((answered / total) * 100);
+  }
+
+  // "3 of 4 answered (75%)" plus the unanswered remainder, or "Complete"
+  // detail. Callers must assign the return value via textContent (NFR-6).
+  function progressLabelText(answered, total) {
+    var pct = percentOf(answered, total);
+    var base = String(answered) + " of " + String(total) + " answered (" + String(pct) + "%)";
+    var remaining = total - answered;
+    if (total <= 0) {
+      return "No questions";
+    }
+    if (remaining <= 0) {
+      return base + " \u2014 Complete";
+    }
+    return base + " \u2014 " + String(remaining) + " unanswered";
+  }
+
+  function computeDomainProgress(domain, responses) {
+    var questions = (domain && Array.isArray(domain.questions)) ? domain.questions : [];
+    var total = questions.length;
+    var answered = 0;
+    var unanswered = 0;
+    var na = 0;
+    for (var i = 0; i < questions.length; i++) {
+      var qid = questions[i] && questions[i].id;
+      var entry = qid ? (responses ? responses[qid] : null) : null;
+      var norm = normalizeResponse(entry);
+      if (norm.na === true || (norm.score !== null && norm.score !== undefined)) {
+        answered++;
+        if (norm.na === true) {
+          na++;
+        }
+      } else {
+        unanswered++;
+      }
+    }
+    return {
+      domainId: domain ? domain.id : "",
+      chapter: domain ? domain.chapter : null,
+      title: domain ? domain.title : "",
+      total: total,
+      answered: answered,
+      unanswered: unanswered,
+      na: na,
+      percent: percentOf(answered, total)
+    };
+  }
+
+  // Overall + per-domain completion for the whole bank.
+  // Returns { total, answered, unanswered, na, percent, domains: [...] }.
+  // Never throws on a missing or malformed bank; empty bank yields zeros.
+  function computeProgress(bank, responses) {
+    var domains = (bank && Array.isArray(bank.domains)) ? bank.domains : [];
+    var total = 0;
+    var answered = 0;
+    var na = 0;
+    var perDomain = [];
+    for (var i = 0; i < domains.length; i++) {
+      var dp = computeDomainProgress(domains[i], responses);
+      perDomain.push(dp);
+      total += dp.total;
+      answered += dp.answered;
+      na += dp.na;
+    }
+    return {
+      total: total,
+      answered: answered,
+      unanswered: total - answered,
+      na: na,
+      percent: percentOf(answered, total),
+      domains: perDomain
+    };
+  }
+
   // NIS-009: evidence-drawer source line. Uses the shared strings module so
   // the drawer, footer and reports share one attribution source.
   // Callers must assign the return value via textContent (NFR-6).
@@ -591,6 +682,52 @@
     return article;
   }
 
+  function syncProgressBar(bar, answered, total) {
+    var pct = percentOf(answered, total);
+    try {
+      bar.setAttribute("max", String(total));
+    } catch (err) {
+      // Ignore when unsupported.
+    }
+    try {
+      bar.setAttribute("value", String(answered));
+    } catch (err2) {
+      // Ignore when unsupported.
+    }
+    try {
+      bar.value = answered;
+    } catch (err3) {
+      // Fake DOM without a value property: attributes carry the state.
+    }
+    try {
+      bar.max = total;
+    } catch (err4) {
+      // Optional; ignore when unsupported.
+    }
+    try {
+      bar.setAttribute("aria-valuenow", String(pct));
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+    } catch (err5) {
+      // Ignore when unsupported.
+    }
+  }
+
+  function buildProgressNodes(doc, idPrefix, answered, total) {
+    var label = makeEl(doc, "p", "nis2-progress-label");
+    label.setAttribute("id", idPrefix);
+    label.setAttribute("aria-live", "polite");
+    setText(label, progressLabelText(answered, total));
+    var bar = doc.createElement("progress");
+    try {
+      bar.setAttribute("class", "nis2-progress-bar");
+    } catch (err) {
+      // Ignore when unsupported.
+    }
+    syncProgressBar(bar, answered, total);
+    return { label: label, bar: bar };
+  }
+
   function buildDomain(doc, bank, domain, responses, onAnswer) {
     var section = makeEl(doc, "section", "nis2-domain");
     section.setAttribute("data-domain", domain.id);
@@ -603,11 +740,128 @@
     setText(titleText, " " + domain.title);
     heading.appendChild(titleText);
     section.appendChild(heading);
+    // NIS-016 FR-A5: per-chapter progress shown under the heading and kept
+    // live as answers change. Text goes through textContent only (NFR-6).
+    var dp = computeDomainProgress(domain, responses);
+    var prog = makeEl(doc, "div", "nis2-domain-progress");
+    prog.setAttribute("data-domain-progress", domain.id);
+    var nodes = buildProgressNodes(doc, "nis2-progress-" + domain.id, dp.answered, dp.total);
+    prog.appendChild(nodes.label);
+    prog.appendChild(nodes.bar);
+    section.appendChild(prog);
+    // Expando refs let render() refresh without a DOM query; harmless in
+    // real browsers and readable in the fake DOM used by tests.
+    try {
+      section._nis2ProgressLabel = nodes.label;
+      section._nis2ProgressBar = nodes.bar;
+      section._nis2DomainId = domain.id;
+    } catch (err) {
+      // Ignore when expandos are unsupported.
+    }
     var questions = Array.isArray(domain.questions) ? domain.questions : [];
     for (var i = 0; i < questions.length; i++) {
       section.appendChild(buildQuestion(doc, bank, questions[i], responses, onAnswer));
     }
     return section;
+  }
+
+  // Walk a rendered tree for the first node with attr === value. Works in
+  // real browsers and in the minimal fake DOM used by node --test (which
+  // has no querySelector).
+  function findNodeByAttr(root, attr, value) {
+    if (!root) {
+      return null;
+    }
+    if (root.getAttribute && typeof root.getAttribute === "function") {
+      try {
+        if (root.getAttribute(attr) === value) {
+          return root;
+        }
+      } catch (err) {
+        // Ignore and keep walking.
+      }
+    }
+    var kids = root.children || root.childNodes || [];
+    for (var i = 0; i < kids.length; i++) {
+      var found = findNodeByAttr(kids[i], attr, value);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  }
+
+  function childByClass(root, className) {
+    var kids = (root && (root.children || root.childNodes)) || [];
+    for (var i = 0; i < kids.length; i++) {
+      var cls = "";
+      try {
+        cls = kids[i] && kids[i].getAttribute ? kids[i].getAttribute("class") || "" : "";
+      } catch (err) {
+        cls = "";
+      }
+      if ((" " + cls + " ").indexOf(" " + className + " ") !== -1) {
+        return kids[i];
+      }
+    }
+    return null;
+  }
+
+  // Refresh overall + per-domain progress text and bars in place (no
+  // re-render, so focus and open drawers are preserved). Safe to call after
+  // any answer change or import; no-ops when progress nodes are absent.
+  function refreshProgress(host, bank, responses) {
+    if (!host) {
+      return null;
+    }
+    var realBank = getBank(bank);
+    if (!realBank) {
+      return null;
+    }
+    var progress = computeProgress(realBank, responses || {});
+    var overall = findNodeByAttr(host, "data-progress", "overall");
+    if (overall) {
+      var oLabel = childByClass(overall, "nis2-progress-label");
+      var oBar = null;
+      var oKids = overall.children || overall.childNodes || [];
+      for (var oi = 0; oi < oKids.length; oi++) {
+        var tag = oKids[oi] && oKids[oi].tagName ? String(oKids[oi].tagName).toUpperCase() : "";
+        if (tag === "PROGRESS") {
+          oBar = oKids[oi];
+          break;
+        }
+      }
+      if (oLabel) {
+        setText(oLabel, "Overall progress: " + progressLabelText(progress.answered, progress.total));
+      }
+      if (oBar) {
+        syncProgressBar(oBar, progress.answered, progress.total);
+      }
+    }
+    for (var d = 0; d < progress.domains.length; d++) {
+      var dp = progress.domains[d];
+      var holder = findNodeByAttr(host, "data-domain-progress", dp.domainId);
+      if (!holder) {
+        continue;
+      }
+      var dLabel = childByClass(holder, "nis2-progress-label");
+      var dBar = null;
+      var dKids = holder.children || holder.childNodes || [];
+      for (var bi = 0; bi < dKids.length; bi++) {
+        var btag = dKids[bi] && dKids[bi].tagName ? String(dKids[bi].tagName).toUpperCase() : "";
+        if (btag === "PROGRESS") {
+          dBar = dKids[bi];
+          break;
+        }
+      }
+      if (dLabel) {
+        setText(dLabel, progressLabelText(dp.answered, dp.total));
+      }
+      if (dBar) {
+        syncProgressBar(dBar, dp.answered, dp.total);
+      }
+    }
+    return progress;
   }
 
   // Render the full bank into host. Options: { bank, responses, onAnswer, doc }.
@@ -632,9 +886,28 @@
       host.removeChild(host.firstChild);
     }
 
+    // NIS-016 FR-A5: overall completion banner above the chapters.
+    var initial = computeProgress(bank, responses);
+    var overview = makeEl(doc, "div", "nis2-progress");
+    overview.setAttribute("data-progress", "overall");
+    var overviewNodes = buildProgressNodes(doc, "nis2-progress-overall", initial.answered, initial.total);
+    setText(overviewNodes.label, "Overall progress: " + progressLabelText(initial.answered, initial.total));
+    overview.appendChild(overviewNodes.label);
+    overview.appendChild(overviewNodes.bar);
+    host.appendChild(overview);
+
+    // Wrap onAnswer so progress stays live without a full re-render
+    // (preserves focus, open evidence drawers and textarea state).
+    function liveOnAnswer(questionId, entry) {
+      if (onAnswer) {
+        onAnswer(questionId, entry);
+      }
+      refreshProgress(host, bank, responses);
+    }
+
     var wrap = makeEl(doc, "div", "nis2-domains");
     for (var d = 0; d < bank.domains.length; d++) {
-      wrap.appendChild(buildDomain(doc, bank, bank.domains[d], responses, onAnswer));
+      wrap.appendChild(buildDomain(doc, bank, bank.domains[d], responses, liveOnAnswer));
     }
     host.appendChild(wrap);
     return { domains: bank.domains.length, questions: countQuestions(bank) };
@@ -642,6 +915,7 @@
 
   NIS2.assessmentUI = {
     render: render,
+    refreshProgress: refreshProgress,
     buildQuestion: buildQuestion,
     buildDomain: buildDomain,
     getBank: function () {
@@ -657,7 +931,12 @@
     formatStandardRefs: formatStandardRefs,
     isNotApplicable: isNotApplicable,
     isApplicable: isApplicable,
-    hasNaJustification: hasNaJustification
+    hasNaJustification: hasNaJustification,
+    isComplete: isComplete,
+    percentOf: percentOf,
+    progressLabelText: progressLabelText,
+    computeDomainProgress: computeDomainProgress,
+    computeProgress: computeProgress
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

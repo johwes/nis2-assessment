@@ -397,6 +397,38 @@ main section[role="tabpanel"]:focus-visible {
   margin: 0.25rem 0 0;
 }
 
+/* NIS-016 progress indicators (FR-A5): overall banner + per-chapter progress. */
+.nis2-progress {
+  background: var(--nis2-tab-active-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  margin-bottom: var(--nis2-gap-lg);
+  padding: var(--nis2-gap);
+}
+
+.nis2-domain-progress {
+  background: var(--nis2-tab-active-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  margin-bottom: var(--nis2-gap);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-progress-label {
+  font-weight: 600;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-progress-bar {
+  height: 1rem;
+  width: 100%;
+}
+
+.nis2-progress-bar:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
 /* NIS-014 metadata form: organisation, entity classification, target override. */
 .nis2-metadata {
   background: var(--nis2-surface);
