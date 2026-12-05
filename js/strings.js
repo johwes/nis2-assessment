@@ -24,6 +24,13 @@
   var DISCLAIMER =
     "Indicative self-assessment only. National law and authority take precedence.";
 
+  // Independence and trademark notice (SPEC 1.3b, NIS-001b). Keep verbatim;
+  // also mirrored in README.md and index.html. Render with textContent only (NFR-6).
+  var INDEPENDENCE_NOTICE =
+    "This is an independent, community tool. " +
+    "It is not an official Red Hat product and is not endorsed by Red Hat or ENISA. " +
+    "Product names are trademarks of their respective owners.";
+
   function evidenceSourceLabel(enisaRef) {
     var ref = enisaRef ? String(enisaRef) : "";
     if (ref) {
@@ -36,7 +43,7 @@
   }
 
   function reportAttribution() {
-    return ENISA_ATTRIBUTION + "\n\n" + DISCLAIMER;
+    return ENISA_ATTRIBUTION + "\n\n" + DISCLAIMER + "\n\n" + INDEPENDENCE_NOTICE;
   }
 
   NIS2.strings = {
@@ -50,6 +57,7 @@
     ENISA_ATTRIBUTION: ENISA_ATTRIBUTION,
     ENISA_ATTRIBUTION_SHORT: ENISA_ATTRIBUTION_SHORT,
     DISCLAIMER: DISCLAIMER,
+    INDEPENDENCE_NOTICE: INDEPENDENCE_NOTICE,
     CONTENT_LICENCE_NOTE:
       "ENISA-derived content: CC BY 4.0, see data/LICENSE-CONTENT.md. Code: Apache-2.0.",
     evidenceSourceLabel: evidenceSourceLabel,

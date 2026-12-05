@@ -4,13 +4,15 @@
 // and the generated-files sync check in scripts/check-generated-sync.js
 // (`npm run check:sync`). CI (.github/workflows/ci.yml) runs
 // lint + validate + build:data + sync check + tests; later tasks add:
-// - neutrality lint (NIS-011), branding/assets lint (NIS-001b),
+// - neutrality lint (NIS-011),
 // - no-external-requests E2E (NIS-071).
+// Branding/assets lint (NIS-001b) is implemented below.
 //
 // This script guards the SPEC 2.5 basics:
 // - no fetch() for data in index.html / js/
 // - no ES modules (<script type="module">, import/export syntax)
 // - no runtime CDN references (remote src/href in index.html)
+// - no Red Hat logos or brand assets anywhere in the repo (SPEC 1.3b, NIS-001b)
 
 "use strict";
 
@@ -68,6 +70,81 @@ function lintContent(rel, content) {
   return errors;
 }
 
+// NIS-001b: no Red Hat logos or brand assets (SPEC 1.3b). Product names in
+// text (nominative use) are allowed; only image/font brand-asset files with
+// Red Hat branding names are rejected. Text mentions of "Red Hat" in .md,
+// .json or .js are never flagged here.
+const BRAND_ASSET_EXTENSIONS = new Set([
+  ".svg",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".ico",
+  ".webp",
+  ".bmp",
+  ".avif",
+  ".woff",
+  ".woff2",
+  ".ttf",
+  ".otf",
+  ".eot",
+]);
+
+// Basename patterns for Red Hat brand assets: official logo/file names,
+// the Red Hat Display/Text webfonts, and the Red Hat / PatternFly design
+// systems. Plain product-name mentions in code or docs do not match because
+// an asset extension is also required (see isBrandAssetPath).
+const BRAND_BASENAME_PATTERNS = [
+  /red[ -_]?hat/i,
+  /\brhds\b/i,
+  /patternfly/i,
+  /redhatdisplay/i,
+  /redhattext/i,
+  /red-hat-display/i,
+  /red-hat-text/i,
+];
+
+function isBrandAssetPath(filePath) {
+  const base = path.basename(String(filePath));
+  const ext = path.extname(base).toLowerCase();
+  if (!BRAND_ASSET_EXTENSIONS.has(ext)) {
+    return false;
+  }
+  return BRAND_BASENAME_PATTERNS.some((re) => re.test(base));
+}
+
+function lintBrandAssets(rootDir) {
+  const root = rootDir || REPO_ROOT;
+  const errors = [];
+  const skipDirs = new Set([".git", "node_modules", ".opencode"]);
+  const stack = [root];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (err) {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (skipDirs.has(entry.name)) {
+          continue;
+        }
+        stack.push(full);
+      } else if (entry.isFile() && isBrandAssetPath(full)) {
+        const rel = path.relative(root, full);
+        errors.push(
+          `${rel}: Red Hat logo/brand asset found; repo must not contain Red Hat logos or brand assets (SPEC 1.3b)`
+        );
+      }
+    }
+  }
+  return errors;
+}
+
 function main() {
   const errors = [];
   for (const file of readFiles()) {
@@ -75,6 +152,7 @@ function main() {
     const content = fs.readFileSync(file, "utf8");
     errors.push(...lintContent(rel, content));
   }
+  errors.push(...lintBrandAssets(REPO_ROOT));
   if (errors.length > 0) {
     for (const err of errors) {
       console.error(`lint: ${err}`);
@@ -88,4 +166,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { lintContent };
+module.exports = { lintContent, lintBrandAssets, isBrandAssetPath };

@@ -22,6 +22,11 @@
         if (attribution && strings.ENISA_ATTRIBUTION) {
           attribution.textContent = strings.ENISA_ATTRIBUTION;
         }
+        // NIS-001b: independence/trademark notice (SPEC 1.3b), textContent only.
+        var independence = document.getElementById("independence-notice");
+        if (independence && strings.INDEPENDENCE_NOTICE) {
+          independence.textContent = strings.INDEPENDENCE_NOTICE;
+        }
       }
     } catch (err) {
       // Static fallback text in index.html stays visible; never throw.

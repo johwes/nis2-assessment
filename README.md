@@ -74,5 +74,18 @@ the evidence drawer source line, and every exported report. Short label
 for tight surfaces: `Source: ENISA Technical Implementation Guidance
 v1.0 (June 2025), CC BY 4.0. Adapted; ENISA does not endorse this tool.`
 
+## Independence and trademarks
+
+This is an independent, community tool. It is not an official Red Hat
+product and is not endorsed by Red Hat or ENISA. Product names are
+trademarks of their respective owners.
+
+The same text is served at runtime from `js/strings.js`
+(`window.NIS2.strings.INDEPENDENCE_NOTICE`) and rendered in the app
+footer and every exported report. No Red Hat logos, brand colours, fonts,
+Red Hat Design System or PatternFly theme are used anywhere in the repo
+(enforced by `npm run lint`). Product names appear only to identify
+products (nominative use).
+
 > Indicative self-assessment only. National law and authority take
 > precedence.
