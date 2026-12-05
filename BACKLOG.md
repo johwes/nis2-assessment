@@ -109,7 +109,7 @@ flowchart LR
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
 | [x] NIS-080 | E2E suite (Playwright) | P0 | M | Sample, export, import, Tab 3 and playbook flows are green. |
-| [ ] NIS-081 | Accessibility audit (axe and manual keyboard pass) | P1 | M | WCAG 2.2 AA with no critical issues. |
+| [x] NIS-081 | Accessibility audit (axe and manual keyboard pass) | P1 | M | WCAG 2.2 AA with no critical issues. |
 | [ ] NIS-082 | Security review of import and rendering | P1 | S | No `innerHTML` with user data. Fuzz tests on malformed JSON pass. |
 | [ ] NIS-083 | **(HUMAN)** Content review and sign-off | P0 | M | An SME signs off the question bank. A Red Hat owner signs off the product claims (SPEC C-4). |
 | [ ] NIS-084 | Docs: user guide, SA content-maintenance guide, schema reference, CHANGELOG | P1 | M | An SA can add a question and a mapping from the docs alone. |

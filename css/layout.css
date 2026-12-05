@@ -221,9 +221,9 @@ main section[role="tabpanel"]:focus-visible {
 
 .nis2-na-label input {
   flex-shrink: 0;
-  height: 1.1rem;
+  height: 1.5rem;
   margin-top: 0.15rem;
-  width: 1.1rem;
+  width: 1.5rem;
 }
 
 .nis2-na-label input:focus-visible {
@@ -325,9 +325,9 @@ main section[role="tabpanel"]:focus-visible {
 
 .nis2-option input {
   flex-shrink: 0;
-  height: 1.1rem;
+  height: 1.5rem;
   margin-top: 0.15rem;
-  width: 1.1rem;
+  width: 1.5rem;
 }
 
 .nis2-option input:focus-visible {
@@ -526,9 +526,9 @@ main section[role="tabpanel"]:focus-visible {
 
 .nis2-classification-option input {
   flex-shrink: 0;
-  height: 1.1rem;
+  height: 1.5rem;
   margin-top: 0.15rem;
-  width: 1.1rem;
+  width: 1.5rem;
 }
 
 .nis2-classification-option input:focus-visible {
@@ -1105,8 +1105,8 @@ main section[role="tabpanel"]:focus-visible {
 
 .nis2-redhat-filter-label input {
   flex-shrink: 0;
-  height: 1.1rem;
-  width: 1.1rem;
+  height: 1.5rem;
+  width: 1.5rem;
 }
 
 .nis2-redhat-filter-label input:focus-visible {
@@ -1159,6 +1159,60 @@ main section[role="tabpanel"]:focus-visible {
 
 #nis2-playbook-download:focus-visible,
 #nis2-playbook-print:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+/* NIS-081 accessibility audit (WCAG 2.4.7, 2.5.8): every interactive control
+   needs a visible keyboard indicator and a >=24px target. The sample,
+   export, import and report controls are rendered dynamically and previously
+   had no :focus-visible rule; give them the same neutral button treatment
+   as #nis2-clear. Radios/checkboxes use 1.5rem (24px) so the control itself
+   meets WCAG 2.5.8 without relying on the label hit area. */
+#nis2-load-sample,
+#nis2-export,
+#nis2-report-download,
+#nis2-share-copy,
+#nis2-baseline-clear,
+#nis2-target-reset,
+#nis2-redhat-live,
+#nis2-playbook-download,
+#nis2-playbook-print,
+#nis2-clear {
+  min-height: 1.5rem;
+}
+
+#nis2-load-sample,
+#nis2-export,
+#nis2-report-download {
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-fg);
+  cursor: pointer;
+  font: inherit;
+  justify-self: start;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+#nis2-load-sample:hover,
+#nis2-export:hover,
+#nis2-report-download:hover {
+  background: var(--nis2-accent-soft);
+}
+
+#nis2-load-sample:focus-visible,
+#nis2-export:focus-visible,
+#nis2-report-download:focus-visible,
+#nis2-import-file:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+/* Generic keyboard-indicator fallback for any future button/file input. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--nis2-focus);
   outline-offset: 2px;
 }

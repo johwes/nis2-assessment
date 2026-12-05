@@ -181,7 +181,9 @@
     orgInput.setAttribute("id", "nis2-org");
     orgInput.setAttribute("name", "organization");
     orgInput.setAttribute("autocomplete", "organization");
-    orgInput.setAttribute("required", "required");
+    // NIS-081 (WCAG 3.3.2): no required attribute. An empty organisation is
+    // valid (export falls back to "Unnamed organisation"), so a native
+    // required state would mislead assistive technology.
     try {
       orgInput.value = metadata.organization;
     } catch (err) {

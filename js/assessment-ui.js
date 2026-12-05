@@ -724,6 +724,14 @@
     } catch (err) {
       // Ignore when unsupported.
     }
+    // NIS-081 (WCAG 4.1.2): the native <progress> needs an accessible name.
+    // Point it at the visible label above so screen readers announce what
+    // the bar measures.
+    try {
+      bar.setAttribute("aria-labelledby", idPrefix);
+    } catch (errLabel) {
+      // Ignore when unsupported.
+    }
     syncProgressBar(bar, answered, total);
     return { label: label, bar: bar };
   }
