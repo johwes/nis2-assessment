@@ -191,29 +191,33 @@ describe("NIS-015 pure model (FR-A6, SPEC 3.2)", () => {
     const NIS2 = loadUI();
     const norm = NIS2.assessmentUI.normalizeResponse;
     const eq = (actual, expected) => assert.equal(JSON.stringify(actual), JSON.stringify(expected));
-    eq(norm(null), { score: null, notes: "", na: false, naJustification: "" });
-    eq(norm({ score: 2, notes: "n" }), { score: 2, notes: "n", na: false, naJustification: "" });
+    eq(norm(null), { score: null, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: 2, notes: "n" }), { score: 2, notes: "n", na: false, naJustification: "", unknown: false });
     eq(norm({ score: 1, notes: "", na: true, naJustification: "cloud-only" }), {
       score: 1,
       notes: "",
       na: true,
       naJustification: "cloud-only",
+      unknown: false,
     });
     eq(norm({ score: null, notes: "", na: true, naJustification: "" }), {
       score: null,
       notes: "",
       na: true,
       naJustification: "",
+      unknown: false,
     });
     // Bare numbers and legacy shapes default to applicable.
-    eq(norm(3), { score: 3, notes: "", na: false, naJustification: "" });
+    eq(norm(3), { score: 3, notes: "", na: false, naJustification: "", unknown: false });
     // Non-boolean na never counts as N/A; non-string justification is dropped.
     eq(norm({ score: 2, notes: "", na: "yes", naJustification: 7 }), {
       score: 2,
       notes: "",
       na: false,
       naJustification: "",
+      unknown: false,
     });
+    eq(norm({ score: null, unknown: true }), { score: null, notes: "", na: false, naJustification: "", unknown: true });
   });
 
   it("isNotApplicable / isApplicable mark the scoring exclusion", () => {
@@ -253,7 +257,9 @@ describe("NIS-015 FR-A6: N/A checkbox with justification", () => {
     const doc = makeDoc();
     const host = makeHost(doc);
     NIS2.assessmentUI.render(host, { bank, responses: {}, doc });
-    const boxes = findAll(host, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox");
+    // NIS-090 adds one Don't-know checkbox per question alongside the N/A
+    // checkbox; count only the N/A boxes here (ids nis2-na-<qid>).
+    const boxes = findAll(host, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox" && ((n.getAttribute("id") || "").startsWith("nis2-na-")));
     assert.equal(boxes.length, NIS2.assessmentUI.countQuestions(bank));
     const whys = findAll(host, (n) => n.tagName === "TEXTAREA" && (n.getAttribute("id") || "").startsWith("nis2-na-why-"));
     assert.equal(whys.length, NIS2.assessmentUI.countQuestions(bank));

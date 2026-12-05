@@ -692,6 +692,140 @@
     }
   }
 
+  // NIS-090: team profile view filter for Tab 1 (#profile-controls).
+  // Renders the profile/instance selector, "+ Add team instance", tag
+  // checkboxes and the read-only Merged guard. Filtering is view-only:
+  // switching never deletes stored answers. Merged/Full views render
+  // read-only with the "Answer as…" prompt. Returns the controls record.
+  function initProfileControls(doc, bank) {
+    if (!NIS2.profiles || typeof NIS2.profiles.renderProfileControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("profile-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      return null;
+    }
+    if (!NIS2.app.profileView || typeof NIS2.app.profileView !== "object") {
+      NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
+    }
+    function currentVisibleIds() {
+      var view = NIS2.app.profileView;
+      try {
+        if (view.activeInstanceId && NIS2.profiles) {
+          for (var i = 0; i < (view.instances || []).length; i++) {
+            var inst = view.instances[i];
+            if (inst && inst.instanceId === view.activeInstanceId && inst.profileId) {
+              return NIS2.profiles.questionsForProfile(bank, inst.profileId);
+            }
+          }
+        }
+        if (view.activeTags && view.activeTags.length > 0) {
+          return NIS2.profiles.questionsForTags(bank, view.activeTags);
+        }
+        if (view.activeProfileId && view.activeProfileId !== "merged" && view.activeProfileId !== "all") {
+          return NIS2.profiles.questionsForProfile(bank, view.activeProfileId);
+        }
+      } catch (errV) {
+        // Fall through to full bank.
+      }
+      return null;
+    }
+    function rerenderQuestions() {
+      var responses = NIS2.app.currentResponses || {};
+      var view = NIS2.app.profileView;
+      var readOnly = !view.activeInstanceId && (view.activeProfileId === "merged" || view.activeProfileId === "all" || !view.activeProfileId);
+      // Answering inside a team instance writes to the flat responses for
+      // v1 (per-instance buckets travel via export/import); the filter only
+      // scopes which questions are shown.
+      try {
+        NIS2.assessmentUI.render(doc.getElementById("assessment-root"), {
+          bank: bank,
+          responses: responses,
+          doc: doc,
+          visibleQuestionIds: currentVisibleIds(),
+          readOnly: readOnly,
+          onAnswer: function () {
+            persistNow(bank, NIS2.app.stateControls || null);
+            refreshOverview(doc);
+          }
+        });
+      } catch (errR) {
+        // Leave questions as-is; controls already reflect the selection.
+      }
+    }
+    function onProfileChange(change) {
+      var view = NIS2.app.profileView;
+      if (change && Object.prototype.hasOwnProperty.call(change, "activeProfileId")) {
+        view.activeProfileId = change.activeProfileId;
+        view.activeInstanceId = null;
+      }
+      if (change && Object.prototype.hasOwnProperty.call(change, "activeInstanceId")) {
+        view.activeInstanceId = change.activeInstanceId;
+      }
+      if (change && change.tagToggled) {
+        var tag = change.tagToggled.tag;
+        var on = change.tagToggled.checked === true;
+        var idx = view.activeTags.indexOf(tag);
+        if (on && idx === -1) {
+          view.activeTags.push(tag);
+        } else if (!on && idx !== -1) {
+          view.activeTags.splice(idx, 1);
+        }
+      }
+      if (change && change.addInstance) {
+        var profileId = change.addInstance.profileId || "app-devsecops";
+        var rawName = (change.addInstance.name || "").replace(/^\s+|\s+$/g, "");
+        var teamName = rawName || profileId;
+        var slug = String(teamName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "team";
+        var instanceId = profileId + "-" + slug;
+        var suffix = 2;
+        var ids = {};
+        for (var i = 0; i < view.instances.length; i++) {
+          ids[view.instances[i].instanceId] = true;
+        }
+        while (ids[instanceId]) {
+          instanceId = profileId + "-" + slug + "-" + (suffix++);
+        }
+        view.instances.push({ instanceId: instanceId, profileId: profileId, name: teamName, responses: {} });
+        view.activeInstanceId = instanceId;
+        view.activeProfileId = null;
+      }
+      try {
+        var fresh = NIS2.profiles.renderProfileControls(host, {
+          doc: doc,
+          bank: bank,
+          instances: view.instances,
+          activeProfileId: view.activeProfileId,
+          activeInstanceId: view.activeInstanceId,
+          activeTags: view.activeTags,
+          onChange: onProfileChange
+        });
+        NIS2.app.profileControls = fresh;
+      } catch (errRe) {
+        // Keep the previous controls; view state already updated.
+      }
+      rerenderQuestions();
+    }
+    try {
+      return NIS2.profiles.renderProfileControls(host, {
+        doc: doc,
+        bank: bank,
+        instances: NIS2.app.profileView.instances,
+        activeProfileId: NIS2.app.profileView.activeProfileId,
+        activeInstanceId: NIS2.app.profileView.activeInstanceId,
+        activeTags: NIS2.app.profileView.activeTags,
+        onChange: onProfileChange
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
   // NIS-030 FR-A4: render the autosave status + "New / Clear" button.
   // Returns the controls record (or null) so persistNow() can refresh it.
   function initStateControls(doc, bank) {
@@ -857,7 +991,19 @@
           return bank || root.NIS2_ASSESSMENT || null;
         },
         getState: function () {
-          return { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+          var out = { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+          // NIS-090: include team buckets when an import brought them in, so
+          // Export JSON produces the full bundle (all instances + merged).
+          if (NIS2.app.profileInstances) {
+            out.profileInstances = NIS2.app.profileInstances;
+          }
+          if (NIS2.app.mergeStrategy) {
+            out.mergeStrategy = NIS2.app.mergeStrategy;
+          }
+          if (NIS2.app.profileView && Array.isArray(NIS2.app.profileView.instances) && NIS2.app.profileView.instances.length > 0) {
+            out.profileInstances = NIS2.app.profileView.instances;
+          }
+          return out;
         }
       });
     } catch (err3) {
@@ -943,13 +1089,23 @@
     for (var id in incoming) {
       if (Object.prototype.hasOwnProperty.call(incoming, id)) {
         var entry = incoming[id] || {};
-        responses[id] = {
+        var built = {
           score: entry.score !== undefined ? entry.score : null,
           notes: typeof entry.notes === "string" ? entry.notes : "",
           na: entry.na === true,
           naJustification: typeof entry.naJustification === "string" ? entry.naJustification : ""
         };
+        if (entry.unknown === true) {
+          built.unknown = true;
+        }
+        responses[id] = built;
       }
+    }
+    // NIS-090: keep imported team buckets for re-export; the flat responses
+    // above already carry the merged view for Tab 1/2.
+    if (importedState.profileInstances) {
+      NIS2.app.profileInstances = importedState.profileInstances;
+      NIS2.app.mergeStrategy = importedState.mergeStrategy || "weakest-link";
     }
     var meta = importedState.metadata;
     if (!NIS2.app.currentMetadata || typeof NIS2.app.currentMetadata !== "object") {
@@ -1537,6 +1693,12 @@
     });
     // NIS-030 FR-A4: autosave status + "New / Clear" (asks for confirmation).
     NIS2.app.stateControls = initStateControls(document, bank);
+    // NIS-090: team profile filter for Tab 1 (view-only, merged read-only).
+    try {
+      NIS2.app.profileControls = initProfileControls(document, bank);
+    } catch (errProfile) {
+      NIS2.app.profileControls = null;
+    }
     // NIS-070 FR-C1: realistic mid-maturity sample with overwrite confirm.
     NIS2.app.sampleControls = initSampleControls(document, bank);
     // NIS-031 FR-I1: Export JSON per SPEC 3.2.

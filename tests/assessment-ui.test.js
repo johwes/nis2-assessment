@@ -203,21 +203,25 @@ describe("NIS-013 pure helpers", () => {
     // compare via JSON rather than assert.deepEqual (strict prototype check).
     const eq = (actual, expected) => assert.equal(JSON.stringify(actual), JSON.stringify(expected));
     // NIS-015: normalised shape carries the FR-A6 N/A fields (SPEC 3.2).
-    eq(norm(null), { score: null, notes: "", na: false, naJustification: "" });
-    eq(norm(undefined), { score: null, notes: "", na: false, naJustification: "" });
-    eq(norm({}), { score: null, notes: "", na: false, naJustification: "" });
-    eq(norm({ score: 3, notes: "hi" }), { score: 3, notes: "hi", na: false, naJustification: "" });
-    eq(norm({ score: 0, notes: "" }), { score: 0, notes: "", na: false, naJustification: "" });
-    eq(norm(2), { score: 2, notes: "", na: false, naJustification: "" });
-    eq(norm({ score: 9, notes: "x" }), { score: null, notes: "x", na: false, naJustification: "" });
-    eq(norm({ score: 2.5, notes: "" }), { score: null, notes: "", na: false, naJustification: "" });
-    eq(norm({ score: "3", notes: 7 }), { score: null, notes: "", na: false, naJustification: "" });
+    // NIS-090: normalised shape also carries unknown (Don't know), false
+    // unless explicitly marked with no score and not N/A.
+    eq(norm(null), { score: null, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm(undefined), { score: null, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm({}), { score: null, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: 3, notes: "hi" }), { score: 3, notes: "hi", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: 0, notes: "" }), { score: 0, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm(2), { score: 2, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: 9, notes: "x" }), { score: null, notes: "x", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: 2.5, notes: "" }), { score: null, notes: "", na: false, naJustification: "", unknown: false });
+    eq(norm({ score: "3", notes: 7 }), { score: null, notes: "", na: false, naJustification: "", unknown: false });
     eq(norm({ score: 1, notes: "", na: true, naJustification: "out of scope" }), {
       score: 1,
       notes: "",
       na: true,
       naJustification: "out of scope",
+      unknown: false,
     });
+    eq(norm({ score: null, unknown: true }), { score: null, notes: "", na: false, naJustification: "", unknown: true });
   });
 
   it("maturityLabel and rubricText read the bank", () => {

@@ -131,10 +131,11 @@ All three files carry a `schemaVersion` and are validated against JSON Schemas i
 ### 3.1 `data/nis2-assessment.json` (vendor-neutral)
 ```jsonc
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "framework": "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)",
   "maturityLevels": [ { "level": 0, "label": "Non-Existent", "summary": "..." } /* 0..4 */ ],
   "targets": { "important": 2.5, "essential": 3.0 },       // defaults, user-overridable
+  "profiles": [{ "id": "app-devsecops", "label": "...", "description": "...", "questionIds": ["..."] }],
   "domains": [{
     "id": "ch5-supply-chain", "chapter": 5, "title": "Supply Chain Security",
     "weight": 1.0,
@@ -145,7 +146,8 @@ All three files carry a `schemaVersion` and are validated against JSON Schemas i
       "prompt": "...",
       "rubric": { "0": "...", "1": "...", "2": "...", "3": "...", "4": "..." },
       "guidance": ["..."],
-      "auditEvidence": ["..."]
+      "auditEvidence": ["..."],
+      "tags": ["app-devsecops"]
     }]
   }]
 }
@@ -156,13 +158,14 @@ Rules:
 - `controlCategory` is neutral. It drives the responsibility split in Tab 3.
 - `rubric` entries (`0`–`4`) give concrete, control-specific maturity descriptions with level 3 anchored to the ENISA requirement baseline.
 - `guidance` (optional) holds 1–5 concise implementation-guidance bullets adapted from the ENISA PDF (CC BY 4.0) explaining what the control means in practice; rendered in the question's expandable drawer alongside `auditEvidence`.
+- **NIS-090 (1.3.0):** optional `profiles` lists role-based team views (all vendor-neutral; see `content-src/profiles.js`). Each question carries optional `tags` (profile ids) for filtering. Every question belongs to at least one team profile (100% coverage); cross-cutting controls intentionally overlap. `profiles`/`tags` are additive and optional for backward compatibility.
 
 ### 3.2 Maturity report: `nis2-assessment-export.json` (the interchange format)
 This is the interface between the survey and the Red Hat tool. It is a **public, versioned contract**.
 ```jsonc
 {
-  "exportVersion": "1.2.0",
-  "assessmentSchemaVersion": "1.2.0",
+  "exportVersion": "1.3.0",
+  "assessmentSchemaVersion": "1.3.0",
   "exportedAt": "2026-12-05T13:00:00Z",
   "metadata": {
     "organization": "Example Energy Grid AB",
@@ -172,6 +175,10 @@ This is the interface between the survey and the Red Hat tool. It is a **public,
   "responses": {
     "5.1-foss-dependencies": { "score": 1, "notes": "..." }
   },
+  "profileInstances": [
+    { "instanceId": "platform-ops-core", "profileId": "platform-ops", "name": "Platform Ops", "responses": { "5.1-foss-dependencies": { "score": 1 } } }
+  ],
+  "mergeStrategy": "weakest-link",
   "computed": { "domainScores": { "ch5-supply-chain": 1.0 }, "overall": 1.0 }
 }
 ```
@@ -180,6 +187,7 @@ Rules:
 - `computed` is informational. **Consumers must recompute from `responses`** and ignore `computed` when they differ.
 - Unknown question IDs are reported as warnings and ignored.
 - A major `exportVersion` mismatch is rejected with a clear message. A minor mismatch is accepted with a warning.
+- **NIS-090 (1.3.0):** optional `profileInstances` holds lossless per-team answer buckets (matched strictly by `instanceId`, never by display `name`); per-instance entries use the extended `instanceResponse` shape permitting `unknown: boolean` (Don't know / Needs follow-up). Optional `mergeStrategy` is `weakest-link` (default, per-question `min`) or `mean` (rounded). Top-level `responses` is always the merged view (weakest-link `min` by default, per-instance notes concatenated with a truncation cap) and **never carries `unknown`** for 1.2.0 compatibility; unresolved `unknown` items are omitted from top-level `responses` and listed for follow-up. Merge rules: numerics merge (`min`/`mean`); `N/A` only when every answering instance marked `N/A`; `unknown` resolves when any numeric answer exists, otherwise the question stays flagged in the merged **Needs Follow-Up** panel. Export modes: full bundle (all instances + merged) or single-instance handoff. Share links encode only the merged view + active profile ID (large multi-instance payloads exceed the ~2000-char warning).
 
 ### 3.3 `data/redhat-solutions.json` (overlay)
 ```jsonc

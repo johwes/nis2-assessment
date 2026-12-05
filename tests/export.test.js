@@ -202,7 +202,7 @@ describe("NIS-031 buildExportDocument (SPEC 3.2)", () => {
       },
       { now: "2026-12-05T13:00:00Z" }
     );
-    assert.equal(doc.exportVersion, "1.2.0");
+    assert.equal(doc.exportVersion, "1.3.0");
     assert.equal(doc.assessmentSchemaVersion, bank.schemaVersion);
     assert.equal(doc.exportedAt, "2026-12-05T13:00:00.000Z");
     assert.equal(doc.metadata.organization, "Example Energy Grid AB");

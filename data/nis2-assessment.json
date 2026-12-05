@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "framework": "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)",
   "maturityLevels": [
     {
@@ -32,6 +32,177 @@
     "important": 2.5,
     "essential": 3
   },
+  "profiles": [
+    {
+      "id": "technical-controls",
+      "label": "Technical Controls Only",
+      "description": "Convenience filter covering all technical questions for a technical discovery workshop.",
+      "audience": "Technical workshop and architecture reviewers",
+      "questionIds": [
+        "3-2-monitoring-logging",
+        "3-5-incident-response",
+        "4-2-backup-redundancy",
+        "5-1-supply-chain-policy",
+        "5-2-supplier-registry",
+        "6-1-secure-acquisition",
+        "6-2-secure-development",
+        "6-3-configuration-management",
+        "6-4-change-maintenance",
+        "6-5-security-testing",
+        "6-6-patch-management",
+        "6-7-network-security",
+        "6-8-network-segmentation",
+        "6-9-malware-protection",
+        "6-10-vulnerability-disclosure",
+        "9-1-cryptography-policy",
+        "9-2-crypto-requirements",
+        "9-3-crypto-review",
+        "11-2-access-rights",
+        "11-3-privileged-accounts",
+        "11-4-admin-systems",
+        "11-5-identification",
+        "11-6-authentication",
+        "11-7-mfa",
+        "12-3-removable-media",
+        "12-4-asset-inventory"
+      ]
+    },
+    {
+      "id": "app-devsecops",
+      "label": "Application & DevSecOps Teams",
+      "description": "Secure development, dependencies, pipelines and application secrets.",
+      "audience": "Application, product and DevSecOps teams",
+      "questionIds": [
+        "5-1-supply-chain-policy",
+        "6-1-secure-acquisition",
+        "6-2-secure-development",
+        "6-4-change-maintenance",
+        "6-5-security-testing",
+        "6-6-patch-management",
+        "6-10-vulnerability-disclosure",
+        "9-2-crypto-requirements",
+        "11-6-authentication",
+        "11-7-mfa"
+      ]
+    },
+    {
+      "id": "platform-ops",
+      "label": "Linux, Cloud & Container Platform Teams",
+      "description": "Operating systems, clusters, baselines, patching and platform inventory.",
+      "audience": "Platform, SRE and infrastructure operations",
+      "questionIds": [
+        "2-2-compliance-monitoring",
+        "3-2-monitoring-logging",
+        "3-5-incident-response",
+        "4-2-backup-redundancy",
+        "5-1-supply-chain-policy",
+        "6-3-configuration-management",
+        "6-4-change-maintenance",
+        "6-6-patch-management",
+        "6-8-network-segmentation",
+        "6-9-malware-protection",
+        "6-10-vulnerability-disclosure",
+        "9-2-crypto-requirements",
+        "11-3-privileged-accounts",
+        "11-4-admin-systems",
+        "12-3-removable-media",
+        "12-4-asset-inventory"
+      ]
+    },
+    {
+      "id": "network-infra",
+      "label": "Network & Perimeter Security Teams",
+      "description": "Filtering, segmentation, bastions, logging and appliance patching.",
+      "audience": "Network, firewall and OT network operations",
+      "questionIds": [
+        "3-2-monitoring-logging",
+        "4-2-backup-redundancy",
+        "6-3-configuration-management",
+        "6-4-change-maintenance",
+        "6-6-patch-management",
+        "6-7-network-security",
+        "6-8-network-segmentation",
+        "11-4-admin-systems",
+        "12-4-asset-inventory"
+      ]
+    },
+    {
+      "id": "iam-security",
+      "label": "Identity & Access Management (IAM) Teams",
+      "description": "Access lifecycle, privileged accounts, identities and revocation.",
+      "audience": "IAM, directory and privileged access teams",
+      "questionIds": [
+        "10-3-termination-procedures",
+        "11-1-access-policy",
+        "11-2-access-rights",
+        "11-3-privileged-accounts",
+        "11-4-admin-systems",
+        "11-5-identification",
+        "11-6-authentication",
+        "11-7-mfa",
+        "12-5-asset-return"
+      ]
+    },
+    {
+      "id": "secops-csirt",
+      "label": "Security Operations (SOC / CSIRT)",
+      "description": "Logging, triage, response playbooks, testing and vulnerability intake.",
+      "audience": "SOC, incident response and vulnerability operations",
+      "questionIds": [
+        "2-2-compliance-monitoring",
+        "3-1-incident-policy",
+        "3-2-monitoring-logging",
+        "3-3-event-reporting",
+        "3-4-event-classification",
+        "3-5-incident-response",
+        "3-6-post-incident-review",
+        "6-5-security-testing",
+        "6-9-malware-protection",
+        "6-10-vulnerability-disclosure",
+        "7-2-effectiveness-measurement"
+      ]
+    },
+    {
+      "id": "grc-hr-facilities",
+      "label": "CISO, GRC, Procurement, HR & Facilities",
+      "description": "Policies, risk, continuity, suppliers, awareness, HR and physical security.",
+      "audience": "CISO, GRC, legal, HR and facilities",
+      "questionIds": [
+        "1-1-policy-security",
+        "1-2-roles-responsibilities",
+        "2-1-risk-framework",
+        "2-2-compliance-monitoring",
+        "2-3-independent-review",
+        "3-1-incident-policy",
+        "3-3-event-reporting",
+        "3-4-event-classification",
+        "3-6-post-incident-review",
+        "4-1-continuity-recovery-plan",
+        "4-3-crisis-management",
+        "5-1-supply-chain-policy",
+        "5-2-supplier-registry",
+        "6-1-secure-acquisition",
+        "7-1-effectiveness-policy",
+        "7-2-effectiveness-measurement",
+        "7-3-effectiveness-review",
+        "8-1-awareness-hygiene",
+        "8-2-security-training",
+        "9-1-cryptography-policy",
+        "9-3-crypto-review",
+        "10-1-hr-security",
+        "10-2-background-verification",
+        "10-3-termination-procedures",
+        "10-4-disciplinary-process",
+        "11-1-access-policy",
+        "12-1-asset-classification",
+        "12-2-asset-handling",
+        "12-5-asset-return",
+        "13-1-supporting-utilities",
+        "13-2-physical-threats",
+        "13-3-perimeter-access"
+      ]
+    }
+  ],
   "domains": [
     {
       "id": "ch1-security-policy",
@@ -65,6 +236,9 @@
               "GV.OC-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: The board or executive management actively reviews and approves a written information security policy (with dated approval in board minutes), sets clear risk tolerance, and links the policy to supporting technical standards.",
             "Good practice: All employees and relevant external parties (contractors, key suppliers) acknowledge the policy at onboarding and after major updates, and the policy is reviewed at least once a year.",
@@ -98,6 +272,9 @@
               "GV.RR-02"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Named individuals own security governance, risk management, incident response, and each critical system, with a clear reporting line to senior management and enough budget/authority to act.",
             "Good practice: Conflicting duties are separated (for example, the person who writes or deploys production changes cannot also self-approve them or delete their own audit logs).",
@@ -138,6 +315,9 @@
               "ID.RA-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: You use a repeatable risk methodology with defined likelihood/impact scales and management-approved risk tolerance, covering all critical IT, OT, cloud, and supplier assets.",
             "Good practice: Identified risks flow into a tracked risk treatment plan with named owners, target dates, and documented management sign-off for any accepted residual risk, updated at least annually and on major changes.",
@@ -171,6 +351,11 @@
               "GV.OV-02"
             ]
           },
+          "tags": [
+            "platform-ops",
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Scheduled technical and procedural checks verify that systems actually follow your security policies and legal obligations, rather than assuming compliance once a policy is published.",
             "Good practice: Any temporary policy exception (such as a delayed patch on a legacy system) is formally logged with compensating controls, management approval, and an expiry date.",
@@ -203,6 +388,9 @@
               "ID.IM-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Qualified reviewers who are independent of the team operating the controls (internal audit or external specialists) periodically review both your security measures and your incident handling.",
             "Good practice: Review reports go straight to senior management, and every finding is tracked to verified closure with clear deadlines.",
@@ -243,6 +431,10 @@
               "GV.PO-01"
             ]
           },
+          "tags": [
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A written, tested incident handling policy defines who declares an incident, 24/7 or on-call escalation paths, internal/external comms, forensic preservation, and NIS2 notification timelines (24h early warning, 72h notification, 1-month final report; trust services: notification also at 24h).",
             "Good practice: Key contacts (national CSIRT, legal, PR, critical suppliers, and open-source/upstream escalation channels) are kept current and reachable even if primary email or chat is down.",
@@ -276,6 +468,12 @@
               "DE.CM-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra",
+            "secops-csirt"
+          ],
           "guidance": [
             "Good practice: Security logs from networks, firewalls, identity directories, Linux/Windows servers, containers, and critical apps stream to a central, time-synchronised, tamper-resistant log platform with defined retention.",
             "Good practice: Correlation rules and alerts are actively monitored (not just stored), with clear triage ownership and coverage of upstream/open-source component alerts.",
@@ -309,6 +507,10 @@
               "DE.AE-01"
             ]
           },
+          "tags": [
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Every employee, contractor, and supplier knows a simple, single channel to report suspicious activity (phishing, lost devices, anomalies) quickly and without fear of blame.",
             "Good practice: Automated alerts from security tools route reliably into the same triage queue with clear response expectations, including outside normal business hours.",
@@ -340,6 +542,10 @@
               "DE.AE-02"
             ]
           },
+          "tags": [
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Written classification criteria map observable impact (outage duration, affected users, data exposure, cross-border or malicious indicators) to severity tiers and explicit NIS2 significant-incident triggers.",
             "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required (trust services: full notification also due at 24h).",
@@ -373,6 +579,11 @@
               "RS.AN-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "secops-csirt"
+          ],
           "guidance": [
             "Good practice: Tested response playbooks cover containment (isolating hosts, revoking tokens, blocking traffic), eradication of root cause, clean recovery from trusted sources, and preserving forensic evidence.",
             "Good practice: Responders can execute containment repeatably across fleets (ideally via orchestration/automation) without relying on one engineer manually SSHing into dozens of hosts.",
@@ -405,6 +616,10 @@
               "RS.MI-02"
             ]
           },
+          "tags": [
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: After every significant incident (or near-miss), a structured review documents the timeline, root cause, what worked, and what failed, producing tracked action items.",
             "Good practice: Lessons feed directly back into risk assessments, detection rules, patching, runbooks, and supplier/open-source maintainer notifications where relevant.",
@@ -446,6 +661,9 @@
               "PR.IR-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Business continuity and disaster recovery plans are based on a Business Impact Analysis that sets realistic recovery time (RTO) and recovery point (RPO) targets for every critical service.",
             "Good practice: Plans specify step-by-step recovery order, dependencies (identity, DNS, network, suppliers), and named roles, and are tested and updated at least annually.",
@@ -479,6 +697,11 @@
               "RC.RP-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: Backups cover critical data, system configurations, and infrastructure-as-code, with off-site and offline/immutable copies isolated from production admin credentials so ransomware cannot encrypt them.",
             "Good practice: Restores are actually tested on a schedule against RTO/RPO targets (not just checking 'backup job succeeded' emails), and critical services have tested redundancy.",
@@ -512,6 +735,9 @@
               "RS.CO-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A named crisis team (executive, technical, legal, communications, HR) has clear decision authority, prepared stakeholder/regulator templates, and out-of-band communication channels.",
             "Good practice: The team runs periodic cyber-crisis tabletop exercises (such as a multi-day ransomware or major supplier outage) and updates the plan based on gaps found.",
@@ -554,6 +780,12 @@
               "GV.SC-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "platform-ops",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually.",
             "Good practice (open-source & community software): Because community projects do not sign SLAs, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
@@ -586,6 +818,10 @@
               "ID.AM-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A single, maintained registry lists every direct ICT supplier and service provider, what products/services they supply, their criticality to your operations, and named 24/7 security/incident contacts.",
             "Good practice: The registry is reviewed periodically and updated when contracts start, change, or end, so during an incident you know immediately which vendors to contact.",
@@ -626,6 +862,11 @@
               "PR.PS-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Security requirements (hardening, encryption, authentication, logging, vulnerability handling) are mandatory evaluation criteria before buying commercial ICT products or adopting open-source components.",
             "Good practice: Before go-live, you verify clear end-of-life/support commitments (who ships security fixes and until when) and run a documented security acceptance check.",
@@ -660,6 +901,10 @@
               "PR.PS-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops"
+          ],
           "guidance": [
             "Good practice: In-house and customised software follows a secure development lifecycle with threat modelling, peer/security code reviews, separated dev/test/prod environments, and automated static/dynamic testing.",
             "Good practice: Third-party open-source dependencies and base container images are vetted before use, with build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, and cryptographically signed builds/provenance (aligned with SLSA/SSDF).",
@@ -692,6 +937,11 @@
               "PR.IR-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: Hardened baseline configurations (aligned with recognised benchmarks) are documented and enforced across all operating systems, network devices, cloud accounts, and container/Kubernetes clusters.",
             "Good practice: Changes to baselines are version-controlled and recorded, and automated checks (or GitOps/configuration-as-code) detect and remediate configuration drift.",
@@ -723,6 +973,12 @@
               "ID.IM-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: Every production change, repair, or maintenance activity follows a documented workflow with impact assessment, independent approval, pre-production testing, a tested rollback plan, and post-change verification.",
             "Good practice: Emergency changes are logged and reviewed after the fact, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
@@ -755,6 +1011,11 @@
               "ID.RA-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "secops-csirt"
+          ],
           "guidance": [
             "Good practice: Risk-based security testing combines scheduled vulnerability scanning across networks, hosts, containers, and dependencies with periodic independent penetration testing of critical and external-facing systems.",
             "Good practice: Test scope, methods, and results are documented clearly, and high/critical findings are tracked to verified remediation and re-testing.",
@@ -787,6 +1048,12 @@
               "DE.CM-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: A formal patch process linked to your asset inventory prioritises CVEs by severity and exposure, sets clear deployment SLAs across OS, containers, appliances, and open-source libraries, tests patches before rollout, and logs every deployment.",
             "Good practice: Unsupported or end-of-life hardware and software are tracked and removed on a risk-based schedule (or isolated with documented compensating controls until replaced).",
@@ -820,6 +1087,10 @@
               "PR.DS-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: Network architecture enforces least-privilege filtering and strong encryption in transit across perimeter firewalls, east-west internal/API traffic, hybrid-cloud/edge links, and OT/remote connections.",
             "Good practice: Firewall and routing rules are documented, justified by business need, reviewed periodically to remove stale rules, and paired with active traffic monitoring.",
@@ -852,6 +1123,11 @@
               "PR.IR-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: Critical production systems, OT/industrial zones, administration planes, corporate IT, and guest networks are separated into distinct zones with default-deny, least-privilege inter-zone rules.",
             "Good practice: Container and cloud workloads enforce network policies to prevent lateral movement, and IT-to-OT boundaries route only through dedicated, monitored DMZ/proxy points.",
@@ -884,6 +1160,11 @@
               "DE.CM-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "secops-csirt"
+          ],
           "guidance": [
             "Good practice: Managed, up-to-date anti-malware and runtime threat detection protect workstations, email/web gateways, Linux/Windows servers, and container runtimes with centralised alerting.",
             "Good practice: Execution controls (such as application allow-listing, integrity checks, and signed-only container image admission) block unauthorised binaries and unverified upstream images from running.",
@@ -917,6 +1198,12 @@
               "ID.RA-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "platform-ops",
+            "secops-csirt"
+          ],
           "guidance": [
             "Good practice: A public vulnerability-reporting channel (such as security.txt) and internal advisory intake funnel both commercial vendor advisories and upstream open-source CVEs into structured severity triage (CVSS/EPSS + SBOM/VEX context).",
             "Good practice: Remediation is tracked to SLA closure, and confirmed vulnerabilities in third-party or open-source software are coordinated responsibly with suppliers, maintainers, or national CSIRTs.",
@@ -956,6 +1243,9 @@
               "ID.IM-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A management-approved policy defines how you verify that your cybersecurity controls actually work—specifying scope, assessment methods (audits, tests, metrics, exercises), cadence, roles, and board reporting.",
             "Good practice: The policy ensures effectiveness assessments cover technical, operational, and supplier controls rather than only paperwork reviews.",
@@ -987,6 +1277,10 @@
               "ID.IM-02"
             ]
           },
+          "tags": [
+            "secops-csirt",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Concrete KPIs and repeatable technical checks measure real control performance (for example patch SLA compliance, MFA coverage, backup restore success, baseline drift, and mean time to detect/contain) and report trends to management.",
             "Good practice: Evidence comes from live system telemetry and test results rather than manual pre-audit screenshots or self-reported checklists.",
@@ -1018,6 +1312,9 @@
               "ID.IM-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Your effectiveness-assessment policy, KPIs, and testing methods are reviewed at planned intervals—and promptly after major incidents, architecture shifts, or regulatory updates—with review records kept.",
             "Good practice: Metrics that no longer reflect real risk are retired and replaced with stronger technical indicators.",
@@ -1058,6 +1355,9 @@
               "PR.AT-02"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: All personnel (including contractors and leadership) receive practical cyber hygiene guidance at onboarding and regularly thereafter—covering phishing, safe remote work, password/MFA hygiene, device locking, and how to report incidents.",
             "Good practice: Awareness is reinforced through multiple channels and realistic exercises (such as phishing simulations), with participation tracked.",
@@ -1089,6 +1389,9 @@
               "PR.AT-02"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Management bodies (board/executives) complete and document mandatory cybersecurity risk-management training (NIS2 Article 20), enabling them to challenge and oversee security investments.",
             "Good practice: Technical teams (system admins, developers, Kubernetes/cloud operators, incident responders) receive periodic role-based training (secure coding, hardening, incident drills) with completion records kept.",
@@ -1128,6 +1431,10 @@
               "PR.DS-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: An approved cryptography policy clearly states where encryption and digital signatures are mandatory—covering data in transit (external and internal), sensitive data at rest, backups, and code/artifact signing.",
             "Good practice: Policy rules map directly to your asset classification and risk assessment so engineers know exactly what must be encrypted without guessing.",
@@ -1160,6 +1467,11 @@
               "PR.AC-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "platform-ops"
+          ],
           "guidance": [
             "Good practice: Written standards define approved algorithms, protocols, and minimum key lengths (disabling weak TLS/SSH ciphers), backed by formal key management covering generation, secure storage (HSM/vault), rotation, backup, and revocation.",
             "Good practice: System-wide crypto policies and automated certificate lifecycle management prevent weak ciphers and surprise certificate-expiry outages.",
@@ -1192,6 +1504,10 @@
               "PR.DS-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: You periodically review your cryptographic policy, algorithms, and live implementations against current standards and state-of-the-art guidance, maintaining a migration roadmap for deprecated protocols and post-quantum readiness.",
             "Good practice: You keep a cryptographic inventory so you know where legacy ciphers, certificates, or keys are still in use before they break or become insecure.",
@@ -1232,6 +1548,9 @@
               "GV.RR-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Security responsibilities are built into the entire employment lifecycle—communicated during recruitment, written into employee and contractor agreements (including confidentiality), and reinforced throughout employment.",
             "Good practice: HR, legal, and security coordinate so contractors and temporary staff face the same baseline security obligations as permanent employees.",
@@ -1263,6 +1582,9 @@
               "PR.AT-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Proportionate background and qualification checks (aligned with local employment law) are completed before granting access, with stricter verification for privileged admins, security staff, and roles handling sensitive data.",
             "Good practice: Verification applies to both employees and contractors (directly or via contractual assurance from staffing agencies), with completion dates recorded.",
@@ -1295,6 +1617,10 @@
               "GV.RR-03"
             ]
           },
+          "tags": [
+            "iam-security",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: HR immediately triggers a tracked offboarding or role-change workflow that revokes or adjusts physical badges and logical access across corporate SSO, VPN, local Linux/OS accounts, SSH keys, cloud/cluster roles, and third-party tools.",
             "Good practice: Access revocation is verified against active account inventories (not just assumed complete when a ticket is closed), and post-employment confidentiality obligations are reaffirmed.",
@@ -1326,6 +1652,9 @@
               "PR.AT-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A clear, communicated disciplinary process (aligned with labour law) addresses intentional or repeated security policy breaches fairly and consistently, with security and HR involved and records kept.",
             "Good practice: Staff understand both the consequences of deliberate policy violations and that honest mistake reporting (such as clicking a phishing link) is encouraged rather than punished.",
@@ -1366,6 +1695,10 @@
               "PR.AC-01"
             ]
           },
+          "tags": [
+            "iam-security",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A management-approved access control policy enforces least privilege, need-to-know, and segregation of duties across all logical and physical systems (corporate IT, servers, cloud, containers, OT, and third parties).",
             "Good practice: The policy sets clear rules for account types, approval authority, session timeouts, and periodic access reviews, and is reviewed periodically.",
@@ -1398,6 +1731,10 @@
               "PR.AC-04"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Formal workflows require owner approval before provisioning access, prompt modification when roles change, immediate removal on exit, and scheduled access-rights recertifications across human and non-human/service accounts.",
             "Good practice: Access reviews produce auditable sign-off records and actually remove stale or over-privileged permissions (including on Linux hosts, clusters, and COTS apps).",
@@ -1431,6 +1768,11 @@
               "PR.AC-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Privileged accounts (root, sudo, domain/cloud/Kubernetes admin) are separated from daily user accounts, restricted to authorised staff, vaulted with rotation or just-in-time elevation, and fully session-logged.",
             "Good practice: Static SSH keys (authorized_keys) are eliminated or centrally governed with expiration/certificates, and privileged access is reviewed regularly.",
@@ -1462,6 +1804,12 @@
               "PR.PS-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Administration systems—including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band management (BMC/baseboard controllers)—are isolated on dedicated management networks and hardened.",
             "Good practice: Admins reach management interfaces only through audited bastion/jump hosts or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
@@ -1493,6 +1841,10 @@
               "ID.AM-01"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Every human user and non-human workload (service accounts, API keys, CI/CD tokens) has a unique identity—shared generic logins are prohibited (or strictly break-glass, vaulted, and logged).",
             "Good practice: You maintain a complete inventory of active corporate, local OS, vendor, and service accounts with a named owner for every non-human identity.",
@@ -1525,6 +1877,11 @@
               "PR.AC-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Strong authentication rules (password length/complexity, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
             "Good practice: Automated secret scanning prevents hardcoded passwords and API tokens in source code, config files, and CI/CD pipelines, and credentials rotate on a defined lifecycle.",
@@ -1556,6 +1913,11 @@
               "PR.AC-03"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "app-devsecops",
+            "iam-security"
+          ],
           "guidance": [
             "Good practice: Strong multi-factor authentication (ideally phishing-resistant such as FIDO2/WebAuthn or smartcards) is mandatory for all privileged accounts, remote access, and critical systems—including direct server SSH, cluster/cloud APIs, internal admin consoles, and third-party remote access.",
             "Good practice: Account recovery and MFA reset flows are tightly verified so social engineering cannot bypass MFA, and any rare technical exception is documented with compensating controls.",
@@ -1596,6 +1958,9 @@
               "PR.DS-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: A clear classification scheme (such as public, internal, confidential, restricted) defines sensitivity and criticality levels, assigns an owner to every asset, and maps each level to required protection controls.",
             "Good practice: Classification is applied consistently across information, databases, servers, applications, and repositories—and updated when an asset's sensitivity changes.",
@@ -1628,6 +1993,9 @@
               "PR.DS-02"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Practical handling rules tell staff how to store, label, share, back up, and securely wipe or destroy assets based on their classification (both digital and physical media).",
             "Good practice: Sensitive production data is not copied unprotected into developer test environments or personal cloud drives, and secure disposal/sanitisation is logged.",
@@ -1660,6 +2028,10 @@
               "PR.AC-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops"
+          ],
           "guidance": [
             "Good practice: A documented policy restricts removable media (USB drives, external disks) to authorised business cases, requiring hardware/software encryption, malware scanning before use, and technical port blocking where feasible.",
             "Good practice: Exceptions (such as field engineers maintaining remote sites or air-gapped equipment) are formally approved, logged, and use managed encrypted media.",
@@ -1691,6 +2063,11 @@
               "ID.AM-02"
             ]
           },
+          "tags": [
+            "technical-controls",
+            "platform-ops",
+            "network-infra"
+          ],
           "guidance": [
             "Good practice: A complete, reconciled inventory covers all in-scope hardware, virtual machines, Linux/Windows hosts, Kubernetes clusters, cloud services, software, and open-source dependencies (via SBOMs/package lists) with named owners and end-of-life dates.",
             "Good practice: Automated discovery periodically reconciles the live network and clusters against the CMDB so shadow IT, decommissioned hosts, and end-of-life software are caught promptly.",
@@ -1723,6 +2100,10 @@
               "ID.AM-01"
             ]
           },
+          "tags": [
+            "iam-security",
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Offboarding and transfer checklists ensure timely physical return of laptops, phones, keys, badges, and tokens—and verified remote wipe or deletion of organisational data on mobile/BYOD or virtual assets.",
             "Good practice: Signed return or wipe records are reconciled against the asset inventory before offboarding is marked complete.",
@@ -1762,6 +2143,9 @@
               "PR.IR-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Critical facilities and server rooms have redundant power (UPS and generators), climate/cooling control, and dual connectivity paths sized for expected outage durations.",
             "Good practice: Supporting utilities undergo scheduled preventive maintenance and load/failover testing, with test logs kept.",
@@ -1793,6 +2177,9 @@
               "ID.RA-01"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Physical sites are assessed for environmental risks (fire, flood, heat, humidity, physical damage) and equipped with appropriate detection/suppression (such as gas/clean-agent fire suppression and water-leak sensors).",
             "Good practice: Environmental controls are inspected and maintained on a schedule, and alarms route to 24/7 monitoring.",
@@ -1825,6 +2212,9 @@
               "PR.IR-02"
             ]
           },
+          "tags": [
+            "grc-hr-facilities"
+          ],
           "guidance": [
             "Good practice: Physical perimeters and server/network rooms use individual badge or biometric access, logged entry/exit, CCTV where appropriate, escorted visitor sign-in, and locked cabinets for sensitive hardware.",
             "Good practice: Physical access lists are reviewed periodically and revoked immediately when someone leaves or changes roles.",

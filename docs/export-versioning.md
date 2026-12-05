@@ -25,8 +25,8 @@ and works from `file://` (SPEC 2.5).
 
 ## Supported version
 
-- Supported `exportVersion`: `1.2.0` (`EXPORT_VERSION` in `js/state.js`).
-- Assessment bank `schemaVersion`: `1.2.0` (`data/nis2-assessment.json`).
+- Supported `exportVersion`: `1.3.0` (`EXPORT_VERSION` in `js/state.js`).
+- Assessment bank `schemaVersion`: `1.3.0` (`data/nis2-assessment.json`).
 
 ## Migration notes
 
@@ -36,10 +36,16 @@ and works from `file://` (SPEC 2.5).
   ignored and scores are recomputed from responses. No file change needed.
 - `1.1.x` — Same contract, minor revision. Imports with a warning; same
   handling as `1.0.x`.
-- `1.2.x` — Current format. Exact match imports silently (patch drift is
-  silent). Newer `1.x` reports (e.g. `1.3.0`) import with a warning;
-  answers for questions this survey does not know are ignored — update
-  the survey for full coverage.
+- `1.2.x` — Same contract. Imports with a warning (older minor); unknown IDs
+  are ignored and scores are recomputed. Top-level `responses` never carried
+  `unknown`.
+- `1.3.x` — Current format. Full bundle: optional `profileInstances`
+  (per-team buckets with `unknown` support, matched strictly by `instanceId`)
+  plus `mergeStrategy` (`weakest-link` default or `mean`). Top-level
+  `responses` is the merged view and never carries `unknown` (1.2.0-safe).
+  Newer `1.x` reports (e.g. `1.4.0`) import with a warning; answers for
+  questions this survey does not know are ignored — update the survey for
+  full coverage.
 - `2.x` / `0.x` (any other major) — Not compatible. Export a new report
   from a compatible survey version.
 

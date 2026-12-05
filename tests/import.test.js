@@ -60,8 +60,8 @@ function firstQuestions(bank, n) {
 function validDoc(bank, overrides) {
   const [a, b] = firstQuestions(bank, 2);
   const base = {
-    exportVersion: "1.2.0",
-    assessmentSchemaVersion: "1.2.0",
+    exportVersion: "1.3.0",
+    assessmentSchemaVersion: "1.3.0",
     exportedAt: "2026-12-05T13:00:00.000Z",
     metadata: { organization: "Example Energy Grid AB", entityClassification: "essential", targetBaseline: 3.0 },
     responses: {

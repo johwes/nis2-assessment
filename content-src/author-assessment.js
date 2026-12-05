@@ -24,12 +24,13 @@ const path = require("path");
 const { RUBRICS } = require("./rubrics");
 const { GUIDANCE } = require("./guidance");
 const { EVIDENCE } = require("./evidence");
+const { PROFILES, tagsForQuestion } = require("./profiles");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INTERMEDIATE = path.join(__dirname, "enisa-intermediate.json");
 const OUTPUT = path.join(REPO_ROOT, "data", "nis2-assessment.json");
 
-const SCHEMA_VERSION = "1.2.0";
+const SCHEMA_VERSION = "1.3.0";
 const FRAMEWORK = "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)";
 
 // Banned vendor/product terms for the neutral bank, loaded from the
@@ -483,6 +484,7 @@ function build() {
         rubric: rubric,
         auditEvidence: auditEvidence,
         standardRefs: standardRefs,
+        tags: tagsForQuestion(id),
       };
       if (guidance.length > 0) {
         questionObj.guidance = guidance;
@@ -498,6 +500,40 @@ function build() {
     };
   });
 
+  // NIS-090: role profiles + per-question tags (vendor-neutral). Every
+  // question must belong to at least one team profile (100% coverage).
+  const allIds = new Set();
+  for (const d of domains) {
+    for (const q of d.questions) {
+      allIds.add(q.id);
+      if (!Array.isArray(q.tags) || q.tags.length === 0) {
+        throw new Error("author-assessment: question without profile tags: " + q.id);
+      }
+    }
+  }
+  for (const p of PROFILES) {
+    for (const text of [p.label, p.description, p.audience || ""]) {
+      checkNeutral(text, "profile " + p.id);
+    }
+    for (const qid of p.questionIds) {
+      if (!allIds.has(qid)) {
+        throw new Error("author-assessment: profile " + p.id + " references unknown question " + qid);
+      }
+    }
+  }
+  const uncovered = [...allIds].filter((id) => tagsForQuestion(id).length === 0);
+  if (uncovered.length > 0) {
+    throw new Error("author-assessment: questions without a profile: " + uncovered.join(", "));
+  }
+
+  const profiles = PROFILES.map((p) => ({
+    id: p.id,
+    label: p.label,
+    description: p.description,
+    audience: p.audience,
+    questionIds: p.questionIds.slice(),
+  }));
+
   return {
     schemaVersion: SCHEMA_VERSION,
     framework: FRAMEWORK,
@@ -509,6 +545,7 @@ function build() {
       { level: 4, label: "Optimised", summary: "Practice is measured and improved." },
     ],
     targets: { important: 2.5, essential: 3.0 },
+    profiles: profiles,
     domains: domains,
   };
 }

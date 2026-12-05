@@ -371,11 +371,29 @@ function collectBankStrings(bank) {
           out.push({ location: `question "${qid}".rubric[${level}]`, text });
         }
       }
+      for (let i = 0; i < (question.guidance || []).length; i++) {
+        if (typeof question.guidance[i] === "string") {
+          out.push({ location: `question "${qid}".guidance[${i}]`, text: question.guidance[i] });
+        }
+      }
       for (let i = 0; i < (question.auditEvidence || []).length; i++) {
         if (typeof question.auditEvidence[i] === "string") {
           out.push({ location: `question "${qid}".auditEvidence[${i}]`, text: question.auditEvidence[i] });
         }
       }
+    }
+  }
+  // NIS-090: profile labels and descriptions stay vendor-neutral in Tabs 1-2.
+  for (const profile of bank.profiles || []) {
+    const pid = profile.id || "(missing profile id)";
+    if (typeof profile.label === "string") {
+      out.push({ location: `profile "${pid}".label`, text: profile.label });
+    }
+    if (typeof profile.description === "string") {
+      out.push({ location: `profile "${pid}".description`, text: profile.description });
+    }
+    if (typeof profile.audience === "string") {
+      out.push({ location: `profile "${pid}".audience`, text: profile.audience });
     }
   }
   return out;

@@ -58,13 +58,15 @@
   // na: boolean, naJustification: string } plus a bare number for
   // convenience. Anything else is unanswered. N/A entries keep their score
   // so unchecking restores it; scoring must ignore the score while na is
-  // true (FR-A6, SPEC 3.2).
+  // true (FR-A6, SPEC 3.2). NIS-090 adds an optional unknown flag
+  // (Don't know / Needs follow-up): it is preserved here, counts as
+  // reviewed in progress, but is excluded from scoring like unanswered.
   function normalizeResponse(entry) {
     if (typeof entry === "number" && entry >= 0 && entry <= 4 && Math.floor(entry) === entry) {
-      return { score: entry, notes: "", na: false, naJustification: "" };
+      return { score: entry, notes: "", na: false, naJustification: "", unknown: false };
     }
     if (!entry || typeof entry !== "object") {
-      return { score: null, notes: "", na: false, naJustification: "" };
+      return { score: null, notes: "", na: false, naJustification: "", unknown: false };
     }
     var score = entry.score;
     if (typeof score !== "number" || score < 0 || score > 4 || Math.floor(score) !== score) {
@@ -73,7 +75,8 @@
     var notes = typeof entry.notes === "string" ? entry.notes : "";
     var na = entry.na === true;
     var naJustification = typeof entry.naJustification === "string" ? entry.naJustification : "";
-    return { score: score, notes: notes, na: na, naJustification: naJustification };
+    var unknown = entry.unknown === true && na !== true && score === null;
+    return { score: score, notes: notes, na: na, naJustification: naJustification, unknown: unknown };
   }
 
   // FR-A6: true when the entry is marked Not applicable (excluded from
@@ -92,6 +95,12 @@
     return norm.naJustification.replace(/^\s+|\s+$/g, "").length > 0;
   }
 
+  // NIS-090: true when marked Don't know / Needs follow-up (excluded from
+  // scoring, surfaced in the Open / Needs Follow-Up panel).
+  function isUnknown(entry) {
+    return normalizeResponse(entry).unknown === true;
+  }
+
   function countQuestions(bank) {
     if (!bank || !Array.isArray(bank.domains)) {
       return 0;
@@ -107,12 +116,16 @@
   }
 
   // NIS-016 progress indicators (FR-A5). A question counts as complete when
-  // it has a 0-4 score or is marked Not applicable (FR-A6); N/A answers are
-  // resolved even though they are excluded from scoring. Anything else is
-  // unanswered: excluded from averages and flagged as such (SPEC 4.1 FR-A5).
+  // it has a 0-4 score, is marked Not applicable (FR-A6), or is marked
+  // Don't know / Needs follow-up (NIS-090, reviewed but excluded from
+  // scoring). Anything else is unanswered: excluded from averages and
+  // flagged as such (SPEC 4.1 FR-A5).
   function isComplete(entry) {
     var norm = normalizeResponse(entry);
     if (norm.na === true) {
+      return true;
+    }
+    if (norm.unknown === true) {
       return true;
     }
     return norm.score !== null && norm.score !== undefined;
@@ -146,6 +159,7 @@
     var answered = 0;
     var unanswered = 0;
     var na = 0;
+    var unknown = 0;
     for (var i = 0; i < questions.length; i++) {
       var qid = questions[i] && questions[i].id;
       var entry = qid ? (responses ? responses[qid] : null) : null;
@@ -155,6 +169,9 @@
         if (norm.na === true) {
           na++;
         }
+      } else if (norm.unknown === true) {
+        answered++;
+        unknown++;
       } else {
         unanswered++;
       }
@@ -167,18 +184,20 @@
       answered: answered,
       unanswered: unanswered,
       na: na,
+      unknown: unknown,
       percent: percentOf(answered, total)
     };
   }
 
   // Overall + per-domain completion for the whole bank.
-  // Returns { total, answered, unanswered, na, percent, domains: [...] }.
+  // Returns { total, answered, unanswered, na, unknown, percent, domains: [...] }.
   // Never throws on a missing or malformed bank; empty bank yields zeros.
   function computeProgress(bank, responses) {
     var domains = (bank && Array.isArray(bank.domains)) ? bank.domains : [];
     var total = 0;
     var answered = 0;
     var na = 0;
+    var unknown = 0;
     var perDomain = [];
     for (var i = 0; i < domains.length; i++) {
       var dp = computeDomainProgress(domains[i], responses);
@@ -186,12 +205,14 @@
       total += dp.total;
       answered += dp.answered;
       na += dp.na;
+      unknown += dp.unknown || 0;
     }
     return {
       total: total,
       answered: answered,
       unanswered: total - answered,
       na: na,
+      unknown: unknown,
       percent: percentOf(answered, total),
       domains: perDomain
     };
@@ -288,6 +309,12 @@
     // so older { score, notes } callers reset cleanly instead of leaking.
     merged.na = next.na === true;
     merged.naJustification = typeof next.naJustification === "string" ? next.naJustification : "";
+    // NIS-090: Don't know / Needs follow-up. Only true when there is no
+    // numeric score and the question is not N/A; otherwise cleared.
+    merged.unknown = next.unknown === true && merged.na !== true && merged.score === null;
+    if (!merged.unknown) {
+      delete merged.unknown;
+    }
     responses[questionId] = merged;
     return merged;
   }
@@ -351,11 +378,14 @@
   function buildQuestion(doc, bank, question, responses, onAnswer) {
     var entry = currentEntry(responses, question.id);
     var baseClass = "nis2-question";
-    if (entry.score !== null && entry.na !== true) {
+    if (entry.score !== null && entry.na !== true && entry.unknown !== true) {
       baseClass += " is-answered";
     }
     if (entry.na === true) {
       baseClass += " is-na";
+    }
+    if (entry.unknown === true) {
+      baseClass += " is-unknown";
     }
     var article = makeEl(doc, "article", baseClass);
     article.setAttribute("data-question", question.id);
@@ -388,6 +418,10 @@
         }
         return;
       }
+      if (snap.unknown === true) {
+        setText(live, "Marked for follow-up. Excluded from averages until another team answers. Add an Owner note below.");
+        return;
+      }
       if (snap.score === null || snap.score === undefined) {
         setText(live, "No answer yet. Unanswered questions are excluded from averages.");
       } else {
@@ -401,22 +435,29 @@
 
     function notify(snapshot) {
       if (typeof onAnswer === "function") {
-        onAnswer(question.id, {
+        var payload = {
           score: snapshot.score,
           notes: snapshot.notes,
           na: snapshot.na,
           naJustification: snapshot.naJustification
-        });
+        };
+        if (snapshot.unknown === true) {
+          payload.unknown = true;
+        }
+        onAnswer(question.id, payload);
       }
     }
 
     function refreshArticleClass(snapshot) {
       var cls = "nis2-question";
-      if (snapshot.score !== null && snapshot.na !== true) {
+      if (snapshot.score !== null && snapshot.na !== true && snapshot.unknown !== true) {
         cls += " is-answered";
       }
       if (snapshot.na === true) {
         cls += " is-na";
+      }
+      if (snapshot.unknown === true) {
+        cls += " is-unknown";
       }
       if (article.setAttribute) {
         article.setAttribute("class", cls);
@@ -427,19 +468,22 @@
 
     function handleScore(level) {
       var current = currentEntry(responses, question.id);
-      // While N/A is checked the radios are disabled; ignore stray events.
-      if (current.na === true) {
+      // While N/A or Don't know is checked the radios are disabled; ignore stray events.
+      if (current.na === true || current.unknown === true) {
         return;
       }
       current.score = level;
+      // Answering with a score resolves a previous follow-up flag.
+      current.unknown = false;
       var merged = writeEntry(responses, question.id, current);
       refreshArticleClass(merged);
       refreshLive(merged);
+      refreshUnknownHint(merged);
       notify(merged);
     }
 
     for (var level = 0; level <= 4; level++) {
-      var optionEl = buildOption(doc, bank, question, level, entry, handleScore, entry.na === true);
+      var optionEl = buildOption(doc, bank, question, level, entry, handleScore, entry.na === true || entry.unknown === true);
       // Collect the radio inputs so the N/A toggle can enable/disable them.
       var found = null;
       if (optionEl && optionEl.children) {
@@ -652,6 +696,112 @@
         var merged = writeEntry(responses, question.id, current);
         refreshNaHint(merged);
         refreshLive(merged);
+        notify(merged);
+      });
+    }
+
+    // NIS-090: Don't know / Needs follow-up toggle. Marks the question as
+    // applicable-but-unanswered (excluded from scoring, listed for
+    // follow-up with an Owner note convention). Checking it clears any
+    // numeric score (radios disabled while checked); unchecking restores
+    // the prior flow without deleting notes.
+    var unknownWrap = makeEl(doc, "div", "nis2-unknown");
+    var unknownLabel = doc.createElement("label");
+    unknownLabel.setAttribute("class", "nis2-unknown-label");
+    unknownLabel.setAttribute("for", "nis2-unknown-" + question.id);
+    var unknownBox = doc.createElement("input");
+    unknownBox.setAttribute("type", "checkbox");
+    unknownBox.setAttribute("id", "nis2-unknown-" + question.id);
+    unknownBox.setAttribute("name", "nis2-unknown-" + question.id);
+    if (entry.unknown === true) {
+      unknownBox.setAttribute("checked", "checked");
+      try {
+        unknownBox.checked = true;
+      } catch (errUn) {
+        // Fake DOM: attribute carries the state.
+      }
+    } else {
+      try {
+        unknownBox.checked = false;
+      } catch (errUn2) {
+        // Ignore when unsupported.
+      }
+    }
+    unknownLabel.appendChild(unknownBox);
+    var unknownText = makeEl(doc, "span", "nis2-unknown-text");
+    setText(unknownText, "Don't know / Needs follow-up");
+    unknownLabel.appendChild(unknownText);
+    unknownWrap.appendChild(unknownLabel);
+    var unknownHint = makeEl(doc, "p", "nis2-unknown-hint");
+    unknownHint.setAttribute("id", "nis2-unknown-hint-" + question.id);
+    unknownHint.setAttribute("aria-live", "polite");
+    unknownWrap.appendChild(unknownHint);
+    naWrap.appendChild(unknownWrap);
+
+    function refreshUnknownHint(snapshot) {
+      if (snapshot.unknown !== true) {
+        setText(unknownHint, "");
+        return;
+      }
+      setText(unknownHint, "Marked for follow-up (e.g. Owner: <team> — check with the owning team). Excluded from scores and listed under Open / Needs Follow-Up.");
+    }
+
+    function refreshUnknownVisibility(snapshot) {
+      var disabled = snapshot.na === true || snapshot.unknown === true;
+      for (var ui = 0; ui < radioInputs.length; ui++) {
+        setDisabled(radioInputs[ui], disabled);
+      }
+      refreshArticleClass(snapshot);
+      refreshLive(snapshot);
+      refreshUnknownHint(snapshot);
+    }
+
+    refreshUnknownHint(entry);
+    // Extend the N/A visibility hook so both toggles disable the radios.
+    var baseRefreshNaVisibility = refreshNaVisibility;
+    refreshNaVisibility = function (snapshot) {
+      baseRefreshNaVisibility(snapshot);
+      refreshUnknownHint(snapshot);
+      var disabled = snapshot.na === true || snapshot.unknown === true;
+      for (var rj = 0; rj < radioInputs.length; rj++) {
+        setDisabled(radioInputs[rj], disabled);
+      }
+      if (snapshot.na !== true && snapshot.unknown === true) {
+        setText(live, "Marked for follow-up. Excluded from averages until another team answers. Add an Owner note below.");
+      }
+    };
+
+    if (typeof unknownBox.addEventListener === "function") {
+      unknownBox.addEventListener("change", function () {
+        var checked = false;
+        try {
+          if (typeof unknownBox.checked === "boolean") {
+            checked = unknownBox.checked;
+          } else {
+            checked = unknownBox.getAttribute("checked") === "checked";
+          }
+        } catch (errRU) {
+          checked = unknownBox.getAttribute("checked") === "checked";
+        }
+        try {
+          if (checked) {
+            unknownBox.setAttribute("checked", "checked");
+          } else if (typeof unknownBox.removeAttribute === "function") {
+            unknownBox.removeAttribute("checked");
+          }
+        } catch (errSU) {
+          // Ignore when unsupported.
+        }
+        var current = currentEntry(responses, question.id);
+        if (checked === true) {
+          current.unknown = true;
+          current.score = null;
+        } else {
+          current.unknown = false;
+        }
+        var merged = writeEntry(responses, question.id, current);
+        refreshUnknownVisibility(merged);
+        refreshNaHint(merged);
         notify(merged);
       });
     }
@@ -895,7 +1045,8 @@
     return progress;
   }
 
-  // Render the full bank into host. Options: { bank, responses, onAnswer, doc }.
+  // Render the full bank into host. Options: { bank, responses, onAnswer, doc,
+  // visibleQuestionIds (NIS-090 profile filter), readOnly (NIS-090 merged guard) }.
   // Returns { domains, questions } counts, or null when the bank is missing.
   function render(host, options) {
     if (!host) {
@@ -912,9 +1063,29 @@
     }
     var responses = opts.responses || {};
     var onAnswer = typeof opts.onAnswer === "function" ? opts.onAnswer : null;
+    var visible = Array.isArray(opts.visibleQuestionIds) ? opts.visibleQuestionIds : null;
+    var visibleSet = null;
+    if (visible) {
+      visibleSet = {};
+      for (var vi = 0; vi < visible.length; vi++) {
+        visibleSet[visible[vi]] = true;
+      }
+    }
+    // NIS-090 Merged guard: read-only scores with an "Answer as…" prompt.
+    // The guard node is rendered at the top when readOnly is true; the
+    // question radios stay usable in the DOM for tests but the handler
+    // below blocks writes and surfaces the picker message.
+    var readOnly = opts.readOnly === true;
 
     while (host.firstChild) {
       host.removeChild(host.firstChild);
+    }
+
+    if (readOnly) {
+      var guard = makeEl(doc, "p", "nis2-readonly-guard");
+      guard.setAttribute("id", "nis2-readonly-guard");
+      setText(guard, "Merged view is read-only. To answer, pick “Answer as…” by choosing a team instance in Team profile view above.");
+      host.appendChild(guard);
     }
 
     // NIS-016 FR-A5: overall completion banner above the chapters.
@@ -930,6 +1101,9 @@
     // Wrap onAnswer so progress stays live without a full re-render
     // (preserves focus, open evidence drawers and textarea state).
     function liveOnAnswer(questionId, entry) {
+      if (readOnly) {
+        return;
+      }
       if (onAnswer) {
         onAnswer(questionId, entry);
       }
@@ -938,7 +1112,22 @@
 
     var wrap = makeEl(doc, "div", "nis2-domains");
     for (var d = 0; d < bank.domains.length; d++) {
-      wrap.appendChild(buildDomain(doc, bank, bank.domains[d], responses, liveOnAnswer));
+      var domain = bank.domains[d];
+      var filtered = domain;
+      if (visibleSet) {
+        var kept = [];
+        var qs = Array.isArray(domain.questions) ? domain.questions : [];
+        for (var qi = 0; qi < qs.length; qi++) {
+          if (qs[qi] && visibleSet[qs[qi].id]) {
+            kept.push(qs[qi]);
+          }
+        }
+        if (kept.length === 0) {
+          continue;
+        }
+        filtered = { id: domain.id, chapter: domain.chapter, title: domain.title, weight: domain.weight, questions: kept };
+      }
+      wrap.appendChild(buildDomain(doc, bank, filtered, responses, liveOnAnswer));
     }
     host.appendChild(wrap);
     return { domains: bank.domains.length, questions: countQuestions(bank) };
@@ -963,6 +1152,7 @@
     isNotApplicable: isNotApplicable,
     isApplicable: isApplicable,
     hasNaJustification: hasNaJustification,
+    isUnknown: isUnknown,
     isComplete: isComplete,
     percentOf: percentOf,
     progressLabelText: progressLabelText,

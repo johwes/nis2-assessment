@@ -85,6 +85,280 @@
     return out;
   }
 
+  // --- NIS-090 multi-instance profiles (export 1.3.0) ------------------------
+  // Per-instance buckets may carry unknown:true (Don't know / Needs
+  // follow-up). Top-level merged responses never carry unknown (1.2.0
+  // safety). Merge delegates to NIS2.profiles when loaded, else a local
+  // weakest-link/mean fallback so state.js stays dependency-free in tests.
+
+  var MERGE_STRATEGIES = ["weakest-link", "mean"];
+  var DEFAULT_MERGE_STRATEGY = "weakest-link";
+  var NOTE_PER_INSTANCE_MAX = 280;
+  var INSTANCE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+
+  var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+  var SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
+  var RESPONSE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+  var IMPORT_RESPONSE_FIELDS = ["score", "notes", "na", "naJustification"];
+  // NIS-090: instance buckets may additionally carry unknown:true
+  // (Don't know / Needs follow-up). Top-level responses must never carry
+  // unknown (1.2.0 compatibility): two $defs in export.schema.json.
+  var IMPORT_INSTANCE_RESPONSE_FIELDS = ["score", "notes", "na", "naJustification", "unknown"];
+
+  function normalizeMergeStrategy(value) {
+    return value === "mean" ? "mean" : "weakest-link";
+  }
+
+  function normalizeInstanceEntry(entry) {
+    if (typeof NIS2.profiles !== "undefined" && NIS2.profiles && typeof NIS2.profiles.normalizeInstanceEntry === "function") {
+      try {
+        return NIS2.profiles.normalizeInstanceEntry(entry);
+      } catch (err) {
+        // Fall through to the local normaliser below.
+      }
+    }
+    if (typeof entry === "number" && entry >= 0 && entry <= 4 && Math.floor(entry) === entry) {
+      return { score: entry, notes: "", na: false, naJustification: "", unknown: false };
+    }
+    if (!isPlainObject(entry)) {
+      return { score: null, notes: "", na: false, naJustification: "", unknown: false };
+    }
+    var score = entry.score;
+    if (typeof score !== "number" || score < 0 || score > 4 || Math.floor(score) !== score) {
+      score = null;
+    }
+    return {
+      score: score,
+      notes: typeof entry.notes === "string" ? entry.notes : "",
+      na: entry.na === true,
+      naJustification: typeof entry.naJustification === "string" ? entry.naJustification : "",
+      unknown: entry.unknown === true
+    };
+  }
+
+  function truncateNoteLocal(text) {
+    var s = typeof text === "string" ? text : "";
+    if (s.length <= NOTE_PER_INSTANCE_MAX) {
+      return s;
+    }
+    var cut = s.slice(0, NOTE_PER_INSTANCE_MAX);
+    var lastSpace = cut.lastIndexOf(" ");
+    if (lastSpace > NOTE_PER_INSTANCE_MAX * 0.6) {
+      cut = cut.slice(0, lastSpace);
+    }
+    return cut.replace(/[\s.,;:]+$/, "") + "… (truncated)";
+  }
+
+  function localMergeInstances(instances, strategy) {
+    var mode = normalizeMergeStrategy(strategy);
+    var list = Array.isArray(instances) ? instances : [];
+    var byQuestion = {};
+    for (var k = 0; k < list.length; k++) {
+      var inst = list[k] || {};
+      var responses = isPlainObject(inst.responses) ? inst.responses : {};
+      var label = typeof inst.name === "string" && inst.name ? inst.name : (inst.instanceId || ("instance-" + k));
+      for (var qid in responses) {
+        if (!Object.prototype.hasOwnProperty.call(responses, qid)) {
+          continue;
+        }
+        var raw = responses[qid];
+        var hasData = isPlainObject(raw)
+          ? (Object.prototype.hasOwnProperty.call(raw, "score") ||
+            Object.prototype.hasOwnProperty.call(raw, "notes") ||
+            Object.prototype.hasOwnProperty.call(raw, "na") ||
+            Object.prototype.hasOwnProperty.call(raw, "naJustification") ||
+            Object.prototype.hasOwnProperty.call(raw, "unknown"))
+          : (typeof raw === "number");
+        if (!hasData) {
+          continue;
+        }
+        if (!byQuestion[qid]) {
+          byQuestion[qid] = [];
+        }
+        byQuestion[qid].push({ instanceId: inst.instanceId || "", name: label, entry: normalizeInstanceEntry(raw) });
+      }
+    }
+    var merged = {};
+    var unknownIds = [];
+    var divergences = {};
+    for (var q in byQuestion) {
+      if (!Object.prototype.hasOwnProperty.call(byQuestion, q)) {
+        continue;
+      }
+      var answers = byQuestion[q];
+      var numerics = [];
+      var naCount = 0;
+      for (var a = 0; a < answers.length; a++) {
+        var e = answers[a].entry;
+        if (e.unknown === true && e.na !== true && e.score === null) {
+          continue;
+        } else if (e.na === true) {
+          naCount++;
+        } else if (typeof e.score === "number") {
+          numerics.push({ score: e.score, name: answers[a].name, instanceId: answers[a].instanceId });
+        }
+      }
+      var unknownOnly = (numerics.length === 0 && naCount !== answers.length);
+      if (numerics.length > 0) {
+        var scores = numerics.map(function (n) { return n.score; });
+        var value = mode === "mean"
+          ? Math.round(scores.reduce(function (s, v) { return s + v; }, 0) / scores.length)
+          : Math.min.apply(null, scores);
+        if (value < 0) { value = 0; }
+        if (value > 4) { value = 4; }
+        var parts = [];
+        for (var p = 0; p < answers.length; p++) {
+          var note = typeof answers[p].entry.notes === "string" ? answers[p].entry.notes.replace(/^\s+|\s+$/g, "") : "";
+          if (note) {
+            parts.push("[" + answers[p].name + "] " + truncateNoteLocal(note));
+          }
+        }
+        var out = { score: value };
+        if (parts.length > 0) {
+          out.notes = parts.join(" ");
+        }
+        merged[q] = out;
+        var min = Math.min.apply(null, scores);
+        var max = Math.max.apply(null, scores);
+        if (min !== max) {
+          divergences[q] = { min: min, max: max, count: numerics.length, perInstance: numerics };
+        }
+        continue;
+      }
+      if (naCount > 0 && naCount === answers.length) {
+        var just = "";
+        for (var j = 0; j < answers.length; j++) {
+          if (answers[j].entry.naJustification) {
+            just = answers[j].entry.naJustification;
+            break;
+          }
+        }
+        var naOut = { score: null, na: true };
+        if (just) {
+          naOut.naJustification = just;
+        }
+        merged[q] = naOut;
+        continue;
+      }
+      if (unknownOnly) {
+        unknownIds.push(q);
+      }
+    }
+    unknownIds.sort();
+    return { merged: merged, unknownIds: unknownIds, divergences: divergences };
+  }
+
+  function mergeProfileInstances(instances, strategy) {
+    if (NIS2.profiles && typeof NIS2.profiles.mergeInstances === "function") {
+      try {
+        return NIS2.profiles.mergeInstances(instances, strategy);
+      } catch (err) {
+        // Fall through to the local implementation below.
+      }
+    }
+    return localMergeInstances(instances, strategy);
+  }
+
+  function normalizeProfileInstances(raw, bank) {
+    var known = null;
+    try {
+      known = collectKnownQuestionIds(bank || null);
+    } catch (err) {
+      known = null;
+    }
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < raw.length; i++) {
+      var inst = raw[i];
+      if (!isPlainObject(inst) || typeof inst.instanceId !== "string" || !INSTANCE_ID_RE.test(inst.instanceId)) {
+        continue;
+      }
+      if (!isSafeResponseKey(inst.instanceId)) {
+        continue;
+      }
+      if (seen[inst.instanceId]) {
+        continue;
+      }
+      seen[inst.instanceId] = true;
+      var responses = {};
+      var srcResp = isPlainObject(inst.responses) ? inst.responses : {};
+      for (var key in srcResp) {
+        if (!Object.prototype.hasOwnProperty.call(srcResp, key)) {
+          continue;
+        }
+        if (!isSafeResponseKey(key) || !RESPONSE_ID_RE.test(key)) {
+          continue;
+        }
+        if (known && !Object.prototype.hasOwnProperty.call(known, key)) {
+          continue;
+        }
+        var entry = normalizeInstanceEntry(srcResp[key]);
+        var original = srcResp[key];
+        var hasData = isPlainObject(original)
+          ? (Object.prototype.hasOwnProperty.call(original, "score") ||
+            Object.prototype.hasOwnProperty.call(original, "notes") ||
+            Object.prototype.hasOwnProperty.call(original, "na") ||
+            Object.prototype.hasOwnProperty.call(original, "naJustification") ||
+            Object.prototype.hasOwnProperty.call(original, "unknown"))
+          : (typeof original === "number");
+        if (hasData) {
+          responses[String(key)] = entry;
+        }
+      }
+      var built = {
+        instanceId: inst.instanceId,
+        profileId: typeof inst.profileId === "string" && inst.profileId ? inst.profileId : "app-devsecops",
+        name: typeof inst.name === "string" && inst.name ? inst.name : inst.instanceId,
+        responses: responses
+      };
+      if (typeof inst.updatedAt === "string" && inst.updatedAt) {
+        built.updatedAt = inst.updatedAt;
+      }
+      out.push(built);
+    }
+    return out;
+  }
+
+  // Strict instanceId-matched merge: update or append without wiping others.
+  function mergeImportedInstance(currentInstances, importedInstance) {
+    if (NIS2.profiles && typeof NIS2.profiles.mergeImportedInstance === "function") {
+      try {
+        return NIS2.profiles.mergeImportedInstance(currentInstances, importedInstance);
+      } catch (err) {
+        // Fall through.
+      }
+    }
+    var current = Array.isArray(currentInstances) ? currentInstances.slice() : [];
+    if (!isPlainObject(importedInstance) || typeof importedInstance.instanceId !== "string" || !importedInstance.instanceId) {
+      return current;
+    }
+    var idx = -1;
+    for (var i = 0; i < current.length; i++) {
+      if (current[i] && current[i].instanceId === importedInstance.instanceId) {
+        idx = i;
+        break;
+      }
+    }
+    var copy = {
+      instanceId: importedInstance.instanceId,
+      profileId: typeof importedInstance.profileId === "string" ? importedInstance.profileId : "",
+      name: typeof importedInstance.name === "string" ? importedInstance.name : importedInstance.instanceId,
+      responses: isPlainObject(importedInstance.responses) ? JSON.parse(JSON.stringify(importedInstance.responses)) : {}
+    };
+    if (typeof importedInstance.updatedAt === "string") {
+      copy.updatedAt = importedInstance.updatedAt;
+    }
+    if (idx === -1) {
+      current.push(copy);
+    } else {
+      current[idx] = copy;
+    }
+    return current;
+  }
+
   function normalizeMetadata(raw, bank) {
     if (NIS2.metadata && typeof NIS2.metadata.normalizeMetadata === "function") {
       try {
@@ -407,7 +681,7 @@
 
   // --- NIS-031 export JSON per SPEC 3.2 (FR-I1) ---------------------------
 
-  var EXPORT_VERSION = "1.2.0";
+  var EXPORT_VERSION = "1.3.0";
   var EXPORT_PREFIX = "nis2-assessment";
   var EXPORT_ORG_FALLBACK = "Unnamed organisation";
 
@@ -606,8 +880,11 @@
   }
 
   // Build the interchange document from SPEC 3.2. `stateInput` is
-  // { metadata, responses }. `computed` is always recomputed from
-  // `responses` (callers' stored diffs are ignored per SPEC 3.2).
+  // { metadata, responses } plus optional NIS-090 { profileInstances,
+  // mergeStrategy }. `computed` is always recomputed from `responses`
+  // (callers' stored diffs are ignored per SPEC 3.2). When profileInstances
+  // are present, top-level responses are the merged view (never carrying
+  // unknown) so 1.2.0 consumers keep working.
   // Never throws on malformed input; unknown keys are preserved so a
   // round-trip never loses data.
   function buildExportDocument(bank, stateInput, options) {
@@ -621,7 +898,15 @@
       assessmentSchemaVersion = bank.schemaVersion;
     }
     var exportedAt = exportedAtIso(options);
-    var normalized = normalizeResponses(src.responses);
+    var strategy = normalizeMergeStrategy(src.mergeStrategy);
+    var instances = normalizeProfileInstances(src.profileInstances, bank || null);
+    var normalized;
+    if (instances.length > 0) {
+      var mergedResult = mergeProfileInstances(instances, strategy);
+      normalized = normalizeResponses(mergedResult.merged);
+    } else {
+      normalized = normalizeResponses(src.responses);
+    }
     var responses = {};
     for (var key in normalized) {
       if (Object.prototype.hasOwnProperty.call(normalized, key)) {
@@ -632,7 +917,7 @@
       }
     }
     var scores = computeExportScores(bank || null, normalized);
-    return {
+    var doc = {
       exportVersion: EXPORT_VERSION,
       assessmentSchemaVersion: assessmentSchemaVersion,
       exportedAt: exportedAt,
@@ -647,6 +932,77 @@
         overall: scores.overall
       }
     };
+    // NIS-090: full-bundle export keeps lossless per-instance buckets plus
+    // the merged top-level view (1.2.0-compatible, never carries unknown).
+    if (instances.length > 0) {
+      var outInstances = [];
+      for (var oi = 0; oi < instances.length; oi++) {
+        var oInst = instances[oi] || {};
+        var oResp = {};
+        var oSrc = isPlainObject(oInst.responses) ? oInst.responses : {};
+        for (var ok in oSrc) {
+          if (!Object.prototype.hasOwnProperty.call(oSrc, ok)) {
+            continue;
+          }
+          var norm = normalizeInstanceEntry(oSrc[ok]);
+          var orig = oSrc[ok];
+          var hasD = isPlainObject(orig)
+            ? (Object.prototype.hasOwnProperty.call(orig, "score") ||
+              Object.prototype.hasOwnProperty.call(orig, "notes") ||
+              Object.prototype.hasOwnProperty.call(orig, "na") ||
+              Object.prototype.hasOwnProperty.call(orig, "naJustification") ||
+              Object.prototype.hasOwnProperty.call(orig, "unknown"))
+            : (typeof orig === "number");
+          if (!hasD) {
+            continue;
+          }
+          var eOut = { score: norm.score };
+          if (norm.notes !== "") {
+            eOut.notes = norm.notes;
+          }
+          if (norm.na === true) {
+            eOut.na = true;
+          }
+          if (norm.naJustification !== "") {
+            eOut.naJustification = norm.naJustification;
+          }
+          if (norm.unknown === true) {
+            eOut.unknown = true;
+          }
+          oResp[ok] = eOut;
+        }
+        var builtInst = {
+          instanceId: oInst.instanceId,
+          profileId: oInst.profileId,
+          name: oInst.name,
+          responses: oResp
+        };
+        if (typeof oInst.updatedAt === "string") {
+          builtInst.updatedAt = oInst.updatedAt;
+        }
+        outInstances.push(builtInst);
+      }
+      doc.profileInstances = outInstances;
+      doc.mergeStrategy = strategy;
+    }
+    return doc;
+  }
+
+  // NIS-090: single-instance handoff. Top-level responses carry that
+  // instance's answers minus unknown (1.2.0 safety); profileInstances holds
+  // the one bucket with unknown preserved.
+  function buildSingleInstanceExport(bank, metadataInput, instance, options) {
+    var list = instance ? [instance] : [];
+    var normList = normalizeProfileInstances(list, bank || null);
+    if (normList.length === 0) {
+      return buildExportDocument(bank, { metadata: metadataInput, responses: {} }, options);
+    }
+    return buildExportDocument(bank, {
+      metadata: metadataInput,
+      responses: {},
+      profileInstances: normList,
+      mergeStrategy: (options && options.mergeStrategy) || DEFAULT_MERGE_STRATEGY
+    }, options);
   }
 
   function exportJsonString(exportDoc) {
@@ -769,11 +1125,6 @@
 
   // --- NIS-032 import with validation (FR-I2, SPEC 3.2) ----------------------
 
-  var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-  var SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
-  var RESPONSE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-  var IMPORT_RESPONSE_FIELDS = ["score", "notes", "na", "naJustification"];
-
   function byteLengthOf(text) {
     try {
       if (typeof TextEncoder !== "undefined") {
@@ -822,7 +1173,12 @@
     {
       series: "1.2",
       version: "1.2.0",
-      note: "Current format (1.2.x): same contract. Older 1.x reports import with a warning; newer 1.x reports import with a warning and unknown IDs are ignored."
+      note: "Same contract. Older 1.x reports import with a warning; newer 1.x reports import with a warning and unknown IDs are ignored."
+    },
+    {
+      series: "1.3",
+      version: "1.3.0",
+      note: "Adds optional profileInstances (per-team buckets with unknown support) and mergeStrategy (weakest-link|mean). Top-level responses stay 1.2.0-compatible (never carry unknown); omitted unknown items are listed for follow-up."
     }
   ];
 
@@ -1057,12 +1413,97 @@
       }
     }
     // `computed` is informational per SPEC 3.2 and is always ignored here.
+    // NIS-090: optional profileInstances (validated strictly by instanceId,
+    // unknown allowed only here) and mergeStrategy.
+    if (Object.prototype.hasOwnProperty.call(doc, "profileInstances") && doc.profileInstances !== undefined && doc.profileInstances !== null) {
+      if (!Array.isArray(doc.profileInstances)) {
+        errors.push("\"profileInstances\" must be an array of team answer buckets.");
+      } else {
+        var seenInst = {};
+        for (var pi = 0; pi < doc.profileInstances.length; pi++) {
+          var inst = doc.profileInstances[pi];
+          var where = "profileInstances[" + pi + "]";
+          if (!isPlainObject(inst)) {
+            errors.push(where + " must be an object with instanceId, profileId and responses.");
+            continue;
+          }
+          if (typeof inst.instanceId !== "string" || !RESPONSE_ID_RE.test(inst.instanceId) || !isSafeResponseKey(inst.instanceId)) {
+            errors.push(where + ".instanceId is invalid (expected letters, digits, \"-\" or \"_\").");
+            continue;
+          }
+          if (Object.prototype.hasOwnProperty.call(seenInst, inst.instanceId)) {
+            errors.push("Duplicate instanceId \"" + inst.instanceId + "\" in profileInstances.");
+            continue;
+          }
+          seenInst[inst.instanceId] = true;
+          if (typeof inst.profileId !== "string" || !inst.profileId) {
+            errors.push(where + ".profileId must be a non-empty string.");
+          }
+          if (Object.prototype.hasOwnProperty.call(inst, "name") && typeof inst.name !== "string") {
+            errors.push(where + ".name must be a string.");
+          }
+          if (Object.prototype.hasOwnProperty.call(inst, "updatedAt") && !isValidDateTimeString(inst.updatedAt)) {
+            errors.push(where + ".updatedAt must be an ISO date-time string.");
+          }
+          if (!isPlainObject(inst.responses)) {
+            errors.push(where + ".responses must be an object mapping question IDs to answers.");
+            continue;
+          }
+          for (var ik in inst.responses) {
+            if (!Object.prototype.hasOwnProperty.call(inst.responses, ik)) {
+              continue;
+            }
+            if (!isSafeResponseKey(ik) || !RESPONSE_ID_RE.test(ik)) {
+              errors.push(where + " has invalid question ID \"" + ik + "\".");
+              continue;
+            }
+            if (known && !Object.prototype.hasOwnProperty.call(known, ik)) {
+              if (unknownIds.indexOf(ik) === -1) {
+                unknownIds.push(ik);
+                warnings.push("Unknown question \"" + ik + "\" was ignored (not in this survey version).");
+              }
+              continue;
+            }
+            var iEntry = inst.responses[ik];
+            if (!isPlainObject(iEntry)) {
+              errors.push(where + " response for \"" + ik + "\" must be an object.");
+              continue;
+            }
+            for (var ifk in iEntry) {
+              if (!Object.prototype.hasOwnProperty.call(iEntry, ifk)) {
+                continue;
+              }
+              if (IMPORT_INSTANCE_RESPONSE_FIELDS.indexOf(ifk) === -1) {
+                errors.push(where + " response for \"" + ik + "\" has unknown field \"" + ifk + "\".");
+              }
+            }
+            if (Object.prototype.hasOwnProperty.call(iEntry, "score") && iEntry.score !== null && iEntry.score !== undefined) {
+              if (typeof iEntry.score !== "number" || !isFinite(iEntry.score) ||
+                  Math.floor(iEntry.score) !== iEntry.score || iEntry.score < 0 || iEntry.score > 4) {
+                errors.push(where + " response for \"" + ik + "\" has invalid score (expected an integer 0-4 or null).");
+              }
+            }
+            if (Object.prototype.hasOwnProperty.call(iEntry, "unknown") && typeof iEntry.unknown !== "boolean") {
+              errors.push(where + " response for \"" + ik + "\" has invalid unknown flag (expected a boolean).");
+            }
+          }
+        }
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(doc, "mergeStrategy") && doc.mergeStrategy !== undefined && doc.mergeStrategy !== null) {
+      if (doc.mergeStrategy !== "weakest-link" && doc.mergeStrategy !== "mean") {
+        errors.push("\"mergeStrategy\" must be \"weakest-link\" or \"mean\".");
+      }
+    }
+    // `computed` is informational per SPEC 3.2 and is always ignored here.
     return { ok: errors.length === 0, errors: errors, warnings: warnings, unknownIds: unknownIds };
   }
 
   // Convert a validated document into applyable { metadata, responses }.
   // Unknown IDs are dropped; `computed` is ignored and scores are left for
   // the caller to recompute via NIS2.scoring. Never throws.
+  // NIS-090: also returns normalized profileInstances + mergeStrategy so
+  // multi-team buckets survive a round-trip without overwriting each other.
   function buildImportState(doc, bank) {
     var src = isPlainObject(doc) ? doc : {};
     var known = collectKnownQuestionIds(bank);
@@ -1098,7 +1539,30 @@
         responses[String(key)] = entry;
       }
     }
-    return { metadata: metadata, responses: responses };
+    var out = { metadata: metadata, responses: responses };
+    var instances = normalizeProfileInstances(src.profileInstances, bank || null);
+    if (instances.length > 0) {
+      out.profileInstances = instances;
+      out.mergeStrategy = normalizeMergeStrategy(src.mergeStrategy);
+      // When instances are present, prefer the merged view for top-level
+      // responses so Tab 2/3 see all teams; unknown items stay omitted.
+      try {
+        var mergedView = mergeProfileInstances(instances, out.mergeStrategy);
+        out.responses = {};
+        for (var mk in mergedView.merged) {
+          if (Object.prototype.hasOwnProperty.call(mergedView.merged, mk)) {
+            out.responses[mk] = normalizeEntry(mergedView.merged[mk]);
+          }
+        }
+        out.unknownIds = mergedView.unknownIds;
+        out.divergences = mergedView.divergences;
+      } catch (errMerge) {
+        // Keep the raw top-level responses on merge failure.
+      }
+    } else if (Object.prototype.hasOwnProperty.call(src, "mergeStrategy") && (src.mergeStrategy === "weakest-link" || src.mergeStrategy === "mean")) {
+      out.mergeStrategy = src.mergeStrategy;
+    }
+    return out;
   }
 
   // Top-level import entry point: parse, validate, convert. Pure and
@@ -2505,6 +2969,17 @@
     validateImportDocument: validateImportDocument,
     buildImportState: buildImportState,
     importFromText: importFromText,
+    normalizeMergeStrategy: normalizeMergeStrategy,
+    normalizeInstanceEntry: normalizeInstanceEntry,
+    normalizeProfileInstances: normalizeProfileInstances,
+    mergeProfileInstances: mergeProfileInstances,
+    mergeImportedInstance: mergeImportedInstance,
+    buildSingleInstanceExport: buildSingleInstanceExport,
+    MERGE_STRATEGIES: MERGE_STRATEGIES,
+    DEFAULT_MERGE_STRATEGY: DEFAULT_MERGE_STRATEGY,
+    NOTE_PER_INSTANCE_MAX: NOTE_PER_INSTANCE_MAX,
+    IMPORT_RESPONSE_FIELDS: IMPORT_RESPONSE_FIELDS,
+    IMPORT_INSTANCE_RESPONSE_FIELDS: IMPORT_INSTANCE_RESPONSE_FIELDS,
     importStatusText: importStatusText,
     renderImportControls: renderImportControls,
     baselineDefaultStatusText: baselineDefaultStatusText,

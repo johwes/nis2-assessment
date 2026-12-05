@@ -48,8 +48,8 @@ function firstQuestions(bank, n) {
 function validDoc(bank, overrides) {
   const [a, b] = firstQuestions(bank, 2);
   const base = {
-    exportVersion: "1.2.0",
-    assessmentSchemaVersion: "1.2.0",
+    exportVersion: "1.3.0",
+    assessmentSchemaVersion: "1.3.0",
     exportedAt: "2026-12-05T13:00:00.000Z",
     metadata: { organization: "Example Energy Grid AB", entityClassification: "essential", targetBaseline: 3.0 },
     responses: {
@@ -205,18 +205,27 @@ describe("NIS-035 older minor imports with a warning (SPEC 3.2)", () => {
     assert.match(result.warnings.join(" "), /Migration note/i);
   });
 
-  it("newer minor (1.3.0) imports with a forward-compatibility warning", () => {
+  it("newer minor (1.4.0) imports with a forward-compatibility warning", () => {
     const state = loadStateOnly();
     const bank = loadBank();
-    const result = state.importFromText(JSON.stringify(validDoc(bank, { exportVersion: "1.3.0" })), bank);
+    const result = state.importFromText(JSON.stringify(validDoc(bank, { exportVersion: "1.4.0" })), bank);
     assert.equal(result.ok, true, "newer minor must be accepted with a warning");
     assert.match(result.warnings.join(" "), /newer|Migration note/i);
   });
 
-  it("patch drift (1.2.1) imports silently", () => {
+  it("older minor (1.2.0) imports with a warning", () => {
     const state = loadStateOnly();
     const bank = loadBank();
-    const result = state.importFromText(JSON.stringify(validDoc(bank, { exportVersion: "1.2.1" })), bank);
+    const result = state.importFromText(JSON.stringify(validDoc(bank, { exportVersion: "1.2.0" })), bank);
+    assert.equal(result.ok, true);
+    assert.ok(result.warnings.length >= 1);
+    assert.match(result.warnings.join(" "), /Migration note/i);
+  });
+
+  it("patch drift (1.3.1) imports silently", () => {
+    const state = loadStateOnly();
+    const bank = loadBank();
+    const result = state.importFromText(JSON.stringify(validDoc(bank, { exportVersion: "1.3.1" })), bank);
     assert.equal(result.ok, true);
     assert.equal(result.warnings.length, 0, "patch drift must not warn");
   });
@@ -254,15 +263,16 @@ describe("NIS-035 major mismatch is rejected (SPEC 3.2)", () => {
 describe("NIS-035 migrationNoteForVersion unit behaviour", () => {
   it("returns null for exact and patch matches, notes for minor drift", () => {
     const state = loadStateOnly();
-    assert.equal(state.migrationNoteForVersion("1.2.0", "1.2.0"), null);
-    assert.equal(state.migrationNoteForVersion("1.2.1", "1.2.0"), null);
-    assert.match(state.migrationNoteForVersion("1.1.0", "1.2.0"), /older/i);
-    assert.match(state.migrationNoteForVersion("1.3.0", "1.2.0"), /newer/i);
+    assert.equal(state.migrationNoteForVersion("1.3.0", "1.3.0"), null);
+    assert.equal(state.migrationNoteForVersion("1.3.1", "1.3.0"), null);
+    assert.match(state.migrationNoteForVersion("1.2.0", "1.3.0"), /older/i);
+    assert.match(state.migrationNoteForVersion("1.1.0", "1.3.0"), /older/i);
+    assert.match(state.migrationNoteForVersion("1.4.0", "1.3.0"), /newer/i);
   });
 
   it("returns a major-mismatch note and null for garbage", () => {
     const state = loadStateOnly();
-    assert.match(state.migrationNoteForVersion("2.0.0", "1.2.0"), /major/i);
+    assert.match(state.migrationNoteForVersion("2.0.0", "1.3.0"), /major/i);
     assert.equal(state.migrationNoteForVersion("not-semver", "1.2.0"), null);
     assert.equal(state.migrationNoteForVersion(null, "1.2.0"), null);
     assert.equal(state.migrationNoteForVersion(undefined, undefined), null);
