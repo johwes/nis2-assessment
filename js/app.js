@@ -367,6 +367,170 @@
     }
   }
 
+  // NIS-030 FR-A4: persist the live answers + metadata to localStorage.
+  // Never throws; a missing or full store simply means no persistence.
+  function persistNow(bank, controls) {
+    try {
+      if (NIS2.state && typeof NIS2.state.save === "function") {
+        NIS2.state.save(
+          { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses },
+          null,
+          bank
+        );
+      }
+    } catch (err) {
+      // Ignore: the survey stays usable without persistence.
+    }
+    try {
+      if (controls && typeof controls.refresh === "function") {
+        controls.refresh();
+      }
+    } catch (err2) {
+      // Status line is best-effort only.
+    }
+  }
+
+  function renderMetadataInto(doc, bank, metadata, onChange) {
+    var metadataHost = doc.getElementById("metadata-root");
+    if (!metadataHost || !NIS2.metadata || typeof NIS2.metadata.render !== "function") {
+      return initMetadata(doc);
+    }
+    try {
+      NIS2.metadata.render(hostSafe(metadataHost), {
+        bank: bank,
+        metadata: metadata,
+        onChange: onChange
+      });
+      return metadata;
+    } catch (err) {
+      return initMetadata(doc);
+    }
+  }
+
+  function renderQuestionsInto(doc, bank, responses, onAnswer) {
+    if (!NIS2.assessmentUI || typeof NIS2.assessmentUI.render !== "function") {
+      return;
+    }
+    var host = doc.getElementById("assessment-root");
+    if (!host) {
+      return;
+    }
+    try {
+      NIS2.assessmentUI.render(host, {
+        bank: bank,
+        responses: responses,
+        doc: doc,
+        onAnswer: onAnswer
+      });
+    } catch (err) {
+      try {
+        NIS2.assessmentUI.render(host);
+      } catch (err2) {
+        // Leave the host as-is; questions are not critical to boot.
+      }
+    }
+  }
+
+  // NIS-030 FR-A4: render the autosave status + "New / Clear" button.
+  // Returns the controls record (or null) so persistNow() can refresh it.
+  function initStateControls(doc, bank) {
+    if (!NIS2.state || typeof NIS2.state.renderStateControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("state-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      // Older markup without the dedicated host: insert one above the
+      // metadata form so the controls are still reachable.
+      try {
+        var fallback = doc.getElementById("metadata-root");
+        host = doc.createElement("div");
+        host.setAttribute("id", "state-controls");
+        if (fallback && fallback.parentNode && typeof fallback.parentNode.insertBefore === "function") {
+          fallback.parentNode.insertBefore(host, fallback);
+        } else if (doc.getElementById("assessment")) {
+          doc.getElementById("assessment").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.state.renderStateControls(host, {
+        doc: doc,
+        bank: bank,
+        onClear: function () {
+          resetAssessment(doc, bank);
+        }
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
+  // NIS-030 "New / Clear": empty the in-memory answers + metadata, drop the
+  // stored payload, and re-render Tab 1 + Tab 2 from the fresh defaults.
+  function resetAssessment(doc, bank) {
+    var responses = NIS2.app.currentResponses;
+    if (responses && typeof responses === "object") {
+      for (var key in responses) {
+        if (Object.prototype.hasOwnProperty.call(responses, key)) {
+          delete responses[key];
+        }
+      }
+    } else {
+      NIS2.app.currentResponses = {};
+      responses = NIS2.app.currentResponses;
+    }
+    var fresh = null;
+    try {
+      fresh = NIS2.state.defaultState(bank);
+    } catch (err) {
+      fresh = null;
+    }
+    if (!fresh) {
+      fresh = {
+        metadata: { organization: "", entityClassification: "essential", targetBaseline: 3.0 },
+        responses: {}
+      };
+    }
+    if (!NIS2.app.currentMetadata || typeof NIS2.app.currentMetadata !== "object") {
+      NIS2.app.currentMetadata = fresh.metadata;
+    } else {
+      NIS2.app.currentMetadata.organization = fresh.metadata.organization;
+      NIS2.app.currentMetadata.entityClassification = fresh.metadata.entityClassification;
+      NIS2.app.currentMetadata.targetBaseline = fresh.metadata.targetBaseline;
+    }
+    try {
+      NIS2.state.clear(null);
+    } catch (err2) {
+      // Storage already cleared by the button handler; ignore.
+    }
+    renderMetadataInto(doc, bank, NIS2.app.currentMetadata, function (next) {
+      NIS2.app.currentMetadata = next;
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(doc);
+    });
+    renderQuestionsInto(doc, bank, responses, function () {
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(doc);
+    });
+    refreshOverview(doc);
+    try {
+      if (NIS2.app.stateControls && typeof NIS2.app.stateControls.refresh === "function") {
+        NIS2.app.stateControls.refresh();
+      }
+    } catch (err3) {
+      // Ignore.
+    }
+  }
+
   function init() {
     if (typeof document === "undefined") {
       return;
@@ -380,52 +544,54 @@
       NIS2.app.currentResponses = {};
     }
     var responses = NIS2.app.currentResponses;
+    // NIS-030 FR-A4: restore the autosaved state so a reload keeps answers.
+    var restored = null;
+    try {
+      if (NIS2.state && typeof NIS2.state.load === "function") {
+        restored = NIS2.state.load(null, bank);
+      }
+    } catch (err) {
+      restored = null;
+    }
+    if (restored && typeof restored === "object") {
+      if (restored.responses && typeof restored.responses === "object") {
+        for (var key in restored.responses) {
+          if (Object.prototype.hasOwnProperty.call(restored.responses, key)) {
+            responses[key] = restored.responses[key];
+          }
+        }
+      }
+    }
     // NIS-014: organisation metadata + entity classification/targets (FR-A3).
     // Rendered above the questions; classification changes update the target.
-    var metadataHost = document.getElementById("metadata-root");
-    var metadata = null;
-    if (metadataHost && NIS2.metadata && typeof NIS2.metadata.render === "function") {
-      var initial =
-        typeof NIS2.metadata.defaultMetadata === "function"
-          ? NIS2.metadata.defaultMetadata(bank)
-          : { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
+    var initial = null;
+    if (restored && restored.metadata && typeof restored.metadata === "object") {
+      initial = restored.metadata;
+    } else if (NIS2.metadata && typeof NIS2.metadata.defaultMetadata === "function") {
       try {
-        NIS2.metadata.render(hostSafe(metadataHost), {
-          bank: bank,
-          metadata: initial,
-          onChange: function (next) {
-            NIS2.app.currentMetadata = next;
-            refreshOverview(document);
-          }
-        });
-        metadata = initial;
-      } catch (err) {
-        metadata = initMetadata(document);
+        initial = NIS2.metadata.defaultMetadata(bank);
+      } catch (err2) {
+        initial = null;
       }
-    } else {
-      metadata = initMetadata(document);
     }
+    if (!initial) {
+      initial = { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
+    }
+    var metadata = renderMetadataInto(document, bank, initial, function (next) {
+      NIS2.app.currentMetadata = next;
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(document);
+    });
     if (metadata) {
       NIS2.app.currentMetadata = metadata;
     }
     // Tab content renderers (NIS-013+) enhance these roots when present.
-    if (NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
-      var host = document.getElementById("assessment-root");
-      if (host && !host.hasChildNodes()) {
-        try {
-          NIS2.assessmentUI.render(host, {
-            bank: bank,
-            responses: responses,
-            doc: document,
-            onAnswer: function () {
-              refreshOverview(document);
-            }
-          });
-        } catch (err2) {
-          NIS2.assessmentUI.render(host);
-        }
-      }
-    }
+    renderQuestionsInto(document, bank, responses, function () {
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(document);
+    });
+    // NIS-030 FR-A4: autosave status + "New / Clear" (asks for confirmation).
+    NIS2.app.stateControls = initStateControls(document, bank);
     // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
     initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
   }
@@ -451,8 +617,12 @@
     currentTargetValue: currentTargetValue,
     initOverview: initOverview,
     refreshOverview: refreshOverview,
+    persistNow: persistNow,
+    initStateControls: initStateControls,
+    resetAssessment: resetAssessment,
     currentMetadata: null,
     currentResponses: null,
+    stateControls: null,
     init: init
   };
 
