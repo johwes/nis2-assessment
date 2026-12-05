@@ -1,0 +1,13 @@
+# Build context hygiene for `podman build -f Containerfile .`.
+# The Containerfile COPYs only index.html + css/ + js/ + data/ + vendor/,
+# so everything else is excluded from the image by construction. This file
+# additionally keeps the context small and avoids leaking tooling or large
+# local inputs into the build.
+.git
+node_modules
+scripts/logs
+content-src/*.txt
+content-src/cross-check*
+e2e
+tests
+.DS_Store

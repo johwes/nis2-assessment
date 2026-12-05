@@ -103,7 +103,7 @@ flowchart LR
 | [x] NIS-072 | Verify `file://` local-run support per SPEC §2.5 and wire `npm run gate` | P0 | M | After a fresh `git clone`, double-clicking `index.html` works in Chromium/Firefox/WebKit with no server and no network. Playwright runs E2E against both `file://` and a static server. `npm run gate` (`lint && test && build:data && git diff --exit-code data/generated && test:e2e`) passes. |
 | [x] NIS-075 | README: "Run locally" and "Deploy your own" instructions | P1 | S | Covers `file://`, `python3 -m http.server`, the localStorage caveat and the Pages fork steps. |
 | [x] NIS-073 | GitHub Pages workflow | P0 | S | Tests run first, then it deploys on merge to main. Relative paths work under `/<repo>/`. |
-| [ ] NIS-074 | Containerfile (`ubi9/httpd-24`) and OpenShift deploy notes | P1 | M | The image runs as non-root and serves the app. Notes include a Route or Deployment example. |
+| [x] NIS-074 | Containerfile (`ubi9/httpd-24`) and OpenShift deploy notes | P1 | M | The image runs as non-root and serves the app. Notes include a Route or Deployment example. |
 
 ## E8: Quality & Release (M3)
 | ID | Task | Pri | Size | Acceptance criteria |

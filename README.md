@@ -87,6 +87,22 @@ required. Keep the directory structure intact so the relative
 `data/generated/*.js` and `vendor/chart.umd.min.js` references keep
 resolving.
 
+### Container image (OpenShift)
+
+A `Containerfile` based on `registry.access.redhat.com/ubi9/httpd-24`
+serves the same static files on port 8080 as the non-root user
+(UID 1001), so it runs under OpenShift's restricted SCC with no extra
+privileges. Build and run from the repository root:
+
+```sh
+podman build -f Containerfile -t nis2-maturity:latest .
+podman run --rm -p 8080:8080 nis2-maturity:latest
+```
+
+then open `http://localhost:8080/`. Full OpenShift notes — including a
+`Deployment` + `Service` + `Route` example with edge TLS — live in
+[`docs/openshift.md`](docs/openshift.md).
+
 ## Edit content
 
 - `data/nis2-assessment.json` — question bank (source of truth, edit this).
