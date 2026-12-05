@@ -103,6 +103,19 @@ then open `http://localhost:8080/`. Full OpenShift notes — including a
 `Deployment` + `Service` + `Route` example with edge TLS — live in
 [`docs/openshift.md`](docs/openshift.md).
 
+## Docs
+
+- [`docs/user-guide.md`](docs/user-guide.md) — end-user guide (Tabs 1–3,
+  scoring, export/import/baseline/share, sample, reports, accessibility,
+  legal notices, troubleshooting).
+- [`docs/content-maintenance.md`](docs/content-maintenance.md) — SA guide:
+  add a question and a mapping from the docs alone (field rules,
+  neutrality, regenerate + validate + commit, checklist, worked example).
+- [`docs/schema-reference.md`](docs/schema-reference.md) — field reference
+  for all four schemas (assessment, export, solutions, claims), generated
+  bundles and versions.
+- [`CHANGELOG.md`](CHANGELOG.md) — version history and policy.
+
 ## Edit content
 
 - `data/nis2-assessment.json` — question bank (source of truth, edit this).

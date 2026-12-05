@@ -112,7 +112,7 @@ flowchart LR
 | [x] NIS-081 | Accessibility audit (axe and manual keyboard pass) | P1 | M | WCAG 2.2 AA with no critical issues. |
 | [x] NIS-082 | Security review of import and rendering | P1 | S | No `innerHTML` with user data. Fuzz tests on malformed JSON pass. |
 | [ ] NIS-083 | **(HUMAN)** Content review and sign-off | P0 | M | An SME signs off the question bank. A Red Hat owner signs off the product claims (SPEC C-4). |
-| [ ] NIS-084 | Docs: user guide, SA content-maintenance guide, schema reference, CHANGELOG | P1 | M | An SA can add a question and a mapping from the docs alone. |
+| [x] NIS-084 | Docs: user guide, SA content-maintenance guide, schema reference, CHANGELOG | P1 | M | An SA can add a question and a mapping from the docs alone. |
 | [ ] NIS-085 | Release 1.0 tag | P0 | S | All SPEC §9 criteria are met. |
 
 ## Later
