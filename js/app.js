@@ -1139,6 +1139,18 @@
     return true;
   }
 
+  // NIS-046: verified-only filter state for Tab 3. Stored on the app so live
+  // Tab 1 edits keep the reviewer's choice. The mapper re-renders itself on
+  // checkbox change; onFilterChange below only persists the flag.
+  function getRedhatHideUnverified() {
+    return NIS2.app.redhatHideUnverified === true;
+  }
+
+  function setRedhatHideUnverified(value) {
+    NIS2.app.redhatHideUnverified = value === true;
+    return NIS2.app.redhatHideUnverified;
+  }
+
   function initRedhatTab(doc, bank, catalogue) {
     var scope = doc || (typeof document !== "undefined" ? document : null);
     if (!scope || typeof scope.getElementById !== "function") {
@@ -1172,6 +1184,10 @@
         exportedAt: effective.exportedAt,
         sourceName: effective.sourceName,
         doc: scope,
+        hideUnverified: getRedhatHideUnverified(),
+        onFilterChange: function (checked) {
+          setRedhatHideUnverified(checked);
+        },
         onUpload: function (uploadedState) {
           setRedhatUpload(uploadedState);
           refreshRedhatTab(scope);
@@ -1231,6 +1247,15 @@
         exportedAt: effective.exportedAt,
         sourceName: effective.sourceName,
         doc: scope,
+        hideUnverified: Object.prototype.hasOwnProperty.call(opts, "hideUnverified")
+          ? opts.hideUnverified === true
+          : getRedhatHideUnverified(),
+        onFilterChange: function (checked) {
+          setRedhatHideUnverified(checked);
+          if (Object.prototype.hasOwnProperty.call(opts, "hideUnverified")) {
+            opts.hideUnverified = checked === true;
+          }
+        },
         onUpload: function (uploadedState) {
           setRedhatUpload(uploadedState);
           refreshRedhatTab(scope);
@@ -1436,6 +1461,8 @@
     getRedhatEffective: getRedhatEffective,
     setRedhatUpload: setRedhatUpload,
     clearRedhatUpload: clearRedhatUpload,
+    getRedhatHideUnverified: getRedhatHideUnverified,
+    setRedhatHideUnverified: setRedhatHideUnverified,
     initRedhatTab: initRedhatTab,
     refreshRedhat: refreshRedhatTab,
     refreshRedhatTab: refreshRedhatTab,
@@ -1443,6 +1470,7 @@
     currentResponses: null,
     currentBaseline: null,
     redhatUpload: null,
+    redhatHideUnverified: false,
     redhatTab: null,
     isReadOnlyShare: false,
     sharePayload: null,

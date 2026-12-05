@@ -468,6 +468,98 @@
     }
   }
 
+  // --- NIS-046 verification badges + lifecycle labels (P1) ---
+  // Every mapping and solution carries status "proposed" | "verified".
+  // Unverified means proposed: still shown, but labelled. A filter can
+  // hide unverified entries so reviewers see verified-only claims.
+  // All helpers are pure and never throw.
+  function verificationStatusOf(value) {
+    try {
+      var text = typeof value === "string" ? value.toLowerCase() : "";
+      if (text === "verified") {
+        return "verified";
+      }
+    } catch (err) {
+      // Fall through to proposed.
+    }
+    return "proposed";
+  }
+
+  function isVerifiedStatus(value) {
+    return verificationStatusOf(value) === "verified";
+  }
+
+  // Badge text for the mapping/solution review state (SPEC OQ-9).
+  function statusBadgeText(status) {
+    return isVerifiedStatus(status) ? "Verified" : "Proposed";
+  }
+
+  // Human-readable lifecycle label for GA / preview / emerging (schema).
+  // Unknown or missing values render as an em dash (mirrors formatScore).
+  function lifecycleBadgeText(lifecycle) {
+    try {
+      var text = typeof lifecycle === "string" ? lifecycle.toLowerCase() : "";
+      if (text === "ga") {
+        return "GA";
+      }
+      if (text === "preview") {
+        return "Preview";
+      }
+      if (text === "emerging") {
+        return "Emerging";
+      }
+    } catch (err) {
+      // Fall through to the placeholder below.
+    }
+    return "\u2014";
+  }
+
+  // Filter helpers: when hideUnverified is false the input is returned
+  // as a shallow copy; when true only verified entries are kept.
+  function filterGapsByVerification(gaps, hideUnverified) {
+    try {
+      if (!Array.isArray(gaps)) {
+        return [];
+      }
+      if (hideUnverified !== true) {
+        return gaps.slice();
+      }
+      var out = [];
+      for (var i = 0; i < gaps.length; i++) {
+        var gap = gaps[i];
+        var status = gap && typeof gap === "object" ? gap.status : "proposed";
+        if (isVerifiedStatus(status)) {
+          out.push(gap);
+        }
+      }
+      return out;
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function filterProductsByVerification(ranked, hideUnverified) {
+    try {
+      if (!Array.isArray(ranked)) {
+        return [];
+      }
+      if (hideUnverified !== true) {
+        return ranked.slice();
+      }
+      var out = [];
+      for (var i = 0; i < ranked.length; i++) {
+        var entry = ranked[i];
+        var status = entry && typeof entry === "object" ? entry.status : "proposed";
+        if (isVerifiedStatus(status)) {
+          out.push(entry);
+        }
+      }
+      return out;
+    } catch (err) {
+      return [];
+    }
+  }
+
   // Convenience bundle for Tab 3 (FR-R2 + FR-R3): gaps plus the ranked
   // stack, with data-quality warnings (unknown solutions, duplicate or
   // missing mappings). Pure and never throws.
@@ -622,6 +714,94 @@
     }
     var rounded = Math.round(value * 10) / 10;
     return rounded.toFixed(1);
+  }
+
+  // --- NIS-046 badges + verification filter (P1) ---
+  // Visible "Proposed / Verified" badges and lifecycle ("GA / Preview /
+  // Emerging") labels. All text via textContent (NFR-6); badges are plain
+  // <span> elements so they work from file:// with no network.
+  function buildBadge(doc, text, modifier) {
+    var span = makeEl(doc, "span", "nis2-badge" + (modifier ? " " + modifier : ""));
+    setText(span, text);
+    return span;
+  }
+
+  function statusBadgeClass(status) {
+    return isVerifiedStatus(status) ? "nis2-badge--verified" : "nis2-badge--proposed";
+  }
+
+  function lifecycleBadgeClass(lifecycle) {
+    try {
+      var text = typeof lifecycle === "string" ? lifecycle.toLowerCase() : "";
+      if (text === "ga") {
+        return "nis2-badge--lifecycle-ga";
+      }
+      if (text === "preview") {
+        return "nis2-badge--lifecycle-preview";
+      }
+      if (text === "emerging") {
+        return "nis2-badge--lifecycle-emerging";
+      }
+    } catch (err) {
+      // Fall through to the generic class.
+    }
+    return "nis2-badge--lifecycle-unknown";
+  }
+
+  function buildBadgeRow(doc, status, lifecycle) {
+    var row = makeEl(doc, "p", "nis2-badges");
+    mark(row, "badges");
+    row.appendChild(buildBadge(doc, statusBadgeText(status), statusBadgeClass(status)));
+    if (typeof lifecycle === "string" && lifecycle) {
+      row.appendChild(buildBadge(doc, lifecycleBadgeText(lifecycle), lifecycleBadgeClass(lifecycle)));
+    } else if (lifecycle !== null && lifecycle !== undefined && lifecycle !== "") {
+      row.appendChild(buildBadge(doc, lifecycleBadgeText(lifecycle), lifecycleBadgeClass(lifecycle)));
+    }
+    return row;
+  }
+
+  // Checkbox filter: "Hide unverified (proposed) mappings". Rendered once
+  // per Tab 3 view; onChange(checked) re-renders with the new flag.
+  // Never throws outward; keyboard-operable native checkbox (NFR-3).
+  function buildVerificationFilter(doc, hideUnverified, onChange) {
+    var wrap = makeEl(doc, "div", "nis2-redhat-filter");
+    mark(wrap, "verification-filter");
+    var label = doc.createElement("label");
+    label.setAttribute("class", "nis2-redhat-filter-label");
+    label.setAttribute("for", "nis2-redhat-hide-unverified");
+    var box = doc.createElement("input");
+    box.setAttribute("type", "checkbox");
+    box.setAttribute("id", "nis2-redhat-hide-unverified");
+    box.setAttribute("name", "nis2-redhat-hide-unverified");
+    try {
+      box.checked = hideUnverified === true;
+    } catch (errChecked) {
+      // Ignore when unsupported.
+    }
+    if (typeof box.addEventListener === "function" && typeof onChange === "function") {
+      box.addEventListener("change", function () {
+        var checked = false;
+        try {
+          checked = !!box.checked;
+        } catch (errRead) {
+          checked = false;
+        }
+        try {
+          onChange(checked);
+        } catch (errCb) {
+          // Never throw from UI events.
+        }
+      });
+    }
+    label.appendChild(box);
+    var span = doc.createElement("span");
+    setText(span, "Hide unverified (proposed) mappings");
+    label.appendChild(span);
+    wrap.appendChild(label);
+    var hint = makeEl(doc, "p", "nis2-redhat-hint");
+    setText(hint, "Unverified mappings are labelled Proposed until a Red Hat owner signs them off. Tick the box to show verified mappings only.");
+    wrap.appendChild(hint);
+    return { element: wrap, checkbox: box };
   }
 
   function questionLookup(bank) {
@@ -985,6 +1165,7 @@
           String(entry.gapCount) + (entry.gapCount === 1 ? " gap" : " gaps") +
           " (total gap " + formatScore(entry.totalGap) + ")");
         li.appendChild(head);
+        li.appendChild(buildBadgeRow(doc, entry.status, entry.lifecycle));
         if (entry.layer) {
           var layer = makeEl(doc, "p", "nis2-redhat-layer");
           setText(layer, entry.layer + (entry.tagline ? " \u00B7 " + entry.tagline : ""));
@@ -1090,6 +1271,12 @@
         var metaEl = makeEl(doc, "p", "nis2-redhat-meta");
         setText(metaEl, metaParts.join(" \u00B7 "));
         li.appendChild(metaEl);
+        li.appendChild(buildBadgeRow(doc, gap.status, null));
+        if (gap.confidence) {
+          var confEl = makeEl(doc, "p", "nis2-redhat-meta");
+          setText(confEl, "Mapping confidence: " + String(gap.confidence));
+          li.appendChild(confEl);
+        }
         if (gap.howItHelps) {
           var help = makeEl(doc, "p", "nis2-redhat-how");
           setText(help, gap.howItHelps);
@@ -1111,6 +1298,7 @@
               var nameEl = makeEl(doc, "p", "nis2-redhat-card-name");
               setText(nameEl, (typeof detail.name === "string" && detail.name) ? detail.name : solutionId);
               card.appendChild(nameEl);
+              card.appendChild(buildBadgeRow(doc, detail.status, detail.lifecycle));
               if (typeof detail.tagline === "string" && detail.tagline) {
                 var tagEl = makeEl(doc, "p", "nis2-redhat-card-tagline");
                 setText(tagEl, detail.tagline);
@@ -1287,8 +1475,9 @@
   // Works standalone through upload and only touches `host` (FR-R8).
   // Options: { bank, catalogue, responses, target, metadata, exportedAt,
   //   sourceName, doc, onUpload, onUseLive, readFile, FileReaderImpl,
-  //   testFile, extraWarnings }.
-  // Returns { gaps, rankedProducts, target, sourceName, warnings } or null.
+  //   testFile, extraWarnings, hideUnverified, onFilterChange }.
+  // NIS-046: hideUnverified hides proposed (unverified) mappings; onFilterChange
+  // receives the new checkbox state. Returns { gaps, rankedProducts, ... } or null.
   function render(host, options) {
     if (!host) {
       return null;
@@ -1327,6 +1516,25 @@
     }
     var sourceName = typeof opts.sourceName === "string" && opts.sourceName ? opts.sourceName : "current session";
     var exportedAt = typeof opts.exportedAt === "string" ? opts.exportedAt : null;
+    var hideUnverified = opts.hideUnverified === true;
+
+    function rerenderWithFilter(checked) {
+      var next = {};
+      for (var key in opts) {
+        if (Object.prototype.hasOwnProperty.call(opts, key)) {
+          next[key] = opts[key];
+        }
+      }
+      next.hideUnverified = checked === true;
+      if (typeof opts.onFilterChange === "function") {
+        try {
+          opts.onFilterChange(checked === true);
+        } catch (errFilter) {
+          // Never throw from UI events.
+        }
+      }
+      return render(host, next);
+    }
 
     var result = null;
     try {
@@ -1334,10 +1542,11 @@
     } catch (err) {
       result = { gaps: [], rankedProducts: [], target: target, totalGaps: 0, coverage: summarizeCoverage([]), warnings: [], unmappedQuestionIds: [] };
     }
-    var gaps = Array.isArray(result.gaps) ? result.gaps : [];
-    var ranked = Array.isArray(result.rankedProducts) ? result.rankedProducts : [];
-    var coverage = result && result.coverage && typeof result.coverage === "object"
-      ? result.coverage : summarizeCoverage(gaps);
+    var allGaps = Array.isArray(result.gaps) ? result.gaps : [];
+    // NIS-046: filter before ranking so counts stay consistent with the view.
+    var gaps = filterGapsByVerification(allGaps, hideUnverified);
+    var ranked = filterProductsByVerification(rankProducts(gaps, catalogue), hideUnverified);
+    var coverage = summarizeCoverage(gaps);
     var warnings = Array.isArray(result.warnings) ? result.warnings.slice() : [];
     if (Array.isArray(opts.extraWarnings)) {
       for (var w = 0; w < opts.extraWarnings.length; w++) {
@@ -1393,7 +1602,15 @@
         wrap.appendChild(warnOnly);
       }
       host.appendChild(wrap);
-      return { gaps: [], rankedProducts: [], target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: summarizeCoverage([]), answered: 0 };
+      return { gaps: [], rankedProducts: [], target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: summarizeCoverage([]), answered: 0, hideUnverified: hideUnverified };
+    }
+
+    var filterControls = buildVerificationFilter(doc, hideUnverified, rerenderWithFilter);
+    wrap.appendChild(filterControls.element);
+    if (hideUnverified === true) {
+      var filterNote = makeEl(doc, "p", "nis2-redhat-hint");
+      setText(filterNote, "Showing verified mappings only (" + String(gaps.length) + " of " + String(allGaps.length) + " gaps). Untick the box to show proposed mappings.");
+      wrap.appendChild(filterNote);
     }
 
     wrap.appendChild(buildCoverageSection(doc, gaps));
@@ -1409,7 +1626,7 @@
     }
 
     host.appendChild(wrap);
-    return { gaps: JSON.parse(JSON.stringify(gaps)), rankedProducts: JSON.parse(JSON.stringify(ranked)), target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: JSON.parse(JSON.stringify(coverage)), answered: answered };
+    return { gaps: JSON.parse(JSON.stringify(gaps)), rankedProducts: JSON.parse(JSON.stringify(ranked)), target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: JSON.parse(JSON.stringify(coverage)), answered: answered, hideUnverified: hideUnverified };
   }
 
   // Live update: re-renders from scratch (focus-safe: no canvas to preserve,
@@ -1433,7 +1650,9 @@
       readFile: opts.readFile,
       FileReaderImpl: opts.FileReaderImpl,
       testFile: opts.testFile,
-      extraWarnings: opts.extraWarnings
+      extraWarnings: opts.extraWarnings,
+      hideUnverified: opts.hideUnverified,
+      onFilterChange: opts.onFilterChange
     });
   }
 
@@ -1452,6 +1671,12 @@
     partitionGaps: partitionGaps,
     summarizeCoverage: summarizeCoverage,
     coverageSummaryText: coverageSummaryText,
+    verificationStatusOf: verificationStatusOf,
+    isVerifiedStatus: isVerifiedStatus,
+    statusBadgeText: statusBadgeText,
+    lifecycleBadgeText: lifecycleBadgeText,
+    filterGapsByVerification: filterGapsByVerification,
+    filterProductsByVerification: filterProductsByVerification,
     analyze: analyze,
     getBank: getBank,
     getCatalogue: getCatalogue,

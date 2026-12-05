@@ -1047,6 +1047,73 @@ main section[role="tabpanel"]:focus-visible {
   margin: 0 0 var(--nis2-gap-sm);
 }
 
+/* NIS-046 verification badges + lifecycle labels (P1). Neutral pills that
+   work in greyscale print; no vendor branding. */
+.nis2-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nis2-gap-sm);
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-badge {
+  border: 1px solid var(--nis2-border);
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.25rem 0.6rem;
+}
+
+.nis2-badge--proposed {
+  background: var(--nis2-tab-bg);
+  color: var(--nis2-fg);
+}
+
+.nis2-badge--verified {
+  background: var(--nis2-accent-soft);
+  border-color: var(--nis2-accent);
+  color: var(--nis2-accent-dark);
+}
+
+.nis2-badge--lifecycle-ga,
+.nis2-badge--lifecycle-preview,
+.nis2-badge--lifecycle-emerging,
+.nis2-badge--lifecycle-unknown {
+  background: var(--nis2-tab-active-bg);
+  color: var(--nis2-muted);
+}
+
+/* NIS-046 verification filter: native checkbox, keyboard-operable. */
+.nis2-redhat-filter {
+  background: var(--nis2-tab-active-bg);
+  border: 1px dashed var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  display: grid;
+  gap: var(--nis2-gap-sm);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-redhat-filter-label {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 600;
+  gap: var(--nis2-gap-sm);
+}
+
+.nis2-redhat-filter-label input {
+  flex-shrink: 0;
+  height: 1.1rem;
+  width: 1.1rem;
+}
+
+.nis2-redhat-filter-label input:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
 @media print {
   .skip-link {
     display: none;
