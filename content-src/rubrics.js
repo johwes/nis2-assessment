@@ -107,11 +107,11 @@ const RUBRICS = {
     "4": "Multi-disciplinary crisis exercises (spanning technical, legal, PR, executive, and key suppliers) run regularly, with out-of-band comms tested and lessons applied to crisis playbooks."
   },
   "5.1": {
-    "0": "No supply chain security policy or supplier security requirements exist.",
-    "1": "Supplier security is considered ad hoc during procurement, with no standard security clauses, supplier risk assessments, or open-source software governance.",
-    "2": "Security clauses are included in major vendor contracts, but ongoing supplier risk monitoring, sub-processor visibility, and open-source/software supply chain controls are partial.",
-    "3": "A documented supply chain security policy defines risk-based supplier selection, contractual security/notification clauses, open-source component governance, and periodic supplier reviews.",
-    "4": "Continuous supplier risk monitoring integrates with SBOM/provenance verification, contractual SLA tracking, joint incident drills with critical providers, and formal exit plans."
+    "0": "No supply chain security policy or supplier/open-source security requirements exist.",
+    "1": "Supplier security is considered ad hoc during procurement, with no standard security clauses, supplier risk assessments, or governance over community-supported Linux, container platforms, or open-source libraries.",
+    "2": "Security clauses exist in major commercial vendor contracts, but ongoing supplier monitoring and governance of community-supported open-source software (with no vendor SLA or support contract) are largely missing.",
+    "3": "A documented supply chain security policy governs both commercial suppliers (risk-based selection, contractual security/notification clauses, periodic reviews) and open-source software (risk assessment, support/stewardship accountability, and vulnerability monitoring).",
+    "4": "Continuous supplier and open-source risk monitoring integrates SBOM and build-provenance verification, contractual/support SLA tracking, OSS stewardship engagement, and formal exit plans."
   },
   "5.2": {
     "0": "No registry of direct suppliers and service providers exists.",
@@ -121,25 +121,25 @@ const RUBRICS = {
     "4": "The supplier registry is integrated with the asset inventory and risk register, tracks critical fourth-party/open-source dependencies, and triggers automated contact and review updates."
   },
   "6.1": {
-    "0": "Security requirements are not considered when acquiring ICT products or services.",
-    "1": "Buyers occasionally ask vendors basic security questions, but there are no standard security criteria or pre-production acceptance checks.",
-    "2": "Security questionnaires are used for major commercial purchases, but acceptance testing, lifecycle/support-period checks, or open-source intake criteria are inconsistent.",
-    "3": "Documented acquisition procedures require security criteria in tenders/contracts, verification of security properties and support lifecycles before go-live, and documented acceptance sign-off.",
-    "4": "Standardised security-by-design procurement gates verify SBOMs, compliance attestations, and pre-deployment hardening automatically before any commercial or open-source component enters production."
+    "0": "Security requirements are not considered when acquiring commercial ICT products, services, or open-source software.",
+    "1": "Buyers occasionally ask commercial vendors basic security questions, while community-supported OS distributions, container images, and open-source tools are adopted ad hoc with no vetting or support checks.",
+    "2": "Security questionnaires cover major commercial purchases, but pre-production acceptance testing, end-of-life/support-lifecycle verification, and open-source intake criteria are inconsistent.",
+    "3": "Documented acquisition procedures require security criteria in tenders and open-source selection, verify support/end-of-life commitments and security properties before go-live, and record formal acceptance sign-off.",
+    "4": "Standardised security-by-design acquisition gates verify SBOMs, provenance attestations, support lifecycles, and pre-deployment hardening automatically before any commercial or open-source component enters production."
   },
   "6.2": {
     "0": "No secure development lifecycle or coding/build security rules exist for in-house or customised software.",
-    "1": "Developers follow personal habits with no standard secure coding rules, threat modelling, code review, or build/dependency integrity checks.",
-    "2": "Code reviews and basic repository controls exist for main applications, but security requirements, threat modelling, dependency vetting, and signed builds are inconsistent.",
-    "3": "A documented secure development lifecycle enforces security requirements, peer/security code reviews, separated dev/test/prod environments, vetted dependencies, and build/artifact integrity controls.",
-    "4": "Automated CI/CD security gates enforce static/dynamic analysis, signed provenance, SBOM/VEX generation, and policy-as-code checks on every commit, with developer security metrics tracked."
+    "1": "Developers build on unmanaged machines or ad-hoc scripts with floating upstream open-source dependencies, unverified community base images, no SBOMs, and no build provenance.",
+    "2": "Code reviews and basic repository/SCA checks exist for main applications, but threat modelling, third-party open-source dependency vetting, build-time SBOM generation, and cryptographically signed builds are inconsistent.",
+    "3": "A documented secure development lifecycle enforces security requirements, peer/security code reviews, separated dev/test/prod environments, vetted third-party/open-source dependencies, machine-readable SBOMs, and signed build/artifact integrity controls.",
+    "4": "Automated CI/CD security gates enforce SAST/DAST, build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, cryptographically signed build provenance (aligned with SLSA/SSDF), and policy-as-code checks on every release."
   },
   "6.3": {
-    "0": "No secure configuration baselines or configuration management processes exist; systems run with default or ad-hoc settings.",
-    "1": "Some servers are manually hardened at build time, but there are no standard baselines, change records, or drift checks.",
-    "2": "Hardening checklists exist for common OS/network platforms, but deployment relies on manual scripts and configuration drift occurs across fleets.",
-    "3": "Documented secure baseline configurations cover all in-scope OS, network, and platform assets; configurations are applied consistently, changes are recorded, and baselines are reviewed periodically.",
-    "4": "Declarative configuration-as-code enforces hardened baselines continuously across all hosts and clusters, automatically detects and remediates drift, and produces audit-ready compliance evidence."
+    "0": "No secure configuration baselines or configuration management processes exist; servers and clusters run with default or ad-hoc settings.",
+    "1": "Some servers are manually hardened at build time, while community Linux fleets and DIY container/Kubernetes clusters lack standard baselines, admission controls, change records, or drift checks.",
+    "2": "Hardening checklists exist for common OS/network platforms, but deployment relies on ad-hoc scripts and configuration drift occurs across server fleets and container clusters.",
+    "3": "Documented secure baseline configurations (aligned with recognised benchmarks) cover all in-scope OS, network, and container/Kubernetes assets; configurations are applied consistently, changes are recorded, and baselines are reviewed periodically.",
+    "4": "Declarative configuration-as-code and GitOps enforce hardened OS and cluster baselines continuously (with admission policy-as-code), automatically detect and remediate drift, and produce audit-ready compliance evidence."
   },
   "6.4": {
     "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or rollback plans.",
@@ -156,11 +156,11 @@ const RUBRICS = {
     "4": "Continuous automated vulnerability, container, and dependency scanning runs in pipelines and production alongside recurring red/purple-team exercises, with SLA-tracked remediation metrics."
   },
   "6.6": {
-    "0": "No security patch management process exists; systems are rarely or never patched.",
-    "1": "Patches are applied reactively after publicized breaches or outages, using manual steps with no inventory coverage or target timelines.",
-    "2": "Routine patching covers standard office IT, but servers, open-source platforms, network appliances, or critical CVEs suffer delays, manual bottlenecks, or untested rollouts.",
-    "3": "A documented patch management procedure tied to the asset inventory prioritises patches by risk/exposure, tests before rollout, enforces timely deployment SLAs (or compensating controls), and logs all deployments.",
-    "4": "Automated, risk-prioritised patching (including live/rolling updates) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
+    "0": "No security patch management process exists; systems and dependencies are rarely or never patched.",
+    "1": "Patches are applied reactively after publicized breaches or outages, using manual steps with no inventory coverage, no CVE timelines, and unsupported/end-of-life software still running.",
+    "2": "Routine patching covers standard office IT, but community-supported Linux servers (exposed to upstream rebuild lag), DIY container clusters, network appliances, and open-source libraries suffer delays or untested manual rollouts.",
+    "3": "A documented patch management procedure tied to the asset inventory prioritises patches by risk/exposure across OS, containers, appliances, and open-source dependencies, tests before rollout, enforces timely deployment SLAs, removes unsupported software, and logs all deployments.",
+    "4": "Automated, risk-prioritised patching (including live/rolling updates and backported library fixes) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
   },
   "6.7": {
     "0": "No network security controls exist beyond basic connectivity; traffic is unfiltered and unencrypted.",
@@ -178,17 +178,17 @@ const RUBRICS = {
   },
   "6.9": {
     "0": "No malware protection or unauthorised-software controls are deployed.",
-    "1": "Basic antivirus runs on some user laptops, while servers, Linux hosts, email gateways, and container runtimes have no malware or execution controls.",
-    "2": "Managed endpoint protection covers corporate workstations and mail gateways, but server/container runtime protection and application allow-listing are incomplete.",
-    "3": "Up-to-date protection against malicious and unauthorised software covers endpoints, servers, email/web gateways, and software execution (such as allow-listing or signed-only deployment), with central alerting.",
-    "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic execution enforcement, automated containment, and regular detection testing."
+    "1": "Basic antivirus runs on some user laptops, while Linux servers, email gateways, and container runtimes run unverified upstream images and packages with no execution controls.",
+    "2": "Managed endpoint protection covers corporate workstations and mail gateways, but server/container runtime threat detection, image signature verification, and application allow-listing are incomplete.",
+    "3": "Up-to-date protection against malicious and unauthorised software covers endpoints, servers, container runtimes, and email/web gateways, enforcing software execution controls (such as allow-listing or signed-image admission) with central alerting.",
+    "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic signature and provenance enforcement at admission, automated containment, and regular detection testing."
   },
   "6.10": {
     "0": "No vulnerability handling or coordinated disclosure process exists.",
-    "1": "Security advisories or external vulnerability reports arrive in random inboxes and are handled ad hoc with no triage, tracking, or disclosure contact.",
-    "2": "Internal vulnerability advisories are tracked manually in tickets, but external reporting channels (such as security.txt), SLA-based triage, or supplier coordination are incomplete.",
-    "3": "Documented vulnerability handling and coordinated disclosure procedures provide a public intake channel, structured triage and severity scoring, tracked remediation, and coordinated disclosure with suppliers/authorities.",
-    "4": "Automated vulnerability intake correlates SBOM/VEX data with threat intelligence for rapid triage, tracks time-to-remediate SLAs across internal and supplier advisories, and maintains an active coordinated disclosure programme."
+    "1": "Security advisories or external vulnerability reports arrive in random inboxes and are handled ad hoc with no triage, upstream open-source advisory tracking, or disclosure contact.",
+    "2": "Major commercial vendor advisories are tracked manually in tickets, but upstream open-source/container CVEs, external reporting channels (such as security.txt), and SLA-based triage are incomplete.",
+    "3": "Documented vulnerability handling and coordinated disclosure procedures provide a public intake channel, monitor both commercial and open-source advisories, apply structured severity scoring (such as CVSS/EPSS), track remediation, and coordinate disclosure with suppliers/maintainers/authorities.",
+    "4": "Automated vulnerability intake correlates SBOM and VEX/CSAF data with threat intelligence for rapid triage across commercial and open-source components, tracks time-to-remediate SLAs, and maintains an active coordinated disclosure programme."
   },
   "7.1": {
     "0": "No policy exists for assessing the effectiveness of cybersecurity risk-management measures.",
@@ -346,10 +346,10 @@ const RUBRICS = {
   },
   "12.4": {
     "0": "No asset inventory exists; the organisation does not know what hardware, software, or services it runs.",
-    "1": "Partial spreadsheets track laptops or major vendor appliances, while virtual machines, Linux hosts, containers, cloud services, and open-source software are untracked.",
-    "2": "A CMDB tracks core hardware and commercial software, but ownership, virtual/container workloads, and periodic reconciliation against the live network are incomplete.",
-    "3": "A complete, up-to-date inventory covers all in-scope hardware, software, networks, and services with assigned owners, classification, and lifecycle status, reviewed and reconciled periodically.",
-    "4": "Automated asset and software discovery (including SBOM/package inventories) continuously reconciles live infrastructure against the CMDB, flagging shadow IT and end-of-life assets in real time."
+    "1": "Partial spreadsheets track laptops or major vendor appliances, while virtual machines, community Linux hosts, DIY Kubernetes clusters, container images, and open-source dependencies are untracked.",
+    "2": "A CMDB tracks core hardware and commercial software, but ownership, virtual/container workloads, open-source software components, end-of-life dates, and periodic network reconciliation are incomplete.",
+    "3": "A complete, up-to-date inventory covers all in-scope hardware, operating systems, container platforms, software, and services with assigned owners, classification, and end-of-life/support status, reviewed and reconciled periodically.",
+    "4": "Automated asset and software discovery (including build-time SBOM and package inventories) continuously reconciles live hosts and clusters against the CMDB, flagging shadow IT, vulnerable dependencies, and end-of-life components in real time."
   },
   "12.5": {
     "0": "No procedures exist to recover or securely wipe organisational assets when personnel leave or change roles.",

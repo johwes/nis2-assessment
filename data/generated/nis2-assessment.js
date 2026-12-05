@@ -143,9 +143,9 @@
             ]
           },
           "guidance": [
-            "The entity can use its current risk management framework or adopt a new one. A risk management framework is the structured approach used by an entity to identify, assess, manage and mitigate its cybersecurity risks.",
             "Consider residual risks from third parties, for example, data breaches, unaddressed vulnerabilities, regulatory non-compliance from the from the third-party side and over-reliance on a single third party.",
-            "Ensure residual risks are accepted by management bodies or, where applicable, persons who are accountable and have the authority to manage risks, in line with the acceptable residual risk levels of the entity."
+            "Risk transfer or sharing: as a measure to treat this risk, the entity might choose to shift parts of the risk impact to another party, typically through insurance or outsourcing certain functions to third-party providers.",
+            "Make sure that the risk from vulnerabilities assigned to the highest classification (e.g. ‘critical’ in the common vulnerability scoring system (CVSS)) or equivalent is not accepted, if possible (section 6.10)."
           ]
         },
         {
@@ -176,9 +176,8 @@
             ]
           },
           "guidance": [
-            "compliance status, including policy exceptions,",
             "Reports are generated and presented to management bodies at least annually.",
-            "who should carry out compliance reviews (internal or external); and"
+            "Analyse and evaluate the results of the compliance review."
           ]
         },
         {
@@ -208,9 +207,9 @@
             ]
           },
           "guidance": [
-            "cybersecurity technical knowledge, for example cybersecurity frameworks (ISO/IEC 27001, National Institute of Standards and Technology (NIST) cybersecurity framework, etc.),",
-            "compliance and regulatory knowledge, for example the NIS2 Directive, the GDPR and the Digital Operational Resilience Act,",
-            "good understanding of good practices in auditing and"
+            "Analyse and evaluate the results of the independent review.",
+            "Report results to management bodies.",
+            "Reports are generated and presented to management bodies at least annually."
           ]
         }
       ]
@@ -250,7 +249,7 @@
           "guidance": [
             "Define clear objectives for the incident handling policy.",
             "Ensure the policy complies with relevant laws, regulations and industry standards.",
-            "describing workflows which trigger business continuity (Annex to the regulation, points 4.1, 4.2 or 4.3) during an incident; and"
+            "Identify the necessary roles and responsibilities to be assigned for incident handling. The entities can use already established skills frameworks, for example the ECSF, to assist them in identifying the necessary skills and knowledge."
           ]
         },
         {
@@ -281,9 +280,9 @@
             ]
           },
           "guidance": [
-            "monitor for new vulnerability reports issued for any free and open source software components used by the entity,",
-            "forensic investigations support and",
-            "data for collection and relevant tools,"
+            "Where appropriate, ensure that all potential risks are properly covered by relevant use cases, for example use case for access to critical data, use case for data exfiltration or use case for ransomware infection, so that no critical threat goes undetected.",
+            "With regard to critical configuration, consider the settings and parameters that are vital for the proper functioning, security and performance of the entity’s network and information system.",
+            "Consult the risk assessment results to determine which network traffic needs to be logged. For example, if certain assets are identified as high risk (e.g."
           ]
         },
         {
@@ -314,9 +313,9 @@
             ]
           },
           "guidance": [
-            "impact, for example. the number of assets (potentially) affected; and",
-            "compliance violation of a regulation or the entity’s policies.",
-            "any relevant screenshots, logs or other evidence,"
+            "Provide multiple channels for reporting, such as email, a web form, a dedicated phone line or a mobile app. Ensure that these channels are easily accessible and intuitive to use.",
+            "Make appropriate means for reporting available to personnel and the entity’s suppliers and customers.",
+            "Consider anonymous reporting to encourage individuals to report security events without fear of reprisal."
           ]
         },
         {
@@ -348,7 +347,7 @@
           "guidance": [
             "Use criteria to assess whether a suspicious event is an incident or not. The guidance in section 3.1.2 provides an indicative, non-exhaustive list of such criteria.",
             "Determine the nature and severity of the event based on a categorisation system referred to in point 3.1.2 (a) of the Annex to the regulation.",
-            "gathering relevant information and evidence related to the event."
+            "Implement playbooks or runbooks to guide initial assessment actions for common types of incidents, for example ransomware, phishing, data or device loss, or fire."
           ]
         },
         {
@@ -379,9 +378,9 @@
             ]
           },
           "guidance": [
+            "Ensure that the communication plan (Annex to the regulation, point 3.1.2) includes procedures for how to communicate the incident to the relevant authorities, the national CSIRT and internal and external stakeholders, including, where applicable, customers, direct suppliers, service providers.",
             "Establish a dedicated incident response team comprising employees with the necessary technical expertise and authority to respond effectively to incidents, where appropriate.",
-            "Define roles and responsibilities within the incident response team, such as incident coordinators, analysts and communication liaisons, where appropriate.",
-            "Take into account industry-recognised standards when developing the incident response procedures."
+            "Define roles and responsibilities within the incident response team, such as incident coordinators, analysts and communication liaisons, where appropriate."
           ]
         },
         {
@@ -411,9 +410,9 @@
             ]
           },
           "guidance": [
+            "Share any relevant findings in the post-incident review with affected stakeholders, for example suppliers, service providers, free and open source component maintainers.",
             "Conduct root cause analysis and identify the root cause of the incident, where possible.",
-            "Identify contributing factors and areas for improvement in incident detection, response and recovery processes.",
-            "Investigate significant incidents and write final incident reports, including actions taken and recommendations to mitigate future occurrence of this type of incident."
+            "Identify contributing factors and areas for improvement in incident detection, response and recovery processes."
           ]
         }
       ]
@@ -452,9 +451,9 @@
             ]
           },
           "guidance": [
-            "Take into account industry-recognised standards when developing the business continuity and disaster recovery plan.",
+            "Make sure that third party services (e.g. hot site) will be available in case of disaster, where appropriate.",
             "Create a list of natural disasters (e.g. hurricane, fire, flooding) and other occurrences (e.g. human error) that could affect the services together with a list of disaster recovery capabilities (e.g. backups, tests, recovery objectives, etc.).",
-            "ISO 22301:2019 - Security and resilience — Business continuity management systems — Requirements,"
+            "NIST SP 800-34 Rev. 1 – Contingency Planning Guide for Federal Information Systems."
           ]
         },
         {
@@ -518,9 +517,9 @@
             ]
           },
           "guidance": [
-            "Take into account industry-recognised standards when developing the crisis management process.",
             "Be aware that each crisis may be different and further analysis may be required on an ad hoc basis.",
-            "Consider the various aspects (e.g. technical, operational, communication and remediation) of crisis management, including processes, roles and responsibilities."
+            "Consider the various aspects (e.g. technical, operational, communication and remediation) of crisis management, including processes, roles and responsibilities.",
+            "NIST Special Publication 800-61 Revision 2."
           ]
         }
       ]
@@ -535,13 +534,13 @@
           "id": "5-1-supply-chain-policy",
           "enisaRef": "Annex 5.1",
           "controlCategory": "technical_ecosystem",
-          "prompt": "How mature is supply chain security, including supplier requirements, risk assessment, and contract terms?",
+          "prompt": "How mature is supply chain security across both commercial suppliers and open-source software (FOSS) dependencies, including risk assessment, support lifecycles, and contract or stewardship terms?",
           "rubric": {
-            "0": "No supply chain security policy or supplier security requirements exist.",
-            "1": "Supplier security is considered ad hoc during procurement, with no standard security clauses, supplier risk assessments, or open-source software governance.",
-            "2": "Security clauses are included in major vendor contracts, but ongoing supplier risk monitoring, sub-processor visibility, and open-source/software supply chain controls are partial.",
-            "3": "A documented supply chain security policy defines risk-based supplier selection, contractual security/notification clauses, open-source component governance, and periodic supplier reviews.",
-            "4": "Continuous supplier risk monitoring integrates with SBOM/provenance verification, contractual SLA tracking, joint incident drills with critical providers, and formal exit plans."
+            "0": "No supply chain security policy or supplier/open-source security requirements exist.",
+            "1": "Supplier security is considered ad hoc during procurement, with no standard security clauses, supplier risk assessments, or governance over community-supported Linux, container platforms, or open-source libraries.",
+            "2": "Security clauses exist in major commercial vendor contracts, but ongoing supplier monitoring and governance of community-supported open-source software (with no vendor SLA or support contract) are largely missing.",
+            "3": "A documented supply chain security policy governs both commercial suppliers (risk-based selection, contractual security/notification clauses, periodic reviews) and open-source software (risk assessment, support/stewardship accountability, and vulnerability monitoring).",
+            "4": "Continuous supplier and open-source risk monitoring integrates SBOM and build-provenance verification, contractual/support SLA tracking, OSS stewardship engagement, and formal exit plans."
           },
           "auditEvidence": [
             "Supply chain security policy in place and is in line with industry-recognised standards and/or good practices.",
@@ -560,9 +559,9 @@
             ]
           },
           "guidance": [
-            "Take into account industry-recognised standards or good practices when developing the supply chain policy.",
-            "ICT supplier (including software and hardware supplier),",
-            "managed security service provider and"
+            "In the case of free and open source software (FOSS), communities and projects that openly develop, maintain and distribute software may not be considered direct suppliers or service providers where no contractual relationship exists between the relevant entity and the open source project.",
+            "Create and maintain a process to monitor suppliers and service providers over the life cycle.",
+            "When using FOSS without purchasing a related software product or entering into a service agreement for development with the originator of the FOSS, obligations for compliance cannot be imposed beyond the adherence to the terms of the open source software licence."
           ]
         },
         {
@@ -610,13 +609,13 @@
           "id": "6-1-secure-acquisition",
           "enisaRef": "Annex 6.1",
           "controlCategory": "technical_ecosystem",
-          "prompt": "How mature is security in acquisition of ICT products and services, including requirements and acceptance checks?",
+          "prompt": "How mature is security in acquisition of ICT products, services, and open-source components, including security requirements, support/end-of-life commitments, and acceptance checks?",
           "rubric": {
-            "0": "Security requirements are not considered when acquiring ICT products or services.",
-            "1": "Buyers occasionally ask vendors basic security questions, but there are no standard security criteria or pre-production acceptance checks.",
-            "2": "Security questionnaires are used for major commercial purchases, but acceptance testing, lifecycle/support-period checks, or open-source intake criteria are inconsistent.",
-            "3": "Documented acquisition procedures require security criteria in tenders/contracts, verification of security properties and support lifecycles before go-live, and documented acceptance sign-off.",
-            "4": "Standardised security-by-design procurement gates verify SBOMs, compliance attestations, and pre-deployment hardening automatically before any commercial or open-source component enters production."
+            "0": "Security requirements are not considered when acquiring commercial ICT products, services, or open-source software.",
+            "1": "Buyers occasionally ask commercial vendors basic security questions, while community-supported OS distributions, container images, and open-source tools are adopted ad hoc with no vetting or support checks.",
+            "2": "Security questionnaires cover major commercial purchases, but pre-production acceptance testing, end-of-life/support-lifecycle verification, and open-source intake criteria are inconsistent.",
+            "3": "Documented acquisition procedures require security criteria in tenders and open-source selection, verify support/end-of-life commitments and security properties before go-live, and record formal acceptance sign-off.",
+            "4": "Standardised security-by-design acquisition gates verify SBOMs, provenance attestations, support lifecycles, and pre-deployment hardening automatically before any commercial or open-source component enters production."
           },
           "auditEvidence": [
             "Tender templates for the acquisition of ICT services, systems or products which address cybersecurity.",
@@ -635,21 +634,21 @@
           },
           "guidance": [
             "Integrate cybersecurity as a permanent component of the purchase process by dedicating a specific section to addressing it. This includes any acquisition processes for selecting FOSS.",
-            "Document the process for secure acquisition of ICT services, systems or products and describe relevant procedures that support the process.",
-            "Take into account industry-recognised standards when developing the process."
+            "Ensure that support contracts cover the system life cycle and obsolescence management requirements, including the date until which the system must be supported and include continuous alerting.",
+            "Favour vendors that provide clear end-of-life information and that plan to provide separate critical security fixes."
           ]
         },
         {
           "id": "6-2-secure-development",
           "enisaRef": "Annex 6.2",
           "controlCategory": "technical_ecosystem",
-          "prompt": "How mature is the secure development lifecycle, including security requirements and code review?",
+          "prompt": "How mature is the secure development lifecycle, including security requirements, code review, third-party open-source dependency vetting, SBOMs, and build provenance?",
           "rubric": {
             "0": "No secure development lifecycle or coding/build security rules exist for in-house or customised software.",
-            "1": "Developers follow personal habits with no standard secure coding rules, threat modelling, code review, or build/dependency integrity checks.",
-            "2": "Code reviews and basic repository controls exist for main applications, but security requirements, threat modelling, dependency vetting, and signed builds are inconsistent.",
-            "3": "A documented secure development lifecycle enforces security requirements, peer/security code reviews, separated dev/test/prod environments, vetted dependencies, and build/artifact integrity controls.",
-            "4": "Automated CI/CD security gates enforce static/dynamic analysis, signed provenance, SBOM/VEX generation, and policy-as-code checks on every commit, with developer security metrics tracked."
+            "1": "Developers build on unmanaged machines or ad-hoc scripts with floating upstream open-source dependencies, unverified community base images, no SBOMs, and no build provenance.",
+            "2": "Code reviews and basic repository/SCA checks exist for main applications, but threat modelling, third-party open-source dependency vetting, build-time SBOM generation, and cryptographically signed builds are inconsistent.",
+            "3": "A documented secure development lifecycle enforces security requirements, peer/security code reviews, separated dev/test/prod environments, vetted third-party/open-source dependencies, machine-readable SBOMs, and signed build/artifact integrity controls.",
+            "4": "Automated CI/CD security gates enforce SAST/DAST, build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, cryptographically signed build provenance (aligned with SLSA/SSDF), and policy-as-code checks on every release."
           },
           "auditEvidence": [
             "Documented rules for the secure development of network and information systems which align with the entity’s policies and norms and are based on relevant standards and good practices.",
@@ -668,22 +667,22 @@
             ]
           },
           "guidance": [
-            "Take into account the entity’s policies and norms (if available) and industry-recognised standards when developing the rules for the secure development of network and information systems.",
             "A secure software development life cycle (SSDLC) process should be implemented by all entities. However, smaller entities can use a less demanding process such as implementing secure-by-design practices and security-testing processes.",
-            "Depending on the type of requirement, the rules for the secure development of software and systems should include appropriate software testing methods (e.g. black-box, ad-hoc testing, static versus dynamic application security testing)."
+            "When using Free and Open Source Software components, entities should take into account the voluntary nature of open source projects (see guidance of section 5.1).",
+            "Hold regular cross-organisational unit meetings during all phases of the development life cycle."
           ]
         },
         {
           "id": "6-3-configuration-management",
           "enisaRef": "Annex 6.3",
           "controlCategory": "technical_core",
-          "prompt": "How mature is configuration management, including baselines, hardening, and change records?",
+          "prompt": "How mature is configuration management across servers, networks, and container platforms, including hardened baselines, drift detection, and change records?",
           "rubric": {
-            "0": "No secure configuration baselines or configuration management processes exist; systems run with default or ad-hoc settings.",
-            "1": "Some servers are manually hardened at build time, but there are no standard baselines, change records, or drift checks.",
-            "2": "Hardening checklists exist for common OS/network platforms, but deployment relies on manual scripts and configuration drift occurs across fleets.",
-            "3": "Documented secure baseline configurations cover all in-scope OS, network, and platform assets; configurations are applied consistently, changes are recorded, and baselines are reviewed periodically.",
-            "4": "Declarative configuration-as-code enforces hardened baselines continuously across all hosts and clusters, automatically detects and remediates drift, and produces audit-ready compliance evidence."
+            "0": "No secure configuration baselines or configuration management processes exist; servers and clusters run with default or ad-hoc settings.",
+            "1": "Some servers are manually hardened at build time, while community Linux fleets and DIY container/Kubernetes clusters lack standard baselines, admission controls, change records, or drift checks.",
+            "2": "Hardening checklists exist for common OS/network platforms, but deployment relies on ad-hoc scripts and configuration drift occurs across server fleets and container clusters.",
+            "3": "Documented secure baseline configurations (aligned with recognised benchmarks) cover all in-scope OS, network, and container/Kubernetes assets; configurations are applied consistently, changes are recorded, and baselines are reviewed periodically.",
+            "4": "Declarative configuration-as-code and GitOps enforce hardened OS and cluster baselines continuously (with admission policy-as-code), automatically detect and remediate drift, and produce audit-ready compliance evidence."
           },
           "auditEvidence": [
             "System configuration process, based on good practices and standards, in place and maintained.",
@@ -700,9 +699,9 @@
             ]
           },
           "guidance": [
+            "Implement enhanced controls, including regular vulnerability scanning, strict configuration hardening, isolation where feasible and continuous monitoring to compensate for products which lack official updates after the end of supplier support.",
             "Establish documented processes based on best practices and information security standards.",
-            "processing and handling of information,",
-            "scheduling requirements, including interdependencies with other systems,"
+            "Institute of Electrical and Electronics Engineers 828, Standard for configuration management in systems and software engineering."
           ]
         },
         {
@@ -733,8 +732,8 @@
           },
           "guidance": [
             "Take into account industry-recognised and national standards when developing the change management procedures.",
-            "requirements for performing rollbacks; and",
-            "documentation of the changes and approval of changes."
+            "The change management procedures may allow different workflows depending on the criticality of the system, the scope of the change and the urgency (e.g. put in place an ‘emergency intervention workflow’).",
+            "For each change, record the steps of the procedure followed."
           ]
         },
         {
@@ -764,22 +763,22 @@
             ]
           },
           "guidance": [
-            "Take into account industry-recognised standards when developing the testing policy.",
-            "Establish and maintain a testing programme appropriate to the entity’s size, complexity and maturity.",
-            "Make sure that network and information systems undergo continuous testing, particularly in environments utilizing continuous integration / continuous deployment practices."
+            "Consider a range of security tests (e.g. vulnerability assessments, penetration testing, code review, ethical hacking, bug bounty programmes, cyber attack simulations, red teaming, protocol conformance testing or cyber response exercises) and select the most appropriate one (or more) to test.",
+            "Record evidence while testing. The need, scope, frequency, type and results are to be documented in a manner that is comprehensible to an expert third party.",
+            "Open Source Security Testing Methodology Manual (OSSTMM), https://www.isecom.org/OSSTMM.3.pdf."
           ]
         },
         {
           "id": "6-6-patch-management",
           "enisaRef": "Annex 6.6",
           "controlCategory": "technical_core",
-          "prompt": "How mature is security patch management, including prioritisation and timely deployment?",
+          "prompt": "How mature is security patch management across operating systems, container platforms, appliances, and open-source dependencies, including prioritisation, support lifecycles, and timely deployment?",
           "rubric": {
-            "0": "No security patch management process exists; systems are rarely or never patched.",
-            "1": "Patches are applied reactively after publicized breaches or outages, using manual steps with no inventory coverage or target timelines.",
-            "2": "Routine patching covers standard office IT, but servers, open-source platforms, network appliances, or critical CVEs suffer delays, manual bottlenecks, or untested rollouts.",
-            "3": "A documented patch management procedure tied to the asset inventory prioritises patches by risk/exposure, tests before rollout, enforces timely deployment SLAs (or compensating controls), and logs all deployments.",
-            "4": "Automated, risk-prioritised patching (including live/rolling updates) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
+            "0": "No security patch management process exists; systems and dependencies are rarely or never patched.",
+            "1": "Patches are applied reactively after publicized breaches or outages, using manual steps with no inventory coverage, no CVE timelines, and unsupported/end-of-life software still running.",
+            "2": "Routine patching covers standard office IT, but community-supported Linux servers (exposed to upstream rebuild lag), DIY container clusters, network appliances, and open-source libraries suffer delays or untested manual rollouts.",
+            "3": "A documented patch management procedure tied to the asset inventory prioritises patches by risk/exposure across OS, containers, appliances, and open-source dependencies, tests before rollout, enforces timely deployment SLAs, removes unsupported software, and logs all deployments.",
+            "4": "Automated, risk-prioritised patching (including live/rolling updates and backported library fixes) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
           },
           "auditEvidence": [
             "Detailed procedures and guidelines for how patches are identified, evaluated, tested, deployed and verified.",
@@ -796,9 +795,9 @@
             ]
           },
           "guidance": [
-            "Take into account well known standards when developing the security patch management procedures.",
-            "Actions may vary, depending on the network and information system (e.g. mandatory patching for all exposed systems or internet-connected devices such as firewalls or routers, and limited patching only in specific circumstances, for instance in isolated or legacy systems where regular patching may).",
-            "Establish a process, in combination with the asset inventory, for being informed when a new security patch is published and schedule patch roll-outs accordingly."
+            "Prioritise and apply patches based on risk. Evaluate the severity of the vulnerability, exposure of the affected system and likelihood of exploitation.",
+            "Deploy vulnerability management technologies to identify unpatched and misconfigured software.",
+            "Where appropriate and to reduce risks related to significant updates in important dependencies, consider performing a trial using release candidates of these components, to get an early indication of incompatibilities or breaking changes, so they may be remedied."
           ]
         },
         {
@@ -838,7 +837,7 @@
           "id": "6-8-network-segmentation",
           "enisaRef": "Annex 6.8",
           "controlCategory": "technical_core",
-          "prompt": "How mature is network segmentation, including separation of critical zones and access enforcement?",
+          "prompt": "How mature is network segmentation across network zones and container/workload platforms, including separation of critical zones and least-privilege access enforcement?",
           "rubric": {
             "0": "Networks are completely flat; critical production, administration, corporate, and guest systems share the same zone.",
             "1": "Basic VLANs separate guest Wi-Fi from corporate IT, but production, management, and sensitive workloads can reach each other freely.",
@@ -861,22 +860,22 @@
             ]
           },
           "guidance": [
-            "Take into account well known standards when segmenting networks.",
             "Integrate the segmentation derived from the risk assessment into the network diagram.",
-            "Make sure that the segments are in line with the results of the risk assessment (Annex to the regulation, point 2.1)."
+            "Make sure that the segments are in line with the results of the risk assessment (Annex to the regulation, point 2.1).",
+            "NIST, ‘Guide to a Secure Enterprise Network Landscape’, NIST SP 800-215, https://csrc.nist.gov/pubs/sp/800/215/final."
           ]
         },
         {
           "id": "6-9-malware-protection",
           "enisaRef": "Annex 6.9",
           "controlCategory": "technical_core",
-          "prompt": "How mature is protection against malicious and unauthorised software, including endpoint controls and application control?",
+          "prompt": "How mature is protection against malicious and unauthorised software across endpoints, servers, and container runtimes, including execution controls and signed-artifact enforcement?",
           "rubric": {
             "0": "No malware protection or unauthorised-software controls are deployed.",
-            "1": "Basic antivirus runs on some user laptops, while servers, Linux hosts, email gateways, and container runtimes have no malware or execution controls.",
-            "2": "Managed endpoint protection covers corporate workstations and mail gateways, but server/container runtime protection and application allow-listing are incomplete.",
-            "3": "Up-to-date protection against malicious and unauthorised software covers endpoints, servers, email/web gateways, and software execution (such as allow-listing or signed-only deployment), with central alerting.",
-            "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic execution enforcement, automated containment, and regular detection testing."
+            "1": "Basic antivirus runs on some user laptops, while Linux servers, email gateways, and container runtimes run unverified upstream images and packages with no execution controls.",
+            "2": "Managed endpoint protection covers corporate workstations and mail gateways, but server/container runtime threat detection, image signature verification, and application allow-listing are incomplete.",
+            "3": "Up-to-date protection against malicious and unauthorised software covers endpoints, servers, container runtimes, and email/web gateways, enforcing software execution controls (such as allow-listing or signed-image admission) with central alerting.",
+            "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic signature and provenance enforcement at admission, automated containment, and regular detection testing."
           },
           "auditEvidence": [
             "Endpoint protection systems (EPS), such as endpoint protection platform (EPP) and endpoint detection and response (EDR), across the network.",
@@ -894,21 +893,21 @@
           },
           "guidance": [
             "Employ mechanisms for detecting and protecting against malicious and unauthorised software at system entry and exit points and at workstations, servers and mobile computing devices on the network to detect and eradicate malicious code transported by electronic mail, electronic mail attachments, web.",
-            "disinfect and quarantine infected files; and",
-            "restore system settings and ensure that critical settings cannot be disabled or restricted."
+            "Apply application whitelisting and monitor unauthorised activities and system behaviour, where appropriate.",
+            "Make sure that the malicious and unauthorised protection mechanisms are centrally managed, where appropriate."
           ]
         },
         {
           "id": "6-10-vulnerability-disclosure",
           "enisaRef": "Annex 6.10",
           "controlCategory": "technical_core",
-          "prompt": "How mature are vulnerability handling and coordinated disclosure procedures, including intake and remediation tracking?",
+          "prompt": "How mature are vulnerability handling and coordinated disclosure procedures across commercial and open-source components, including intake, SBOM/VEX triage, and remediation tracking?",
           "rubric": {
             "0": "No vulnerability handling or coordinated disclosure process exists.",
-            "1": "Security advisories or external vulnerability reports arrive in random inboxes and are handled ad hoc with no triage, tracking, or disclosure contact.",
-            "2": "Internal vulnerability advisories are tracked manually in tickets, but external reporting channels (such as security.txt), SLA-based triage, or supplier coordination are incomplete.",
-            "3": "Documented vulnerability handling and coordinated disclosure procedures provide a public intake channel, structured triage and severity scoring, tracked remediation, and coordinated disclosure with suppliers/authorities.",
-            "4": "Automated vulnerability intake correlates SBOM/VEX data with threat intelligence for rapid triage, tracks time-to-remediate SLAs across internal and supplier advisories, and maintains an active coordinated disclosure programme."
+            "1": "Security advisories or external vulnerability reports arrive in random inboxes and are handled ad hoc with no triage, upstream open-source advisory tracking, or disclosure contact.",
+            "2": "Major commercial vendor advisories are tracked manually in tickets, but upstream open-source/container CVEs, external reporting channels (such as security.txt), and SLA-based triage are incomplete.",
+            "3": "Documented vulnerability handling and coordinated disclosure procedures provide a public intake channel, monitor both commercial and open-source advisories, apply structured severity scoring (such as CVSS/EPSS), track remediation, and coordinate disclosure with suppliers/maintainers/authorities.",
+            "4": "Automated vulnerability intake correlates SBOM and VEX/CSAF data with threat intelligence for rapid triage across commercial and open-source components, tracks time-to-remediate SLAs, and maintains an active coordinated disclosure programme."
           },
           "auditEvidence": [
             "Documentation of a risk-assessment framework used to evaluate the severity, impact and probability of exploitation of identified vulnerabilities (e.g. CVSS scores).",
@@ -927,8 +926,8 @@
           },
           "guidance": [
             "Adopt a framework for assessing the severity of vulnerabilities based on models (e.g. CVSS, exploit prediction scoring system (EPSS) or SANS vulnerability assessment framework) and supplemented by environmental and threat metrics as appropriate.",
-            "As a minimum, address vulnerabilities assigned to higher classifications (e.g. ‘critical’ and ‘high’ in the CVSS) or equivalent (e.g. as defined by the national CSIRT) without undue delay. Where possible, accepting the risk of such vulnerabilities and not addressing them is not advisable.",
-            "Share information obtained from technical vulnerability scans with designated personnel throughout the entity and with authorities to help eliminate similar vulnerabilities in other information systems."
+            "Share information obtained from technical vulnerability scans with designated personnel throughout the entity and with authorities to help eliminate similar vulnerabilities in other information systems.",
+            "Disclose as yet unknown vulnerabilities to designated CSIRTs in accordance with national coordinated vulnerability disclosure (CVD) policies, where applicable."
           ]
         }
       ]
@@ -965,8 +964,8 @@
             ]
           },
           "guidance": [
-            "Take into account industry-recognised standards when developing the policy and procedures for assessing the efficient implementation of the measures.",
-            "Implement a policy for assessing the effectiveness of implementation of measures that is proportionate to the risk posture of the entity in line with the risk assessment."
+            "Implement a policy for assessing the effectiveness of implementation of measures that is proportionate to the risk posture of the entity in line with the risk assessment.",
+            "Take into account industry-recognised standards when developing the policy and procedures for assessing the efficient implementation of the measures."
           ]
         },
         {
@@ -1028,9 +1027,8 @@
             ]
           },
           "guidance": [
-            "changes to the environment of operation; and",
-            "trends related to threats and vulnerabilities (take into account root cause analysis).",
-            "Update the policy and procedures based on findings from security tests (Annex to the regulation, point 6.5.2 (c)) and the independent review of the policy on the security of the network and information systems (Annex to the regulation, point 2.3.3), if applicable."
+            "Update the policy and procedures based on findings from security tests (Annex to the regulation, point 6.5.2 (c)) and the independent review of the policy on the security of the network and information systems (Annex to the regulation, point 2.3.3), if applicable.",
+            "Take into account the results of the assessment and consider them when identifying and prioritising appropriate risk-treatment options and measures (Annex to the regulation, point 2.1.3)."
           ]
         }
       ]
@@ -1069,9 +1067,9 @@
             ]
           },
           "guidance": [
-            "use multiple communication channels (emails, newsletters and intranet) to keep employees informed about cybersecurity updates, risks and cyber hygiene practices for users.",
-            "use of relevant strong authentication means and methods, multi factor passwords etc,",
-            "protection from phishing and social engineering,"
+            "Include the following in the programme (indicative, non-exhaustive list).",
+            "Train personnel on the policy on the security of network and information systems.",
+            "Train personnel to recognize social engineering attacks, such as phishing, pre-texting and tailgating."
           ]
         },
         {
@@ -1170,9 +1168,9 @@
             ]
           },
           "guidance": [
-            "detect unauthorized changes to data at rest marked as critical; and",
-            "ensure secure disposal of the data after its lawful use.",
-            "Set up a mechanism (either manual or automated) for the selection, establishment and management (including updating) of cryptographic keys."
+            "Set up a mechanism (either manual or automated) for the selection, establishment and management (including updating) of cryptographic keys.",
+            "Apply encryption in sensitive information transfer (e.g. key generation and key management).",
+            "Consider the encryption of electronic media that contain confidential/sensitive information."
           ]
         },
         {
@@ -1276,9 +1274,9 @@
             ]
           },
           "guidance": [
+            "Entities should be permitted to rely on background checks of contractors employed by a third-party talent agency with which the entity covered has contracts for performing services.",
             "Identify which roles, responsibilities and authorities require verification of background, based on the criteria in point 10.2.2 (a) of the Annex to the regulation.",
-            "Perform background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c) of the Annex to the regulation.",
-            "roles with access to sensitive information,"
+            "Perform background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c) of the Annex to the regulation."
           ]
         },
         {
@@ -1414,9 +1412,9 @@
             ]
           },
           "guidance": [
+            "Limit third-party access based on need and duration. Use temporary access accounts with expiry dates and regularly review third-party access rights.",
             "Ensure each user only has access to information necessary for their role (‘need-to-know’).",
-            "Restrict user permissions to the minimum necessary for their duties (‘least privilege’). Regularly review and adjust access rights as needed.",
-            "consider giving temporary access rights for a time and revoking them at the expiry date, in particular for temporary personnel or temporary access required by personnel."
+            "Restrict user permissions to the minimum necessary for their duties (‘least privilege’). Regularly review and adjust access rights as needed."
           ]
         },
         {
@@ -1544,9 +1542,9 @@
             ]
           },
           "guidance": [
-            "token-based authentication, such as a one-time passcode (OTP),",
-            "Fast Identity Online 2 security keys,",
-            "Use unique authentication credentials for all the entity’s assets. Best-practice implementation includes, as a minimum, an 8-character password for accounts using MFA and a 14-character password for accounts not using MFA."
+            "Use unique authentication credentials for all the entity’s assets. Best-practice implementation includes, as a minimum, an 8-character password for accounts using MFA and a 14-character password for accounts not using MFA.",
+            "The use of phishing-resistant MFA is recommended. Below is a list of currently available solutions ordered from strongest to weakest.",
+            "Perform password encryption and hashing in accordance with approved cryptographic techniques for passwords (section 9.2)."
           ]
         },
         {
@@ -1576,9 +1574,9 @@
             ]
           },
           "guidance": [
-            "biometrics: fingerprints, facial recognition, etc.",
             "Consider continuous authentication for avoiding specific threats such as session hijacking, credential theft and insider threats.",
-            "Determine which network and information systems require the use of MFA protection based on the classification of the asset to be accessed. Wherever possible, use phishing-resistant MFA."
+            "Determine which network and information systems require the use of MFA protection based on the classification of the asset to be accessed. Wherever possible, use phishing-resistant MFA.",
+            "Analyse user roles and the level of access required by each role to determine appropriate MFA methods."
           ]
         }
       ]
@@ -1618,8 +1616,8 @@
           },
           "guidance": [
             "Create and document classification levels for the assets, including conventions for classification.",
-            "complying with legal requirements concerning the confidentiality, integrity or availability of the information.",
-            "confidential - accessible only to those whose duties require access."
+            "Use classifications derived from national law, international agreements or internationally accepted strategies for sharing information, such as the traffic light protocol.",
+            "Align the classification with the access control policy (section 11.1)."
           ]
         },
         {
@@ -1650,9 +1648,9 @@
             ]
           },
           "guidance": [
+            "Identify, document and implement a policy for handling assets throughout their life cycle (acquisition, use, storage, transportation and disposal).",
             "Ensure that employees, direct suppliers, service providers and any other third parties who use or handle the entity’s assets are aware of the policy.",
-            "Consider mobile devices, such as smartphones and tablets, and determine a strategy for mobile device management, including Bring-Your-Own-Device (BYOD).",
-            "Identify, document and implement a policy for handling assets throughout their life cycle (acquisition, use, storage, transportation and disposal)."
+            "Consider mobile devices, such as smartphones and tablets, and determine a strategy for mobile device management, including Bring-Your-Own-Device (BYOD)."
           ]
         },
         {
@@ -1685,20 +1683,20 @@
           "guidance": [
             "Define, document and implement a policy on the management of removable media.",
             "Communicate the policy to employees and third parties who handle removable storage media to ensure that they are aware of the policy.",
-            "definitions and scope of removable media,"
+            "Configure network and information systems to disable the autorun feature for all removable media, to prevent the automatic execution of potentially malicious software."
           ]
         },
         {
           "id": "12-4-asset-inventory",
           "enisaRef": "Annex 12.4",
           "controlCategory": "technical_core",
-          "prompt": "How mature is the asset inventory, including completeness, ownership, and review?",
+          "prompt": "How mature is the asset inventory across hardware, operating systems, containers, cloud services, and open-source software components (including owners and end-of-life status)?",
           "rubric": {
             "0": "No asset inventory exists; the organisation does not know what hardware, software, or services it runs.",
-            "1": "Partial spreadsheets track laptops or major vendor appliances, while virtual machines, Linux hosts, containers, cloud services, and open-source software are untracked.",
-            "2": "A CMDB tracks core hardware and commercial software, but ownership, virtual/container workloads, and periodic reconciliation against the live network are incomplete.",
-            "3": "A complete, up-to-date inventory covers all in-scope hardware, software, networks, and services with assigned owners, classification, and lifecycle status, reviewed and reconciled periodically.",
-            "4": "Automated asset and software discovery (including SBOM/package inventories) continuously reconciles live infrastructure against the CMDB, flagging shadow IT and end-of-life assets in real time."
+            "1": "Partial spreadsheets track laptops or major vendor appliances, while virtual machines, community Linux hosts, DIY Kubernetes clusters, container images, and open-source dependencies are untracked.",
+            "2": "A CMDB tracks core hardware and commercial software, but ownership, virtual/container workloads, open-source software components, end-of-life dates, and periodic network reconciliation are incomplete.",
+            "3": "A complete, up-to-date inventory covers all in-scope hardware, operating systems, container platforms, software, and services with assigned owners, classification, and end-of-life/support status, reviewed and reconciled periodically.",
+            "4": "Automated asset and software discovery (including build-time SBOM and package inventories) continuously reconciles live hosts and clusters against the CMDB, flagging shadow IT, vulnerable dependencies, and end-of-life components in real time."
           },
           "auditEvidence": [
             "Documentation for the inventory of assets",
@@ -1788,9 +1786,9 @@
             ]
           },
           "guidance": [
-            "telecommunications – internet and network connectivity.",
             "Include the potential failure and disruption of supporting utilities in the risk assessment.",
-            "Consider the availability of supporting utilities in the business continuity plan (section 4.1)."
+            "Consider the availability of supporting utilities in the business continuity plan (section 4.1).",
+            "Consider the availability of supporting utilities, when implementing backup management (section 4.2)."
           ]
         },
         {

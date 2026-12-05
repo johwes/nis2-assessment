@@ -113,18 +113,18 @@ const SECTIONS = {
   "4.1": { slug: "continuity-recovery-plan", category: "governance_physical", topic: "business continuity and recovery plans", prompt: "How mature are business continuity and disaster recovery plans, including recovery objectives and testing?" },
   "4.2": { slug: "backup-redundancy", category: "technical_core", topic: "backup and redundancy", prompt: "How mature are backup and redundancy arrangements, including off-site copies and restore testing?" },
   "4.3": { slug: "crisis-management", category: "governance_physical", topic: "crisis management", prompt: "How mature is crisis management, including crisis roles, communication, and exercises?" },
-  "5.1": { slug: "supply-chain-policy", category: "technical_ecosystem", topic: "supply chain security", prompt: "How mature is supply chain security, including supplier requirements, risk assessment, and contract terms?" },
+  "5.1": { slug: "supply-chain-policy", category: "technical_ecosystem", topic: "supply chain security", prompt: "How mature is supply chain security across both commercial suppliers and open-source software (FOSS) dependencies, including risk assessment, support lifecycles, and contract or stewardship terms?" },
   "5.2": { slug: "supplier-registry", category: "technical_ecosystem", topic: "supplier and service provider registry", prompt: "How mature is the registry of direct suppliers and service providers, including contact points and supplied products?" },
-  "6.1": { slug: "secure-acquisition", category: "technical_ecosystem", topic: "security in acquisition", prompt: "How mature is security in acquisition of ICT products and services, including requirements and acceptance checks?" },
-  "6.2": { slug: "secure-development", category: "technical_ecosystem", topic: "secure development lifecycle", prompt: "How mature is the secure development lifecycle, including security requirements and code review?" },
-  "6.3": { slug: "configuration-management", category: "technical_core", topic: "configuration management", prompt: "How mature is configuration management, including baselines, hardening, and change records?" },
+  "6.1": { slug: "secure-acquisition", category: "technical_ecosystem", topic: "security in acquisition", prompt: "How mature is security in acquisition of ICT products, services, and open-source components, including security requirements, support/end-of-life commitments, and acceptance checks?" },
+  "6.2": { slug: "secure-development", category: "technical_ecosystem", topic: "secure development lifecycle", prompt: "How mature is the secure development lifecycle, including security requirements, code review, third-party open-source dependency vetting, SBOMs, and build provenance?" },
+  "6.3": { slug: "configuration-management", category: "technical_core", topic: "configuration management", prompt: "How mature is configuration management across servers, networks, and container platforms, including hardened baselines, drift detection, and change records?" },
   "6.4": { slug: "change-maintenance", category: "technical_core", topic: "change, repair, and maintenance control", prompt: "How mature are change, repair, and maintenance procedures, including testing and rollback?" },
   "6.5": { slug: "security-testing", category: "technical_core", topic: "security testing", prompt: "How mature is security testing, including vulnerability scanning and penetration testing?" },
-  "6.6": { slug: "patch-management", category: "technical_core", topic: "security patch management", prompt: "How mature is security patch management, including prioritisation and timely deployment?" },
+  "6.6": { slug: "patch-management", category: "technical_core", topic: "security patch management", prompt: "How mature is security patch management across operating systems, container platforms, appliances, and open-source dependencies, including prioritisation, support lifecycles, and timely deployment?" },
   "6.7": { slug: "network-security", category: "technical_core", topic: "network security", prompt: "How mature is network security, including filtering, monitoring, and protection of data in transit?" },
-  "6.8": { slug: "network-segmentation", category: "technical_core", topic: "network segmentation", prompt: "How mature is network segmentation, including separation of critical zones and access enforcement?" },
-  "6.9": { slug: "malware-protection", category: "technical_core", topic: "protection against malicious software", prompt: "How mature is protection against malicious and unauthorised software, including endpoint controls and application control?" },
-  "6.10": { slug: "vulnerability-disclosure", category: "technical_core", topic: "vulnerability handling and disclosure", prompt: "How mature are vulnerability handling and coordinated disclosure procedures, including intake and remediation tracking?" },
+  "6.8": { slug: "network-segmentation", category: "technical_core", topic: "network segmentation", prompt: "How mature is network segmentation across network zones and container/workload platforms, including separation of critical zones and least-privilege access enforcement?" },
+  "6.9": { slug: "malware-protection", category: "technical_core", topic: "protection against malicious software", prompt: "How mature is protection against malicious and unauthorised software across endpoints, servers, and container runtimes, including execution controls and signed-artifact enforcement?" },
+  "6.10": { slug: "vulnerability-disclosure", category: "technical_core", topic: "vulnerability handling and disclosure", prompt: "How mature are vulnerability handling and coordinated disclosure procedures across commercial and open-source components, including intake, SBOM/VEX triage, and remediation tracking?" },
   "7.1": { slug: "effectiveness-policy", category: "governance_physical", topic: "effectiveness-assessment policy", prompt: "How mature is the policy for assessing the effectiveness of cybersecurity risk-management measures?" },
   "7.2": { slug: "effectiveness-measurement", category: "governance_physical", topic: "effectiveness monitoring and measurement", prompt: "How mature are the methods for monitoring and measuring the effectiveness of security measures, including reporting to management?" },
   "7.3": { slug: "effectiveness-review", category: "governance_physical", topic: "effectiveness-assessment reviews", prompt: "How mature is the periodic review and update of the effectiveness-assessment policy and procedures?" },
@@ -147,7 +147,7 @@ const SECTIONS = {
   "12.1": { slug: "asset-classification", category: "governance_physical", topic: "asset classification", prompt: "How mature is asset classification, including ownership and handling labels?" },
   "12.2": { slug: "asset-handling", category: "governance_physical", topic: "handling of assets", prompt: "How mature is handling of assets in line with classification, including media and information transfer?" },
   "12.3": { slug: "removable-media", category: "technical_core", topic: "removable media control", prompt: "How mature is the removable media policy, including authorisation and encryption?" },
-  "12.4": { slug: "asset-inventory", category: "technical_core", topic: "asset inventory", prompt: "How mature is the asset inventory, including completeness, ownership, and review?" },
+  "12.4": { slug: "asset-inventory", category: "technical_core", topic: "asset inventory", prompt: "How mature is the asset inventory across hardware, operating systems, containers, cloud services, and open-source software components (including owners and end-of-life status)?" },
   "12.5": { slug: "asset-return", category: "governance_physical", topic: "asset return on termination", prompt: "How mature are procedures for deposit, return, or deletion of assets on termination of employment?" },
   "13.1": { slug: "supporting-utilities", category: "governance_physical", topic: "supporting utility protection", prompt: "How mature is protection of supporting utilities (power, cooling, connectivity) against failure?" },
   "13.2": { slug: "physical-threats", category: "governance_physical", topic: "physical and environmental protection", prompt: "How mature is protection against physical and environmental threats (fire, flood, physical damage)?" },
@@ -252,7 +252,7 @@ function shortenSentence(text, maxLen) {
   const lastSpace = cut.lastIndexOf(" ");
   let out = (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut)
     .replace(/[;,.:\s]+$/, "")
-    .replace(/\b(?:for|and|or|of|to|in|with|by|the|a|an|as|e\.g\.|i\.e\.)$/i, "")
+    .replace(/\b(?:for|and|or|of|to|in|with|by|the|a|an|as|beyond|through|from|into|e\.g\.|i\.e\.)$/i, "")
     .replace(/[;,.:\s]+$/, "");
   // Close an unclosed parenthesis if truncation occurred inside one.
   const opens = (out.match(/\(/g) || []).length;
@@ -327,22 +327,42 @@ function foldEvidenceItems(rawList) {
   return out;
 }
 
-// Collect 2-3 self-contained ENISA guidance bullets explaining what the control
-// means in practice (CC BY 4.0 adapted, NIS-017).
+// Collect 2-3 complete, self-contained ENISA guidance bullets explaining what
+// the control means in practice (CC BY 4.0 adapted, NIS-017).
+// Filters out split list fragments (lowercase starts, trailing commas/colons/
+// semicolons/conjunctions) and prioritises concrete FOSS, support-lifecycle,
+// end-of-life, and third-party dependency guidance when present in the section.
+const HIGH_SIGNAL_GUIDANCE_RE = /foss|open[\s-]source|oss steward|end[\s-]of[\s-]life|unsupported|third[\s-]party|support contract|life\s?cycle|obsolescence|sbom|provenance|vulnerability/i;
+const GENERIC_STANDARDS_RE = /^take into account (?:well known|industry-recognised) standards/i;
+
+function isCompleteGuidanceSentence(s) {
+  if (!s || s.length < 35) {
+    return false;
+  }
+  if (!/^[A-Z]/.test(s)) {
+    return false;
+  }
+  if (/[,;:]$|\b(?:and|or)$/i.test(s)) {
+    return false;
+  }
+  if (/^(see|refer to)\s+/i.test(s) && s.length < 80) {
+    return false;
+  }
+  // Skip bare standard-citation lines like "ISO 22301:2019 - ..."
+  if (/^(?:ISO|NIST|EN|IEC)\s+\d+/i.test(s) && !/[.!?]$/.test(s)) {
+    return false;
+  }
+  return true;
+}
+
 function extractGuidance(deref) {
   const seen = new Set();
-  const candidates = [];
+  const scored = [];
+  let order = 0;
   for (const req of deref) {
     for (const item of req.guidance || []) {
-      const clean = cleanFootnoteNoise(item);
-      if (!clean || clean.length < 35) {
-        continue;
-      }
-      if (clean.endsWith(":") || clean.endsWith(";")) {
-        continue;
-      }
-      // Skip bare cross-reference boilerplate like "See section X.Y."
-      if (/^(see|refer to)\s+/i.test(clean) && clean.length < 80) {
+      const clean = cleanFootnoteNoise(item).replace(/▪|/g, "").replace(/\s+/g, " ").trim();
+      if (!isCompleteGuidanceSentence(clean)) {
         continue;
       }
       const key = clean.toLowerCase();
@@ -350,27 +370,33 @@ function extractGuidance(deref) {
         continue;
       }
       seen.add(key);
-      candidates.push(shortenSentence(clean, 300));
-      if (candidates.length >= 3) {
-        return candidates;
+      let priority = 1;
+      if (HIGH_SIGNAL_GUIDANCE_RE.test(clean)) {
+        priority = 2;
+      } else if (GENERIC_STANDARDS_RE.test(clean)) {
+        priority = 0;
+      }
+      scored.push({ text: shortenSentence(clean, 300), priority: priority, order: order++ });
+    }
+  }
+  if (scored.length > 0) {
+    scored.sort((a, b) => (b.priority - a.priority) || (a.order - b.order));
+    return scored.slice(0, 3).map((x) => x.text);
+  }
+  // Fallback if every guidance bullet in a section was a colon-header list:
+  // fold and take up to 2 complete items.
+  const fallback = [];
+  const raw = deref.flatMap((r) => r.guidance || []);
+  for (const item of foldEvidenceItems(raw)) {
+    const clean = cleanFootnoteNoise(item).replace(/▪|/g, "").replace(/\s+/g, " ").trim();
+    if (clean.length >= 25 && /^[A-Z]/.test(clean) && !/[,;:]$/.test(clean)) {
+      fallback.push(shortenSentence(clean, 300));
+      if (fallback.length >= 2) {
+        break;
       }
     }
   }
-  // Fallback if every guidance bullet was a colon header or short fragment:
-  // fold and take up to 2.
-  if (candidates.length === 0) {
-    const raw = deref.flatMap((r) => r.guidance || []);
-    for (const item of foldEvidenceItems(raw)) {
-      const clean = cleanFootnoteNoise(item);
-      if (clean.length >= 20) {
-        candidates.push(shortenSentence(clean, 300));
-        if (candidates.length >= 2) {
-          break;
-        }
-      }
-    }
-  }
-  return candidates;
+  return fallback;
 }
 
 function checkNeutral(text, where) {

@@ -136,7 +136,9 @@ describe("NIS-010 question content (SPEC C-1a, C-2)", () => {
           `${q.id}: expected 1-5 guidance bullets`
         );
         for (const g of q.guidance) {
-          assert.ok(typeof g === "string" && g.length >= 20, `${q.id}: guidance bullet too short`);
+          assert.ok(typeof g === "string" && g.length >= 25, `${q.id}: guidance bullet too short`);
+          assert.ok(/^[A-Z]/.test(g), `${q.id}: guidance must start with an uppercase sentence: ${g}`);
+          assert.ok(!/[,;:]$|\b(?:and|or)$/i.test(g), `${q.id}: guidance must not be a list fragment: ${g}`);
         }
         for (const e of q.auditEvidence) {
           assert.ok(!/[:;]$/.test(e), `${q.id}: auditEvidence must not end with colon/semicolon fragment: ${e}`);
