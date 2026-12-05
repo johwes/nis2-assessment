@@ -22,6 +22,7 @@
 const fs = require("fs");
 const path = require("path");
 const { RUBRICS } = require("./rubrics");
+const { GUIDANCE } = require("./guidance");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INTERMEDIATE = path.join(__dirname, "enisa-intermediate.json");
@@ -464,7 +465,10 @@ function build() {
         evidence.push("Review or approval records showing the policy is maintained and followed.");
       }
       const auditEvidence = evidence.slice(0, 5);
-      const guidance = extractGuidance(deref);
+      const guidance = GUIDANCE[sectionId];
+      if (!Array.isArray(guidance) || guidance.length === 0) {
+        throw new Error("author-assessment: missing guidance for section " + sectionId);
+      }
 
       const id = sectionId.replace(/\./g, "-") + "-" + meta.slug;
       const enisaRef = "Annex " + sectionId;

@@ -681,7 +681,7 @@
     if (guidanceList.length > 0) {
       var guidanceBox = makeEl(doc, "div", "nis2-guidance");
       var guidanceHead = makeEl(doc, "p", "nis2-guidance-heading");
-      setText(guidanceHead, "What this means (ENISA guidance)");
+      setText(guidanceHead, "What good looks like");
       guidanceBox.appendChild(guidanceHead);
       for (var gi = 0; gi < guidanceList.length; gi++) {
         var gItem = makeEl(doc, "p", "nis2-guidance-item");
