@@ -1218,6 +1218,256 @@
     return { element: wrap, input: input, statusEl: status };
   }
 
+  function baselineDefaultStatusText() {
+    return "Import a previous report as a baseline to overlay it on the chart. Your current answers stay untouched.";
+  }
+
+  function baselineSetStatusText(sourceName, baselineState, result) {
+    var labelName = sourceName ? String(sourceName) : "report";
+    var org = "";
+    try {
+      org = baselineState && baselineState.metadata && typeof baselineState.metadata.organization === "string"
+        ? baselineState.metadata.organization
+        : "";
+    } catch (err) {
+      org = "";
+    }
+    var datePart = "";
+    try {
+      datePart = datePartFromExportedAt(baselineState && baselineState.exportedAt);
+    } catch (err2) {
+      datePart = "";
+    }
+    var count = 0;
+    try {
+      count = baselineState && baselineState.responses ? Object.keys(baselineState.responses).length : 0;
+    } catch (err3) {
+      count = 0;
+    }
+    var head = "Baseline set: " + labelName;
+    var detail = [];
+    if (org) {
+      detail.push(org);
+    }
+    if (datePart) {
+      detail.push(datePart);
+    }
+    detail.push(String(count) + " answers");
+    head += " (" + detail.join(", ") + "). Change shows current minus baseline.";
+    var warnings = (result && Array.isArray(result.warnings)) ? result.warnings : [];
+    if (warnings.length > 0) {
+      head += " Warnings: " + warnings.join(" ");
+    }
+    return head;
+  }
+
+  // Render the Baseline import controls (FR-I3, NIS-033). Options:
+  // { getBank, doc, onBaseline, onClear, readFile, FileReaderImpl,
+  //   currentVersion, testFile }. Works like the main import but never
+  // touches the live answers: `onBaseline(baselineState, result)` runs only
+  // for valid files, where baselineState is { metadata, responses,
+  // exportedAt, sourceName }. `onClear()` runs when the baseline is
+  // cleared. Returns { element, input, clearButton, statusEl } or null.
+  function renderBaselineControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    var wrap = makeEl(doc, "div", "nis2-baseline-controls");
+
+    var label = doc.createElement("label");
+    label.setAttribute("for", "nis2-baseline-file");
+    setText(label, "Import baseline report");
+    wrap.appendChild(label);
+
+    var input = doc.createElement("input");
+    input.setAttribute("type", "file");
+    input.setAttribute("id", "nis2-baseline-file");
+    input.setAttribute("name", "nis2-baseline-file");
+    input.setAttribute("accept", ".json,application/json");
+    wrap.appendChild(input);
+
+    var clearButton = doc.createElement("button");
+    clearButton.setAttribute("type", "button");
+    clearButton.setAttribute("id", "nis2-baseline-clear");
+    setText(clearButton, "Clear baseline");
+    wrap.appendChild(clearButton);
+
+    var status = makeEl(doc, "p", "nis2-baseline-status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("id", "nis2-baseline-status");
+    setText(status, baselineDefaultStatusText());
+    wrap.appendChild(status);
+
+    function show(message) {
+      setText(status, message);
+    }
+
+    function currentBank() {
+      try {
+        if (typeof opts.getBank === "function") {
+          return opts.getBank();
+        }
+      } catch (errBank) {
+        // Fall through to the global bank below.
+      }
+      return root.NIS2_ASSESSMENT || null;
+    }
+
+    function handleText(text, fileName) {
+      var result = null;
+      try {
+        result = importFromText(text, currentBank(), { currentVersion: opts.currentVersion });
+      } catch (err) {
+        show("Baseline import failed: could not read the report. Current answers and baseline were left unchanged.");
+        return;
+      }
+      if (!result || result.ok !== true) {
+        var failures = (result && result.errors) || ["could not read the report"];
+        var first = String(failures[0] || "could not read the report");
+        var extra = failures.length > 1 ? " (+" + String(failures.length - 1) + " more)" : "";
+        show("Baseline import failed: " + first + extra + " Current answers and baseline were left unchanged.");
+        return;
+      }
+      var baselineState = {
+        metadata: result.state.metadata,
+        responses: result.state.responses,
+        exportedAt: result.doc ? result.doc.exportedAt : null,
+        sourceName: fileName ? String(fileName) : "report"
+      };
+      show(baselineSetStatusText(fileName, baselineState, result));
+      if (typeof opts.onBaseline === "function") {
+        try {
+          opts.onBaseline(baselineState, result);
+        } catch (errCb) {
+          // Status line already reflects the baseline; never throw.
+        }
+      }
+      try {
+        input.value = "";
+      } catch (errReset) {
+        // Ignore when unsupported.
+      }
+      try {
+        if (typeof input.setAttribute === "function") {
+          input.setAttribute("value", "");
+        }
+      } catch (errAttr) {
+        // Ignore when unsupported.
+      }
+    }
+
+    function handleFile(file) {
+      if (!file) {
+        return;
+      }
+      var size = (file && typeof file.size === "number") ? file.size : null;
+      if (size !== null && size > MAX_IMPORT_BYTES) {
+        show("Baseline import failed: file is larger than 2 MB (" + String(size) + " bytes); import rejected. Current answers and baseline were left unchanged.");
+        return;
+      }
+      var name = (file && typeof file.name === "string" && file.name) ? file.name : "report";
+      if (typeof opts.readFile === "function") {
+        try {
+          opts.readFile(file, function (err, text) {
+            if (err) {
+              show("Baseline import failed: could not read the file. Current answers and baseline were left unchanged.");
+              return;
+            }
+            handleText(text, name);
+          });
+        } catch (errRead) {
+          show("Baseline import failed: could not read the file. Current answers and baseline were left unchanged.");
+        }
+        return;
+      }
+      var ReaderImpl = opts.FileReaderImpl || root.FileReader || (typeof FileReader !== "undefined" ? FileReader : null);
+      if (!ReaderImpl) {
+        show("Baseline import failed: file reading is not supported in this browser. Current answers and baseline were left unchanged.");
+        return;
+      }
+      try {
+        var reader = new ReaderImpl();
+        reader.onload = function (event) {
+          var text = null;
+          try {
+            text = event && event.target ? event.target.result : null;
+          } catch (errEvent) {
+            text = null;
+          }
+          if (typeof text !== "string") {
+            try {
+              text = reader.result;
+            } catch (errResult) {
+              text = null;
+            }
+          }
+          if (typeof text !== "string") {
+            show("Baseline import failed: could not read the file. Current answers and baseline were left unchanged.");
+            return;
+          }
+          handleText(text, name);
+        };
+        reader.onerror = function () {
+          show("Baseline import failed: could not read the file. Current answers and baseline were left unchanged.");
+        };
+        reader.readAsText(file);
+      } catch (errNew) {
+        show("Baseline import failed: could not read the file. Current answers and baseline were left unchanged.");
+      }
+    }
+
+    if (typeof input.addEventListener === "function") {
+      input.addEventListener("change", function () {
+        var file = null;
+        try {
+          if (input.files && input.files.length > 0) {
+            file = input.files[0];
+          }
+        } catch (errFiles) {
+          file = null;
+        }
+        if (!file && opts.testFile) {
+          file = opts.testFile;
+        }
+        handleFile(file);
+      });
+    }
+    if (typeof clearButton.addEventListener === "function") {
+      clearButton.addEventListener("click", function () {
+        try {
+          input.value = "";
+        } catch (errClear) {
+          // Ignore when unsupported.
+        }
+        try {
+          if (typeof input.setAttribute === "function") {
+            input.setAttribute("value", "");
+          }
+        } catch (errAttr2) {
+          // Ignore when unsupported.
+        }
+        show(baselineDefaultStatusText());
+        if (typeof opts.onClear === "function") {
+          try {
+            opts.onClear();
+          } catch (errCb2) {
+            // Status line already reset; never throw.
+          }
+        }
+      });
+    }
+    host.appendChild(wrap);
+    return { element: wrap, input: input, clearButton: clearButton, statusEl: status };
+  }
+
   NIS2.state = {
     STORAGE_KEY: STORAGE_KEY,
     STATE_VERSION: STATE_VERSION,
@@ -1257,7 +1507,10 @@
     buildImportState: buildImportState,
     importFromText: importFromText,
     importStatusText: importStatusText,
-    renderImportControls: renderImportControls
+    renderImportControls: renderImportControls,
+    baselineDefaultStatusText: baselineDefaultStatusText,
+    baselineSetStatusText: baselineSetStatusText,
+    renderBaselineControls: renderBaselineControls
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

@@ -170,6 +170,22 @@
     return formatScore(value);
   }
 
+  // Signed one-decimal change text (current minus baseline) for FR-I3.
+  // Null (either side unscored) renders as an em dash in the score table
+  // (the radar data table uses "No data" for screen readers instead).
+  // Callers assign via textContent (NFR-6).
+  function formatDelta(value) {
+    if (typeof value !== "number" || !isFinite(value)) {
+      return "\u2014";
+    }
+    var rounded = Math.round(value * 10) / 10;
+    var text = rounded.toFixed(1);
+    if (rounded > 0) {
+      return "+" + text;
+    }
+    return text;
+  }
+
   function domainLabel(domain, index) {
     var chapter = domain && domain.chapter !== undefined && domain.chapter !== null && domain.chapter !== "" ?
       String(domain.chapter) : String(index + 1);
@@ -184,8 +200,12 @@
   }
 
   // Pure model for the score table (FR-S1): one row per domain in bank order
-  // plus the weighted overall. Never throws on malformed input.
-  function buildScoreRows(bank, responses, target) {
+  // plus the weighted overall. The optional 4th argument carries the FR-I3
+  // baseline responses; when at least one baseline domain scores, each row
+  // gains baseline/delta (current minus baseline) and the model gains
+  // baselineOverall/overallDelta plus hasBaseline=true. Never throws on
+  // malformed input.
+  function buildScoreRows(bank, responses, target, baselineResponses) {
     if (bank === null) {
       return null;
     }
@@ -238,7 +258,9 @@
         answered: answered,
         total: questions.length,
         applicable: applicable,
-        notApplicable: na
+        notApplicable: na,
+        baseline: null,
+        delta: null
       });
     }
     var overall = null;
@@ -259,7 +281,59 @@
       }
       overall = count > 0 ? sum / count : null;
     }
-    return { rows: rows, overall: overall, target: t };
+    // FR-I3 baseline overlay (NIS-033): per-domain previous scores plus the
+    // change (current minus baseline). Shown only when the baseline scores
+    // at least one domain; otherwise the table stays at the NIS-022 layout.
+    var baselineOverall = null;
+    var overallDelta = null;
+    var hasBaseline = false;
+    if (baselineResponses && typeof baselineResponses === "object" && !Array.isArray(baselineResponses)) {
+      var scoredBaseline = 0;
+      for (var bi = 0; bi < domains.length; bi++) {
+        var bScore = null;
+        try {
+          bScore = domainScoreOf(domains[bi] || {}, baselineResponses);
+        } catch (errB) {
+          bScore = null;
+        }
+        var bn = typeof bScore === "number" && isFinite(bScore) ? bScore : null;
+        rows[bi].baseline = bn;
+        if (typeof bn === "number") {
+          scoredBaseline += 1;
+        }
+      }
+      if (scoredBaseline > 0) {
+        hasBaseline = true;
+        for (var di = 0; di < rows.length; di++) {
+          if (typeof rows[di].score === "number" && typeof rows[di].baseline === "number") {
+            rows[di].delta = rows[di].score - rows[di].baseline;
+          } else {
+            rows[di].delta = null;
+          }
+        }
+        if (NIS2.scoring && typeof NIS2.scoring.computeOverall === "function") {
+          try {
+            baselineOverall = NIS2.scoring.computeOverall(realBank, baselineResponses);
+          } catch (errBO) {
+            baselineOverall = null;
+          }
+        } else {
+          var bSum = 0;
+          var bCount = 0;
+          for (var br = 0; br < rows.length; br++) {
+            if (typeof rows[br].baseline === "number" && isFinite(rows[br].baseline)) {
+              bSum += rows[br].baseline;
+              bCount += 1;
+            }
+          }
+          baselineOverall = bCount > 0 ? bSum / bCount : null;
+        }
+        if (typeof overall === "number" && typeof baselineOverall === "number") {
+          overallDelta = overall - baselineOverall;
+        }
+      }
+    }
+    return { rows: rows, overall: overall, target: t, baselineOverall: baselineOverall, overallDelta: overallDelta, hasBaseline: hasBaseline };
   }
 
   function compareGaps(a, b) {
@@ -326,6 +400,8 @@
   }
 
   // "Overall 2.0 (target 3.0) — 4 of 53 answered". textContent only (NFR-6).
+  // With a baseline overlay (FR-I3) the baseline overall and the change are
+  // appended; the prefix stays identical so NIS-022 tests keep matching.
   function summaryText(scoreModel, gapCount, totalQuestions) {
     if (!scoreModel) {
       return "No assessment data. Answer questions in Tab 1 to see scores.";
@@ -345,7 +421,12 @@
     if (typeof gapCount === "number") {
       base += ", " + String(gapCount) + " in ranked list";
     }
-    return base + ".";
+    base += ".";
+    if (scoreModel.hasBaseline === true && typeof scoreModel.baselineOverall === "number" && isFinite(scoreModel.baselineOverall)) {
+      base += " Baseline " + formatScore(scoreModel.baselineOverall) +
+        " (change " + formatDelta(scoreModel.overallDelta) + ").";
+    }
+    return base;
   }
 
   function setText(el, text) {
@@ -452,11 +533,18 @@
     var table = doc.createElement("table");
     table.setAttribute("class", "nis2-score-table");
     var caption = doc.createElement("caption");
-    setText(caption, "Domain scores with target and gap (gap is target minus score, floored at zero).");
+    var withBaseline = !!(scoreModel && scoreModel.hasBaseline === true);
+    if (withBaseline) {
+      setText(caption, "Domain scores with previous baseline, change (current minus baseline), target and gap (gap is target minus score, floored at zero).");
+    } else {
+      setText(caption, "Domain scores with target and gap (gap is target minus score, floored at zero).");
+    }
     table.appendChild(caption);
     var thead = doc.createElement("thead");
     var headRow = doc.createElement("tr");
-    var headers = ["Domain", "Score", "Target", "Gap", "Answered"];
+    var headers = withBaseline
+      ? ["Domain", "Score", "Baseline", "Change", "Target", "Gap", "Answered"]
+      : ["Domain", "Score", "Target", "Gap", "Answered"];
     for (var h = 0; h < headers.length; h++) {
       var th = doc.createElement("th");
       th.setAttribute("scope", "col");
@@ -478,6 +566,14 @@
         var scoreCell = doc.createElement("td");
         setText(scoreCell, formatScore(row.score));
         tr.appendChild(scoreCell);
+        if (withBaseline) {
+          var baseCell = doc.createElement("td");
+          setText(baseCell, formatScore(row.baseline));
+          tr.appendChild(baseCell);
+          var deltaCell = doc.createElement("td");
+          setText(deltaCell, formatDelta(row.delta));
+          tr.appendChild(deltaCell);
+        }
         var targetCell = doc.createElement("td");
         setText(targetCell, formatScore(row.target));
         tr.appendChild(targetCell);
@@ -500,6 +596,14 @@
     var footScore = doc.createElement("td");
     setText(footScore, formatScore(scoreModel.overall));
     footRow.appendChild(footScore);
+    if (withBaseline) {
+      var footBase = doc.createElement("td");
+      setText(footBase, formatScore(scoreModel.baselineOverall));
+      footRow.appendChild(footBase);
+      var footDelta = doc.createElement("td");
+      setText(footDelta, formatDelta(scoreModel.overallDelta));
+      footRow.appendChild(footDelta);
+    }
     var footTarget = doc.createElement("td");
     setText(footTarget, formatScore(scoreModel.target));
     footRow.appendChild(footTarget);
@@ -625,7 +729,8 @@
 
   // Render the score table + ranked gap list into host (Tab 2 #overview-root).
   // Appends after the radar chart; never wipes sibling (radar) nodes.
-  // Options: { bank, responses, target, doc, onNavigate }.
+  // Options: { bank, responses, target, baselineResponses, doc, onNavigate }.
+  // baselineResponses (FR-I3) adds Baseline/Change columns + deltas.
   // Returns { scoreModel, gaps } or null when the bank is missing.
   function render(host, options) {
     if (!host) {
@@ -645,7 +750,7 @@
     }
     var responses = responsesOf(opts.responses);
     var target = normalizeTarget(opts.target, 3.0);
-    var scoreModel = buildScoreRows(bank, responses, target);
+    var scoreModel = buildScoreRows(bank, responses, target, opts.baselineResponses);
     var gaps = buildGapList(bank, responses, target);
     buildGapList._lastGaps = gaps;
     removeOverviewNodes(host);
@@ -659,8 +764,9 @@
   }
 
   // Live update: rebuild only the overview sections, preserving the radar
-  // canvas and tab focus. Returns the new model, or null when the host was
-  // never rendered or the bank is missing.
+  // canvas and tab focus. Options may carry baselineResponses (FR-I3).
+  // Returns the new model, or null when the host was never rendered or the
+  // bank is missing.
   function refresh(host, bank, responses, target, options) {
     if (!host) {
       return null;
@@ -680,7 +786,7 @@
       return null;
     }
     var t = normalizeTarget(target, 3.0);
-    var scoreModel = buildScoreRows(realBank, responsesOf(responses), t);
+    var scoreModel = buildScoreRows(realBank, responsesOf(responses), t, opts.baselineResponses);
     var gaps = buildGapList(realBank, responsesOf(responses), t);
     buildGapList._lastGaps = gaps;
     removeOverviewNodes(host);
@@ -696,6 +802,7 @@
     normalizeTarget: normalizeTarget,
     formatScore: formatScore,
     formatGap: formatGap,
+    formatDelta: formatDelta,
     domainLabel: domainLabel,
     buildScoreRows: buildScoreRows,
     buildGapList: buildGapList,

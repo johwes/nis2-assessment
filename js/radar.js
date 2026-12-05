@@ -129,9 +129,23 @@
     return localDomainScore(domain, responses);
   }
 
+  function baselineResponsesOf(opts) {
+    if (!opts || typeof opts !== "object") {
+      return null;
+    }
+    var b = opts.baselineResponses;
+    if (b && typeof b === "object" && !Array.isArray(b)) {
+      return b;
+    }
+    return null;
+  }
+
   // Pure model for the radar chart: one axis per domain in bank order.
   // Returns null for a missing bank. Current holds domain means (null when
   // unscored so Chart.js leaves a gap); target holds the flat target line.
+  // Options may carry baselineResponses (FR-I3): when at least one baseline
+  // domain scores, the model also carries the previous polygon (baseline),
+  // the per-domain delta (current minus baseline) and hasBaseline=true.
   // Never throws on malformed input.
   function buildRadarModel(bank, responses, target, options) {
     // An explicit null bank means "no bank" even when a global bank is
@@ -180,6 +194,41 @@
         scored += 1;
       }
     }
+    // FR-I3 baseline overlay (NIS-033): previous polygon + per-domain delta.
+    var baselineResp = baselineResponsesOf(opts);
+    var baseline = null;
+    var deltas = null;
+    var baselineScored = 0;
+    var hasBaseline = false;
+    if (baselineResp) {
+      baseline = [];
+      deltas = [];
+      for (var b = 0; b < domains.length; b++) {
+        var bScore = domainScoreOf(domains[b] || {}, baselineResp);
+        var bn = typeof bScore === "number" && isFinite(bScore) ? bScore : null;
+        baseline.push(bn);
+        if (typeof bn === "number") {
+          baselineScored += 1;
+        }
+        deltas.push(null);
+      }
+      if (baselineScored > 0) {
+        hasBaseline = true;
+        for (var c = 0; c < current.length; c++) {
+          if (typeof current[c] === "number" && typeof baseline[c] === "number") {
+            deltas[c] = current[c] - baseline[c];
+          } else {
+            deltas[c] = null;
+          }
+        }
+      } else {
+        // An unscored baseline carries no signal: keep the arrays but hide
+        // the polygon so an empty file never draws a flat zero line.
+        for (var z = 0; z < deltas.length; z++) {
+          deltas[z] = null;
+        }
+      }
+    }
     return {
       labels: labels,
       keys: keys,
@@ -187,39 +236,57 @@
       target: targetValues,
       targetValue: t,
       scored: scored,
-      total: domains.length
+      total: domains.length,
+      baseline: baseline,
+      deltas: deltas,
+      baselineScored: baselineScored,
+      hasBaseline: hasBaseline
     };
   }
 
   // Pure Chart.js configuration for a radar model. No Chart dependency;
   // render() passes the result to `new Chart(ctx, config)`.
+  // When model.hasBaseline is true (FR-I3) a third "Baseline" polygon is
+  // added; otherwise the config stays at Current + Target (backwards
+  // compatible with NIS-021 tests).
   function buildChartConfig(model, options) {
     var opts = options || {};
     var safe = model && typeof model === "object" ? model : { labels: [], current: [], target: [] };
     var labels = Array.isArray(safe.labels) ? safe.labels.slice() : [];
     var current = Array.isArray(safe.current) ? safe.current.slice() : [];
     var target = Array.isArray(safe.target) ? safe.target.slice() : [];
+    var datasets = [
+      {
+        label: "Current",
+        data: current,
+        fill: true,
+        borderWidth: 2,
+        pointRadius: 2
+      },
+      {
+        label: "Target",
+        data: target,
+        fill: false,
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0
+      }
+    ];
+    if (safe.hasBaseline === true && Array.isArray(safe.baseline)) {
+      datasets.push({
+        label: "Baseline",
+        data: safe.baseline.slice(),
+        fill: false,
+        borderWidth: 1,
+        borderDash: [2, 3],
+        pointRadius: 1
+      });
+    }
     return {
       type: "radar",
       data: {
         labels: labels,
-        datasets: [
-          {
-            label: "Current",
-            data: current,
-            fill: true,
-            borderWidth: 2,
-            pointRadius: 2
-          },
-          {
-            label: "Target",
-            data: target,
-            fill: false,
-            borderWidth: 2,
-            borderDash: [6, 4],
-            pointRadius: 0
-          }
-        ]
+        datasets: datasets
       },
       options: {
         responsive: true,
@@ -256,6 +323,9 @@
   }
 
   // One-line live-region summary. Callers assign via textContent (NFR-6).
+  // When a baseline overlay is present (FR-I3) the baseline coverage is
+  // appended; the current-score prefix stays identical so NIS-021 tests
+  // keep matching.
   function statusText(model) {
     if (!model || typeof model !== "object" || !Array.isArray(model.current)) {
       return "No assessment data. Answer questions in Tab 1 to draw the chart.";
@@ -265,23 +335,39 @@
     if (total <= 0) {
       return "No assessment data. Answer questions in Tab 1 to draw the chart.";
     }
+    var base;
     if (scored <= 0) {
-      return "0 of " + String(total) + " domains scored. Answer questions in Tab 1 to draw the chart.";
+      base = "0 of " + String(total) + " domains scored. Answer questions in Tab 1 to draw the chart.";
+    } else if (scored < total) {
+      base = String(scored) + " of " + String(total) + " domains scored (target " + String(model.targetValue) + ").";
+    } else {
+      base = "All " + String(total) + " domains scored (target " + String(model.targetValue) + ").";
     }
-    if (scored < total) {
-      return String(scored) + " of " + String(total) + " domains scored (target " + String(model.targetValue) + ").";
+    if (model.hasBaseline === true) {
+      var bScored = typeof model.baselineScored === "number" ? model.baselineScored : 0;
+      base += " Baseline " + String(bScored) + " of " + String(total) + " domains.";
     }
-    return "All " + String(total) + " domains scored (target " + String(model.targetValue) + ").";
+    return base;
   }
 
   function ariaLabelText(model) {
     if (!model || !Array.isArray(model.labels)) {
       return "Maturity radar chart: no data.";
     }
+    var withBaseline = model.hasBaseline === true && Array.isArray(model.baseline);
     var parts = [];
     for (var i = 0; i < model.labels.length; i++) {
       var c = model.current && typeof model.current[i] === "number" ? String(model.current[i]) : "no data";
-      parts.push(String(model.labels[i]) + ": current " + c + ", target " + String(model.targetValue));
+      var piece = String(model.labels[i]) + ": current " + c;
+      if (withBaseline) {
+        var b = typeof model.baseline[i] === "number" ? String(model.baseline[i]) : "no data";
+        piece += ", baseline " + b;
+        if (model.deltas && typeof model.deltas[i] === "number") {
+          piece += ", change " + String(model.deltas[i]);
+        }
+      }
+      piece += ", target " + String(model.targetValue);
+      parts.push(piece);
     }
     return "Maturity radar chart, " + String(model.labels.length) + " domains. " + parts.join("; ") + ".";
   }
@@ -301,12 +387,30 @@
     return rounded.toFixed(1);
   }
 
+  // Signed one-decimal change text (current minus baseline) for FR-I3.
+  // Null (either side unscored) reads as "No data". Positive changes carry
+  // an explicit "+" so improvements scan at a glance. textContent only.
+  function formatDelta(value) {
+    if (typeof value !== "number" || !isFinite(value)) {
+      return "No data";
+    }
+    var rounded = Math.round(value * 10) / 10;
+    var text = rounded.toFixed(1);
+    if (rounded > 0) {
+      return "+" + text;
+    }
+    return text;
+  }
+
   // Pure rows for the accessible data table alternative (NIS-023, FR-S4).
-  // One row per chart axis in bank order. Never throws.
+  // One row per chart axis in bank order. Rows always carry baseline/delta
+  // fields (null when no baseline overlay); the table renders the extra
+  // columns only when model.hasBaseline is true. Never throws.
   function buildDataRows(model) {
     if (!model || !Array.isArray(model.labels) || model.labels.length === 0) {
       return [];
     }
+    var withBaseline = model.hasBaseline === true && Array.isArray(model.baseline);
     var rows = [];
     for (var i = 0; i < model.labels.length; i++) {
       var current = model.current && i < model.current.length ? model.current[i] : null;
@@ -314,11 +418,23 @@
       if ((typeof target !== "number" || !isFinite(target)) && typeof model.targetValue === "number") {
         target = model.targetValue;
       }
+      var baseline = withBaseline && i < model.baseline.length ? model.baseline[i] : null;
+      if (typeof baseline !== "number" || !isFinite(baseline)) {
+        baseline = null;
+      }
+      var delta = null;
+      if (withBaseline && model.deltas && i < model.deltas.length && typeof model.deltas[i] === "number" && isFinite(model.deltas[i])) {
+        delta = model.deltas[i];
+      }
       rows.push({
         key: model.keys && i < model.keys.length ? String(model.keys[i]) : "",
         label: String(model.labels[i]),
         current: typeof current === "number" && isFinite(current) ? current : null,
         currentText: formatTableScore(current),
+        baseline: baseline,
+        baselineText: withBaseline ? formatTableScore(baseline) : "No data",
+        delta: delta,
+        deltaText: withBaseline ? formatDelta(delta) : "No data",
         target: typeof target === "number" && isFinite(target) ? target : null,
         targetText: typeof target === "number" && isFinite(target) ? formatTableScore(target) : "No data"
       });
@@ -329,9 +445,13 @@
   // Build the <details> + <table> chart alternative for one radar model.
   // The table carries a caption, column headers with scope="col" and row
   // headers with scope="row" so it passes axe table rules and reads well in
-  // screen readers. All text is set via textContent by the caller chain
-  // (NFR-6). Returns { details, table, currentCells, targetCells }.
+  // screen readers. With a baseline overlay (FR-I3) the columns are Domain,
+  // Current, Baseline, Change, Target; otherwise Domain, Current, Target
+  // (backwards compatible with NIS-023 tests). All text is set via
+  // textContent by the caller chain (NFR-6).
+  // Returns { details, table, currentCells, targetCells, baselineCells, deltaCells }.
   function buildDataTable(doc, model) {
+    var withBaseline = !!(model && model.hasBaseline === true && Array.isArray(model.baseline));
     var details = makeEl(doc, "details", DATA_DETAILS_CLASS);
     var summary = doc.createElement("summary");
     setText(summary, "Chart data table (text alternative)");
@@ -340,11 +460,17 @@
     table.setAttribute("id", TABLE_ID);
     table.setAttribute("class", DATA_TABLE_CLASS);
     var caption = doc.createElement("caption");
-    setText(caption, "Maturity scores by domain: current score and target on a 0 to 4 scale. Matches the radar chart above.");
+    if (withBaseline) {
+      setText(caption, "Maturity scores by domain: current score, previous baseline, change (current minus baseline) and target on a 0 to 4 scale. Matches the radar chart above.");
+    } else {
+      setText(caption, "Maturity scores by domain: current score and target on a 0 to 4 scale. Matches the radar chart above.");
+    }
     table.appendChild(caption);
     var thead = doc.createElement("thead");
     var headRow = doc.createElement("tr");
-    var headers = ["Domain", "Current", "Target"];
+    var headers = withBaseline
+      ? ["Domain", "Current", "Baseline", "Change", "Target"]
+      : ["Domain", "Current", "Target"];
     for (var h = 0; h < headers.length; h++) {
       var th = doc.createElement("th");
       th.setAttribute("scope", "col");
@@ -356,6 +482,8 @@
     var tbody = doc.createElement("tbody");
     var currentCells = [];
     var targetCells = [];
+    var baselineCells = [];
+    var deltaCells = [];
     var rows = buildDataRows(model);
     for (var r = 0; r < rows.length; r++) {
       (function (row) {
@@ -367,24 +495,46 @@
         var currentCell = doc.createElement("td");
         setText(currentCell, row.currentText);
         tr.appendChild(currentCell);
+        var withBaseline = !!(model && model.hasBaseline === true && Array.isArray(model.baseline));
+        var baselineCell = null;
+        var deltaCell = null;
+        if (withBaseline) {
+          baselineCell = doc.createElement("td");
+          setText(baselineCell, row.baselineText);
+          tr.appendChild(baselineCell);
+          deltaCell = doc.createElement("td");
+          setText(deltaCell, row.deltaText);
+          tr.appendChild(deltaCell);
+        }
         var targetCell = doc.createElement("td");
         setText(targetCell, row.targetText);
         tr.appendChild(targetCell);
         tbody.appendChild(tr);
         currentCells.push(currentCell);
+        if (withBaseline) {
+          baselineCells.push(baselineCell);
+          deltaCells.push(deltaCell);
+        }
         targetCells.push(targetCell);
       })(rows[r]);
     }
     table.appendChild(tbody);
     details.appendChild(table);
-    return { details: details, table: table, tbody: tbody, currentCells: currentCells, targetCells: targetCells };
+    return { details: details, table: table, tbody: tbody, currentCells: currentCells, targetCells: targetCells, baselineCells: baselineCells, deltaCells: deltaCells };
   }
 
   // Push one radar model into an existing data table built by
   // buildDataTable(). Updates cell text in place so the <details> open
-  // state and focus are preserved across live updates.
+  // state and focus are preserved across live updates. Handles tables with
+  // and without the FR-I3 baseline columns: when the column layout changed
+  // (baseline added or removed) it returns false so the caller re-renders.
   function syncDataTable(record, model) {
     if (!record || !Array.isArray(record.dataCurrentCells) || !Array.isArray(record.dataTargetCells)) {
+      return false;
+    }
+    var wantBaseline = !!(model && model.hasBaseline === true && Array.isArray(model.baseline));
+    var haveBaseline = Array.isArray(record.dataBaselineCells) && record.dataBaselineCells.length > 0;
+    if (wantBaseline !== haveBaseline) {
       return false;
     }
     var rows = buildDataRows(model);
@@ -394,6 +544,15 @@
     for (var i = 0; i < rows.length; i++) {
       setText(record.dataCurrentCells[i], rows[i].currentText);
       setText(record.dataTargetCells[i], rows[i].targetText);
+    }
+    if (wantBaseline) {
+      if (!Array.isArray(record.dataDeltaCells) || record.dataDeltaCells.length !== rows.length) {
+        return false;
+      }
+      for (var j = 0; j < rows.length; j++) {
+        setText(record.dataBaselineCells[j], rows[j].baselineText);
+        setText(record.dataDeltaCells[j], rows[j].deltaText);
+      }
     }
     return true;
   }
@@ -441,7 +600,8 @@
   }
 
   // Render the radar chart into host (Tab 2 #overview-root).
-  // Options: { bank, responses, target, fallbackTarget, doc, Chart }.
+  // Options: { bank, responses, target, fallbackTarget, baselineResponses,
+  // doc, Chart }. baselineResponses (FR-I3) overlays the previous polygon.
   // Creates a canvas + live-region status + an accessible data-table
   // alternative (NIS-023, FR-S4), then instantiates Chart.js when
   // available. Stores { model, config, chart, canvas, status, dataTable }
@@ -464,7 +624,10 @@
     if (!bank) {
       return null;
     }
-    var model = buildRadarModel(bank, opts.responses, opts.target, { fallbackTarget: opts.fallbackTarget });
+    var model = buildRadarModel(bank, opts.responses, opts.target, {
+      fallbackTarget: opts.fallbackTarget,
+      baselineResponses: opts.baselineResponses
+    });
     if (!model) {
       return null;
     }
@@ -543,7 +706,9 @@
       dataTable: built.table,
       dataDetails: built.details,
       dataCurrentCells: built.currentCells,
-      dataTargetCells: built.targetCells
+      dataTargetCells: built.targetCells,
+      dataBaselineCells: built.baselineCells,
+      dataDeltaCells: built.deltaCells
     };
     try {
       host._nis2Radar = record;
@@ -556,7 +721,9 @@
   // Live update: recompute the model and push it into the existing Chart
   // instance (no rebuild, so focus and tab state are preserved). Updates the
   // canvas aria-label, the live-region status and the accessible data
-  // table (NIS-023) in place. Returns the new model, or null when the host
+  // table (NIS-023) in place. Accepts options.baselineResponses (FR-I3);
+  // when the baseline column layout changes the table is rebuilt via render
+  // so columns stay correct. Returns the new model, or null when the host
   // was never rendered or the bank is missing.
   function refresh(host, bank, responses, target, options) {
     if (!host || !host._nis2Radar) {
@@ -571,9 +738,44 @@
       return null;
     }
     var record = host._nis2Radar;
-    var model = buildRadarModel(realBank, responses, target, { fallbackTarget: opts.fallbackTarget });
+    var model = buildRadarModel(realBank, responses, target, {
+      fallbackTarget: opts.fallbackTarget,
+      baselineResponses: opts.baselineResponses
+    });
     if (!model) {
       return null;
+    }
+    var wantBaseline = model.hasBaseline === true;
+    var hadBaseline = !!(record.model && record.model.hasBaseline === true);
+    if (wantBaseline !== hadBaseline) {
+      // Column layout (and dataset count) changed: rebuild through render so
+      // the canvas, table columns and Chart datasets stay consistent.
+      // Preserve focus best-effort: render() rebuilds nodes, which is the
+      // only correct path when columns change.
+      var doc = null;
+      try {
+        doc = record.canvas ? record.canvas.ownerDocument : null;
+      } catch (errDoc) {
+        doc = null;
+      }
+      if (!doc && typeof document !== "undefined") {
+        doc = document;
+      }
+      var chartCtor = null;
+      try {
+        chartCtor = record.chart ? record.chart.constructor : null;
+      } catch (errCtor) {
+        chartCtor = null;
+      }
+      return render(host, {
+        bank: realBank,
+        responses: responses,
+        target: target,
+        fallbackTarget: opts.fallbackTarget,
+        baselineResponses: opts.baselineResponses,
+        doc: doc,
+        Chart: chartCtor
+      }) ? JSON.parse(JSON.stringify(model)) : null;
     }
     record.model = JSON.parse(JSON.stringify(model));
     if (record.chart && record.chart.data) {
@@ -591,6 +793,22 @@
         if (Array.isArray(datasets) && datasets.length >= 2) {
           datasets[0].data = model.current.slice();
           datasets[1].data = model.target.slice();
+          if (model.hasBaseline === true && Array.isArray(model.baseline)) {
+            if (datasets.length >= 3) {
+              datasets[2].data = model.baseline.slice();
+            } else {
+              datasets.push({
+                label: "Baseline",
+                data: model.baseline.slice(),
+                fill: false,
+                borderWidth: 1,
+                borderDash: [2, 3],
+                pointRadius: 1
+              });
+            }
+          } else if (datasets.length >= 3) {
+            datasets.length = 2;
+          }
         } else if (record.config && record.config.data && Array.isArray(record.config.data.datasets)) {
           record.config.data.datasets[0].data = model.current.slice();
           record.config.data.datasets[1].data = model.target.slice();
@@ -612,6 +830,22 @@
         if (Array.isArray(record.config.data.datasets) && record.config.data.datasets.length >= 2) {
           record.config.data.datasets[0].data = model.current.slice();
           record.config.data.datasets[1].data = model.target.slice();
+          if (model.hasBaseline === true && Array.isArray(model.baseline)) {
+            if (record.config.data.datasets.length >= 3) {
+              record.config.data.datasets[2].data = model.baseline.slice();
+            } else {
+              record.config.data.datasets.push({
+                label: "Baseline",
+                data: model.baseline.slice(),
+                fill: false,
+                borderWidth: 1,
+                borderDash: [2, 3],
+                pointRadius: 1
+              });
+            }
+          } else if (record.config.data.datasets.length >= 3) {
+            record.config.data.datasets.length = 2;
+          }
         }
       } catch (err4) {
         // Ignore config-sync errors.
@@ -667,8 +901,10 @@
     statusText: statusText,
     ariaLabelText: ariaLabelText,
     formatTableScore: formatTableScore,
+    formatDelta: formatDelta,
     buildDataRows: buildDataRows,
     buildDataTable: buildDataTable,
+    syncDataTable: syncDataTable,
     render: render,
     refresh: refresh,
     destroy: destroy
