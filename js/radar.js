@@ -11,6 +11,9 @@
   var SCALE_MAX = 4;
   var CANVAS_ID = "nis2-radar-canvas";
   var STATUS_ID = "nis2-radar-status";
+  var TABLE_ID = "nis2-radar-data-table";
+  var DATA_DETAILS_CLASS = "nis2-radar-data";
+  var DATA_TABLE_CLASS = "nis2-radar-table";
 
   // Return the assessment bank object, or null when it is not loaded.
   // Prefers an explicitly passed bank, then window.NIS2_ASSESSMENT.
@@ -287,6 +290,114 @@
     el.textContent = text == null ? "" : String(text);
   }
 
+  // One-decimal cell text for the accessible data table. Null/unscored
+  // domains read as "No data" so screen readers announce something
+  // meaningful instead of an em dash. Callers assign via textContent.
+  function formatTableScore(value) {
+    if (typeof value !== "number" || !isFinite(value)) {
+      return "No data";
+    }
+    var rounded = Math.round(value * 10) / 10;
+    return rounded.toFixed(1);
+  }
+
+  // Pure rows for the accessible data table alternative (NIS-023, FR-S4).
+  // One row per chart axis in bank order. Never throws.
+  function buildDataRows(model) {
+    if (!model || !Array.isArray(model.labels) || model.labels.length === 0) {
+      return [];
+    }
+    var rows = [];
+    for (var i = 0; i < model.labels.length; i++) {
+      var current = model.current && i < model.current.length ? model.current[i] : null;
+      var target = model.target && i < model.target.length ? model.target[i] : null;
+      if ((typeof target !== "number" || !isFinite(target)) && typeof model.targetValue === "number") {
+        target = model.targetValue;
+      }
+      rows.push({
+        key: model.keys && i < model.keys.length ? String(model.keys[i]) : "",
+        label: String(model.labels[i]),
+        current: typeof current === "number" && isFinite(current) ? current : null,
+        currentText: formatTableScore(current),
+        target: typeof target === "number" && isFinite(target) ? target : null,
+        targetText: typeof target === "number" && isFinite(target) ? formatTableScore(target) : "No data"
+      });
+    }
+    return rows;
+  }
+
+  // Build the <details> + <table> chart alternative for one radar model.
+  // The table carries a caption, column headers with scope="col" and row
+  // headers with scope="row" so it passes axe table rules and reads well in
+  // screen readers. All text is set via textContent by the caller chain
+  // (NFR-6). Returns { details, table, currentCells, targetCells }.
+  function buildDataTable(doc, model) {
+    var details = makeEl(doc, "details", DATA_DETAILS_CLASS);
+    var summary = doc.createElement("summary");
+    setText(summary, "Chart data table (text alternative)");
+    details.appendChild(summary);
+    var table = doc.createElement("table");
+    table.setAttribute("id", TABLE_ID);
+    table.setAttribute("class", DATA_TABLE_CLASS);
+    var caption = doc.createElement("caption");
+    setText(caption, "Maturity scores by domain: current score and target on a 0 to 4 scale. Matches the radar chart above.");
+    table.appendChild(caption);
+    var thead = doc.createElement("thead");
+    var headRow = doc.createElement("tr");
+    var headers = ["Domain", "Current", "Target"];
+    for (var h = 0; h < headers.length; h++) {
+      var th = doc.createElement("th");
+      th.setAttribute("scope", "col");
+      setText(th, headers[h]);
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = doc.createElement("tbody");
+    var currentCells = [];
+    var targetCells = [];
+    var rows = buildDataRows(model);
+    for (var r = 0; r < rows.length; r++) {
+      (function (row) {
+        var tr = doc.createElement("tr");
+        var domainCell = doc.createElement("th");
+        domainCell.setAttribute("scope", "row");
+        setText(domainCell, row.label);
+        tr.appendChild(domainCell);
+        var currentCell = doc.createElement("td");
+        setText(currentCell, row.currentText);
+        tr.appendChild(currentCell);
+        var targetCell = doc.createElement("td");
+        setText(targetCell, row.targetText);
+        tr.appendChild(targetCell);
+        tbody.appendChild(tr);
+        currentCells.push(currentCell);
+        targetCells.push(targetCell);
+      })(rows[r]);
+    }
+    table.appendChild(tbody);
+    details.appendChild(table);
+    return { details: details, table: table, tbody: tbody, currentCells: currentCells, targetCells: targetCells };
+  }
+
+  // Push one radar model into an existing data table built by
+  // buildDataTable(). Updates cell text in place so the <details> open
+  // state and focus are preserved across live updates.
+  function syncDataTable(record, model) {
+    if (!record || !Array.isArray(record.dataCurrentCells) || !Array.isArray(record.dataTargetCells)) {
+      return false;
+    }
+    var rows = buildDataRows(model);
+    if (rows.length !== record.dataCurrentCells.length) {
+      return false;
+    }
+    for (var i = 0; i < rows.length; i++) {
+      setText(record.dataCurrentCells[i], rows[i].currentText);
+      setText(record.dataTargetCells[i], rows[i].targetText);
+    }
+    return true;
+  }
+
   function makeEl(doc, tag, className) {
     var el = doc.createElement(tag);
     if (className) {
@@ -331,10 +442,11 @@
 
   // Render the radar chart into host (Tab 2 #overview-root).
   // Options: { bank, responses, target, fallbackTarget, doc, Chart }.
-  // Creates a canvas + live-region status once, then instantiates Chart.js
-  // when available. Stores { model, config, chart, canvas, status } on
-  // host._nis2Radar for refresh(). Returns the stored record, or null when
-  // the bank is missing. Never throws on a missing Chart library.
+  // Creates a canvas + live-region status + an accessible data-table
+  // alternative (NIS-023, FR-S4), then instantiates Chart.js when
+  // available. Stores { model, config, chart, canvas, status, dataTable }
+  // on host._nis2Radar for refresh(). Returns the stored record, or null
+  // when the bank is missing. Never throws on a missing Chart library.
   function render(host, options) {
     if (!host) {
       return null;
@@ -372,14 +484,22 @@
     var canvas = doc.createElement("canvas");
     canvas.setAttribute("id", CANVAS_ID);
     canvas.setAttribute("role", "img");
+    // Keyboard-reachable so screen-reader and keyboard users can land on
+    // the chart and hear its accessible name (NFR-3). aria-describedby
+    // points at the data table + live status below (created just after).
+    canvas.setAttribute("tabindex", "0");
     try {
       canvas.height = 320;
     } catch (err) {
       // Fake DOM without a height property: ignore.
     }
     canvas.setAttribute("aria-label", ariaLabelText(model));
+    canvas.setAttribute("aria-describedby", TABLE_ID + " " + STATUS_ID);
     canvasHolder.appendChild(canvas);
     wrap.appendChild(canvasHolder);
+
+    var built = buildDataTable(doc, model);
+    wrap.appendChild(built.details);
 
     var status = makeEl(doc, "p", "nis2-radar-status");
     status.setAttribute("id", STATUS_ID);
@@ -419,7 +539,11 @@
       config: config,
       chart: chart,
       canvas: canvas,
-      status: status
+      status: status,
+      dataTable: built.table,
+      dataDetails: built.details,
+      dataCurrentCells: built.currentCells,
+      dataTargetCells: built.targetCells
     };
     try {
       host._nis2Radar = record;
@@ -431,8 +555,9 @@
 
   // Live update: recompute the model and push it into the existing Chart
   // instance (no rebuild, so focus and tab state are preserved). Updates the
-  // canvas aria-label and the live-region status. Returns the new model, or
-  // null when the host was never rendered or the bank is missing.
+  // canvas aria-label, the live-region status and the accessible data
+  // table (NIS-023) in place. Returns the new model, or null when the host
+  // was never rendered or the bank is missing.
   function refresh(host, bank, responses, target, options) {
     if (!host || !host._nis2Radar) {
       return null;
@@ -495,12 +620,18 @@
     if (record.canvas && typeof record.canvas.setAttribute === "function") {
       try {
         record.canvas.setAttribute("aria-label", ariaLabelText(model));
+        record.canvas.setAttribute("aria-describedby", TABLE_ID + " " + STATUS_ID);
       } catch (err5) {
         // Ignore when unsupported.
       }
     }
     if (record.status) {
       setText(record.status, statusText(model));
+    }
+    try {
+      syncDataTable(record, model);
+    } catch (err6) {
+      // A stale table must never break scoring or the chart.
     }
     return JSON.parse(JSON.stringify(model));
   }
@@ -524,6 +655,7 @@
     SCALE_MAX: SCALE_MAX,
     CANVAS_ID: CANVAS_ID,
     STATUS_ID: STATUS_ID,
+    TABLE_ID: TABLE_ID,
     getBank: function () {
       return getBank();
     },
@@ -534,6 +666,9 @@
     buildChartConfig: buildChartConfig,
     statusText: statusText,
     ariaLabelText: ariaLabelText,
+    formatTableScore: formatTableScore,
+    buildDataRows: buildDataRows,
+    buildDataTable: buildDataTable,
     render: render,
     refresh: refresh,
     destroy: destroy

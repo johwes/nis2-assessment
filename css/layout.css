@@ -570,6 +570,50 @@ main section[role="tabpanel"]:focus-visible {
   padding: var(--nis2-gap-sm) var(--nis2-gap);
 }
 
+/* NIS-023 accessible chart alternative (FR-S4, NFR-3): data table in a
+   keyboard-operable <details> disclosure. Never hidden with display:none
+   so it stays available to screen readers when collapsed. */
+.nis2-radar-data {
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-radar-data summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nis2-radar-data summary:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-radar-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: var(--nis2-gap-sm);
+  width: 100%;
+}
+
+.nis2-radar-table caption {
+  color: var(--nis2-muted);
+  font-size: 0.85rem;
+  padding-bottom: var(--nis2-gap-sm);
+  text-align: left;
+}
+
+.nis2-radar-table th,
+.nis2-radar-table td {
+  border: 1px solid var(--nis2-border);
+  padding: var(--nis2-gap-sm);
+  text-align: left;
+}
+
+.nis2-radar-table thead th {
+  background: var(--nis2-tab-bg);
+}
+
 /* NIS-022 overview tab: score table + ranked gap list (FR-S2). */
 .nis2-overview-scores,
 .nis2-overview-gaps {

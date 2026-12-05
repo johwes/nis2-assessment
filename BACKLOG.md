@@ -58,7 +58,7 @@ flowchart LR
 | [x] NIS-020 | `scoring.js` pure functions | P0 | M | SPEC §6. Unit tests cover empty, partial, N/A and weighted cases. |
 | [x] NIS-021 | 13-axis radar chart: current and target | P0 | M | FR-S3. Updates live. |
 | [x] NIS-022 | Overview tab: score table and ranked gap list | P0 | S | FR-S2. Sorted by gap. Links back to the question. |
-| [ ] NIS-023 | Accessible chart alternative | P1 | S | The data table is available to screen readers. axe passes. |
+| [x] NIS-023 | Accessible chart alternative | P1 | S | The data table is available to screen readers. axe passes. |
 
 ## E3: State, Export & Import (M1)
 | ID | Task | Pri | Size | Acceptance criteria |
