@@ -1648,6 +1648,37 @@
     setText(status, sampleDefaultStatusText());
     wrap.appendChild(status);
 
+    var samples = null;
+    if (typeof opts.getSamples === "function") {
+      try {
+        var rawSamples = opts.getSamples();
+        if (Array.isArray(rawSamples) && rawSamples.length > 0) {
+          samples = rawSamples;
+        }
+      } catch (errSamples) {
+        samples = null;
+      }
+    }
+
+    var select = null;
+    if (samples && samples.length > 1) {
+      var selectLabel = makeEl(doc, "label", "nis2-sample-label");
+      selectLabel.setAttribute("for", "nis2-sample-select");
+      setText(selectLabel, "Sample scenario");
+      wrap.appendChild(selectLabel);
+
+      select = makeEl(doc, "select", "nis2-sample-select");
+      select.setAttribute("id", "nis2-sample-select");
+      for (var si = 0; si < samples.length; si++) {
+        var item = samples[si] || {};
+        var opt = doc.createElement("option");
+        opt.setAttribute("value", typeof item.id === "string" && item.id ? item.id : String(si));
+        setText(opt, typeof item.label === "string" && item.label ? item.label : ("Sample " + String(si + 1)));
+        select.appendChild(opt);
+      }
+      wrap.appendChild(select);
+    }
+
     var button = doc.createElement("button");
     button.setAttribute("type", "button");
     button.setAttribute("id", "nis2-load-sample");
@@ -1679,7 +1710,21 @@
         }
         var sampleDoc = null;
         try {
-          if (typeof opts.getSample === "function") {
+          if (samples && samples.length > 0) {
+            var chosen = samples[0];
+            var selectedId = select && typeof select.value === "string" ? select.value : "";
+            for (var ci = 0; ci < samples.length; ci++) {
+              if (samples[ci] && samples[ci].id === selectedId) {
+                chosen = samples[ci];
+                break;
+              }
+            }
+            if (chosen && typeof chosen.getDocument === "function") {
+              sampleDoc = chosen.getDocument();
+            } else if (chosen && chosen.document) {
+              sampleDoc = chosen.document;
+            }
+          } else if (typeof opts.getSample === "function") {
             sampleDoc = opts.getSample();
           } else {
             sampleDoc = getSampleDocument();
@@ -1732,7 +1777,7 @@
     }
     wrap.appendChild(button);
     host.appendChild(wrap);
-    return { element: wrap, button: button, statusEl: status };
+    return { element: wrap, button: button, select: select, statusEl: status };
   }
 
   // --- NIS-034 URL-hash share link (FR-I4, P2) -------------------------------

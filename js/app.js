@@ -783,6 +783,28 @@
         getSample: function () {
           return root.NIS2_SAMPLE_ASSESSMENT || null;
         },
+        getSamples: function () {
+          var list = [];
+          if (root.NIS2_SAMPLE_ASSESSMENT) {
+            list.push({
+              id: "manufacturing",
+              label: "Example Manufacturing AB (Mid-maturity)",
+              getDocument: function () {
+                return root.NIS2_SAMPLE_ASSESSMENT || null;
+              }
+            });
+          }
+          if (root.NIS2_SAMPLE_ACME_TELCO) {
+            list.push({
+              id: "acme-telco",
+              label: "Acme Telco (Telecom / Community OSS)",
+              getDocument: function () {
+                return root.NIS2_SAMPLE_ACME_TELCO || null;
+              }
+            });
+          }
+          return list;
+        },
         onSample: function (importedState) {
           applyImportedState(doc, bank, importedState);
         }

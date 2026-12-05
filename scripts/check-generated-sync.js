@@ -19,6 +19,7 @@ const GENERATED_FILES = [
   "data/generated/nis2-assessment.js",
   "data/generated/redhat-solutions.js",
   "data/generated/sample-assessment.js",
+  "data/generated/acme-telco.js",
 ];
 
 function snapshot() {

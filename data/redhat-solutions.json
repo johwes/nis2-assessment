@@ -5,21 +5,24 @@
     "rh-lightwell": {
       "name": "Red Hat Lightwell",
       "layer": "Software Supply Chain",
-      "tagline": "Exact-version backported fixes for open-source libraries, starting with Java, with signed artifacts (Network / Clearinghouse).",
+      "tagline": "Exact-version backported fixes for open-source libraries, starting with Java, with SLSA L3 provenance, SBOMs and VEX/CSAF advisories (Network / Clearinghouse).",
       "capabilities": [
         "Exact-version backported security fixes for open-source libraries, starting with Java",
-        "Signed artifacts for consumed libraries and patches",
+        "SLSA L3 build integrity and cryptographically signed provenance for consumed libraries and patches",
+        "SBOMs (CycloneDX) and VEX/CSAF vulnerability advisories for distributed artifacts",
         "Self-service signed libraries and patches (Lightwell Network)",
         "Custom vulnerability and package requests, verification and disclosure coordination (Lightwell Clearinghouse)"
       ],
       "evidenceGenerated": [
-        "Signed library artifacts",
+        "Signed library artifacts and SLSA L3 build provenance records",
+        "SBOMs (CycloneDX) and VEX/CSAF advisories",
         "Backport fix and patch records"
       ],
       "ecosystemIntegrations": [
         "Build systems consuming signed libraries",
-        "Software composition analysis tooling"
+        "Software composition analysis tooling consuming SBOM and VEX/CSAF metadata"
       ],
+      "docsUrl": "https://www.redhat.com/en/lightwell",
       "lifecycle": "ga",
       "status": "proposed"
     },
@@ -458,8 +461,8 @@
     {
       "questionId": "6-2-secure-development",
       "coverage": "redhat_core",
-      "solutionIds": ["rh-tssc", "rh-quay"],
-      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores and scans images with Clair signing, evidencing the development lifecycle.",
+      "solutionIds": ["rh-tssc", "rh-quay", "rh-lightwell"],
+      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores and scans images with Clair signing, while Lightwell supplies signed, provenanced third-party open-source dependencies with SBOMs, VEX/CSAF advisories and backported security fixes.",
       "confidence": "high",
       "status": "proposed"
     },

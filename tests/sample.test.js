@@ -447,4 +447,37 @@ describe("NIS-070 wiring (button lives in Tab 1, works from file://)", () => {
     assert.ok(code.includes("applyImportedState"), "sample load must reuse applyImportedState");
     assert.doesNotMatch(code, /innerHTML/);
   });
+
+  it("acme-telco sample validates, stays neutral, and loads via the scenario selector", () => {
+    const { validate } = require("../scripts/schema-validate");
+    const schema = loadJson("schemas/export.schema.json");
+    const acme = loadJson("data/samples/acme-telco.json");
+    assert.deepEqual(validate(acme, schema), []);
+    const raw = read("data/samples/acme-telco.json");
+    for (const term of ["Red Hat", "RedHat", "OpenShift", "Ansible", "RHEL", "Quay", "Keycloak"]) {
+      assert.ok(!raw.includes(term), `acme-telco sample must not contain: ${term}`);
+    }
+    const sandbox = loadStateSandbox();
+    const doc = makeDoc();
+    const host = makeHost(doc);
+    let applied = null;
+    const rec = sandbox.NIS2.state.renderSampleControls(host, {
+      doc,
+      getBank: () => loadJson("data/nis2-assessment.json"),
+      getState: () => ({ metadata: {}, responses: {} }),
+      getSamples: () => [
+        { id: "manufacturing", label: "Example Manufacturing AB", getDocument: () => loadJson("data/samples/sample-assessment.json") },
+        { id: "acme-telco", label: "Acme Telco", getDocument: () => acme },
+      ],
+      onSample: (sampleState) => {
+        applied = sampleState;
+      },
+    });
+    assert.ok(rec.select, "must render #nis2-sample-select when multiple samples are provided");
+    assert.equal(rec.select.getAttribute("id"), "nis2-sample-select");
+    rec.select.value = "acme-telco";
+    fire(rec.button, "click");
+    assert.ok(applied, "selected sample must be applied");
+    assert.equal(applied.metadata.organization, "Acme Telco");
+  });
 });

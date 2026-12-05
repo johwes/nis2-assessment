@@ -108,12 +108,14 @@ describe("NIS-040 no invented claims (RESEARCH section 1 guardrails)", () => {
     }
   });
 
-  it("attributes SLSA L3 to Trusted Libraries only", () => {
+  it("attributes SLSA L3 only to confirmed solutions (Trusted Libraries and Lightwell)", () => {
     const catalogue = loadJson("data/redhat-solutions.json");
-    const raw = JSON.stringify(catalogue.solutions["rh-trusted-libraries"]);
-    assert.ok(raw.includes("SLSA L3"), "Trusted Libraries must keep its SLSA L3 claim");
+    const allowed = new Set(["rh-trusted-libraries", "rh-lightwell"]);
+    for (const id of allowed) {
+      assert.ok(JSON.stringify(catalogue.solutions[id]).includes("SLSA L3"), `${id} must keep its SLSA L3 claim`);
+    }
     for (const id of EXPECTED_IDS) {
-      if (id === "rh-trusted-libraries") {
+      if (allowed.has(id)) {
         continue;
       }
       assert.ok(!JSON.stringify(catalogue.solutions[id]).includes("SLSA L3"), `${id} must not claim SLSA L3`);

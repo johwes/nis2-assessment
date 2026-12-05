@@ -37,6 +37,11 @@ const TARGETS = [
     dest: path.join(GENERATED_DIR, "sample-assessment.js"),
     globalName: "NIS2_SAMPLE_ASSESSMENT",
   },
+  {
+    src: path.join(DATA_DIR, "samples", "acme-telco.json"),
+    dest: path.join(GENERATED_DIR, "acme-telco.js"),
+    globalName: "NIS2_SAMPLE_ACME_TELCO",
+  },
 ];
 
 function buildOne(target) {

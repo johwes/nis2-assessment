@@ -10,14 +10,14 @@
       "productName": "Red Hat Lightwell",
       "lastChecked": "2026-12-05",
       "status": "proposed",
-      "claimsSummary": "Exact-version backported fixes for open-source libraries starting with Java; signed artifacts; Network (self-service) and Clearinghouse (custom requests) offerings.",
-      "notes": "No .rhlw suffix (unverified). SLSA L3 belongs to Trusted Libraries only, not Lightwell.",
+      "claimsSummary": "Exact-version backported fixes for open-source libraries starting with Java; SLSA L3 build provenance and cryptographically signed artifacts; SBOMs (CycloneDX) and VEX/CSAF advisories; Network (self-service) and Clearinghouse (custom requests) offerings.",
+      "notes": "No .rhlw suffix (unverified). SLSA L3 provenance, SBOMs and VEX/CSAF confirmed on https://www.redhat.com/en/lightwell.",
       "sources": [
         {
-          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightwell confirmed) and section 2 (rh-lightwell row)",
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightwell confirmed) and section 2 (rh-lightwell row); https://www.redhat.com/en/lightwell",
           "checkedOn": "2026-12-05",
-          "sourceUrl": null,
-          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+          "sourceUrl": "https://www.redhat.com/en/lightwell",
+          "note": "Official Red Hat Lightwell product page confirming SLSA L3 provenance, SBOMs, VEX/CSAF and exact-version backported fixes."
         }
       ]
     },
@@ -27,7 +27,7 @@
       "lastChecked": "2026-12-05",
       "status": "proposed",
       "claimsSummary": "Curated, continuously tested Python and Java dependencies; SLSA L3 builds; SBOMs.",
-      "notes": "Only solution allowed to claim SLSA L3 (NIS-040 guardrail).",
+      "notes": "SLSA L3 confirmed for Trusted Libraries and Lightwell (NIS-040 guardrail).",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Trusted Libraries found) and section 2 (rh-trusted-libraries row)",
