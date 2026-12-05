@@ -14,6 +14,7 @@ Companion to [SPEC.md](SPEC.md). Size: S ≤ 1 day, M ≈ 2–3 days, L ≈ 4–
 | **M1 Survey MVP** | Neutral survey, chart, export, runs offline | E1, E2, E3 |
 | **M2 Red Hat Tool** | Tab 3 consumes a report, playbook export | E4, E5 |
 | **M3 Release 1.0** | Reports, demo, hosting, accessibility, content sign-off | E6, E7, E8 |
+| **M4 Role Profiles** | Team-scoped profiles, multi-instance merge/export, "Don't know" state | E9 |
 
 ```mermaid
 flowchart LR
@@ -23,6 +24,9 @@ flowchart LR
   E3 --> E6
   E5 --> E8
   E6 --> E7 --> E8
+  E3 --> E9
+  E5 --> E9
+  E6 --> E9
 ```
 
 ---
@@ -115,6 +119,12 @@ flowchart LR
 | [ ] NIS-083 | **(HUMAN)** Content review and sign-off | P0 | M | An SME signs off the question bank. A Red Hat owner signs off the product claims (SPEC C-4). |
 | [x] NIS-084 | Docs: user guide, SA content-maintenance guide, schema reference, CHANGELOG | P1 | M | An SA can add a question and a mapping from the docs alone. |
 | [ ] NIS-085 | Release 1.0 tag | P0 | S | All SPEC §9 criteria are met. |
+
+## E9: Role-Based Profiles & Multi-Team Merge (M4)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-090 | Role profiles data model, Tab 1 filter/instances, "Don't know" state & v1.3.0 multi-instance export/import | P1 | M | Follows [docs/profiles-prototype-spec.md](docs/profiles-prototype-spec.md) §§1–5, 7–8. Amend `SPEC.md` §3.1/§3.2; add optional `profiles` + per-question `tags` to `schemas/assessment.schema.json` (`1.3.0`) and `content-src/profiles.js` (100% coverage of all 53 questions across 6 team profiles + `technical-controls`, vendor-neutral); add optional `profileInstances` + `mergeStrategy` and two `$defs` (`response` without `unknown`, `instanceResponse` with `unknown`) to `schemas/export.schema.json` (`1.3.0`); rebuild `data/generated/*`; add Tab 1 `#profile-controls` (profile/instance selector, "+ Add team instance", multi-tag checkboxes, read-only Merged guard with "Answer as…" prompt) + "Don't know / Needs follow-up" toggle; implement weakest-link `min` (default) + `mean` merge with per-instance note truncation cap, N/A/unknown merge rules, strict `instanceId`-matched import merge, and full-bundle / single-instance export (never emitting `unknown` in top-level `responses`). Unit, schema, neutrality, and sync tests pass. |
+| [ ] NIS-091 | Per-instance & Merged views across Tab 2, Tab 3, dynamic-axis radar / bar fallback & reports | P1 | M | Depends on NIS-090; follows [docs/profiles-prototype-spec.md](docs/profiles-prototype-spec.md) §§6–8. Tab 2 and Tab 3 add a Merged vs. Single Instance view switcher + `mergeStrategy` toggle (`weakest-link` / `mean`); radar plots 13 axes for Merged/Full, dynamic in-scope axes for single-profile views with ≥3 chapters, and falls back to a horizontal bar chart (`0–4` + target) when <3 chapters are in scope, with partial-chapter coverage (`X/Y in profile · X/Z overall`) in tooltips and accessible data table; Tab 2 shows divergence indicators on overlapping questions and an "Open / Needs Follow-Up" panel for unresolved `unknown` items; Tab 3 scopes ranked stack, gap cards, and playbook to the active view; mandatory scope + `mergeStrategy` banners appear on screen, in print/PDF, and in Markdown reports/playbooks; URL-hash share links encode merged view + active profile ID only. Unit, a11y, lint, and E2E tests pass. |
 
 ## Later
 - Quick mode (about 25 questions): confirmed as **after** the full bank.
