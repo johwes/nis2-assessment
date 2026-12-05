@@ -570,6 +570,105 @@ main section[role="tabpanel"]:focus-visible {
   padding: var(--nis2-gap-sm) var(--nis2-gap);
 }
 
+/* NIS-022 overview tab: score table + ranked gap list (FR-S2). */
+.nis2-overview-scores,
+.nis2-overview-gaps {
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  display: grid;
+  gap: var(--nis2-gap-sm);
+  margin-bottom: var(--nis2-gap-lg);
+  padding: var(--nis2-gap);
+}
+
+.nis2-overview-heading {
+  margin: 0;
+}
+
+.nis2-overview-summary,
+.nis2-overview-hint,
+.nis2-overview-empty {
+  color: var(--nis2-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.nis2-overview-summary {
+  color: var(--nis2-fg);
+  font-weight: 600;
+}
+
+.nis2-score-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.nis2-score-table caption {
+  color: var(--nis2-muted);
+  font-size: 0.85rem;
+  padding-bottom: var(--nis2-gap-sm);
+  text-align: left;
+}
+
+.nis2-score-table th,
+.nis2-score-table td {
+  border: 1px solid var(--nis2-border);
+  padding: var(--nis2-gap-sm);
+  text-align: left;
+}
+
+.nis2-score-table thead th {
+  background: var(--nis2-tab-bg);
+}
+
+.nis2-score-table tfoot th,
+.nis2-score-table tfoot td {
+  background: var(--nis2-accent-soft);
+  font-weight: 700;
+}
+
+.nis2-gap-list {
+  display: grid;
+  gap: var(--nis2-gap-sm);
+  list-style: decimal inside;
+  margin: 0;
+  padding: 0;
+}
+
+.nis2-gap-item {
+  background: var(--nis2-tab-active-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-gap-rank {
+  font-weight: 700;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-gap-prompt {
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-gap-meta {
+  color: var(--nis2-muted);
+  font-size: 0.85rem;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-gap-link {
+  color: var(--nis2-accent-dark);
+  font-weight: 600;
+}
+
+.nis2-gap-link:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
 @media print {
   .skip-link {
     display: none;

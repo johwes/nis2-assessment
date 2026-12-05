@@ -288,6 +288,8 @@
   // Uses the shared responses + metadata so Tab 2 stays live as Tab 1
   // changes. Safe to call repeatedly; re-renders from scratch. Returns the
   // radar record, or null when the host, bank or renderer is missing.
+  // NIS-022: also appends the score table + ranked gap list (FR-S2) after
+  // the radar via NIS2.overview (no-op when the module is missing).
   function initOverview(doc, options) {
     var opts = options || {};
     var scope = doc || (typeof document !== "undefined" ? document : null);
@@ -305,12 +307,25 @@
     var responses = opts.responses || NIS2.app.currentResponses || {};
     var metadata = opts.metadata || NIS2.app.currentMetadata || null;
     try {
-      return NIS2.radar.render(host, {
+      var record = NIS2.radar.render(host, {
         bank: bank,
         responses: responses,
         target: currentTargetValue(metadata, bank),
         doc: scope
       });
+      try {
+        if (NIS2.overview && typeof NIS2.overview.render === "function") {
+          NIS2.overview.render(host, {
+            bank: bank,
+            responses: responses,
+            target: currentTargetValue(metadata, bank),
+            doc: scope
+          });
+        }
+      } catch (errOverview) {
+        // Radar is the critical path; overview must never break it.
+      }
+      return record;
     } catch (err) {
       return null;
     }
@@ -319,6 +334,8 @@
   // NIS-021 live update: push the shared responses/target into the existing
   // chart without rebuilding the canvas (focus and tab state preserved).
   // Returns the new model, or null when the overview was never rendered.
+  // NIS-022: also refreshes the score table + gap list in place (the radar
+  // canvas element is preserved).
   function refreshOverview(doc, options) {
     var opts = options || {};
     var scope = doc || (typeof document !== "undefined" ? document : null);
@@ -336,7 +353,15 @@
     var responses = opts.responses || NIS2.app.currentResponses || {};
     var metadata = opts.metadata || NIS2.app.currentMetadata || null;
     try {
-      return NIS2.radar.refresh(host, bank, responses, currentTargetValue(metadata, bank));
+      var model = NIS2.radar.refresh(host, bank, responses, currentTargetValue(metadata, bank));
+      try {
+        if (NIS2.overview && typeof NIS2.overview.refresh === "function") {
+          NIS2.overview.refresh(host, bank, responses, currentTargetValue(metadata, bank), { doc: scope });
+        }
+      } catch (errOverview) {
+        // Ignore overview errors; radar model below still reflects the state.
+      }
+      return model;
     } catch (err) {
       return null;
     }
