@@ -1,24 +1,159 @@
-/* Base responsive layout. Full tab styling lands in NIS-012. */
+/* App shell layout + tabs (NIS-012). Neutral theme, responsive, keyboard-friendly. */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--nis2-bg);
   color: var(--nis2-fg);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--nis2-font);
   line-height: 1.5;
   margin: 0 auto;
-  max-width: 72rem;
+  max-width: var(--nis2-max-width);
   padding: 1rem;
 }
 
-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nis2-gap);
-  list-style: none;
-  padding: 0;
+.site-header {
+  margin-bottom: var(--nis2-gap);
 }
 
-main section {
+.site-header h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.site-header .tagline {
+  color: var(--nis2-muted);
+  margin: 0;
+}
+
+.skip-link {
+  background: var(--nis2-accent-contrast);
+  border: 2px solid var(--nis2-focus);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-fg);
+  left: 0.5rem;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+  position: absolute;
+  top: -1000px;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Tab bar: wrapping flex row on desktop, stacked on narrow screens. */
+.tabs {
+  border-bottom: 2px solid var(--nis2-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nis2-gap-sm);
+  padding-bottom: var(--nis2-gap-sm);
+}
+
+.tabs [role="tab"] {
+  appearance: none;
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-bottom: none;
+  border-radius: var(--nis2-radius) var(--nis2-radius) 0 0;
+  color: var(--nis2-fg);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  background: var(--nis2-tab-active-bg);
+  border-bottom: 2px solid var(--nis2-tab-active-bg);
+  color: var(--nis2-accent-dark);
+  margin-bottom: -2px;
+  outline-offset: 2px;
+}
+
+.tabs [role="tab"]:hover {
+  background: var(--nis2-accent-soft);
+}
+
+.tabs [role="tab"]:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+main section[role="tabpanel"] {
+  border: 1px solid var(--nis2-border);
+  border-radius: 0 0 var(--nis2-radius) var(--nis2-radius);
+  margin-top: 0;
+  padding: var(--nis2-gap) var(--nis2-gap) var(--nis2-gap-lg);
+}
+
+main section[role="tabpanel"][hidden] {
+  display: none;
+}
+
+main section[role="tabpanel"]:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.placeholder {
+  background: var(--nis2-surface);
+  border: 1px dashed var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-muted);
+  padding: var(--nis2-gap);
+}
+
+.site-footer {
   border-top: 1px solid var(--nis2-border);
-  margin-top: 1rem;
-  padding-top: 1rem;
+  color: var(--nis2-muted);
+  font-size: 0.875rem;
+  margin-top: var(--nis2-gap-lg);
+  padding-top: var(--nis2-gap);
+}
+
+/* Responsive: collapse the tab bar and tighten padding on small screens. */
+@media (max-width: 900px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .site-header h1 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .tabs {
+    flex-direction: column;
+    border-bottom: none;
+  }
+
+  .tabs [role="tab"] {
+    border: 1px solid var(--nis2-border);
+    border-radius: var(--nis2-radius);
+    text-align: left;
+  }
+
+  .tabs [role="tab"][aria-selected="true"] {
+    border-bottom: 1px solid var(--nis2-border);
+    margin-bottom: 0;
+  }
+
+  main section[role="tabpanel"] {
+    border-radius: var(--nis2-radius);
+  }
+}
+
+@media print {
+  .skip-link {
+    display: none;
+  }
 }

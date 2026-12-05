@@ -46,7 +46,7 @@ flowchart LR
 |---|---|---|---|---|
 | [x] NIS-010 | Author `nis2-assessment.json`: 13 chapters, about 52 questions (one per ENISA section) from the NIS-006 output | P0 | L | Meets SPEC C-1, C-1a and C-2. Each question cites its Annex section, has a 5-level rubric, evidence taken from the ENISA examples, and `controlCategory`. `npm run build:data`, schema validation and neutrality lint pass. (SME sign-off happens in NIS-083.) |
 | [x] NIS-011 | Neutrality lint test | P0 | S | CI fails if the bank contains a configurable list of vendor and product terms. |
-| [ ] NIS-012 | App shell: tabs, CSS tokens, responsive layout | P0 | M | 3 tabs, keyboard navigable. Tab 3 is a placeholder. |
+| [x] NIS-012 | App shell: tabs, CSS tokens, responsive layout | P0 | M | 3 tabs, keyboard navigable. Tab 3 is a placeholder. |
 | [ ] NIS-013 | Question renderer: 0–4 selector, rubric text, notes, evidence drawer | P0 | M | FR-A1 and FR-A2. Built with `textContent` only. |
 | [ ] NIS-014 | Metadata form and entity classification, targets | P0 | S | FR-A3. Changing the classification updates the default target. |
 | [ ] NIS-015 | N/A with justification | P1 | S | FR-A6. N/A answers are excluded from scores and shown in the report. |

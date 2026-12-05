@@ -1,9 +1,27 @@
-/* Design tokens: neutral theme (no vendor branding). Full palette lands in NIS-012. */
+/* Design tokens: neutral theme (NIS-012). No vendor branding (SPEC 1.3b). */
 :root {
   --nis2-bg: #ffffff;
+  --nis2-surface: #f6f7f9;
   --nis2-fg: #1a1a1a;
   --nis2-muted: #5a5a5a;
   --nis2-accent: #2f5d8a;
+  --nis2-accent-dark: #23465f;
+  --nis2-accent-contrast: #ffffff;
+  --nis2-accent-soft: #e8eef4;
   --nis2-border: #d9d9d9;
+  --nis2-focus: #1a73e8;
   --nis2-gap: 1rem;
+  --nis2-gap-sm: 0.5rem;
+  --nis2-gap-lg: 1.5rem;
+  --nis2-radius: 0.5rem;
+  --nis2-max-width: 72rem;
+  --nis2-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nis2-tab-bg: #eef1f4;
+  --nis2-tab-active-bg: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
 }
