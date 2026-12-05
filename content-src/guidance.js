@@ -34,7 +34,7 @@ const GUIDANCE = {
     "Common gap: Teams only self-assess their own work, or external audit reports are filed away without tracking whether findings were actually fixed."
   ],
   "3.1": [
-    "Good practice: A written, tested incident handling policy defines who declares an incident, 24/7 or on-call escalation paths, internal/external comms, forensic preservation, and NIS2 notification timelines (24h early warning, 72h notification, 1-month final report).",
+    "Good practice: A written, tested incident handling policy defines who declares an incident, 24/7 or on-call escalation paths, internal/external comms, forensic preservation, and NIS2 notification timelines (24h early warning, 72h notification, 1-month final report; trust services: notification also at 24h).",
     "Good practice: Key contacts (national CSIRT, legal, PR, critical suppliers, and open-source/upstream escalation channels) are kept current and reachable even if primary email or chat is down.",
     "Common gap: Teams rely on an IT outage playbook that only works during office hours, with no tested path to hit the 24-hour early-warning clock on a Friday night."
   ],
@@ -50,7 +50,7 @@ const GUIDANCE = {
   ],
   "3.4": [
     "Good practice: Written classification criteria map observable impact (outage duration, affected users, data exposure, cross-border or malicious indicators) to severity tiers and explicit NIS2 significant-incident triggers.",
-    "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required.",
+    "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required (trust services: full notification also due at 24h).",
     "Common gap: Severity is guessed subjectively in chat threads, causing hours of debate over whether an event is 'just an IT glitch' or a reportable NIS2 incident."
   ],
   "3.5": [

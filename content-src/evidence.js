@@ -183,7 +183,7 @@ const EVIDENCE = {
   ],
   "10.4": [
     "Documented HR disciplinary procedure explicitly covering intentional or repeated violations of information security policies, communicated to staff.",
-    "Sanitised review or HR/security governance record confirming consistent handling of policy-breach cases (where applicable)."
+    "Redacted review or HR/security governance record confirming consistent handling of policy-breach cases (where applicable)."
   ],
   "11.1": [
     "Approved access control policy (dated) defining least privilege, need-to-know, segregation of duties, session timeouts, and review cadence across all logical and physical systems.",
