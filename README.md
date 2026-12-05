@@ -54,9 +54,25 @@ run and blocks merge when the branch requires these checks.
 ## Licences
 
 - Code: Apache-2.0 (`LICENSE`, `NOTICE`).
-- ENISA-derived content: CC BY 4.0 — full attribution package lands in
-  NIS-009 (`data/LICENSE-CONTENT.md`).
-- Vendored Chart.js: MIT — pinned bundle and licence text land in NIS-005.
+- ENISA-derived content: CC BY 4.0 — see `data/LICENSE-CONTENT.md` and
+  `content-src/PROVENANCE.md`.
+- Vendored Chart.js: MIT — see `vendor/Chart.js-LICENSE.md` and
+  `vendor/README.md`.
+
+## Attribution
+
+Requirement, guidance and evidence text is adapted from ENISA, Technical
+Implementation Guidance on Commission Implementing Regulation (EU)
+2024/2690, version 1.0, June 2025 © European Union Agency for
+Cybersecurity (ENISA), 2025, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Text has been shortened
+and reformatted. ENISA does not endorse this tool.
+
+The same text is served at runtime from `js/strings.js`
+(`window.NIS2.strings.ENISA_ATTRIBUTION`) and rendered in the app footer,
+the evidence drawer source line, and every exported report. Short label
+for tight surfaces: `Source: ENISA Technical Implementation Guidance
+v1.0 (June 2025), CC BY 4.0. Adapted; ENISA does not endorse this tool.`
 
 > Indicative self-assessment only. National law and authority take
 > precedence.

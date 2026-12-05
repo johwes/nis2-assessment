@@ -13,7 +13,21 @@
     host.appendChild(note);
   }
 
-  NIS2.assessmentUI = { render: render };
+  // NIS-009: evidence-drawer source line. Uses the shared strings module so
+  // the drawer, footer and reports share one attribution source.
+  // Callers must assign the return value via textContent (NFR-6).
+  function evidenceSourceLabel(enisaRef) {
+    if (NIS2.strings && typeof NIS2.strings.evidenceSourceLabel === "function") {
+      return NIS2.strings.evidenceSourceLabel(enisaRef);
+    }
+    var ref = enisaRef ? String(enisaRef) : "";
+    if (ref) {
+      return "Source: ENISA Technical Implementation Guidance v1.0 (June 2025), section " + ref + ".";
+    }
+    return "Source: ENISA Technical Implementation Guidance v1.0 (June 2025).";
+  }
+
+  NIS2.assessmentUI = { render: render, evidenceSourceLabel: evidenceSourceLabel };
 })(typeof window !== "undefined" ? window : globalThis);
 
 if (typeof module !== "undefined") {

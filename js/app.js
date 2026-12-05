@@ -8,8 +8,25 @@
     if (typeof document === "undefined") {
       return;
     }
-    NIS2.assessmentUI = NIS2.assessmentUI || {};
-    if (typeof NIS2.assessmentUI.render === "function") {
+    // NIS-009: populate the footer from the shared strings module so the
+    // static fallback in index.html and the runtime text never drift.
+    // Render with textContent only (NFR-6).
+    try {
+      var strings = NIS2.strings;
+      if (strings) {
+        var disclaimer = document.getElementById("disclaimer");
+        if (disclaimer && strings.DISCLAIMER) {
+          disclaimer.textContent = strings.DISCLAIMER;
+        }
+        var attribution = document.getElementById("attribution");
+        if (attribution && strings.ENISA_ATTRIBUTION) {
+          attribution.textContent = strings.ENISA_ATTRIBUTION;
+        }
+      }
+    } catch (err) {
+      // Static fallback text in index.html stays visible; never throw.
+    }
+    if (NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
       NIS2.assessmentUI.render(document.getElementById("assessment-root"));
     }
   }
