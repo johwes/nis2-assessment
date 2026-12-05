@@ -366,6 +366,108 @@
     }
   }
 
+  // --- NIS-044 coverage summary + ecosystem/out-of-scope panels (FR-R5 + FR-R6) ---
+  // Groups gaps by their mapping coverage. Pure and never throws: malformed
+  // input yields empty groups. `redhat` holds redhat_core and
+  // redhat_plus_ecosystem gaps (addressable by Red Hat, alone or with an
+  // ecosystem partner). Anything without a known coverage lands in unmapped.
+  function partitionGaps(gaps) {
+    var empty = { redhat: [], ecosystemOnly: [], outOfScope: [], unmapped: [] };
+    try {
+      if (!Array.isArray(gaps)) {
+        return empty;
+      }
+      var out = { redhat: [], ecosystemOnly: [], outOfScope: [], unmapped: [] };
+      for (var i = 0; i < gaps.length; i++) {
+        var gap = gaps[i];
+        if (!gap || typeof gap !== "object") {
+          continue;
+        }
+        var coverage = typeof gap.coverage === "string" ? gap.coverage : "unmapped";
+        if (coverage === "redhat_core" || coverage === "redhat_plus_ecosystem") {
+          out.redhat.push(gap);
+        } else if (coverage === "ecosystem_only") {
+          out.ecosystemOnly.push(gap);
+        } else if (coverage === "out_of_scope") {
+          out.outOfScope.push(gap);
+        } else {
+          out.unmapped.push(gap);
+        }
+      }
+      return out;
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  // Counts per coverage for FR-R6. Pure and never throws.
+  function summarizeCoverage(gaps) {
+    var summary = {
+      total: 0,
+      redhatAddressable: 0,
+      redhatCore: 0,
+      redhatPlusEcosystem: 0,
+      ecosystemOnly: 0,
+      outOfScope: 0,
+      unmapped: 0
+    };
+    try {
+      if (!Array.isArray(gaps)) {
+        return summary;
+      }
+      var parts = partitionGaps(gaps);
+      var redhatCore = 0;
+      var redhatPlus = 0;
+      for (var i = 0; i < parts.redhat.length; i++) {
+        if (parts.redhat[i] && parts.redhat[i].coverage === "redhat_plus_ecosystem") {
+          redhatPlus += 1;
+        } else {
+          redhatCore += 1;
+        }
+      }
+      summary.total = parts.redhat.length + parts.ecosystemOnly.length +
+        parts.outOfScope.length + parts.unmapped.length;
+      summary.redhatAddressable = parts.redhat.length;
+      summary.redhatCore = redhatCore;
+      summary.redhatPlusEcosystem = redhatPlus;
+      summary.ecosystemOnly = parts.ecosystemOnly.length;
+      summary.outOfScope = parts.outOfScope.length;
+      summary.unmapped = parts.unmapped.length;
+      return summary;
+    } catch (err) {
+      return summary;
+    }
+  }
+
+  // One-line FR-R6 summary. Never throws; always names the addressable
+  // count so reports can quote it. Carriers assign via textContent.
+  function coverageSummaryText(summary) {
+    try {
+      var s = summary && typeof summary === "object" ? summary : null;
+      var total = s && typeof s.total === "number" && isFinite(s.total) ? s.total : 0;
+      var addressable = s && typeof s.redhatAddressable === "number" && isFinite(s.redhatAddressable)
+        ? s.redhatAddressable : 0;
+      var ecosystem = s && typeof s.ecosystemOnly === "number" && isFinite(s.ecosystemOnly)
+        ? s.ecosystemOnly : 0;
+      var outOfScope = s && typeof s.outOfScope === "number" && isFinite(s.outOfScope)
+        ? s.outOfScope : 0;
+      var line = String(addressable) + " of " + String(total) + " gaps addressable by Red Hat.";
+      var rest = [];
+      if (ecosystem > 0) {
+        rest.push(String(ecosystem) + (ecosystem === 1 ? " gap needs" : " gaps need") + " partner or third-party tooling");
+      }
+      if (outOfScope > 0) {
+        rest.push(String(outOfScope) + (outOfScope === 1 ? " gap is" : " gaps are") + " governance/physical (no product claim)");
+      }
+      if (rest.length > 0) {
+        line += " " + rest.join("; ") + ".";
+      }
+      return line;
+    } catch (err) {
+      return "0 of 0 gaps addressable by Red Hat.";
+    }
+  }
+
   // Convenience bundle for Tab 3 (FR-R2 + FR-R3): gaps plus the ranked
   // stack, with data-quality warnings (unknown solutions, duplicate or
   // missing mappings). Pure and never throws.
@@ -375,6 +477,7 @@
       rankedProducts: [],
       target: normalizeTarget(target, DEFAULT_TARGET),
       totalGaps: 0,
+      coverage: summarizeCoverage([]),
       warnings: [],
       unmappedQuestionIds: []
     };
@@ -439,6 +542,7 @@
         rankedProducts: ranked,
         target: t,
         totalGaps: gaps.length,
+        coverage: summarizeCoverage(gaps),
         warnings: warnings,
         unmappedQuestionIds: unmapped
       };
@@ -1039,6 +1143,115 @@
     return section;
   }
 
+  // --- NIS-044 UI: coverage summary + ecosystem/out-of-scope panels (FR-R5 + FR-R6) ---
+  // All builders only touch `doc`/`host`, use textContent, and never throw
+  // outward: Tab 3 must stay standalone and never leak into Tabs 1-2 (FR-R8).
+
+  function buildCoverageSection(doc, gaps) {
+    var section = makeEl(doc, "section", "nis2-redhat-coverage");
+    mark(section, "coverage");
+    var heading = makeEl(doc, "h3", "nis2-redhat-heading");
+    setText(heading, "Mapping coverage");
+    section.appendChild(heading);
+    var summary = summarizeCoverage(gaps);
+    var line = makeEl(doc, "p", "nis2-redhat-coverage-summary");
+    setText(line, coverageSummaryText(summary));
+    section.appendChild(line);
+    var detail = makeEl(doc, "p", "nis2-redhat-coverage-detail");
+    var unmappedSuffix = summary.unmapped > 0 ? " · Unmapped: " + String(summary.unmapped) : "";
+    setText(detail, "Red Hat core: " + String(summary.redhatCore) +
+      " · With ecosystem: " + String(summary.redhatPlusEcosystem) +
+      " · Partner-only: " + String(summary.ecosystemOnly) +
+      " · Governance/physical: " + String(summary.outOfScope) + unmappedSuffix);
+    section.appendChild(detail);
+    var honesty = makeEl(doc, "p", "nis2-redhat-hint");
+    setText(honesty, "Red Hat relevance is partial by design: many controls are governance, people or physical and no product closes those gaps.");
+    section.appendChild(honesty);
+    return section;
+  }
+
+  function buildCategoryPanel(doc, gaps, bank, kind) {
+    var isEcosystem = kind === "ecosystem";
+    var section = makeEl(doc, "section", isEcosystem ? "nis2-redhat-ecosystem" : "nis2-redhat-outofscope");
+    mark(section, isEcosystem ? "ecosystem" : "out-of-scope");
+    var heading = makeEl(doc, "h3", "nis2-redhat-heading");
+    setText(heading, isEcosystem ? "Ecosystem and partner tooling" : "Governance and physical gaps");
+    section.appendChild(heading);
+    var hint = makeEl(doc, "p", "nis2-redhat-hint");
+    setText(hint, isEcosystem
+      ? "These gaps need partner or third-party tooling (ecosystem_only). Red Hat can help alongside them but does not close them alone."
+      : "These gaps are governance, people or physical (out_of_scope): no product claim. They need process, people and premises work.");
+    section.appendChild(hint);
+    var wanted = isEcosystem ? "ecosystem_only" : "out_of_scope";
+    var listed = [];
+    if (Array.isArray(gaps)) {
+      for (var i = 0; i < gaps.length; i++) {
+        if (gaps[i] && gaps[i].coverage === wanted) {
+          listed.push(gaps[i]);
+        }
+      }
+    }
+    if (listed.length === 0) {
+      var empty = makeEl(doc, "p", "nis2-redhat-empty");
+      setText(empty, isEcosystem
+        ? "No ecosystem-only gaps in this report."
+        : "No governance/physical gaps in this report.");
+      section.appendChild(empty);
+      return section;
+    }
+    var lookup = null;
+    try {
+      lookup = questionLookup(bank);
+    } catch (errLookup) {
+      lookup = {};
+    }
+    var list = doc.createElement("ol");
+    list.setAttribute("class", isEcosystem ? "nis2-redhat-eco-list" : "nis2-redhat-oos-list");
+    for (var l = 0; l < listed.length; l++) {
+      (function (gap) {
+        var li = doc.createElement("li");
+        li.setAttribute("class", isEcosystem ? "nis2-redhat-eco-item" : "nis2-redhat-oos-item");
+        li.setAttribute("data-gap", gap.questionId || "");
+        var rank = makeEl(doc, "p", "nis2-redhat-gap-rank");
+        setText(rank, "Gap " + formatScore(gap.gap) +
+          " \u2014 score " + formatScore(gap.score) + ", target " + formatScore(gap.target));
+        li.appendChild(rank);
+        var prompt = makeEl(doc, "p", "nis2-redhat-gap-prompt");
+        setText(prompt, gap.prompt || gap.questionId || "");
+        li.appendChild(prompt);
+        var entry = (lookup && gap.questionId && lookup[gap.questionId]) || {};
+        var domain = entry.domain || null;
+        var question = entry.question || {};
+        var metaParts = [];
+        if (domain) {
+          metaParts.push(domainLabel(domain, ""));
+        } else if (gap.domainId) {
+          metaParts.push(gap.domainId);
+        }
+        if (question && question.enisaRef) {
+          metaParts.push(String(question.enisaRef));
+        }
+        metaParts.push(gap.questionId || "");
+        var meta = makeEl(doc, "p", "nis2-redhat-meta");
+        setText(meta, metaParts.join(" \u00B7 "));
+        li.appendChild(meta);
+        if (gap.howItHelps) {
+          var help = makeEl(doc, "p", "nis2-redhat-how");
+          setText(help, gap.howItHelps);
+          li.appendChild(help);
+        }
+        if (!isEcosystem) {
+          var noClaim = makeEl(doc, "p", "nis2-redhat-nomap");
+          setText(noClaim, "No product claim: governance/physical responsibility.");
+          li.appendChild(noClaim);
+        }
+        list.appendChild(li);
+      })(listed[l]);
+    }
+    section.appendChild(list);
+    return section;
+  }
+
   function buildWarningsSection(doc, warnings) {
     if (!Array.isArray(warnings) || warnings.length === 0) {
       return null;
@@ -1119,10 +1332,12 @@
     try {
       result = analyze(bank, catalogue, responses, target);
     } catch (err) {
-      result = { gaps: [], rankedProducts: [], target: target, totalGaps: 0, warnings: [], unmappedQuestionIds: [] };
+      result = { gaps: [], rankedProducts: [], target: target, totalGaps: 0, coverage: summarizeCoverage([]), warnings: [], unmappedQuestionIds: [] };
     }
     var gaps = Array.isArray(result.gaps) ? result.gaps : [];
     var ranked = Array.isArray(result.rankedProducts) ? result.rankedProducts : [];
+    var coverage = result && result.coverage && typeof result.coverage === "object"
+      ? result.coverage : summarizeCoverage(gaps);
     var warnings = Array.isArray(result.warnings) ? result.warnings.slice() : [];
     if (Array.isArray(opts.extraWarnings)) {
       for (var w = 0; w < opts.extraWarnings.length; w++) {
@@ -1178,18 +1393,23 @@
         wrap.appendChild(warnOnly);
       }
       host.appendChild(wrap);
-      return { gaps: [], rankedProducts: [], target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, answered: 0 };
+      return { gaps: [], rankedProducts: [], target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: summarizeCoverage([]), answered: 0 };
     }
 
+    wrap.appendChild(buildCoverageSection(doc, gaps));
     wrap.appendChild(buildStackSection(doc, ranked));
     wrap.appendChild(buildGapsSection(doc, gaps, catalogue, bank));
+    // FR-R5: ecosystem and governance panels are always rendered when answers
+    // exist, even when their category is empty (never hidden).
+    wrap.appendChild(buildCategoryPanel(doc, gaps, bank, "ecosystem"));
+    wrap.appendChild(buildCategoryPanel(doc, gaps, bank, "out_of_scope"));
     var warnSection = buildWarningsSection(doc, warnings);
     if (warnSection) {
       wrap.appendChild(warnSection);
     }
 
     host.appendChild(wrap);
-    return { gaps: JSON.parse(JSON.stringify(gaps)), rankedProducts: JSON.parse(JSON.stringify(ranked)), target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, answered: answered };
+    return { gaps: JSON.parse(JSON.stringify(gaps)), rankedProducts: JSON.parse(JSON.stringify(ranked)), target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: JSON.parse(JSON.stringify(coverage)), answered: answered };
   }
 
   // Live update: re-renders from scratch (focus-safe: no canvas to preserve,
@@ -1229,6 +1449,9 @@
     mappingById: mappingById,
     findGaps: findGaps,
     rankProducts: rankProducts,
+    partitionGaps: partitionGaps,
+    summarizeCoverage: summarizeCoverage,
+    coverageSummaryText: coverageSummaryText,
     analyze: analyze,
     getBank: getBank,
     getCatalogue: getCatalogue,

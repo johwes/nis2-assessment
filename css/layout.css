@@ -927,6 +927,8 @@ main section[role="tabpanel"]:focus-visible {
 .nis2-redhat-meta,
 .nis2-redhat-layer,
 .nis2-redhat-closes,
+.nis2-redhat-coverage-summary,
+.nis2-redhat-coverage-detail,
 .nis2-redhat-nomap {
   font-size: 0.9rem;
 }
@@ -934,12 +936,14 @@ main section[role="tabpanel"]:focus-visible {
 .nis2-redhat-upload-status,
 .nis2-redhat-hint,
 .nis2-redhat-meta,
+.nis2-redhat-coverage-detail,
 .nis2-redhat-layer {
   color: var(--nis2-muted);
   margin: 0;
 }
 
-.nis2-redhat-source {
+.nis2-redhat-source,
+.nis2-redhat-coverage-summary {
   font-weight: 600;
   margin: 0;
 }
@@ -953,6 +957,9 @@ main section[role="tabpanel"]:focus-visible {
 
 .nis2-redhat-stack,
 .nis2-redhat-gaps,
+.nis2-redhat-coverage,
+.nis2-redhat-ecosystem,
+.nis2-redhat-outofscope,
 .nis2-redhat-warnings {
   background: var(--nis2-surface);
   border: 1px solid var(--nis2-border);
@@ -972,7 +979,9 @@ main section[role="tabpanel"]:focus-visible {
 }
 
 .nis2-redhat-stack-list,
-.nis2-redhat-gap-list {
+.nis2-redhat-gap-list,
+.nis2-redhat-eco-list,
+.nis2-redhat-oos-list {
   display: grid;
   gap: var(--nis2-gap-sm);
   list-style: decimal inside;
@@ -981,7 +990,9 @@ main section[role="tabpanel"]:focus-visible {
 }
 
 .nis2-redhat-stack-item,
-.nis2-redhat-gap-item {
+.nis2-redhat-gap-item,
+.nis2-redhat-eco-item,
+.nis2-redhat-oos-item {
   background: var(--nis2-tab-active-bg);
   border: 1px solid var(--nis2-border);
   border-radius: var(--nis2-radius);
