@@ -64,7 +64,7 @@ flowchart LR
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
 | [x] NIS-030 | `localStorage` autosave and "New / Clear" | P0 | S | FR-A4. State survives reload. Clear asks for confirmation. |
-| [ ] NIS-031 | Export JSON per contract §3.2 | P0 | S | FR-I1. Validates against the export schema. Filename pattern is respected. |
+| [x] NIS-031 | Export JSON per contract §3.2 | P0 | S | FR-I1. Validates against the export schema. Filename pattern is respected. |
 | [ ] NIS-032 | Import with validation | P0 | M | FR-I2. Non-destructive on error. Handles unknown IDs and version mismatch per spec. 2 MB limit. |
 | [ ] NIS-033 | Baseline import and radar overlay with deltas | P1 | M | FR-I3. A previous polygon and a per-domain delta are shown. |
 | [ ] NIS-034 | URL-hash share link | P2 | M | FR-I4. Read-only. A size warning is shown for large states. |

@@ -474,6 +474,57 @@
     }
   }
 
+  // NIS-031 FR-I1: render the "Export JSON" button (SPEC 3.2).
+  // Builds the interchange document from the live answers and downloads
+  // nis2-assessment-<org>-<date>.json via the Blob API (works from file://).
+  // Returns the controls record (or null) so tests can assert the wiring.
+  function initExportControls(doc, bank) {
+    if (!NIS2.state || typeof NIS2.state.renderExportControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("export-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      // Older markup without the dedicated host: insert one after the
+      // New/Clear controls so export stays reachable in Tab 1.
+      try {
+        var fallback = doc.getElementById("state-controls") || doc.getElementById("metadata-root");
+        host = doc.createElement("div");
+        host.setAttribute("id", "export-controls");
+        if (fallback && fallback.parentNode && typeof fallback.parentNode.insertBefore === "function") {
+          if (typeof fallback.nextSibling !== "undefined") {
+            fallback.parentNode.insertBefore(host, fallback.nextSibling);
+          } else {
+            fallback.parentNode.appendChild(host);
+          }
+        } else if (doc.getElementById("assessment")) {
+          doc.getElementById("assessment").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.state.renderExportControls(host, {
+        doc: doc,
+        getBank: function () {
+          return bank || root.NIS2_ASSESSMENT || null;
+        },
+        getState: function () {
+          return { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+        }
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
   // NIS-030 "New / Clear": empty the in-memory answers + metadata, drop the
   // stored payload, and re-render Tab 1 + Tab 2 from the fresh defaults.
   function resetAssessment(doc, bank) {
@@ -592,6 +643,8 @@
     });
     // NIS-030 FR-A4: autosave status + "New / Clear" (asks for confirmation).
     NIS2.app.stateControls = initStateControls(document, bank);
+    // NIS-031 FR-I1: Export JSON per SPEC 3.2.
+    NIS2.app.exportControls = initExportControls(document, bank);
     // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
     initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
   }
@@ -619,10 +672,12 @@
     refreshOverview: refreshOverview,
     persistNow: persistNow,
     initStateControls: initStateControls,
+    initExportControls: initExportControls,
     resetAssessment: resetAssessment,
     currentMetadata: null,
     currentResponses: null,
     stateControls: null,
+    exportControls: null,
     init: init
   };
 
