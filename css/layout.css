@@ -1435,6 +1435,29 @@ a:focus-visible {
   margin: 0.25rem 0;
 }
 
+.nis2-scoring-guide {
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-left: 4px solid var(--nis2-accent);
+  border-radius: var(--nis2-radius);
+  margin: var(--nis2-gap) 0;
+  padding: var(--nis2-gap);
+}
+
+.nis2-scoring-guide h3 {
+  font-size: 1rem;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-scoring-guide ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.nis2-scoring-guide li {
+  margin: 0.35rem 0;
+}
+
 #nis2-load-sample:hover,
 #nis2-export:hover,
 #nis2-report-download:hover {
