@@ -31,7 +31,7 @@ flowchart LR
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
 | [x] NIS-001 | **(HUMAN)** Close remaining open questions | P0 | S | Done: OQ-5 resolved (no Red Hat branding, product names allowed, GitHub Pages). OQ-10 resolved (Apache-2.0). |
-| [ ] NIS-002 | Repo scaffold per SPEC §2.3, `package.json`, `build:data` generator, licence and README | P0 | S | Layout matches SPEC §2.3. `package.json` defines `build:data` (generating `data/generated/*.js` from `data/*.json` per SPEC §2.5). Apache-2.0 `LICENSE`, `NOTICE` and `README.md` are present. |
+| [x] NIS-002 | Repo scaffold per SPEC §2.3, `package.json`, `build:data` generator, licence and README | P0 | S | Layout matches SPEC §2.3. `package.json` defines `build:data` (generating `data/generated/*.js` from `data/*.json` per SPEC §2.5). Apache-2.0 `LICENSE`, `NOTICE` and `README.md` are present. |
 | [ ] NIS-003 | Author JSON Schemas (assessment, export, solutions) | P0 | M | Schemas in `schemas/` match SPEC §3 (including `lifecycle`, `status`, `confidence` in `solutions.schema.json`). Valid and invalid fixtures are tested via `node --test`. |
 | [ ] NIS-004 | CI pipeline and npm scripts: `lint`, `test`, schema validation, `data/generated` sync check | P0 | S | `npm test`, `npm run lint` and `npm run build:data` work locally and in CI on every PR. Failures block merge. |
 | [ ] NIS-005 | Vendor Chart.js 4.x | P0 | S | Pinned `vendor/chart.umd.min.js` with Chart.js's MIT licence text in `vendor/`. No runtime CDN reference. |

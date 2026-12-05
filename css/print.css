@@ -1,0 +1,10 @@
+/* Print report stylesheet. Full executive report styling lands in NIS-060. */
+@media print {
+  nav {
+    display: none;
+  }
+
+  body {
+    max-width: none;
+  }
+}

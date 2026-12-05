@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="description" content="NIS2 Maturity Survey and gapMapper: offline self-assessment against ENISA technical guidance.">
+  <title>NIS2 Maturity Survey</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <header>
+    <h1>NIS2 Maturity Survey</h1>
+    <p>Neutral self-assessment. No data leaves your browser.</p>
+  </header>
+  <nav aria-label="Sections">
+    <ul id="tabs">
+      <li><a href="#assessment" id="tab-assessment">1. Assessment</a></li>
+      <li><a href="#overview" id="tab-overview">2. Maturity Overview</a></li>
+      <li><a href="#redhat" id="tab-redhat">3. How Red Hat Can Help</a></li>
+    </ul>
+  </nav>
+  <main>
+    <section id="assessment" aria-labelledby="tab-assessment">
+      <h2>Assessment</h2>
+      <div id="assessment-root"></div>
+    </section>
+    <section id="overview" aria-labelledby="tab-overview">
+      <h2>Maturity Overview</h2>
+      <div id="overview-root"></div>
+    </section>
+    <section id="redhat" aria-labelledby="tab-redhat">
+      <h2>How Red Hat Can Help</h2>
+      <div id="redhat-root"></div>
+    </section>
+  </main>
+  <footer>
+    <p id="attribution">Indicative self-assessment only. National law and authority take precedence.</p>
+  </footer>
+  <script src="data/generated/nis2-assessment.js"></script>
+  <script src="data/generated/redhat-solutions.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/radar.js"></script>
+  <script src="js/assessment-ui.js"></script>
+  <script src="js/redhat-mapper.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# NIS2 Maturity Survey & Red Hat Gap-Mapper
+
+100% client-side static web application (SPEC.md):
+
+1. **NIS2 Maturity Survey** — vendor-neutral self-assessment across the 13
+   chapters of the ENISA technical guidance for Regulation (EU) 2024/2690.
+2. **Red Hat Gap-Mapper** (Tab 3) — consumes an exported maturity report and
+   maps gaps to products and ecosystem capabilities.
+
+No backend, no network calls at runtime, no CDN. All rendering, scoring and
+charting run in the browser.
+
+## Run locally
+
+No install step is needed to run the app. Use either:
+
+- Double-click `index.html` (works from `file://`), or
+- Serve the folder statically: `python3 -m http.server` then open
+  `http://localhost:8000/`.
+
+Data files are loaded with classic `<script>` tags from
+`data/generated/*.js`, so no `fetch` is required. See SPEC section 2.5.
+
+## Edit content
+
+- `data/nis2-assessment.json` — question bank (source of truth, edit this).
+- `data/redhat-solutions.json` — solutions overlay (source of truth).
+- Generated classic-script bundles: `data/generated/*.js`.
+
+After editing JSON, run:
+
+```sh
+npm run build:data
+```
+
+Commit the regenerated `data/generated/*.js` files. CI fails if they are
+out of sync with the JSON sources.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run build:data` | Generate `data/generated/*.js` from `data/*.json` |
+| `npm test` | Unit, schema and data tests (`node --test`) |
+| `npm run lint` | Runtime-hygiene checks (full CI lands in NIS-004) |
+
+## Licences
+
+- Code: Apache-2.0 (`LICENSE`, `NOTICE`).
+- ENISA-derived content: CC BY 4.0 — full attribution package lands in
+  NIS-009 (`data/LICENSE-CONTENT.md`).
+- Vendored Chart.js: MIT — pinned bundle and licence text land in NIS-005.
+
+> Indicative self-assessment only. National law and authority take
+> precedence.

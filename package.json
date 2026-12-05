@@ -1,0 +1,14 @@
+{
+  "name": "nis2-maturity-survey",
+  "version": "0.1.0",
+  "description": "NIS2 Maturity Survey & Red Hat Gap-Mapper (100% client-side static web application)",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:data": "node scripts/build-data.js",
+    "test": "node --test tests/*.test.js",
+    "lint": "node scripts/lint.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

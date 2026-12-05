@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.2.0",
+  "framework": "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)",
+  "maturityLevels": [
+    { "level": 0, "label": "Non-Existent", "summary": "Practice is absent." },
+    { "level": 1, "label": "Initial", "summary": "Practice is ad hoc." },
+    { "level": 2, "label": "Developing", "summary": "Practice is partially defined." },
+    { "level": 3, "label": "Defined", "summary": "Practice is defined and followed." },
+    { "level": 4, "label": "Optimised", "summary": "Practice is measured and improved." }
+  ],
+  "targets": {
+    "important": 2.5,
+    "essential": 3.0
+  },
+  "domains": []
+}

@@ -1,0 +1,11 @@
+NIS2 Maturity Survey & Red Hat Gap-Mapper
+Copyright 2026 Contributors
+
+This product includes software under the Apache License 2.0 (see LICENSE).
+
+ENISA-derived assessment content in data/ is adapted from ENISA material
+under CC BY 4.0; the full content licence and attribution package lands in
+NIS-009 (data/LICENSE-CONTENT.md).
+
+Chart.js (vendor/chart.umd.min.js) is MIT licensed; the pinned bundle and
+its licence text land in NIS-005.

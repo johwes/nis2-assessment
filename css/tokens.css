@@ -1,0 +1,9 @@
+/* Design tokens: neutral theme (no vendor branding). Full palette lands in NIS-012. */
+:root {
+  --nis2-bg: #ffffff;
+  --nis2-fg: #1a1a1a;
+  --nis2-muted: #5a5a5a;
+  --nis2-accent: #2f5d8a;
+  --nis2-border: #d9d9d9;
+  --nis2-gap: 1rem;
+}
