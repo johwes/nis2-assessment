@@ -44,7 +44,7 @@ flowchart LR
 ## E1: Neutral Assessment Content & Renderer (M1)
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
-| [ ] NIS-010 | Author `nis2-assessment.json`: 13 chapters, about 52 questions (one per ENISA section) from the NIS-006 output | P0 | L | Meets SPEC C-1, C-1a and C-2. Each question cites its Annex section, has a 5-level rubric, evidence taken from the ENISA examples, and `controlCategory`. `npm run build:data`, schema validation and neutrality lint pass. (SME sign-off happens in NIS-083.) |
+| [x] NIS-010 | Author `nis2-assessment.json`: 13 chapters, about 52 questions (one per ENISA section) from the NIS-006 output | P0 | L | Meets SPEC C-1, C-1a and C-2. Each question cites its Annex section, has a 5-level rubric, evidence taken from the ENISA examples, and `controlCategory`. `npm run build:data`, schema validation and neutrality lint pass. (SME sign-off happens in NIS-083.) |
 | [ ] NIS-011 | Neutrality lint test | P0 | S | CI fails if the bank contains a configurable list of vendor and product terms. |
 | [ ] NIS-012 | App shell: tabs, CSS tokens, responsive layout | P0 | M | 3 tabs, keyboard navigable. Tab 3 is a placeholder. |
 | [ ] NIS-013 | Question renderer: 0–4 selector, rubric text, notes, evidence drawer | P0 | M | FR-A1 and FR-A2. Built with `textContent` only. |
@@ -127,3 +127,4 @@ NIS-001, 002, 003, 004, 005, 010 (start), 012, 020, 031.
 
 ## Blocked / notes
 _(The agent appends dated one-line notes here when a task is blocked or a decision is needed.)_
+- 2026-12-05: NIS-008 deferred (P2) — needs NIS-010 bank (done) and NIS-013 evidence drawer for `standardRefs` display; revisit after NIS-013.

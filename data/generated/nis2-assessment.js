@@ -36,7 +36,1064 @@
     "important": 2.5,
     "essential": 3
   },
-  "domains": []
+  "domains": [
+    {
+      "id": "ch1-security-policy",
+      "chapter": 1,
+      "title": "Policy on the Security of Network and Information Systems",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "1-1-policy-security",
+          "enisaRef": "Annex 1.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the policy on the security of network and information systems, including its approval, communication, and annual review?",
+          "rubric": {
+            "0": "No security policy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy on the security of network and information systems which contains the elements required by points 1.1.1 (a) to 1.1.1 (k) of the Annex to the regulation.",
+            "The date of the formal approval by the management bodies of the relevant entities, indicated in the policy on the security of network and information systems.",
+            "Where applicable, acknowledgement forms or employment contracts, signed by personnel, which confirm they have read and understood the security policies."
+          ]
+        },
+        {
+          "id": "1-2-roles-responsibilities",
+          "enisaRef": "Annex 1.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the assignment of security roles, responsibilities, and reporting lines, including segregation of conflicting duties?",
+          "rubric": {
+            "0": "No security roles and responsibilities in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security roles and responsibilities: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security roles and responsibilities: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security roles and responsibilities: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security roles and responsibilities: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Job descriptions.",
+            "List of security roles, who occupies them and contact information.",
+            "Formal appointment of the key security roles and responsibilities, for example, listed in the company organigram or management decision, etc."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2-risk-management",
+      "chapter": 2,
+      "title": "Risk Management Policy",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "2-1-risk-framework",
+          "enisaRef": "Annex 2.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the risk management framework, including documented assessments and a monitored risk treatment plan?",
+          "rubric": {
+            "0": "No risk management framework in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial risk management framework: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing risk management framework: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined risk management framework: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised risk management framework: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented risk management framework.",
+            "Documented results from previous risk assessments.",
+            "Documented risk treatment plan."
+          ]
+        },
+        {
+          "id": "2-2-compliance-monitoring",
+          "enisaRef": "Annex 2.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is compliance monitoring of network and information security requirements?",
+          "rubric": {
+            "0": "No compliance monitoring in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial compliance monitoring: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing compliance monitoring: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined compliance monitoring: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised compliance monitoring: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Recent compliance review reports.",
+            "Logs of policy exceptions. Examples of such exceptions include, among others, the situations mentioned in the second paragraph of Article 2(2) and those under recital 5 of the regulation. Other examples include.",
+            "software updates: if a system relies on an older version of software that is incompatible with the latest update, an exception might be granted to delay the update until a compatible solution is found;"
+          ]
+        },
+        {
+          "id": "2-3-independent-review",
+          "enisaRef": "Annex 2.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are independent reviews of security measures and incident handling, including follow-up on findings?",
+          "rubric": {
+            "0": "No independent security reviews in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial independent security reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing independent security reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined independent security reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised independent security reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented results of the review or audit.",
+            "Evidence of the competences of the independent reviewers, for example professional experience and academic qualifications, certifications such as certified information systems auditor, certified information systems.",
+            "Documented process for independent review of information and network security."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3-incident-handling",
+      "chapter": 3,
+      "title": "Incident Handling",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "3-1-incident-policy",
+          "enisaRef": "Annex 3.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the incident handling policy, including roles, communication, and periodic testing?",
+          "rubric": {
+            "0": "No incident handling policy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial incident handling policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing incident handling policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined incident handling policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised incident handling policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented incident handling policy that contains, at least, the elements referred to in point 3.1.2 of the Annex to the regulation.",
+            "Documented standards and/or good practices that are taken into consideration for this policy.",
+            "Cross references between the incident handling policy and the business continuity and disaster recovery plan, if available."
+          ]
+        },
+        {
+          "id": "3-2-monitoring-logging",
+          "enisaRef": "Annex 3.2",
+          "controlCategory": "technical_core",
+          "prompt": "How mature are monitoring and logging, including log collection, protection, correlation, and retention?",
+          "rubric": {
+            "0": "No monitoring and logging in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial monitoring and logging: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing monitoring and logging: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined monitoring and logging: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised monitoring and logging: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Procedures in place.",
+            "Tools in place.",
+            "Configuration settings of the logging function that serve the identified objectives."
+          ]
+        },
+        {
+          "id": "3-3-event-reporting",
+          "enisaRef": "Annex 3.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is event reporting by personnel and automated sources, including reporting channels and timelines?",
+          "rubric": {
+            "0": "No event reporting in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial event reporting: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing event reporting: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined event reporting: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised event reporting: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented mechanism that outlines the process for reporting security events.",
+            "Examples of templates for reporting ( 29).",
+            "Personnel aware of the mechanism and who to contact if they notice something suspicious."
+          ]
+        },
+        {
+          "id": "3-4-event-classification",
+          "enisaRef": "Annex 3.4",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are event assessment and classification, including criteria for declaring incidents?",
+          "rubric": {
+            "0": "No event assessment and classification in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial event assessment and classification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing event assessment and classification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined event assessment and classification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised event assessment and classification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Defined criteria in place.",
+            "A categorisation system referred to in point 3.1.2 (a) of the Annex to the regulation.",
+            "Documented procedures or guidelines related to event assessment, including steps for gathering information, analysing impact and determining severity."
+          ]
+        },
+        {
+          "id": "3-5-incident-response",
+          "enisaRef": "Annex 3.5",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is incident response, including containment, eradication, recovery, and evidence handling?",
+          "rubric": {
+            "0": "No incident response in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial incident response: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing incident response: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined incident response: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised incident response: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Assignment of roles within the incident response team.",
+            "Documented standards and/or good practices that are taken into account.",
+            "Playbooks or incident response plans for common types of incidents."
+          ]
+        },
+        {
+          "id": "3-6-post-incident-review",
+          "enisaRef": "Annex 3.6",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are post-incident reviews, including root-cause analysis and lessons applied?",
+          "rubric": {
+            "0": "No post-incident reviews in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial post-incident reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing post-incident reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined post-incident reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised post-incident reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Results of root cause analysis.",
+            "Individual reports of the handling of significant incidents.",
+            "Documented lessons learnt from incidents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4-business-continuity",
+      "chapter": 4,
+      "title": "Business Continuity and Crisis Management",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "4-1-continuity-recovery-plan",
+          "enisaRef": "Annex 4.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are business continuity and disaster recovery plans, including recovery objectives and testing?",
+          "rubric": {
+            "0": "No business continuity and recovery plans in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial business continuity and recovery plans: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing business continuity and recovery plans: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined business continuity and recovery plans: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised business continuity and recovery plans: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Business continuity plan.",
+            "Disaster recovery plan.",
+            "Business continuity and disaster recovery plans are in line with documented standards and/or good practices."
+          ]
+        },
+        {
+          "id": "4-2-backup-redundancy",
+          "enisaRef": "Annex 4.2",
+          "controlCategory": "technical_core",
+          "prompt": "How mature are backup and redundancy arrangements, including off-site copies and restore testing?",
+          "rubric": {
+            "0": "No backup and redundancy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial backup and redundancy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing backup and redundancy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined backup and redundancy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised backup and redundancy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Backups are physically separated from the systems that generated them.",
+            "If the service is offered by a third party, SLAs.",
+            "Backup plans."
+          ]
+        },
+        {
+          "id": "4-3-crisis-management",
+          "enisaRef": "Annex 4.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is crisis management, including crisis roles, communication, and exercises?",
+          "rubric": {
+            "0": "No crisis management in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial crisis management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing crisis management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined crisis management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised crisis management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Crisis management process is in line with documented standards and/or good practices.",
+            "Documented crisis management process.",
+            "List of members of the crisis management team, including their roles, contact information and alternatives."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch5-supply-chain",
+      "chapter": 5,
+      "title": "Supply Chain Security",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "5-1-supply-chain-policy",
+          "enisaRef": "Annex 5.1",
+          "controlCategory": "technical_ecosystem",
+          "prompt": "How mature is supply chain security, including supplier requirements, risk assessment, and contract terms?",
+          "rubric": {
+            "0": "No supply chain security in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial supply chain security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing supply chain security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined supply chain security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised supply chain security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Supply chain security policy in place and is in line with industry-recognised standards and/or good practices.",
+            "Evidence (e.g. email, contract or announcements) of the communication of the role of the entity to the direct suppliers and service providers, where possible.",
+            "A policy containing the elements referred to in point 5.1.2 of the Annex to the regulation."
+          ]
+        },
+        {
+          "id": "5-2-supplier-registry",
+          "enisaRef": "Annex 5.2",
+          "controlCategory": "technical_ecosystem",
+          "prompt": "How mature is the registry of direct suppliers and service providers, including contact points and supplied products?",
+          "rubric": {
+            "0": "No supplier and service provider registry in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial supplier and service provider registry: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing supplier and service provider registry: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined supplier and service provider registry: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised supplier and service provider registry: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Registry of direct suppliers and service providers.",
+            "Evidence of registry updates following direct supplier and service provider changes.",
+            "Review plans or schedules."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6-secure-lifecycle",
+      "chapter": 6,
+      "title": "Security in Acquisition, Development and Maintenance",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "6-1-secure-acquisition",
+          "enisaRef": "Annex 6.1",
+          "controlCategory": "technical_ecosystem",
+          "prompt": "How mature is security in acquisition of ICT products and services, including requirements and acceptance checks?",
+          "rubric": {
+            "0": "No security in acquisition in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security in acquisition: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security in acquisition: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security in acquisition: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security in acquisition: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Tender templates for the acquisition of ICT services, systems or products which address cybersecurity.",
+            "Documented process which is based on relevant standards and good practices.",
+            "Past or ongoing tenders for acquiring ICT services, systems or products, that address cybersecurity by referring, as a minimum, to the elements outlined in point 6.1.2 of the Annex to the regulation."
+          ]
+        },
+        {
+          "id": "6-2-secure-development",
+          "enisaRef": "Annex 6.2",
+          "controlCategory": "technical_ecosystem",
+          "prompt": "How mature is the secure development lifecycle, including security requirements and code review?",
+          "rubric": {
+            "0": "No secure development lifecycle in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial secure development lifecycle: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing secure development lifecycle: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined secure development lifecycle: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised secure development lifecycle: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented rules for the secure development of network and information systems which align with the entity’s policies and norms and are based on relevant standards and good practices.",
+            "Evidence that secure development rules have been adopted (indicative, non-exhaustive list):",
+            "documentation for each phase of the life cycle,"
+          ]
+        },
+        {
+          "id": "6-3-configuration-management",
+          "enisaRef": "Annex 6.3",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is configuration management, including baselines, hardening, and change records?",
+          "rubric": {
+            "0": "No configuration management in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial configuration management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing configuration management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined configuration management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised configuration management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "System configuration process, based on good practices and standards, in place and maintained.",
+            "System configuration tables containing configurations of hardware, software, services and networks.",
+            "Documented secure baseline configuration containing at least (indicative, non-exhaustive list):"
+          ]
+        },
+        {
+          "id": "6-4-change-maintenance",
+          "enisaRef": "Annex 6.4",
+          "controlCategory": "technical_core",
+          "prompt": "How mature are change, repair, and maintenance procedures, including testing and rollback?",
+          "rubric": {
+            "0": "No change, repair, and maintenance control in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial change, repair, and maintenance control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing change, repair, and maintenance control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined change, repair, and maintenance control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised change, repair, and maintenance control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented change management procedures for network and information systems that are based on standards or good practices.",
+            "For each relevant change, a record describing the steps and the result of the change.",
+            "A system maintenance procedure that addresses:"
+          ]
+        },
+        {
+          "id": "6-5-security-testing",
+          "enisaRef": "Annex 6.5",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is security testing, including vulnerability scanning and penetration testing?",
+          "rubric": {
+            "0": "No security testing in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security testing: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security testing: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security testing: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security testing: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented security testing and procedures based on relevant standards and good practices.",
+            "Guidelines and standards that the entity adheres to for conducting security tests.",
+            "Documented security testing policy and procedures that include the elements referred to in point 5.2 (a) of the Annex to the regulation."
+          ]
+        },
+        {
+          "id": "6-6-patch-management",
+          "enisaRef": "Annex 6.6",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is security patch management, including prioritisation and timely deployment?",
+          "rubric": {
+            "0": "No security patch management in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security patch management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security patch management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security patch management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security patch management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Detailed procedures and guidelines for how patches are identified, evaluated, tested, deployed and verified.",
+            "Logs or records showing the history of patch deployments across various systems. These may include (indicative, non-exhaustive list):",
+            "timestamps;"
+          ]
+        },
+        {
+          "id": "6-7-network-security",
+          "enisaRef": "Annex 6.7",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is network security, including filtering, monitoring, and protection of data in transit?",
+          "rubric": {
+            "0": "No network security in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial network security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing network security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined network security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised network security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented network security measures that are based on relevant standards and good practices.",
+            "Up-to-date network diagrams, including OOB connections.",
+            "Firewall(s) configured in accordance with the network traffic rules of the entity’s policies."
+          ]
+        },
+        {
+          "id": "6-8-network-segmentation",
+          "enisaRef": "Annex 6.8",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is network segmentation, including separation of critical zones and access enforcement?",
+          "rubric": {
+            "0": "No network segmentation in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial network segmentation: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing network segmentation: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined network segmentation: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised network segmentation: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented network segmentation rules based on relevant standards and good practices.",
+            "Risk assessments that justify the segmentation decisions.",
+            "Interviews with IT and security staff to understand the rationale behind network segmentation."
+          ]
+        },
+        {
+          "id": "6-9-malware-protection",
+          "enisaRef": "Annex 6.9",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is protection against malicious and unauthorised software, including endpoint controls and application control?",
+          "rubric": {
+            "0": "No protection against malicious software in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial protection against malicious software: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing protection against malicious software: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined protection against malicious software: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised protection against malicious software: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Endpoint protection systems (EPS), such as endpoint protection platform (EPP) and endpoint detection and response (EDR), across the network.",
+            "Malware detection system present and up to date.",
+            "Tools for monitoring unauthorised software is in place and up to date."
+          ]
+        },
+        {
+          "id": "6-10-vulnerability-disclosure",
+          "enisaRef": "Annex 6.10",
+          "controlCategory": "technical_core",
+          "prompt": "How mature are vulnerability handling and coordinated disclosure procedures, including intake and remediation tracking?",
+          "rubric": {
+            "0": "No vulnerability handling and disclosure in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial vulnerability handling and disclosure: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing vulnerability handling and disclosure: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined vulnerability handling and disclosure: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised vulnerability handling and disclosure: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documentation of a risk-assessment framework used to evaluate the severity, impact and probability of exploitation of identified vulnerabilities (e.g. CVSS scores).",
+            "Logs of a vulnerability assessed as critical to check if it was addressed.",
+            "Licences or subscriptions for vulnerability-scanning tools."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch7-effectiveness-assessment",
+      "chapter": 7,
+      "title": "Policies and Procedures to Assess the Effectiveness of Measures",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "7-1-effectiveness-policy",
+          "enisaRef": "Annex 7.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the policy for assessing the effectiveness of cybersecurity risk-management measures?",
+          "rubric": {
+            "0": "No effectiveness-assessment policy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial effectiveness-assessment policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing effectiveness-assessment policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined effectiveness-assessment policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised effectiveness-assessment policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy and procedures for effectiveness assessments based on good practices and standards ( 73).",
+            "Review or approval records showing the policy is maintained and followed."
+          ]
+        },
+        {
+          "id": "7-2-effectiveness-measurement",
+          "enisaRef": "Annex 7.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are the methods for monitoring and measuring the effectiveness of security measures, including reporting to management?",
+          "rubric": {
+            "0": "No effectiveness monitoring and measurement in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial effectiveness monitoring and measurement: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing effectiveness monitoring and measurement: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined effectiveness monitoring and measurement: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised effectiveness monitoring and measurement: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Evidence that management has received reporting on the effective implementation of the measures.",
+            "Evidence that monitoring and measurement results are reported to the management bodies (Annex to the regulation, point 2.3.3 concerning compliance monitoring).",
+            "Documented objectives and KPIs for the implementation of the measures."
+          ]
+        },
+        {
+          "id": "7-3-effectiveness-review",
+          "enisaRef": "Annex 7.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the periodic review and update of the effectiveness-assessment policy and procedures?",
+          "rubric": {
+            "0": "No effectiveness-assessment reviews in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial effectiveness-assessment reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing effectiveness-assessment reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined effectiveness-assessment reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised effectiveness-assessment reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Logs or records from previous policy reviews.",
+            "Plans or schedules for future effectiveness assessment reviews.",
+            "Risk-treatment plan that takes into account the results of the effectiveness assessments."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch8-hygiene-training",
+      "chapter": 8,
+      "title": "Basic Cyber Hygiene Practices and Security Training",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "8-1-awareness-hygiene",
+          "enisaRef": "Annex 8.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are awareness raising and basic cyber hygiene practices for personnel?",
+          "rubric": {
+            "0": "No awareness and cyber hygiene in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial awareness and cyber hygiene: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing awareness and cyber hygiene: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined awareness and cyber hygiene: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised awareness and cyber hygiene: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Awareness raising programme, for example a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
+            "Awareness raising programme, that is, a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
+            "Copies of the awareness-raising materials distributed to employees, including handouts, emails, presentations and online modules."
+          ]
+        },
+        {
+          "id": "8-2-security-training",
+          "enisaRef": "Annex 8.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is security training, including role-based content, frequency, and records?",
+          "rubric": {
+            "0": "No security training in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial security training: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing security training: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined security training: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised security training: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "A comprehensive outline of the training programme, detailing the objectives for different roles and how to reach them, content and frequency of the training.",
+            "Assessment of effect and feedback from trainings.",
+            "Comprehensive outline of the training programme, detailing the objectives of different roles and how to reach them, and the content and frequency of the training."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch9-cryptography",
+      "chapter": 9,
+      "title": "Cryptography",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "9-1-cryptography-policy",
+          "enisaRef": "Annex 9.1",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is the cryptography policy, covering adequate use of cryptography for confidentiality, authenticity, and integrity?",
+          "rubric": {
+            "0": "No cryptography policy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial cryptography policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing cryptography policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined cryptography policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised cryptography policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy on cryptography and procedures related to cryptography.",
+            "Review or approval records showing the policy is maintained and followed."
+          ]
+        },
+        {
+          "id": "9-2-crypto-requirements",
+          "enisaRef": "Annex 9.2",
+          "controlCategory": "technical_core",
+          "prompt": "How mature are the defined cryptographic requirements, including algorithms, key lengths, protocols, and key management?",
+          "rubric": {
+            "0": "No cryptographic requirements and key management in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial cryptographic requirements and key management: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing cryptographic requirements and key management: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined cryptographic requirements and key management: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised cryptographic requirements and key management: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy on cryptography in line with relevant regulations and state-of-the-art standards.",
+            "Documented guidelines for encryption.",
+            "Acceptable encryption algorithms, key lengths, protocols ( 88) or family of protocols ( 89) in line with the state of the art."
+          ]
+        },
+        {
+          "id": "9-3-crypto-review",
+          "enisaRef": "Annex 9.3",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is the periodic review of cryptography in line with the state of the art?",
+          "rubric": {
+            "0": "No cryptography reviews in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial cryptography reviews: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing cryptography reviews: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined cryptography reviews: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised cryptography reviews: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Logs of changes made to the cryptography policy and procedures",
+            "Test plans and results that demonstrate the implementation and effectiveness of updated cryptographic measures.",
+            "Records of notifications or reminders sent to relevant personnel about upcoming reviews of the cryptography policy and procedures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch10-hr-security",
+      "chapter": 10,
+      "title": "Human Resources Security",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "10-1-hr-security",
+          "enisaRef": "Annex 10.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is human resources security, including screening at hiring and ongoing responsibilities?",
+          "rubric": {
+            "0": "No human resources security in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial human resources security: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing human resources security: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined human resources security: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised human resources security: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "List of employees whose roles require specific security skills and their assignment to roles.",
+            "Documented evidence of regular training sessions on security of network and information systems for employees, direct suppliers and service providers, wherever applicable. This includes attendance records, training.",
+            "Signed acknowledgements from employees, direct suppliers and service providers, wherever applicable, confirming they have read, understood and agreed to comply with the policy."
+          ]
+        },
+        {
+          "id": "10-2-background-verification",
+          "enisaRef": "Annex 10.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is verification of background and qualifications, proportionate to role risk?",
+          "rubric": {
+            "0": "No background verification in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial background verification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing background verification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined background verification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised background verification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented background verification process.",
+            "Results of background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c).",
+            "Records of an analysis conducted to determine which roles, responsibilities and authorities require background verification."
+          ]
+        },
+        {
+          "id": "10-3-termination-procedures",
+          "enisaRef": "Annex 10.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are termination and change-of-employment procedures, including access revocation and asset return?",
+          "rubric": {
+            "0": "No termination and transfer procedures in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial termination and transfer procedures: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing termination and transfer procedures: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined termination and transfer procedures: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised termination and transfer procedures: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documents, such as terms and conditions of employment, contracts or agreements, outlining responsibilities and duties still valid after termination of employment or contract.",
+            "Records confirming the timely return of the entity’s assets.",
+            "Records confirming the timely revocation of access rights."
+          ]
+        },
+        {
+          "id": "10-4-disciplinary-process",
+          "enisaRef": "Annex 10.4",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the disciplinary process for violations of security policies?",
+          "rubric": {
+            "0": "No disciplinary process in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial disciplinary process: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing disciplinary process: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined disciplinary process: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised disciplinary process: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Disciplinary process documentation outlining the types of violations that may be subject to disciplinary actions, and what steps to take when a violation occurs.",
+            "Evidence that the policy has been communicated to all employees, which could include email records, meeting minutes or training session materials.",
+            "Records of any violations of the network and information system security policies that have occurred and the corresponding disciplinary actions taken, demonstrating adherence to the disciplinary process. Examples of."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch11-access-control",
+      "chapter": 11,
+      "title": "Access Control",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "11-1-access-policy",
+          "enisaRef": "Annex 11.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is the access control policy, including least privilege and periodic review?",
+          "rubric": {
+            "0": "No access control policy in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial access control policy: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing access control policy: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined access control policy: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised access control policy: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Access control policy document or documents outlining the access control requirements, procedures and responsibilities.",
+            "Access control policy document outlining the access control requirements, procedures and responsibilities.",
+            "User access records showing the list of users and their corresponding levels of access to various network and information systems."
+          ]
+        },
+        {
+          "id": "11-2-access-rights",
+          "enisaRef": "Annex 11.2",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is management of access rights, including provisioning, review, and removal?",
+          "rubric": {
+            "0": "No management of access rights in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial management of access rights: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing management of access rights: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined management of access rights: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised management of access rights: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Clear definitions of user roles and their corresponding access rights.",
+            "A central record (register or database) detailing all granted access rights, including user names, roles, access levels and dates of access changes.",
+            "Approved access request forms supporting entries in the access rights register. Granting, withdrawals and changes of access should be appropriately documented and visible in the register and consistent with the process."
+          ]
+        },
+        {
+          "id": "11-3-privileged-accounts",
+          "enisaRef": "Annex 11.3",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is control of privileged and administration accounts, including vaulting and session monitoring?",
+          "rubric": {
+            "0": "No privileged account control in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial privileged account control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing privileged account control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined privileged account control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised privileged account control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Clear policy on privileged account usage and access rules for privileged accounts.",
+            "List of users with privileged access and what systems they can access.",
+            "Documented approval records for granting privileged access."
+          ]
+        },
+        {
+          "id": "11-4-admin-systems",
+          "enisaRef": "Annex 11.4",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is the protection of administration systems and dedicated administration workstations?",
+          "rubric": {
+            "0": "No administration system protection in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial administration system protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing administration system protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined administration system protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised administration system protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Regularly maintained logs that track access to system administration systems ( 93).",
+            "Audit reports from internal or external security audits that assess compliance with the policy.",
+            "Regularly maintained logs that track access to system administration systems."
+          ]
+        },
+        {
+          "id": "11-5-identification",
+          "enisaRef": "Annex 11.5",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is identification, including unique identities and inventory of accounts?",
+          "rubric": {
+            "0": "No identification in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial identification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing identification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined identification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised identification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy or procedure related to identity management, if available.",
+            "Reports from internal or external audits verifying that the management of identities aligns with the policy and regulatory requirements.",
+            "Identity records, for example user profiles with unique identifiers (e.g. usernames and employee IDs) and evidence of linking these identities to specific individuals (e.g. HR records)."
+          ]
+        },
+        {
+          "id": "11-6-authentication",
+          "enisaRef": "Annex 11.6",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is authentication, including password rules, lockout, and secure credential storage?",
+          "rubric": {
+            "0": "No authentication in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial authentication: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing authentication: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined authentication: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised authentication: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Access control policy documents outlining secure authentication procedures and technologies.",
+            "Logs from authentication systems showing successful and failed authentication attempts, which demonstrate secure implementation.",
+            "Evidence of the systems in place that enforce access controls, such as IAM solutions."
+          ]
+        },
+        {
+          "id": "11-7-mfa",
+          "enisaRef": "Annex 11.7",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is multi-factor authentication for privileged, remote, and critical access?",
+          "rubric": {
+            "0": "No multi-factor authentication in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial multi-factor authentication: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing multi-factor authentication: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined multi-factor authentication: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised multi-factor authentication: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Logs showing MFA being used to access network and information systems.",
+            "Configuration of authentication solutions implementing MFA.",
+            "Access control policy outlining how different MFA methods are assigned, including whether phishing-resistant MFA is used."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch12-asset-management",
+      "chapter": 12,
+      "title": "Asset Management",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "12-1-asset-classification",
+          "enisaRef": "Annex 12.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is asset classification, including ownership and handling labels?",
+          "rubric": {
+            "0": "No asset classification in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial asset classification: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing asset classification: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined asset classification: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised asset classification: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented classification levels for the assets.",
+            "The latest, updated record of the entity’s assets and their classification based on the identified classification levels.",
+            "Documentation showing the schedule for reviews."
+          ]
+        },
+        {
+          "id": "12-2-asset-handling",
+          "enisaRef": "Annex 12.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is handling of assets in line with classification, including media and information transfer?",
+          "rubric": {
+            "0": "No handling of assets in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial handling of assets: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing handling of assets: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined handling of assets: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised handling of assets: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Policy on the proper handling of assets.",
+            "User manuals or instructions provided to employees, direct suppliers, service providers and any other third parties who use or handles the entity’s assets.",
+            "Documentation showing that employees have completed training sessions on the asset handling policy."
+          ]
+        },
+        {
+          "id": "12-3-removable-media",
+          "enisaRef": "Annex 12.3",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is the removable media policy, including authorisation and encryption?",
+          "rubric": {
+            "0": "No removable media control in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial removable media control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing removable media control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined removable media control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised removable media control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy on the management of removable media, including at least the items in point 12.3.2 of the Annex to the regulation.",
+            "User manuals or instructions provided to employees and third parties concerning the correct usage of the removable media.",
+            "Documentation showing that employees and third parties have completed training sessions on the policy or forms or electronic records that employees and third parties have signed to acknowledge they have read and."
+          ]
+        },
+        {
+          "id": "12-4-asset-inventory",
+          "enisaRef": "Annex 12.4",
+          "controlCategory": "technical_core",
+          "prompt": "How mature is the asset inventory, including completeness, ownership, and review?",
+          "rubric": {
+            "0": "No asset inventory in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial asset inventory: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing asset inventory: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined asset inventory: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised asset inventory: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documentation for the inventory of assets",
+            "Up to date inventory of assets",
+            "Records of reviews or history of changes."
+          ]
+        },
+        {
+          "id": "12-5-asset-return",
+          "enisaRef": "Annex 12.5",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are procedures for deposit, return, or deletion of assets on termination of employment?",
+          "rubric": {
+            "0": "No asset return on termination in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial asset return on termination: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing asset return on termination: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined asset return on termination: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised asset return on termination: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented procedures for the timely return of assets upon termination of employment.",
+            "Logs or records indicating that data on returned assets was deleted according to the procedures.",
+            "Completed exit checklist forms that include asset return and data deletion steps, signed by the departing employee and relevant supervisors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch13-physical-security",
+      "chapter": 13,
+      "title": "Environmental and Physical Security",
+      "weight": 1,
+      "questions": [
+        {
+          "id": "13-1-supporting-utilities",
+          "enisaRef": "Annex 13.1",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is protection of supporting utilities (power, cooling, connectivity) against failure?",
+          "rubric": {
+            "0": "No supporting utility protection in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial supporting utility protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing supporting utility protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined supporting utility protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised supporting utility protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "List of supporting utilities and associated risk assessment results.",
+            "Measures to protect against the failure and disruption of supporting utilities.",
+            "Description of different types of supporting utilities."
+          ]
+        },
+        {
+          "id": "13-2-physical-threats",
+          "enisaRef": "Annex 13.2",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature is protection against physical and environmental threats (fire, flood, physical damage)?",
+          "rubric": {
+            "0": "No physical and environmental protection in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial physical and environmental protection: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing physical and environmental protection: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined physical and environmental protection: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised physical and environmental protection: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Risk assessment report that includes:",
+            "identification and evaluation of physical locations, such as data centres, offices and server rooms,",
+            "analysis of potential physical and environmental threats and"
+          ]
+        },
+        {
+          "id": "13-3-perimeter-access",
+          "enisaRef": "Annex 13.3",
+          "controlCategory": "governance_physical",
+          "prompt": "How mature are perimeter and physical access controls, including entry logging and visitor supervision?",
+          "rubric": {
+            "0": "No perimeter and physical access control in place. Activity is missing or purely ad hoc with no records.",
+            "1": "Initial perimeter and physical access control: informal steps exist for some systems or teams, but coverage is partial and undocumented.",
+            "2": "Developing perimeter and physical access control: a defined approach covers most in-scope areas with assigned responsibilities; evidence is collected inconsistently.",
+            "3": "Defined perimeter and physical access control: the approach is documented, communicated, and followed across the scope; compliance is monitored and reviewed at least annually.",
+            "4": "Optimised perimeter and physical access control: effectiveness is measured with indicators, lessons from incidents and reviews drive improvement, and records demonstrate continual advancement."
+          },
+          "auditEvidence": [
+            "Documented policy for physical security measures, including a description of facilities and network and information systems in scope.",
+            "Risk assessment results",
+            "Existence of physical security measures"
+          ]
+        }
+      ]
+    }
+  ]
 }
 ;
 })(typeof window !== "undefined" ? window : globalThis);
