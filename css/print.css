@@ -1,6 +1,5 @@
-/* Print stylesheet: clean PDF through browser print (NIS-051 playbook).
- * Full executive report styling (chart, score table, gaps, evidence) lands
- * in NIS-060. These rules focus on a clean Tab 3 / playbook PDF:
+/* Print stylesheet: clean PDF through browser print (NIS-051 playbook,
+ * NIS-060 executive report: chart, score table, gaps, evidence).
  * - hide tab chrome and every interactive control (upload, filter, buttons),
  * - keep content, coverage, cards, panels and footer attribution readable,
  * - avoid breaking cards across pages,
@@ -185,6 +184,102 @@
   img,
   svg {
     max-width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* NIS-060 executive report (FR-P1): chart, score table, ranked gaps,
+     evidence checklist. Prints from Tab 2 (overview) and Tab 1 evidence.
+     The radar canvas keeps its colours when the printer has them
+     (print-color-adjust) and stays readable in greyscale because the
+     datasets use distinct dash styles (solid current, dashed target,
+     dotted baseline) plus the text/table alternative below the chart. */
+  .nis2-radar,
+  .nis2-overview-scores,
+  .nis2-overview-gaps {
+    background: #ffffff !important;
+    border: none !important;
+    display: block;
+    margin: 0 0 10pt;
+    padding: 0;
+  }
+
+  .nis2-radar {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .nis2-radar-canvas-holder {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .nis2-radar-canvas-holder canvas {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    color-adjust: exact;
+  }
+
+  .nis2-overview-scores,
+  .nis2-overview-gaps {
+    break-inside: auto;
+  }
+
+  .nis2-score-table,
+  .nis2-radar-table {
+    border-collapse: collapse;
+    break-inside: auto;
+    width: 100%;
+  }
+
+  .nis2-score-table thead,
+  .nis2-radar-table thead {
+    display: table-header-group;
+  }
+
+  .nis2-score-table tfoot,
+  .nis2-radar-table tfoot {
+    display: table-footer-group;
+  }
+
+  .nis2-score-table tr,
+  .nis2-radar-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .nis2-score-table th,
+  .nis2-score-table td,
+  .nis2-radar-table th,
+  .nis2-radar-table td {
+    border: 1pt solid #666666 !important;
+    background: #ffffff !important;
+  }
+
+  /* In-report navigation has no paper target: hide "View in assessment". */
+  .nis2-gap-link {
+    display: none !important;
+  }
+
+  /* Native <progress> bars render inconsistently on paper; the labels and
+     the score table already carry the numbers. */
+  progress.nis2-progress-bar,
+  .nis2-progress progress,
+  .nis2-domain-progress progress {
+    display: none !important;
+  }
+
+  /* Evidence checklists and the chart data table are <details> disclosures
+     on screen. Expand them on paper so the printed report always carries
+     the evidence checklist and the accessible table, even when collapsed. */
+  details.nis2-evidence:not([open]) > :not(summary),
+  details.nis2-radar-data:not([open]) > :not(summary) {
+    display: block !important;
+  }
+
+  .nis2-evidence,
+  .nis2-radar-data {
     break-inside: avoid;
     page-break-inside: avoid;
   }
