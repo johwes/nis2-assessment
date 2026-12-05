@@ -1,16 +1,88 @@
-/* assessment-ui.js: Tab 1 + Tab 2 rendering (full renderer lands in NIS-013). */
+/* assessment-ui.js: Tab 1 question renderer (NIS-013, FR-A1 + FR-A2). */
+/* Classic script (SPEC 2.5): exposes window.NIS2.assessmentUI, no fetch, no ES modules. */
+/* All user-visible text is rendered with textContent only (NFR-6). */
 (function (root) {
   "use strict";
 
   var NIS2 = root.NIS2 || (root.NIS2 = {});
 
-  function render(host) {
-    if (!host) {
-      return;
+  // Return the assessment bank object, or null when it is not loaded.
+  // Prefers an explicitly passed bank, then window.NIS2_ASSESSMENT.
+  function getBank(explicitBank) {
+    if (explicitBank && typeof explicitBank === "object" && Array.isArray(explicitBank.domains)) {
+      return explicitBank;
     }
-    var note = host.ownerDocument.createElement("p");
-    note.textContent = "Assessment content loads here (NIS-013).";
-    host.appendChild(note);
+    var globalBank = root.NIS2_ASSESSMENT;
+    if (globalBank && typeof globalBank === "object" && Array.isArray(globalBank.domains)) {
+      return globalBank;
+    }
+    return null;
+  }
+
+  function maturityLabel(bank, level) {
+    if (!bank || !Array.isArray(bank.maturityLevels)) {
+      return "";
+    }
+    for (var i = 0; i < bank.maturityLevels.length; i++) {
+      if (bank.maturityLevels[i] && bank.maturityLevels[i].level === level) {
+        return String(bank.maturityLevels[i].label || "");
+      }
+    }
+    return "";
+  }
+
+  function rubricText(question, level) {
+    if (!question || !question.rubric) {
+      return "";
+    }
+    var text = question.rubric[String(level)];
+    return typeof text === "string" ? text : "";
+  }
+
+  // "0 - Non-Existent: <rubric sentence>" shown next to each radio.
+  function optionLabel(bank, question, level) {
+    var label = maturityLabel(bank, level);
+    var rubric = rubricText(question, level);
+    var head = String(level);
+    if (label) {
+      head += " \u2013 " + label;
+    }
+    if (rubric) {
+      return head + ": " + rubric;
+    }
+    return head;
+  }
+
+  // Normalise a responses entry to { score, notes }.
+  // Accepts the export-contract shape { score: 0-4|null, notes: string }
+  // plus a bare number for convenience. Anything else is unanswered.
+  function normalizeResponse(entry) {
+    if (typeof entry === "number" && entry >= 0 && entry <= 4 && Math.floor(entry) === entry) {
+      return { score: entry, notes: "" };
+    }
+    if (!entry || typeof entry !== "object") {
+      return { score: null, notes: "" };
+    }
+    var score = entry.score;
+    if (typeof score !== "number" || score < 0 || score > 4 || Math.floor(score) !== score) {
+      score = null;
+    }
+    var notes = typeof entry.notes === "string" ? entry.notes : "";
+    return { score: score, notes: notes };
+  }
+
+  function countQuestions(bank) {
+    if (!bank || !Array.isArray(bank.domains)) {
+      return 0;
+    }
+    var total = 0;
+    for (var i = 0; i < bank.domains.length; i++) {
+      var questions = bank.domains[i] && bank.domains[i].questions;
+      if (Array.isArray(questions)) {
+        total += questions.length;
+      }
+    }
+    return total;
   }
 
   // NIS-009: evidence-drawer source line. Uses the shared strings module so
@@ -27,7 +99,263 @@
     return "Source: ENISA Technical Implementation Guidance v1.0 (June 2025).";
   }
 
-  NIS2.assessmentUI = { render: render, evidenceSourceLabel: evidenceSourceLabel };
+  function setText(el, text) {
+    // Single choke point for user-visible text (NFR-6 audit).
+    el.textContent = text == null ? "" : String(text);
+  }
+
+  function makeEl(doc, tag, className) {
+    var el = doc.createElement(tag);
+    if (className) {
+      el.setAttribute("class", className);
+    }
+    return el;
+  }
+
+  function currentEntry(responses, questionId) {
+    var raw = responses ? responses[questionId] : null;
+    return normalizeResponse(raw);
+  }
+
+  function writeEntry(responses, questionId, next) {
+    if (!responses) {
+      return next;
+    }
+    var prev = responses[questionId];
+    var merged;
+    if (prev && typeof prev === "object") {
+      merged = {};
+      for (var key in prev) {
+        if (Object.prototype.hasOwnProperty.call(prev, key)) {
+          merged[key] = prev[key];
+        }
+      }
+    } else {
+      merged = {};
+    }
+    merged.score = next.score;
+    merged.notes = next.notes;
+    responses[questionId] = merged;
+    return merged;
+  }
+
+  function buildOption(doc, bank, question, level, entry, onChange) {
+    var labelEl = makeEl(doc, "label", "nis2-option");
+    var input = doc.createElement("input");
+    input.setAttribute("type", "radio");
+    input.setAttribute("name", "nis2-" + question.id);
+    input.setAttribute("value", String(level));
+    input.setAttribute("id", "nis2-" + question.id + "-lvl-" + level);
+    if (entry.score === level) {
+      input.setAttribute("checked", "checked");
+      // Both the attribute and the property matter: real DOM uses the
+      // property, the node --test fake DOM reads the attribute.
+      try {
+        input.checked = true;
+      } catch (err) {
+        // Fake DOM without a checked property: attribute carries the state.
+      }
+      try {
+        input.defaultChecked = true;
+      } catch (err2) {
+        // Optional; ignore when unsupported.
+      }
+    }
+    if (typeof input.addEventListener === "function") {
+      (function (lv) {
+        input.addEventListener("change", function () {
+          onChange(lv);
+        });
+      })(level);
+    }
+    var text = makeEl(doc, "span", "nis2-option-text");
+    setText(text, optionLabel(bank, question, level));
+    labelEl.appendChild(input);
+    labelEl.appendChild(text);
+    return labelEl;
+  }
+
+  function buildQuestion(doc, bank, question, responses, onAnswer) {
+    var entry = currentEntry(responses, question.id);
+    var article = makeEl(doc, "article", "nis2-question" + (entry.score === null ? "" : " is-answered"));
+    article.setAttribute("data-question", question.id);
+
+    var fieldset = makeEl(doc, "fieldset", "nis2-scale");
+    var legend = doc.createElement("legend");
+    var promptEl = makeEl(doc, "span", "nis2-prompt");
+    setText(promptEl, question.prompt);
+    legend.appendChild(promptEl);
+    var refEl = makeEl(doc, "span", "nis2-ref");
+    setText(refEl, question.enisaRef ? String(question.enisaRef) : "");
+    legend.appendChild(refEl);
+    fieldset.appendChild(legend);
+
+    var live = makeEl(doc, "p", "nis2-selected-rubric");
+    live.setAttribute("aria-live", "polite");
+    live.setAttribute("id", "nis2-selected-" + question.id);
+    fieldset.appendChild(live);
+
+    var optionsWrap = makeEl(doc, "div", "nis2-options");
+    optionsWrap.setAttribute("role", "presentation");
+
+    function refreshLive(score) {
+      if (score === null || score === undefined) {
+        setText(live, "No answer yet. Unanswered questions are excluded from averages.");
+      } else {
+        var label = maturityLabel(bank, score);
+        var rubric = rubricText(question, score);
+        var msg = "Selected " + score + (label ? " \u2013 " + label : "") + (rubric ? ": " + rubric : "");
+        setText(live, msg);
+      }
+    }
+    refreshLive(entry.score);
+
+    function handleScore(level) {
+      var current = currentEntry(responses, question.id);
+      current.score = level;
+      var merged = writeEntry(responses, question.id, current);
+      if (article.setAttribute) {
+        article.setAttribute("class", "nis2-question is-answered");
+      }
+      refreshLive(level);
+      if (typeof onAnswer === "function") {
+        onAnswer(question.id, { score: merged.score, notes: merged.notes });
+      }
+    }
+
+    for (var level = 0; level <= 4; level++) {
+      optionsWrap.appendChild(buildOption(doc, bank, question, level, entry, handleScore));
+    }
+    fieldset.appendChild(optionsWrap);
+    article.appendChild(fieldset);
+
+    var notesWrap = makeEl(doc, "div", "nis2-notes");
+    var notesLabel = doc.createElement("label");
+    notesLabel.setAttribute("for", "nis2-notes-" + question.id);
+    setText(notesLabel, "Notes for " + question.id);
+    notesWrap.appendChild(notesLabel);
+    var notes = doc.createElement("textarea");
+    notes.setAttribute("id", "nis2-notes-" + question.id);
+    notes.setAttribute("name", "nis2-notes-" + question.id);
+    notes.setAttribute("rows", "2");
+    // Real DOM uses the value property; the fake DOM in tests mirrors it to
+    // an attribute so assertions can read it back.
+    try {
+      notes.value = entry.notes;
+    } catch (err) {
+      // Ignore when unsupported.
+    }
+    notes.setAttribute("value", entry.notes);
+    setText(notes, entry.notes);
+    if (typeof notes.addEventListener === "function") {
+      notes.addEventListener("input", function () {
+        var nextValue = "";
+        try {
+          nextValue = typeof notes.value === "string" ? notes.value : notes.textContent;
+        } catch (err2) {
+          nextValue = notes.textContent;
+        }
+        // Keep the mirrored attribute in sync for fake-DOM assertions.
+        try {
+          notes.setAttribute("value", nextValue);
+        } catch (err3) {
+          // Ignore when unsupported.
+        }
+        var current = currentEntry(responses, question.id);
+        current.notes = nextValue;
+        var merged = writeEntry(responses, question.id, current);
+        if (typeof onAnswer === "function") {
+          onAnswer(question.id, { score: merged.score, notes: merged.notes });
+        }
+      });
+    }
+    notesWrap.appendChild(notes);
+    article.appendChild(notesWrap);
+
+    var evidence = makeEl(doc, "details", "nis2-evidence");
+    var summary = doc.createElement("summary");
+    var evidenceList = Array.isArray(question.auditEvidence) ? question.auditEvidence : [];
+    setText(summary, "Audit evidence (" + evidenceList.length + ")");
+    evidence.appendChild(summary);
+    var source = makeEl(doc, "p", "nis2-source");
+    setText(source, evidenceSourceLabel(question.enisaRef));
+    evidence.appendChild(source);
+    var list = doc.createElement("ul");
+    for (var i = 0; i < evidenceList.length; i++) {
+      var item = doc.createElement("li");
+      setText(item, evidenceList[i]);
+      list.appendChild(item);
+    }
+    evidence.appendChild(list);
+    article.appendChild(evidence);
+
+    return article;
+  }
+
+  function buildDomain(doc, bank, domain, responses, onAnswer) {
+    var section = makeEl(doc, "section", "nis2-domain");
+    section.setAttribute("data-domain", domain.id);
+    var heading = doc.createElement("h3");
+    var badge = makeEl(doc, "span", "nis2-chapter-badge");
+    setText(badge, "Chapter " + domain.chapter);
+    heading.appendChild(badge);
+    var titleText = doc.createElement("span");
+    // Leading space keeps "Chapter N Title" readable via textContent.
+    setText(titleText, " " + domain.title);
+    heading.appendChild(titleText);
+    section.appendChild(heading);
+    var questions = Array.isArray(domain.questions) ? domain.questions : [];
+    for (var i = 0; i < questions.length; i++) {
+      section.appendChild(buildQuestion(doc, bank, questions[i], responses, onAnswer));
+    }
+    return section;
+  }
+
+  // Render the full bank into host. Options: { bank, responses, onAnswer, doc }.
+  // Returns { domains, questions } counts, or null when the bank is missing.
+  function render(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = options || {};
+    var bank = getBank(opts.bank);
+    if (!bank) {
+      return null;
+    }
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var responses = opts.responses || {};
+    var onAnswer = typeof opts.onAnswer === "function" ? opts.onAnswer : null;
+
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+
+    var wrap = makeEl(doc, "div", "nis2-domains");
+    for (var d = 0; d < bank.domains.length; d++) {
+      wrap.appendChild(buildDomain(doc, bank, bank.domains[d], responses, onAnswer));
+    }
+    host.appendChild(wrap);
+    return { domains: bank.domains.length, questions: countQuestions(bank) };
+  }
+
+  NIS2.assessmentUI = {
+    render: render,
+    buildQuestion: buildQuestion,
+    buildDomain: buildDomain,
+    getBank: function () {
+      return getBank();
+    },
+    getBankFrom: getBank,
+    maturityLabel: maturityLabel,
+    rubricText: rubricText,
+    optionLabel: optionLabel,
+    normalizeResponse: normalizeResponse,
+    countQuestions: countQuestions,
+    evidenceSourceLabel: evidenceSourceLabel
+  };
 })(typeof window !== "undefined" ? window : globalThis);
 
 if (typeof module !== "undefined") {

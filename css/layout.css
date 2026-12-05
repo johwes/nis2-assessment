@@ -152,6 +152,171 @@ main section[role="tabpanel"]:focus-visible {
   }
 }
 
+/* NIS-013 question renderer: domains, 0-4 rubric radios, notes, evidence drawer. */
+.nis2-domains {
+  display: grid;
+  gap: var(--nis2-gap-lg);
+}
+
+.nis2-domain {
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap);
+}
+
+.nis2-domain h3 {
+  margin: 0 0 var(--nis2-gap);
+}
+
+.nis2-chapter-badge {
+  background: var(--nis2-accent-soft);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-accent-dark);
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-right: var(--nis2-gap-sm);
+  padding: 0.1rem 0.5rem;
+  vertical-align: middle;
+}
+
+.nis2-question {
+  background: var(--nis2-tab-active-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  margin-bottom: var(--nis2-gap);
+  padding: var(--nis2-gap);
+}
+
+.nis2-question:last-child {
+  margin-bottom: 0;
+}
+
+.nis2-question.is-answered {
+  border-left: 4px solid var(--nis2-accent);
+}
+
+.nis2-scale {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.nis2-scale legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+.nis2-prompt {
+  display: block;
+}
+
+.nis2-ref {
+  color: var(--nis2-muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.nis2-selected-rubric {
+  background: var(--nis2-accent-soft);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-accent-dark);
+  font-size: 0.9rem;
+  margin: var(--nis2-gap-sm) 0;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-options {
+  display: grid;
+  gap: var(--nis2-gap-sm);
+  margin-top: var(--nis2-gap-sm);
+}
+
+.nis2-option {
+  align-items: flex-start;
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  cursor: pointer;
+  display: flex;
+  gap: var(--nis2-gap-sm);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-option:hover {
+  background: var(--nis2-accent-soft);
+}
+
+.nis2-option input {
+  flex-shrink: 0;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  width: 1.1rem;
+}
+
+.nis2-option input:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-option-text {
+  font-size: 0.95rem;
+}
+
+.nis2-notes {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: var(--nis2-gap);
+}
+
+.nis2-notes label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nis2-notes textarea {
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  font: inherit;
+  min-height: 3rem;
+  padding: var(--nis2-gap-sm);
+  resize: vertical;
+  width: 100%;
+}
+
+.nis2-notes textarea:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-evidence {
+  border-top: 1px solid var(--nis2-border);
+  margin-top: var(--nis2-gap);
+  padding-top: var(--nis2-gap-sm);
+}
+
+.nis2-evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nis2-evidence summary:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-evidence ul {
+  margin: var(--nis2-gap-sm) 0 0;
+  padding-left: 1.25rem;
+}
+
+.nis2-source {
+  color: var(--nis2-muted);
+  font-size: 0.875rem;
+}
+
 @media print {
   .skip-link {
     display: none;
