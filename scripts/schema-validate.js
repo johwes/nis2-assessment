@@ -376,7 +376,7 @@ function main(argv) {
   for (let i = 0; i < pairs.length; i += 2) {
     const schemaFile = path.resolve(REPO_ROOT, pairs[i]);
     const docFile = path.resolve(REPO_ROOT, pairs[i + 1]);
-    if (pairs[i].includes("samples") && !fs.existsSync(docFile)) {
+    if (pairs[i + 1].includes("samples") && !fs.existsSync(docFile)) {
       console.log(`schema-validate: skip ${pairs[i + 1]} (not present yet)`);
       continue;
     }

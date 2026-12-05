@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Minimal runtime-hygiene lint (NIS-002).
-// Full checks land in later tasks:
+// Runtime-hygiene lint (NIS-002, extended in NIS-004).
+// Schema validation lives in scripts/schema-validate.js (`npm run validate`)
+// and the generated-files sync check in scripts/check-generated-sync.js
+// (`npm run check:sync`). CI (.github/workflows/ci.yml) runs
+// lint + validate + build:data + sync check + tests; later tasks add:
 // - neutrality lint (NIS-011), branding/assets lint (NIS-001b),
-// - schema validation + generated sync check (NIS-004),
 // - no-external-requests E2E (NIS-071).
 //
-// This script only guards the SPEC 2.5 basics for the current scaffold:
+// This script guards the SPEC 2.5 basics:
 // - no fetch() for data in index.html / js/
 // - no ES modules (<script type="module">, import/export syntax)
 // - no runtime CDN references (remote src/href in index.html)

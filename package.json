@@ -6,7 +6,9 @@
   "scripts": {
     "build:data": "node scripts/build-data.js",
     "test": "node --test tests/*.test.js",
-    "lint": "node scripts/lint.js"
+    "lint": "node scripts/lint.js",
+    "validate": "node scripts/schema-validate.js",
+    "check:sync": "node scripts/check-generated-sync.js"
   },
   "engines": {
     "node": ">=18"

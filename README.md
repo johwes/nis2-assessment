@@ -42,7 +42,14 @@ out of sync with the JSON sources.
 |---|---|
 | `npm run build:data` | Generate `data/generated/*.js` from `data/*.json` |
 | `npm test` | Unit, schema and data tests (`node --test`) |
-| `npm run lint` | Runtime-hygiene checks (full CI lands in NIS-004) |
+| `npm run lint` | Runtime-hygiene checks (SPEC 2.5, NFR-1) |
+| `npm run validate` | Validate `data/*.json` against `schemas/*.schema.json` |
+| `npm run check:sync` | Fail if `data/generated/*.js` is out of sync with `data/*.json` |
+
+CI (`.github/workflows/ci.yml`) runs `lint`, `validate`, `build:data`,
+the `check:sync` + `git diff --exit-code data/generated` sync check and
+`test` on every PR and on every push to `main`. A failing step fails the
+run and blocks merge when the branch requires these checks.
 
 ## Licences
 

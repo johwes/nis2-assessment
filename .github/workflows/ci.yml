@@ -1,0 +1,48 @@
+name: CI
+
+# NIS-004: run lint, schema validation, build:data, the generated-files sync
+# check and the unit/schema tests on every PR and on every push to main.
+# A failing check fails the workflow run, which blocks merge when the branch
+# requires these checks to pass.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: lint / validate / test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          # No dependencies to install (runtime is dependency-free; Node is
+          # the only tool). Keep the cache off so the job stays hermetic.
+
+      - name: Show versions
+        run: node --version && npm --version
+
+      - name: Lint (SPEC 2.5 runtime hygiene)
+        run: npm run lint
+
+      - name: Validate data against JSON Schemas
+        run: npm run validate
+
+      - name: Rebuild generated data bundles
+        run: npm run build:data
+
+      - name: Check generated files are in sync (SPEC 2.5)
+        run: |
+          npm run check:sync
+          git diff --exit-code -- data/generated
+
+      - name: Unit, schema and data tests
+        run: npm test
