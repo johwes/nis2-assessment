@@ -6,7 +6,7 @@
   "scripts": {
     "build:data": "node scripts/build-data.js",
     "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test e2e/no-external-requests.spec.js --reporter=list",
+    "test:e2e": "playwright test e2e/no-external-requests.spec.js e2e/survey-flows.spec.js --reporter=list",
     "gate": "npm run lint && npm test && npm run build:data && git diff --exit-code data/generated && npm run test:e2e",
     "lint": "node scripts/lint.js",
     "validate": "node scripts/schema-validate.js",
