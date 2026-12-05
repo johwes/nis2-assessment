@@ -25,15 +25,15 @@ This prototype extends the survey with three tightly connected capabilities:
 | Profile ID | Label | Exact Count | Target Audience | Primary Focus |
 |---|---|---:|---|---|
 | `all` | Full NIS2 Assessment (All 53) | 53 | CISO / Full Programme | Complete ENISA 13-chapter self-assessment (default). |
-| `technical-controls` | Technical Controls Only | 28 | Technical Workshop / Architecture | Convenience filter covering all `technical_core` + `technical_ecosystem` questions (Chapters 2–12) for a ~30-minute technical discovery session. |
-| `app-devsecops` | Application & DevSecOps Teams | 10 | App / Product / DevSecOps | SDLC, open-source dependencies, SBOM/provenance, CI/CD, app secrets, TLS/signing, and CVE/VEX triage. |
-| `platform-ops` | Linux, Cloud & Container Platform Teams | 16 | Platform / SRE / Infra Ops | OS & cluster baselines, patching, runtime/image controls, backup/DR automation, crypto policies, PAM/control planes, and host/cluster inventory. |
-| `network-infra` | Network & Perimeter Security Teams | 9 | Network / Firewall / OT NetOps | Perimeter & east-west filtering, IT/OT micro-segmentation, bastions/OOB admin networks, network logging, firmware patching, and circuit/appliance inventory. |
-| `iam-security` | Identity & Access Management (IAM) Teams | 9 | IAM / Directory / PAM | Access lifecycle, privileged accounts/SSH keys, unique human & non-human IDs, authentication, MFA, and offboarding revocation. |
-| `secops-csirt` | Security Operations (SOC / CSIRT) | 12 | SOC / Incident Response / Vuln Ops | SIEM logging, event reporting/triage, 24h/72h/1-month workflows, containment playbooks, post-incident reviews, testing, EDR/malware, and CVE intake. |
-| `grc-hr-facilities` | CISO, GRC, Procurement, HR & Facilities | 32 | CISO / GRC / Legal / HR / Facilities | Policies, risk/audit governance, continuity/crisis plans, supplier contracts, awareness & board training, HR screening, asset governance, and physical security. |
+| `technical-controls` | Technical Controls Only | 26 | Technical Workshop / Architecture | Convenience filter covering all 22 `technical_core` + 4 `technical_ecosystem` questions (Chapters 2–12) for a ~30-minute technical discovery session. |
+| `app-devsecops` | Application & DevSecOps Teams | 10 | App / Product / DevSecOps | SDLC, open-source dependencies, SBOM/provenance, CI/CD, app secrets, TLS/signing, and CVE/VEX triage (4 chapters: Ch 5, 6, 9, 11). |
+| `platform-ops` | Linux, Cloud & Container Platform Teams | 16 | Platform / SRE / Infra Ops | OS & cluster baselines, community OS stewardship, patching, runtime/image controls, backup/DR automation, crypto policies, PAM/control planes, and host/cluster inventory (8 chapters: Ch 2, 3, 4, 5, 6, 9, 11, 12). |
+| `network-infra` | Network & Perimeter Security Teams | 9 | Network / Firewall / OT NetOps | Perimeter & east-west filtering, IT/OT micro-segmentation, bastions/OOB admin networks, network logging, firmware patching, and circuit/appliance inventory (5 chapters: Ch 3, 4, 6, 11, 12). |
+| `iam-security` | Identity & Access Management (IAM) Teams | 9 | IAM / Directory / PAM | Access lifecycle, privileged accounts/SSH keys, unique human & non-human IDs, authentication, MFA, and offboarding revocation (3 chapters: Ch 10, 11, 12). |
+| `secops-csirt` | Security Operations (SOC / CSIRT) | 11 | SOC / Incident Response / Vuln Ops | SIEM logging, event reporting/triage, 24h/72h/1-month workflows, containment playbooks, post-incident reviews, testing, EDR/malware, and CVE intake (4 chapters: Ch 2, 3, 6, 7). |
+| `grc-hr-facilities` | CISO, GRC, Procurement, HR & Facilities | 32 | CISO / GRC / Legal / HR / Facilities | Policies, risk/audit governance, continuity/crisis plans, supplier contracts, awareness & board training, HR screening, asset governance, and physical security (all 13 chapters). |
 
-> **Optional 7th team split:** Chapter 13 (`13-1`, `13-2`, `13-3`) can optionally be split into a dedicated `facilities-physical` profile if data-centre / facilities managers are interviewed separately.
+> **Decision on Chapter 13:** Keep Chapter 13 (`13-1`, `13-2`, `13-3`) inside `grc-hr-facilities` for v1 so every built-in profile spans ≥ 3 chapters (making the bar-chart fallback needed only for narrow custom tag filters).
 
 ---
 
@@ -51,11 +51,12 @@ This prototype extends the survey with three tightly connected capabilities:
 - `11-6-authentication` (Eliminating hardcoded API/CI secrets & password hygiene)
 - `11-7-mfa` (App SSO/MFA & CI/CD pipeline authentication)
 
-### 3.2 `platform-ops` (16 questions)
+### 3.2 `platform-ops` (16 questions — 8 chapters)
 - `2-2-compliance-monitoring` (Continuous OS/cluster baseline & drift checks)
 - `3-2-monitoring-logging` (Host audit & container platform log forwarding)
 - `3-5-incident-response` (Automated workload isolation & clean rebuilds)
 - `4-2-backup-redundancy` (Cluster/VM backups, IaC state & restore drills)
+- `5-1-supply-chain-policy` (Community OS / upstream container platform stewardship & support lifecycle)
 - `6-3-configuration-management` (Hardened OS/Kubernetes baselines & GitOps)
 - `6-4-change-maintenance` (Infrastructure maintenance, testing & rollback)
 - `6-6-patch-management` (OS kernel/fleet patching & node updates)
@@ -67,7 +68,6 @@ This prototype extends the survey with three tightly connected capabilities:
 - `11-4-admin-systems` (Kubernetes/cloud control planes, hypervisors & BMC isolation)
 - `12-3-removable-media` (Server/edge USB & media device restrictions)
 - `12-4-asset-inventory` (Linux hosts, VMs, clusters, packages & end-of-life tracking)
-- *(Note: `5-1-supply-chain-policy` may also be cross-tagged here for community OS / upstream platform stewardship.)*
 
 ### 3.3 `network-infra` (9 questions)
 - `3-2-monitoring-logging` (Firewall, DNS & network flow log collection)
@@ -91,7 +91,7 @@ This prototype extends the survey with three tightly connected capabilities:
 - `11-7-mfa` (Phishing-resistant MFA across VPN, SSH, APIs & admin consoles)
 - `12-5-asset-return` (Revoking hardware tokens, smartcards & certificates on exit)
 
-### 3.5 `secops-csirt` (12 questions)
+### 3.5 `secops-csirt` (11 questions — 4 chapters)
 - `2-2-compliance-monitoring` (Continuous security posture & exception monitoring)
 - `3-1-incident-policy` (24/7 escalation runbooks & CSIRT reporting workflows)
 - `3-2-monitoring-logging` (Central SIEM ingestion, NTP sync, retention & correlation)
@@ -214,37 +214,41 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
 }
 ```
 
-### 5.3 Merge rules for overlapping questions
+### 5.3 Backwards-compatibility & schema guardrails (critical)
+1. **Export schema (`schemas/export.schema.json`):** Because `export.schema.json` sets `additionalProperties: false`, implementing `exportVersion: "1.3.0"` **must** add `profileInstances` and `mergeStrategy` as optional top-level properties in `schemas/export.schema.json` (keeping them absent = valid `1.2.0`) alongside a small `SPEC.md` §3.2 amendment.
+2. **Never emit `unknown: true` in top-level `responses`:** In `js/state.js`, `IMPORT_RESPONSE_FIELDS` is strictly `["score", "notes", "na", "naJustification"]`; any entry carrying `unknown` in top-level `responses` would fail a `1.2.0` runtime import. Therefore, top-level `responses` **must never** carry `unknown` (both in full-bundle and single-instance exports): unresolved `unknown` items are omitted from top-level `responses` (or carried only via notes handoff) and stored exclusively inside `profileInstances[].responses`, which `1.2.0` apps safely ignore.
+
+### 5.4 Merge rules for overlapping questions
 When multiple profile instances answer the same question ID:
 1. **Numeric scores — Weakest-link (`min`, default):** Aligns with our *"score against your weakest in-scope environment"* rule (e.g., Platform Ops `1` + Billing App `1` + Network `3` → Merged `1`).
    - **Divergence indicator:** When instances disagree (`min !== max`), Tab 2 and reports display the spread (e.g., `1 (range 1–3 across 3 teams: Platform Ops 1, Billing App Team 1, Network 3)`).
-   - **Optional toggle:** Users may switch the merged view to **Mean (`avg`)** to compare average vs. weakest-link maturity.
-2. **Notes concatenation:** Merged notes preserve every team's context prefixed by instance name (`[Platform Ops] … / [Billing App Team] … / [Network] …`).
+   - **Optional toggle & auditability:** Users may switch the merged view to **Mean (`avg`)** to compare average vs. weakest-link maturity. Rendered HTML, printed/PDF reports, Markdown reports, and playbooks **must** print the active `mergeStrategy` (`weakest-link` or `mean`), not just store it in JSON.
+2. **Notes concatenation & size cap:** Merged notes preserve every team's context prefixed by instance name (`[Platform Ops] … / [Billing App Team] … / [Network] …`) and cap each per-instance contribution on merge (with a `… (truncated)` marker) so multi-team estates cannot bloat exports toward the 2 MB import limit.
 3. **`N/A` merge rule:** If Instance A marks `N/A` and Instance B gives a numeric score `2`, the merged result is **`2`** (applicable). A question is `N/A` in the merged view *only* when every answering instance marked it `N/A`.
-4. **`Don't know` merge rule:** If Instance A marks `unknown: true` and Instance B gives a numeric score `2`, Instance B's answer resolves it (`2`). If *all* answering instances mark `unknown: true`, the question remains flagged in the merged **"Needs Follow-Up"** panel.
+4. **`Don't know` merge rule:** If Instance A marks `unknown: true` and Instance B gives a numeric score `2`, Instance B's answer resolves it (`2`). If *all* answering instances mark `unknown: true`, the question remains flagged in the merged **"Needs Follow-Up"** panel (and omitted from top-level `responses` for `1.2.0` compatibility).
 
-### 5.4 Import & Export workflows
+### 5.5 Import & Export workflows
 - **Export modes:**
   - **Export Full Bundle (All Instances + Merged):** Saves all `profileInstances` plus computed merged `responses` (`exportVersion: "1.3.0"`).
-  - **Export Active Instance Only:** Lets a single team (e.g. *Billing App Team*) hand off just their slice to a CISO or SA.
+  - **Export Active Instance Only:** Lets a single team (e.g. *Billing App Team*) hand off just their slice (`profileInstances` containing that one instance + top-level `responses` without `unknown` keys for `1.2.0` safety).
 - **Import modes:**
   - **Replace session** (current behaviour): Loads a full v1.2.0 or v1.3.0 file.
-  - **Import / add team instance into current session:** Imports another team's exported file as a new (or updated matching) entry in `profileInstances` without wiping other teams' work.
-- **Share links note:** Multi-instance notes will routinely exceed the ~2,000-character URL-hash warning, so JSON export/import remains the primary multi-team handoff mechanism.
+  - **Import / add team instance into current session:** Matches strictly by exact **`instanceId`** (never by display `name`, so renaming a team never forks duplicates); updates the matching instance or appends a new entry without wiping other teams' work.
+- **Share links note:** Multi-instance payloads will routinely exceed `SHARE_WARN_CHARS = 2000` in `js/state.js`, so URL-hash share links encode only the merged view + active profile ID; JSON export/import remains the primary multi-team handoff mechanism.
 
 ---
 
 ## 6. Chart & Spider/Radar Visualisation for Partial Profiles
 
-Today `js/radar.js` renders a fixed **13-axis** radar chart with `spanGaps: false`. If a profile only covers 3–6 chapters (for example `iam-security` touches only Ch 10, 11, 12; `app-devsecops` touches only Ch 5, 6, 9, 11), a 13-axis chart with `spanGaps: false` produces isolated dots and broken segments instead of a polygon — while `spanGaps: true` would draw misleading lines across unscoped chapters.
+Today `js/radar.js` renders a fixed **13-axis** radar chart with `spanGaps: false`. If a profile only covers 3–8 chapters (for example `iam-security` touches 3 chapters; `app-devsecops` and `secops-csirt` touch 4; `network-infra` touches 5; `platform-ops` touches 8), a 13-axis chart with `spanGaps: false` produces isolated dots and broken segments instead of a polygon — while `spanGaps: true` would draw misleading lines across unscoped chapters.
 
 ### Proposed chart rules
 1. **Merged / Full view → Full 13-axis radar** (unchanged).
-2. **Single-profile view with ≥ 3 chapters in scope** (all 6 proposed team profiles have 3–13 chapters: `iam-security` = 3, `app-devsecops` = 4, `secops-csirt` = 5, `network-infra` = 6, `platform-ops` = 8, `grc-hr-facilities` = 13):
+2. **Single-profile view with ≥ 3 chapters in scope** (all 6 built-in team profiles have 3–13 chapters: `iam-security` = 3, `app-devsecops` = 4, `secops-csirt` = 4, `network-infra` = 5, `platform-ops` = 8, `grc-hr-facilities` = 13):
    - **Dynamic in-scope axes:** Plot only the chapters belonging to the active profile so Chart.js renders a clean, closed polygon with zero dead axes.
    - **Clear scope subtitle:** Display e.g. *"Showing 4 of 13 ENISA chapters — Billing App Team (Application & DevSecOps)"* so nobody confuses a 4-axis team radar with a full 13-chapter score.
-3. **Edge case (< 3 chapters in scope):** If a narrow custom filter or a 1-chapter profile (such as `facilities-physical` covering Chapter 13 only) is active, a spider polygon is geometrically impossible:
-   - Automatically fall back to a **horizontal bar chart** (`type: "bar"`, `indexAxis: "y"`, `0–4` scale with target marker, using the same vendored Chart.js) plotting either the 1–2 chapters or individual questions in that profile.
+3. **Edge case (< 3 chapters in scope):** If a narrow custom filter covers only 1–2 chapters, a spider polygon is geometrically impossible:
+   - Automatically fall back to a **horizontal bar chart** (`type: "bar"`, `indexAxis: "y"`, `0–4` scale with target marker, using the same vendored Chart.js) plotting either the 1–2 chapters or individual questions in that filter.
 4. **Partial-chapter transparency:** When a profile covers only part of a chapter (e.g., `platform-ops` covers 2 of 7 questions in Chapter 11), display coverage in the accessible data table and tooltip (e.g., `2/2 in profile · 2/7 in full bank`) so viewers understand the exact scope of that axis score.
 
 ---
@@ -252,22 +256,28 @@ Today `js/radar.js` renders a fixed **13-axis** radar chart with `spanGaps: fals
 ## 7. Proposed UI Across Tabs 1, 2, and 3
 
 1. **Tab 1 (`#profile-controls`):**
-   - Select **Active Profile** (`Full / Merged`, `Technical Controls`, or any of the 6 team profiles), plus optional multi-tag checkboxes for ad-hoc workshop combinations.
-   - Progress bar reflects the active profile (`12 / 16 scored · 2 need follow-up · 1 N/A`).
-   - Each question card adds a **"Don't know / Needs follow-up"** toggle alongside `0–4` and `N/A`.
+   - Select **Active Profile / Team Instance** (`Full / Merged`, `Technical Controls`, or any team instance), plus **"+ Add team instance"** and optional multi-tag checkboxes for ad-hoc workshop combinations.
+   - **Merged view is read-only for scores in Tab 1:** Attempting to edit while viewing Merged prompts *"Answer as…"* with the instance picker, preventing unattributable answers in a phantom `"general"` bucket that would corrupt divergence indicators.
+   - Progress bar reflects the active profile (`12 / 16 scored · 2 need follow-up · 1 N/A`); in Merged view, the denominator is the **union-in-scope** across loaded instances (or all 53 in Full view).
+   - Each question card adds a **"Don't know / Needs follow-up"** toggle alongside `0–4` and `N/A`, encouraging an `Owner: <team> — <question>` note convention for actionable routing.
 2. **Tab 2 (Maturity Overview):**
-   - View switcher: **Merged Organisation View** (default when multiple profiles have answers) or **Single Profile View** (e.g., *Platform Ops only*).
-   - Shows divergence badges on overlapping questions where teams scored differently, plus an **"Open / Needs Follow-Up"** list alongside the ranked gap list.
+   - View switcher: **Merged Organisation View** (default when multiple instances have answers) or **Single Instance / Profile View** (e.g., *Billing App Team only*).
+   - Shows active `mergeStrategy` (`weakest-link` or `mean`), divergence badges on overlapping questions where teams scored differently, and an **"Open / Needs Follow-Up"** list alongside the ranked gap list.
 3. **Tab 3 (How Red Hat Can Help):**
-   - Respects the same **Single Profile vs. Merged** view switcher — displaying a clear scope banner (*"Viewing: Platform Ops (16 questions)"* vs. *"Viewing: Merged Organisation (4 teams, weakest-link)"*).
-   - Lets an SA generate a **team-specific Gap-to-Solution Playbook** (e.g., App/DevSecOps → Lightwell, TSSC, Quay, Keycloak) **or** a **merged CISO Playbook** across all teams from the exact same assessment file.
+   - Respects the same **Single Instance vs. Merged** view switcher — displaying a **mandatory scope banner in both screen and print/PDF** (*"Viewing: Platform Ops (16 questions)"* vs. *"Viewing: Merged Organisation (4 teams, weakest-link)"*).
+   - Lets an SA generate a **team-specific Gap-to-Solution Playbook** (e.g., *Billing App Team* → Lightwell, TSSC, Quay, Keycloak) **or** a **merged CISO Playbook** across all teams from the exact same assessment file.
 
 ---
 
-## 8. Open Decisions Before Implementation
+## 8. Locked Decisions & Suggested Implementation Split
 
-1. **`facilities-physical` split:** Keep Chapter 13 inside `grc-hr-facilities` (6 team profiles + `technical-controls`), or split Chapter 13 into a 7th `facilities-physical` profile?
-2. **Custom saved profiles:** Are the built-in profiles + multi-tag checkboxes sufficient, or should users also be able to save custom named profiles in `localStorage`?
-3. **Editing in Merged view:** When viewing **Merged** in Tab 1, should editing a question write to a `"general"`/`"all"` bucket, or prompt the user to pick which profile they are answering as?
-4. **Separate "Out of scope for my team" vs. "Don't know":** Is one **"Don't know / Needs follow-up"** toggle (with a note like *"Owned by IAM team"*) clean enough, or do workshops need a distinct *"Not my team"* button?
-5. **URL-hash share links:** Should share links encode only the active/merged view (to stay compact), or include the active profile ID in the hash?
+### Decisions settled for v1
+1. **`facilities-physical` split:** Keep Chapter 13 inside `grc-hr-facilities` (all 6 built-in profiles span ≥ 3 chapters; bar-chart fallback serves custom filters only).
+2. **Custom saved profiles:** Defer (`localStorage` saved custom profiles out of v1 scope; built-ins + multi-tag cover workshops).
+3. **Editing in Merged view:** Read-only for scores; editing prompts *"Answer as…"* with the instance picker.
+4. **"Not my team" vs. "Don't know":** Single **"Don't know / Needs follow-up"** toggle with `Owner: <team> — <question>` note convention; graduate to two states only if workshops demand it.
+5. **URL-hash share links:** Encode merged view + active profile ID only; JSON export/import stays the multi-instance handoff path.
+
+### Suggested backlog split (when ready to schedule)
+- **Task A (M):** `SPEC.md` §3.2 amendment, `schemas/assessment.schema.json` + `schemas/export.schema.json` (`1.3.0`) optional keys, `content-src/profiles.js`, Tab 1 profile/instance selector + `Don't know` state, and multi-instance storage/merge/export/import with unit tests.
+- **Task B (M):** Tab 2/3 per-instance vs. Merged view switcher, dynamic-axis radar + `< 3`-chapter horizontal bar fallback, divergence badges, "Needs Follow-Up" panel, and mandatory screen/print scope + `mergeStrategy` banners in reports and playbooks.
