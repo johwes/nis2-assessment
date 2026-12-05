@@ -13,9 +13,38 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <h1>NIS2 Maturity Survey</h1>
-    <p class="tagline">Neutral self-assessment. No data leaves your browser.</p>
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="brand-name">NIS2 Maturity Survey</span>
+        <span class="brand-badge">ENISA v1.0</span>
+      </div>
+      <nav class="site-nav" aria-label="Survey sections">
+        <a href="#assessment">Assessment</a>
+        <a href="#overview">Overview</a>
+        <a href="#redhat">How Red Hat Can Help</a>
+      </nav>
+    </div>
   </header>
+  <section id="hero" aria-label="Introduction">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">Offline self-assessment &middot; No data leaves your browser</p>
+      <h1>NIS2 Maturity Survey</h1>
+      <p class="hero-desc">Assess your organisation across the 13 ENISA chapters on a 0&ndash;4 maturity scale &mdash; then see the radar, gaps and what Red Hat can (and cannot) help with.</p>
+      <div class="hero-buttons">
+        <a class="btn btn-white" href="#assessment">Begin Assessment</a>
+        <a class="btn btn-ghost" href="#overview">View Maturity Overview</a>
+      </div>
+      <div class="hero-meta">
+        <span>13 Chapters</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span>0&ndash;4 Maturity Levels</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span>ENISA Guidance v1.0</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span>100% Offline</span>
+      </div>
+    </div>
+  </section>
   <div class="tabs" role="tablist" aria-label="Survey sections">
     <button type="button" role="tab" id="tab-assessment" aria-controls="assessment" aria-selected="true">1. Assessment</button>
     <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false" tabindex="-1">2. Maturity Overview</button>
@@ -52,6 +81,7 @@
   <script src="data/generated/nis2-assessment.js"></script>
   <script src="data/generated/redhat-solutions.js"></script>
   <script src="data/generated/sample-assessment.js"></script>
+  <script src="data/generated/acme-telco.js"></script>
   <script src="vendor/chart.umd.min.js"></script>
   <script src="js/strings.js"></script>
   <script src="js/scoring.js"></script>

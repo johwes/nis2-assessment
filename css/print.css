@@ -45,6 +45,9 @@
   .skip-link,
   button,
   input[type="file"],
+  #hero,
+  .hero-buttons,
+  .hero-meta,
   #state-controls,
   #export-controls,
   #import-controls,
@@ -63,13 +66,16 @@
     display: none !important;
   }
 
-  .site-header h1 {
+  .site-header .brand-name {
     font-size: 16pt;
     margin: 0 0 4pt;
+    color: #000000;
   }
 
-  .site-header .tagline {
-    color: #333333;
+  .site-header .brand-badge {
+    border: 1pt solid #000000;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 
   main section[role="tabpanel"] {

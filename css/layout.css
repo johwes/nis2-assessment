@@ -11,25 +11,189 @@ body {
   background: var(--nis2-bg);
   color: var(--nis2-fg);
   font-family: var(--nis2-font);
-  line-height: 1.5;
-  margin: 0 auto;
-  max-width: var(--nis2-max-width);
-  padding: 1rem;
+  line-height: 1.65;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
 }
 
 .site-header {
-  margin-bottom: var(--nis2-gap);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--nis2-bg);
+  border-bottom: 1px solid var(--nis2-border);
+  box-shadow: var(--nis2-shadow-sm);
 }
 
-.site-header h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: 0 0 var(--nis2-gap-sm);
+.header-inner {
+  max-width: var(--nis2-max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 3.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nis2-gap);
 }
 
-.site-header .tagline {
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--nis2-accent-dark);
+}
+
+.brand-badge {
+  background: var(--nis2-blue);
+  color: var(--nis2-accent-contrast);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1.25rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.site-nav a {
   color: var(--nis2-muted);
-  margin: 0;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.site-nav a:hover {
+  color: var(--nis2-accent);
+}
+
+/* Hero: neutral navy gradient inspired by the reference site. */
+#hero {
+  background: linear-gradient(140deg, var(--nis2-navy-deep) 0%, var(--nis2-navy) 55%, #26466e 100%);
+  padding: 4.5rem 0 3.75rem;
+}
+
+.hero-inner {
+  max-width: var(--nis2-max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.hero-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--nis2-sky);
+  margin: 0 0 0.875rem;
+}
+
+#hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  margin: 0 0 1.125rem;
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.76);
+  max-width: 36rem;
+  margin: 0 0 2rem;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6875rem 1.375rem;
+  border-radius: var(--nis2-radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--nis2-font);
+}
+
+.btn-white {
+  background: #ffffff;
+  color: var(--nis2-accent-dark);
+}
+
+.btn-white:hover {
+  background: var(--nis2-accent-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 1.5rem;
+}
+
+.hero-meta .sep {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+/* Page frame below the full-bleed hero. */
+.tabs,
+main,
+.site-footer {
+  max-width: var(--nis2-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.tabs {
+  margin-top: 2rem;
+}
+
+main {
+  padding-top: 0;
+  padding-bottom: 1rem;
+}
+
+.site-footer {
+  padding-top: var(--nis2-gap);
+  padding-bottom: 2rem;
 }
 
 .skip-link {
@@ -119,18 +283,67 @@ main section[role="tabpanel"]:focus-visible {
   padding-top: var(--nis2-gap);
 }
 
+/* Cards get a soft lift like the reference site. */
+.nis2-domain,
+.nis2-question,
+.nis2-progress,
+.nis2-domain-progress,
+.nis2-radar,
+.nis2-overview-scores,
+.nis2-overview-gaps,
+.nis2-redhat-stack,
+.nis2-redhat-gaps,
+.nis2-redhat-coverage,
+.nis2-redhat-ecosystem,
+.nis2-redhat-outofscope {
+  box-shadow: var(--nis2-shadow-sm);
+}
+
+.nis2-question.is-answered {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+/* Links need the same visible keyboard indicator as buttons (WCAG 2.4.7). */
+a:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 /* Responsive: collapse the tab bar and tighten padding on small screens. */
 @media (max-width: 900px) {
-  body {
-    padding: 0.75rem;
+  .header-inner,
+  .hero-inner,
+  .tabs,
+  main,
+  .site-footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
-  .site-header h1 {
-    font-size: 1.5rem;
+  #hero {
+    padding: 3rem 0 2.5rem;
+  }
+
+  .site-nav {
+    gap: 1rem;
+  }
+
+  .site-nav a {
+    font-size: 0.78rem;
   }
 }
 
 @media (max-width: 640px) {
+  .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-buttons .btn {
+    justify-content: center;
+  }
+
   .tabs {
     flex-direction: column;
     border-bottom: none;
@@ -1170,6 +1383,7 @@ main section[role="tabpanel"]:focus-visible {
    as #nis2-clear. Radios/checkboxes use 1.5rem (24px) so the control itself
    meets WCAG 2.5.8 without relying on the label hit area. */
 #nis2-load-sample,
+#nis2-sample-select,
 #nis2-export,
 #nis2-report-download,
 #nis2-share-copy,
@@ -1183,6 +1397,7 @@ main section[role="tabpanel"]:focus-visible {
 }
 
 #nis2-load-sample,
+#nis2-sample-select,
 #nis2-export,
 #nis2-report-download {
   background: var(--nis2-tab-bg);
@@ -1193,6 +1408,15 @@ main section[role="tabpanel"]:focus-visible {
   font: inherit;
   justify-self: start;
   padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-sample-label {
+  font-weight: 600;
+  margin-right: var(--nis2-gap-sm);
+}
+
+#nis2-sample-select {
+  margin-right: var(--nis2-gap-sm);
 }
 
 #nis2-load-sample:hover,

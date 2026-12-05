@@ -1,23 +1,31 @@
 /* Design tokens: neutral theme (NIS-012). No vendor branding (SPEC 1.3b). */
 :root {
   --nis2-bg: #ffffff;
-  --nis2-surface: #f6f7f9;
-  --nis2-fg: #1a1a1a;
-  --nis2-muted: #5a5a5a;
-  --nis2-accent: #2f5d8a;
-  --nis2-accent-dark: #23465f;
+  --nis2-surface: #f9fafb;
+  --nis2-fg: #1f2937;
+  --nis2-muted: #4b5563;
+  --nis2-accent: #1d4ed8;
+  --nis2-accent-dark: #1e3a5f;
   --nis2-accent-contrast: #ffffff;
-  --nis2-accent-soft: #e8eef4;
-  --nis2-border: #d9d9d9;
-  --nis2-focus: #1a73e8;
+  --nis2-accent-soft: #eff6ff;
+  --nis2-border: #e5e7eb;
+  --nis2-focus: #1d4ed8;
+  --nis2-navy: #1e3a5f;
+  --nis2-navy-deep: #16263f;
+  --nis2-blue: #2563eb;
+  --nis2-blue-hover: #1d4ed8;
+  --nis2-sky: #93c5fd;
   --nis2-gap: 1rem;
   --nis2-gap-sm: 0.5rem;
   --nis2-gap-lg: 1.5rem;
-  --nis2-radius: 0.5rem;
-  --nis2-max-width: 72rem;
+  --nis2-radius: 0.625rem;
+  --nis2-radius-lg: 0.875rem;
+  --nis2-max-width: 68.75rem;
   --nis2-font: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --nis2-tab-bg: #eef1f4;
+  --nis2-tab-bg: #eef2f7;
   --nis2-tab-active-bg: #ffffff;
+  --nis2-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --nis2-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
