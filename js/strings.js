@@ -22,7 +22,10 @@
     "CC BY 4.0. Adapted; ENISA does not endorse this tool.";
 
   var DISCLAIMER =
-    "Indicative self-assessment only. National law and authority take precedence.";
+    "Indicative self-assessment only \u2014 not legal, audit, or compliance advice. " +
+    "This tool may contain errors, omissions, or bugs and does not capture the full scope of national NIS2 transposition laws; a high score does not mean your organisation is NIS2 compliant. " +
+    "Under NIS2 (Directive (EU) 2022/2555, Art. 34), administrative fines can reach up to \u20AC10,000,000 or 2% of total worldwide annual turnover for essential entities (and up to \u20AC7,000,000 or 1.4% for important entities), whichever is higher, alongside management-body accountability (Art. 20). " +
+    "National law and the competent national authority take precedence \u2014 consult qualified legal and compliance counsel.";
 
   // Applicability statement (SPEC 1.3a, NIS-062). Keep verbatim; also mirrored
   // in index.html (#applicability fallback) and in every exported report.

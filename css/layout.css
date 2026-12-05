@@ -1458,6 +1458,20 @@ a:focus-visible {
   margin: 0.35rem 0;
 }
 
+.nis2-disclaimer-banner {
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-left: 4px solid #b45309;
+  border-radius: var(--nis2-radius);
+  font-size: 0.92rem;
+  margin: 0 0 var(--nis2-gap);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-disclaimer-banner p {
+  margin: 0;
+}
+
 #nis2-load-sample:hover,
 #nis2-export:hover,
 #nis2-report-download:hover {
