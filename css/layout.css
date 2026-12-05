@@ -198,6 +198,80 @@ main section[role="tabpanel"]:focus-visible {
   border-left: 4px solid var(--nis2-accent);
 }
 
+/* NIS-015 N/A with justification (FR-A6). */
+.nis2-question.is-na {
+  border-left: 4px dashed var(--nis2-muted);
+}
+
+.nis2-na {
+  border-top: 1px solid var(--nis2-border);
+  display: grid;
+  gap: var(--nis2-gap-sm);
+  margin-top: var(--nis2-gap);
+  padding-top: var(--nis2-gap-sm);
+}
+
+.nis2-na-label {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  font-weight: 600;
+  gap: var(--nis2-gap-sm);
+}
+
+.nis2-na-label input {
+  flex-shrink: 0;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  width: 1.1rem;
+}
+
+.nis2-na-label input:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-na-why {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.nis2-na-why[hidden] {
+  display: none;
+}
+
+.nis2-na-why label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nis2-na-why textarea {
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  font: inherit;
+  min-height: 3rem;
+  padding: var(--nis2-gap-sm);
+  resize: vertical;
+  width: 100%;
+}
+
+.nis2-na-why textarea:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-na-hint {
+  color: var(--nis2-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.nis2-na-hint:not(:empty) {
+  background: var(--nis2-accent-soft);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
 .nis2-scale {
   border: 0;
   margin: 0;

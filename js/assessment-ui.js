@@ -53,22 +53,43 @@
     return head;
   }
 
-  // Normalise a responses entry to { score, notes }.
-  // Accepts the export-contract shape { score: 0-4|null, notes: string }
-  // plus a bare number for convenience. Anything else is unanswered.
+  // Normalise a responses entry to { score, notes, na, naJustification }.
+  // Accepts the export-contract shape { score: 0-4|null, notes: string,
+  // na: boolean, naJustification: string } plus a bare number for
+  // convenience. Anything else is unanswered. N/A entries keep their score
+  // so unchecking restores it; scoring must ignore the score while na is
+  // true (FR-A6, SPEC 3.2).
   function normalizeResponse(entry) {
     if (typeof entry === "number" && entry >= 0 && entry <= 4 && Math.floor(entry) === entry) {
-      return { score: entry, notes: "" };
+      return { score: entry, notes: "", na: false, naJustification: "" };
     }
     if (!entry || typeof entry !== "object") {
-      return { score: null, notes: "" };
+      return { score: null, notes: "", na: false, naJustification: "" };
     }
     var score = entry.score;
     if (typeof score !== "number" || score < 0 || score > 4 || Math.floor(score) !== score) {
       score = null;
     }
     var notes = typeof entry.notes === "string" ? entry.notes : "";
-    return { score: score, notes: notes };
+    var na = entry.na === true;
+    var naJustification = typeof entry.naJustification === "string" ? entry.naJustification : "";
+    return { score: score, notes: notes, na: na, naJustification: naJustification };
+  }
+
+  // FR-A6: true when the entry is marked Not applicable (excluded from
+  // scoring and shown in the report). Justification presence is checked
+  // separately so the UI can prompt for it without changing applicability.
+  function isNotApplicable(entry) {
+    return normalizeResponse(entry).na === true;
+  }
+
+  function isApplicable(entry) {
+    return !isNotApplicable(entry);
+  }
+
+  function hasNaJustification(entry) {
+    var norm = normalizeResponse(entry);
+    return norm.naJustification.replace(/^\s+|\s+$/g, "").length > 0;
   }
 
   function countQuestions(bank) {
@@ -171,11 +192,33 @@
     }
     merged.score = next.score;
     merged.notes = next.notes;
+    // FR-A6: persist the N/A flag and justification (SPEC 3.2 export shape).
+    // Missing fields default to not-applicable=false with empty justification
+    // so older { score, notes } callers reset cleanly instead of leaking.
+    merged.na = next.na === true;
+    merged.naJustification = typeof next.naJustification === "string" ? next.naJustification : "";
     responses[questionId] = merged;
     return merged;
   }
 
-  function buildOption(doc, bank, question, level, entry, onChange) {
+  function setDisabled(input, disabled) {
+    try {
+      input.disabled = disabled ? true : false;
+    } catch (err) {
+      // Fake DOM without a disabled property: attribute carries the state.
+    }
+    try {
+      if (disabled) {
+        input.setAttribute("disabled", "disabled");
+      } else if (typeof input.removeAttribute === "function") {
+        input.removeAttribute("disabled");
+      }
+    } catch (err2) {
+      // Ignore when unsupported.
+    }
+  }
+
+  function buildOption(doc, bank, question, level, entry, onChange, disabled) {
     var labelEl = makeEl(doc, "label", "nis2-option");
     var input = doc.createElement("input");
     input.setAttribute("type", "radio");
@@ -204,6 +247,9 @@
         });
       })(level);
     }
+    if (disabled) {
+      setDisabled(input, true);
+    }
     var text = makeEl(doc, "span", "nis2-option-text");
     setText(text, optionLabel(bank, question, level));
     labelEl.appendChild(input);
@@ -213,7 +259,14 @@
 
   function buildQuestion(doc, bank, question, responses, onAnswer) {
     var entry = currentEntry(responses, question.id);
-    var article = makeEl(doc, "article", "nis2-question" + (entry.score === null ? "" : " is-answered"));
+    var baseClass = "nis2-question";
+    if (entry.score !== null && entry.na !== true) {
+      baseClass += " is-answered";
+    }
+    if (entry.na === true) {
+      baseClass += " is-na";
+    }
+    var article = makeEl(doc, "article", baseClass);
     article.setAttribute("data-question", question.id);
 
     var fieldset = makeEl(doc, "fieldset", "nis2-scale");
@@ -234,33 +287,83 @@
     var optionsWrap = makeEl(doc, "div", "nis2-options");
     optionsWrap.setAttribute("role", "presentation");
 
-    function refreshLive(score) {
-      if (score === null || score === undefined) {
+    function refreshLive(snapshot) {
+      var snap = snapshot || currentEntry(responses, question.id);
+      if (snap.na === true) {
+        if (snap.naJustification.replace(/^\s+|\s+$/g, "").length > 0) {
+          setText(live, "Marked Not applicable. Excluded from averages and listed in the report.");
+        } else {
+          setText(live, "Marked Not applicable. Add a justification below. Excluded from averages.");
+        }
+        return;
+      }
+      if (snap.score === null || snap.score === undefined) {
         setText(live, "No answer yet. Unanswered questions are excluded from averages.");
       } else {
-        var label = maturityLabel(bank, score);
-        var rubric = rubricText(question, score);
-        var msg = "Selected " + score + (label ? " \u2013 " + label : "") + (rubric ? ": " + rubric : "");
+        var label = maturityLabel(bank, snap.score);
+        var rubric = rubricText(question, snap.score);
+        var msg = "Selected " + snap.score + (label ? " \u2013 " + label : "") + (rubric ? ": " + rubric : "");
         setText(live, msg);
       }
     }
-    refreshLive(entry.score);
+    refreshLive(entry);
 
-    function handleScore(level) {
-      var current = currentEntry(responses, question.id);
-      current.score = level;
-      var merged = writeEntry(responses, question.id, current);
-      if (article.setAttribute) {
-        article.setAttribute("class", "nis2-question is-answered");
-      }
-      refreshLive(level);
+    function notify(snapshot) {
       if (typeof onAnswer === "function") {
-        onAnswer(question.id, { score: merged.score, notes: merged.notes });
+        onAnswer(question.id, {
+          score: snapshot.score,
+          notes: snapshot.notes,
+          na: snapshot.na,
+          naJustification: snapshot.naJustification
+        });
       }
     }
 
+    function refreshArticleClass(snapshot) {
+      var cls = "nis2-question";
+      if (snapshot.score !== null && snapshot.na !== true) {
+        cls += " is-answered";
+      }
+      if (snapshot.na === true) {
+        cls += " is-na";
+      }
+      if (article.setAttribute) {
+        article.setAttribute("class", cls);
+      }
+    }
+
+    var radioInputs = [];
+
+    function handleScore(level) {
+      var current = currentEntry(responses, question.id);
+      // While N/A is checked the radios are disabled; ignore stray events.
+      if (current.na === true) {
+        return;
+      }
+      current.score = level;
+      var merged = writeEntry(responses, question.id, current);
+      refreshArticleClass(merged);
+      refreshLive(merged);
+      notify(merged);
+    }
+
     for (var level = 0; level <= 4; level++) {
-      optionsWrap.appendChild(buildOption(doc, bank, question, level, entry, handleScore));
+      var optionEl = buildOption(doc, bank, question, level, entry, handleScore, entry.na === true);
+      // Collect the radio inputs so the N/A toggle can enable/disable them.
+      var found = null;
+      if (optionEl && optionEl.children) {
+        for (var oi = 0; oi < optionEl.children.length; oi++) {
+          var child = optionEl.children[oi];
+          if (child && child.tagName === "INPUT") {
+            found = child;
+            break;
+          }
+        }
+      }
+      if (found) {
+        radioInputs.push(found);
+      }
+      optionsWrap.appendChild(optionEl);
     }
     fieldset.appendChild(optionsWrap);
     article.appendChild(fieldset);
@@ -300,13 +403,167 @@
         var current = currentEntry(responses, question.id);
         current.notes = nextValue;
         var merged = writeEntry(responses, question.id, current);
-        if (typeof onAnswer === "function") {
-          onAnswer(question.id, { score: merged.score, notes: merged.notes });
-        }
+        notify(merged);
       });
     }
     notesWrap.appendChild(notes);
     article.appendChild(notesWrap);
+
+    // FR-A6: N/A with justification. The checkbox marks the question as not
+    // applicable; the justification is required and is shown in the report.
+    var naWrap = makeEl(doc, "div", "nis2-na");
+    var naLabel = doc.createElement("label");
+    naLabel.setAttribute("class", "nis2-na-label");
+    naLabel.setAttribute("for", "nis2-na-" + question.id);
+    var naBox = doc.createElement("input");
+    naBox.setAttribute("type", "checkbox");
+    naBox.setAttribute("id", "nis2-na-" + question.id);
+    naBox.setAttribute("name", "nis2-na-" + question.id);
+    if (entry.na === true) {
+      naBox.setAttribute("checked", "checked");
+      try {
+        naBox.checked = true;
+      } catch (errNa) {
+        // Fake DOM: attribute carries the state.
+      }
+    } else {
+      try {
+        naBox.checked = false;
+      } catch (errNa2) {
+        // Ignore when unsupported.
+      }
+    }
+    naLabel.appendChild(naBox);
+    var naText = makeEl(doc, "span", "nis2-na-text");
+    setText(naText, "Not applicable to my organisation");
+    naLabel.appendChild(naText);
+    naWrap.appendChild(naLabel);
+
+    var naWhyWrap = makeEl(doc, "div", "nis2-na-why");
+    var naWhyLabel = doc.createElement("label");
+    naWhyLabel.setAttribute("for", "nis2-na-why-" + question.id);
+    setText(naWhyLabel, "Justification (required when Not applicable is checked)");
+    naWhyWrap.appendChild(naWhyLabel);
+    var naWhy = doc.createElement("textarea");
+    naWhy.setAttribute("id", "nis2-na-why-" + question.id);
+    naWhy.setAttribute("name", "nis2-na-why-" + question.id);
+    naWhy.setAttribute("rows", "2");
+    try {
+      naWhy.value = entry.naJustification;
+    } catch (errWhy) {
+      // Ignore when unsupported.
+    }
+    naWhy.setAttribute("value", entry.naJustification);
+    setText(naWhy, entry.naJustification);
+    naWhyWrap.appendChild(naWhy);
+    var naHint = makeEl(doc, "p", "nis2-na-hint");
+    naHint.setAttribute("id", "nis2-na-hint-" + question.id);
+    naHint.setAttribute("aria-live", "polite");
+    naWhyWrap.appendChild(naHint);
+    naWrap.appendChild(naWhyWrap);
+    article.appendChild(naWrap);
+
+    function refreshNaHint(snapshot) {
+      if (snapshot.na !== true) {
+        setText(naHint, "");
+        return;
+      }
+      if (snapshot.naJustification.replace(/^\s+|\s+$/g, "").length === 0) {
+        setText(naHint, "Please give a short justification so the report can show why this question does not apply.");
+      } else {
+        setText(naHint, "Marked Not applicable. Excluded from scores and listed in the report.");
+      }
+    }
+
+    function refreshNaVisibility(snapshot) {
+      // Keep the justification field in the DOM for screen readers and
+      // tests; hide it visually when N/A is off via the hidden attribute.
+      try {
+        if (snapshot.na === true) {
+          if (typeof naWhyWrap.removeAttribute === "function") {
+            naWhyWrap.removeAttribute("hidden");
+          }
+        } else if (typeof naWhyWrap.setAttribute === "function") {
+          naWhyWrap.setAttribute("hidden", "hidden");
+        }
+      } catch (errVis) {
+        // Ignore when unsupported.
+      }
+      for (var ri = 0; ri < radioInputs.length; ri++) {
+        setDisabled(radioInputs[ri], snapshot.na === true);
+      }
+      refreshArticleClass(snapshot);
+      refreshLive(snapshot);
+      refreshNaHint(snapshot);
+    }
+
+    refreshNaHint(entry);
+    // Initial visibility sync (radios disabled when pre-marked N/A).
+    (function initNa() {
+      try {
+        if (entry.na === true) {
+          if (typeof naWhyWrap.removeAttribute === "function") {
+            naWhyWrap.removeAttribute("hidden");
+          }
+        } else if (typeof naWhyWrap.setAttribute === "function") {
+          naWhyWrap.setAttribute("hidden", "hidden");
+        }
+      } catch (errInit) {
+        // Ignore when unsupported.
+      }
+    })();
+
+    if (typeof naBox.addEventListener === "function") {
+      naBox.addEventListener("change", function () {
+        var checked = false;
+        try {
+          if (typeof naBox.checked === "boolean") {
+            checked = naBox.checked;
+          } else {
+            checked = naBox.getAttribute("checked") === "checked";
+          }
+        } catch (errRead) {
+          checked = naBox.getAttribute("checked") === "checked";
+        }
+        // Keep the attribute in sync for fake-DOM assertions.
+        try {
+          if (checked) {
+            naBox.setAttribute("checked", "checked");
+          } else if (typeof naBox.removeAttribute === "function") {
+            naBox.removeAttribute("checked");
+          }
+        } catch (errSync) {
+          // Ignore when unsupported.
+        }
+        var current = currentEntry(responses, question.id);
+        current.na = checked === true;
+        var merged = writeEntry(responses, question.id, current);
+        refreshNaVisibility(merged);
+        notify(merged);
+      });
+    }
+
+    if (typeof naWhy.addEventListener === "function") {
+      naWhy.addEventListener("input", function () {
+        var nextValue = "";
+        try {
+          nextValue = typeof naWhy.value === "string" ? naWhy.value : naWhy.textContent;
+        } catch (errW2) {
+          nextValue = naWhy.textContent;
+        }
+        try {
+          naWhy.setAttribute("value", nextValue);
+        } catch (errW3) {
+          // Ignore when unsupported.
+        }
+        var current = currentEntry(responses, question.id);
+        current.naJustification = nextValue;
+        var merged = writeEntry(responses, question.id, current);
+        refreshNaHint(merged);
+        refreshLive(merged);
+        notify(merged);
+      });
+    }
 
     var evidence = makeEl(doc, "details", "nis2-evidence");
     var summary = doc.createElement("summary");
@@ -397,7 +654,10 @@
     normalizeResponse: normalizeResponse,
     countQuestions: countQuestions,
     evidenceSourceLabel: evidenceSourceLabel,
-    formatStandardRefs: formatStandardRefs
+    formatStandardRefs: formatStandardRefs,
+    isNotApplicable: isNotApplicable,
+    isApplicable: isApplicable,
+    hasNaJustification: hasNaJustification
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

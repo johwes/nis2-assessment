@@ -202,15 +202,22 @@ describe("NIS-013 pure helpers", () => {
     // Note: objects come from a vm context (different Object prototype), so
     // compare via JSON rather than assert.deepEqual (strict prototype check).
     const eq = (actual, expected) => assert.equal(JSON.stringify(actual), JSON.stringify(expected));
-    eq(norm(null), { score: null, notes: "" });
-    eq(norm(undefined), { score: null, notes: "" });
-    eq(norm({}), { score: null, notes: "" });
-    eq(norm({ score: 3, notes: "hi" }), { score: 3, notes: "hi" });
-    eq(norm({ score: 0, notes: "" }), { score: 0, notes: "" });
-    eq(norm(2), { score: 2, notes: "" });
-    eq(norm({ score: 9, notes: "x" }), { score: null, notes: "x" });
-    eq(norm({ score: 2.5, notes: "" }), { score: null, notes: "" });
-    eq(norm({ score: "3", notes: 7 }), { score: null, notes: "" });
+    // NIS-015: normalised shape carries the FR-A6 N/A fields (SPEC 3.2).
+    eq(norm(null), { score: null, notes: "", na: false, naJustification: "" });
+    eq(norm(undefined), { score: null, notes: "", na: false, naJustification: "" });
+    eq(norm({}), { score: null, notes: "", na: false, naJustification: "" });
+    eq(norm({ score: 3, notes: "hi" }), { score: 3, notes: "hi", na: false, naJustification: "" });
+    eq(norm({ score: 0, notes: "" }), { score: 0, notes: "", na: false, naJustification: "" });
+    eq(norm(2), { score: 2, notes: "", na: false, naJustification: "" });
+    eq(norm({ score: 9, notes: "x" }), { score: null, notes: "x", na: false, naJustification: "" });
+    eq(norm({ score: 2.5, notes: "" }), { score: null, notes: "", na: false, naJustification: "" });
+    eq(norm({ score: "3", notes: 7 }), { score: null, notes: "", na: false, naJustification: "" });
+    eq(norm({ score: 1, notes: "", na: true, naJustification: "out of scope" }), {
+      score: 1,
+      notes: "",
+      na: true,
+      naJustification: "out of scope",
+    });
   });
 
   it("maturityLabel and rubricText read the bank", () => {
@@ -402,7 +409,12 @@ describe("NIS-013 FR-A2: notes and collapsible audit-evidence", () => {
     const doc = makeDoc();
     const host = makeHost(doc);
     NIS2.assessmentUI.render(host, { bank, responses: {}, doc });
-    const areas = findAll(host, (n) => n.tagName === "TEXTAREA");
+    // NIS-015 adds a second textarea per question (N/A justification):
+    // count only the notes fields here; N/A fields are covered in na.test.js.
+    const areas = findAll(
+      host,
+      (n) => n.tagName === "TEXTAREA" && (n.getAttribute("id") || "").startsWith("nis2-notes-")
+    );
     assert.equal(areas.length, NIS2.assessmentUI.countQuestions(bank));
     const labels = findAll(host, (n) => n.tagName === "LABEL");
     for (const area of areas) {
