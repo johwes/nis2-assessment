@@ -18,6 +18,7 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const GENERATED_FILES = [
   "data/generated/nis2-assessment.js",
   "data/generated/redhat-solutions.js",
+  "data/generated/sample-assessment.js",
 ];
 
 function snapshot() {

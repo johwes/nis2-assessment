@@ -735,6 +735,63 @@
     }
   }
 
+  // NIS-070 FR-C1: render the "Load Sample Assessment" button.
+  // Loads data/samples/sample-assessment.json (via the generated classic
+  // script) into the live answers. Asks for confirmation when data would
+  // be overwritten (state.js handles the confirm). Reuses
+  // applyImportedState so Tab 1 + Tab 2 re-render and the sample persists.
+  // Only touches #sample-controls; returns the controls record (or null).
+  function initSampleControls(doc, bank) {
+    if (!NIS2.state || typeof NIS2.state.renderSampleControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("sample-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      try {
+        var fallback = doc.getElementById("state-controls") || doc.getElementById("assessment-root");
+        host = doc.createElement("div");
+        host.setAttribute("id", "sample-controls");
+        if (fallback && fallback.parentNode && typeof fallback.parentNode.insertBefore === "function") {
+          if (typeof fallback.nextSibling !== "undefined") {
+            fallback.parentNode.insertBefore(host, fallback.nextSibling);
+          } else {
+            fallback.parentNode.appendChild(host);
+          }
+        } else if (doc.getElementById("assessment")) {
+          doc.getElementById("assessment").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.state.renderSampleControls(host, {
+        doc: doc,
+        getBank: function () {
+          return bank || root.NIS2_ASSESSMENT || null;
+        },
+        getState: function () {
+          return { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+        },
+        getSample: function () {
+          return root.NIS2_SAMPLE_ASSESSMENT || null;
+        },
+        onSample: function (importedState) {
+          applyImportedState(doc, bank, importedState);
+        }
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
   // NIS-031 FR-I1: render the "Export JSON" button (SPEC 3.2).
   // Builds the interchange document from the live answers and downloads
   // nis2-assessment-<org>-<date>.json via the Blob API (works from file://).
@@ -1458,6 +1515,8 @@
     });
     // NIS-030 FR-A4: autosave status + "New / Clear" (asks for confirmation).
     NIS2.app.stateControls = initStateControls(document, bank);
+    // NIS-070 FR-C1: realistic mid-maturity sample with overwrite confirm.
+    NIS2.app.sampleControls = initSampleControls(document, bank);
     // NIS-031 FR-I1: Export JSON per SPEC 3.2.
     NIS2.app.exportControls = initExportControls(document, bank);
     // NIS-032 FR-I2: Import JSON with validation (non-destructive).
@@ -1515,6 +1574,7 @@
     enterReadOnlyShare: enterReadOnlyShare,
     exitReadOnlyShare: exitReadOnlyShare,
     initStateControls: initStateControls,
+    initSampleControls: initSampleControls,
     initExportControls: initExportControls,
     initImportControls: initImportControls,
     initShareControls: initShareControls,
@@ -1544,6 +1604,7 @@
     isReadOnlyShare: false,
     sharePayload: null,
     stateControls: null,
+    sampleControls: null,
     exportControls: null,
     importControls: null,
     shareControls: null,

@@ -32,6 +32,11 @@ const TARGETS = [
     dest: path.join(GENERATED_DIR, "redhat-solutions.js"),
     globalName: "NIS2_SOLUTIONS",
   },
+  {
+    src: path.join(DATA_DIR, "samples", "sample-assessment.json"),
+    dest: path.join(GENERATED_DIR, "sample-assessment.js"),
+    globalName: "NIS2_SAMPLE_ASSESSMENT",
+  },
 ];
 
 function buildOne(target) {

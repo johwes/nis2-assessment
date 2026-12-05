@@ -1528,6 +1528,185 @@
     return { element: wrap, input: input, clearButton: clearButton, statusEl: status };
   }
 
+  // --- NIS-070 sample assessment (FR-C1) ----------------------------------
+  // A realistic mid-maturity scenario shipped as
+  // data/samples/sample-assessment.json and loaded from file:// via the
+  // generated classic script data/generated/sample-assessment.js
+  // (window.NIS2_SAMPLE_ASSESSMENT, SPEC 2.5). Loading replaces the live
+  // answers, so a confirmation is required when data would be overwritten.
+
+  var SAMPLE_CONFIRM_MESSAGE =
+    "Load the sample assessment? This replaces your current answers and " +
+    "organisation details stored in this browser.";
+
+  function getSampleDocument(explicit) {
+    if (explicit && typeof explicit === "object" && isPlainObject(explicit)) {
+      return explicit;
+    }
+    var globalSample = root.NIS2_SAMPLE_ASSESSMENT;
+    if (globalSample && typeof globalSample === "object" && isPlainObject(globalSample)) {
+      return globalSample;
+    }
+    return null;
+  }
+
+  // True when the live state holds anything worth confirming before it is
+  // replaced: a non-blank organisation name or at least one answer entry.
+  function hasExistingData(stateInput) {
+    var src = isPlainObject(stateInput) ? stateInput : {};
+    try {
+      var org = src.metadata && typeof src.metadata.organization === "string"
+        ? src.metadata.organization.replace(/^\s+|\s+$/g, "")
+        : "";
+      if (org.length > 0) {
+        return true;
+      }
+    } catch (err) {
+      // Fall through to the responses check below.
+    }
+    var responses = isPlainObject(src.responses) ? src.responses : {};
+    for (var key in responses) {
+      if (Object.prototype.hasOwnProperty.call(responses, key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function sampleDefaultStatusText() {
+    return "Try a realistic mid-maturity example. Loading the sample replaces your current answers in this browser.";
+  }
+
+  function sampleLoadedStatusText(sourceName, sampleState, result) {
+    var labelName = sourceName ? String(sourceName) : "sample assessment";
+    var count = 0;
+    try {
+      count = sampleState && sampleState.responses ? Object.keys(sampleState.responses).length : 0;
+    } catch (err) {
+      count = 0;
+    }
+    var head = "Sample assessment loaded: " + labelName + " (" + String(count) + " answers).";
+    var warnings = (result && Array.isArray(result.warnings)) ? result.warnings : [];
+    if (warnings.length > 0) {
+      head += " Warnings: " + warnings.join(" ");
+    }
+    return head;
+  }
+
+  // Render the "Load Sample Assessment" controls (FR-C1, NIS-070). Options:
+  // { getState, getBank, getSample, doc, confirmFn, onSample, statusId }.
+  // Non-destructive until confirmed: when the live state holds data the
+  // user must confirm SAMPLE_CONFIRM_MESSAGE first; on cancel nothing is
+  // touched. A valid sample is applied via `onSample(sampleState, result)`
+  // so the host (app.js) can re-render Tab 1 + Tab 2 and persist.
+  // Returns { element, button, statusEl } or null. Never throws.
+  function renderSampleControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var confirmFn = typeof opts.confirmFn === "function" ? opts.confirmFn : defaultConfirm;
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    var wrap = makeEl(doc, "div", "nis2-sample-controls");
+    var status = makeEl(doc, "p", "nis2-sample-status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("id", opts.statusId || "nis2-sample-status");
+    setText(status, sampleDefaultStatusText());
+    wrap.appendChild(status);
+
+    var button = doc.createElement("button");
+    button.setAttribute("type", "button");
+    button.setAttribute("id", "nis2-load-sample");
+    setText(button, "Load Sample Assessment");
+    if (typeof button.addEventListener === "function") {
+      button.addEventListener("click", function () {
+        var live = null;
+        try {
+          live = typeof opts.getState === "function" ? opts.getState() : null;
+        } catch (errState) {
+          live = null;
+        }
+        if (hasExistingData(live)) {
+          var confirmed = false;
+          try {
+            confirmed = confirmFn(SAMPLE_CONFIRM_MESSAGE) === true;
+          } catch (errConfirm) {
+            confirmed = false;
+          }
+          if (confirmed !== true) {
+            return;
+          }
+        }
+        var bank = null;
+        try {
+          bank = typeof opts.getBank === "function" ? opts.getBank() : (root.NIS2_ASSESSMENT || null);
+        } catch (errBank) {
+          bank = root.NIS2_ASSESSMENT || null;
+        }
+        var sampleDoc = null;
+        try {
+          if (typeof opts.getSample === "function") {
+            sampleDoc = opts.getSample();
+          } else {
+            sampleDoc = getSampleDocument();
+          }
+        } catch (errSample) {
+          sampleDoc = null;
+        }
+        if (!sampleDoc || typeof sampleDoc !== "object") {
+          setText(status, "Sample assessment is not available. Current answers were left unchanged.");
+          return;
+        }
+        var text = null;
+        try {
+          text = JSON.stringify(sampleDoc);
+        } catch (errStringify) {
+          setText(status, "Sample assessment could not be read. Current answers were left unchanged.");
+          return;
+        }
+        var result = null;
+        try {
+          result = importFromText(text, bank || null, { currentVersion: opts.currentVersion });
+        } catch (errImport) {
+          setText(status, "Sample assessment could not be read. Current answers were left unchanged.");
+          return;
+        }
+        if (!result || result.ok !== true) {
+          var failures = (result && result.errors) || ["could not read the sample"];
+          var first = String(failures[0] || "could not read the sample");
+          var extra = failures.length > 1 ? " (+" + String(failures.length - 1) + " more)" : "";
+          setText(status, "Sample assessment could not be loaded: " + first + extra + " Current answers were left unchanged.");
+          return;
+        }
+        var orgName = "";
+        try {
+          orgName = result.state && result.state.metadata && typeof result.state.metadata.organization === "string"
+            ? result.state.metadata.organization
+            : "";
+        } catch (errOrg) {
+          orgName = "";
+        }
+        setText(status, sampleLoadedStatusText(orgName || "sample assessment", result.state, result));
+        if (typeof opts.onSample === "function") {
+          try {
+            opts.onSample(result.state, result);
+          } catch (errCb) {
+            // Status line already reflects the load; never throw.
+          }
+        }
+      });
+    }
+    wrap.appendChild(button);
+    host.appendChild(wrap);
+    return { element: wrap, button: button, statusEl: status };
+  }
+
   // --- NIS-034 URL-hash share link (FR-I4, P2) -------------------------------
   // Compact read-only link: the current answers are packed into
   // location.hash as base64url JSON (`#assessment?s=<payload>` or
@@ -2251,6 +2430,12 @@
     baselineDefaultStatusText: baselineDefaultStatusText,
     baselineSetStatusText: baselineSetStatusText,
     renderBaselineControls: renderBaselineControls,
+    SAMPLE_CONFIRM_MESSAGE: SAMPLE_CONFIRM_MESSAGE,
+    getSampleDocument: getSampleDocument,
+    hasExistingData: hasExistingData,
+    sampleDefaultStatusText: sampleDefaultStatusText,
+    sampleLoadedStatusText: sampleLoadedStatusText,
+    renderSampleControls: renderSampleControls,
     SHARE_VERSION: SHARE_VERSION,
     SHARE_HASH_PARAM: SHARE_HASH_PARAM,
     SHARE_WARN_CHARS: SHARE_WARN_CHARS,
