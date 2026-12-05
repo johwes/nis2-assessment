@@ -284,6 +284,10 @@
     try {
       var strings = NIS2.strings;
       if (strings) {
+        var applicability = scope.getElementById("applicability");
+        if (applicability && strings.APPLICABILITY_STATEMENT) {
+          applicability.textContent = strings.APPLICABILITY_STATEMENT;
+        }
         var disclaimer = scope.getElementById("disclaimer");
         if (disclaimer && strings.DISCLAIMER) {
           disclaimer.textContent = strings.DISCLAIMER;

@@ -1974,10 +1974,35 @@
       "Cybersecurity (ENISA), 2025, licensed under CC BY 4.0 " +
       "(https://creativecommons.org/licenses/by/4.0/). " +
       "Text has been shortened and reformatted. ENISA does not endorse this tool." +
+      "\n\n" + playbookApplicabilityText() +
       "\n\nIndicative self-assessment only. National law and authority take precedence." +
       "\n\nThis is an independent, community tool. " +
       "It is not an official Red Hat product and is not endorsed by Red Hat or ENISA. " +
       "Product names are trademarks of their respective owners.";
+  }
+
+  // NIS-062: applicability statement (SPEC 1.3a). Prefers the shared strings
+  // module so the footer and the reports never drift; verbatim fallback keeps
+  // playbooks compliant when strings.js loads separately.
+  function playbookApplicabilityText() {
+    try {
+      if (NIS2.strings && typeof NIS2.strings.APPLICABILITY_STATEMENT === "string" &&
+          NIS2.strings.APPLICABILITY_STATEMENT.replace(/^\s+|\s+$/g, "")) {
+        return NIS2.strings.APPLICABILITY_STATEMENT;
+      }
+    } catch (err) {
+      // Fall through to the verbatim copy below.
+    }
+    return "Applicability: this survey follows the ENISA Technical Implementation Guidance v1.0 " +
+      "(June 2025) for Commission Implementing Regulation (EU) 2024/2690. " +
+      "That Regulation legally applies to eight entity types \u2014 DNS service providers, " +
+      "TLD name registries, cloud computing services, data centre services, " +
+      "content delivery networks, managed service and managed security service providers, " +
+      "online marketplaces, search engines and social networking platforms, " +
+      "and trust service providers. For all other organisations the guidance is " +
+      "voluntary good practice, not a legal requirement. " +
+      "This tool gives an indicative self-assessment only; " +
+      "national law and the competent national authority take precedence.";
   }
 
   function playbookMean(values) {
@@ -2381,6 +2406,10 @@
         lines.push("");
       }
 
+      lines.push("## Applicability");
+      lines.push("");
+      lines.push(playbookApplicabilityText());
+      lines.push("");
       lines.push("## Attribution");
       lines.push("");
       lines.push(playbookAttributionText());
@@ -2388,7 +2417,7 @@
       return lines.join("\n");
     } catch (errOuter) {
       try {
-        return "# NIS2 Gap-to-Solution Playbook\n\n" + playbookAttributionText() + "\n";
+        return "# NIS2 Gap-to-Solution Playbook\n\n## Applicability\n\n" + playbookApplicabilityText() + "\n\n" + playbookAttributionText() + "\n";
       } catch (errFallback) {
         return "# NIS2 Gap-to-Solution Playbook\n";
       }
@@ -2581,6 +2610,8 @@
     buildWeakDomainRows: buildWeakDomainRows,
     buildPlaybookMarkdown: buildPlaybookMarkdown,
     playbookFilename: playbookFilename,
+    playbookAttributionText: playbookAttributionText,
+    playbookApplicabilityText: playbookApplicabilityText,
     downloadPlaybook: downloadPlaybook,
     renderPlaybookControls: renderPlaybookControls
   };

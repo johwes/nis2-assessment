@@ -19,6 +19,30 @@
     return "";
   }
 
+  // NIS-062: applicability statement (SPEC 1.3a). Prefers the shared strings
+  // module so the footer and the reports never drift; falls back to a
+  // verbatim copy so reports still carry it when strings.js loads separately.
+  function applicabilityText() {
+    try {
+      if (NIS2.strings && typeof NIS2.strings.APPLICABILITY_STATEMENT === "string" &&
+          NIS2.strings.APPLICABILITY_STATEMENT.replace(/^\s+|\s+$/g, "")) {
+        return NIS2.strings.APPLICABILITY_STATEMENT;
+      }
+    } catch (err) {
+      // Fall through to the verbatim copy below.
+    }
+    return "Applicability: this survey follows the ENISA Technical Implementation Guidance v1.0 " +
+      "(June 2025) for Commission Implementing Regulation (EU) 2024/2690. " +
+      "That Regulation legally applies to eight entity types \u2014 DNS service providers, " +
+      "TLD name registries, cloud computing services, data centre services, " +
+      "content delivery networks, managed service and managed security service providers, " +
+      "online marketplaces, search engines and social networking platforms, " +
+      "and trust service providers. For all other organisations the guidance is " +
+      "voluntary good practice, not a legal requirement. " +
+      "This tool gives an indicative self-assessment only; " +
+      "national law and the competent national authority take precedence.";
+  }
+
   // NIS-015 (FR-A6): N/A entries are excluded from scores and shown in the
   // report. Normalise defensively so older { score, notes } entries and
   // foreign prototypes never throw.
@@ -601,6 +625,10 @@
         lines.push("");
       }
 
+      lines.push("## Applicability");
+      lines.push("");
+      lines.push(applicabilityText() || "");
+      lines.push("");
       lines.push("## Attribution");
       lines.push("");
       lines.push(attribution || "");
@@ -608,7 +636,7 @@
       return lines.join("\n");
     } catch (errOuter) {
       try {
-        return "# NIS2 Maturity Report\n\n## Attribution\n\n" + (attributionText() || "") + "\n";
+        return "# NIS2 Maturity Report\n\n## Applicability\n\n" + (applicabilityText() || "") + "\n\n## Attribution\n\n" + (attributionText() || "") + "\n";
       } catch (errFallback) {
         return "# NIS2 Maturity Report\n";
       }
@@ -624,7 +652,7 @@
       if (!attribution) {
         return "";
       }
-      return "## Attribution\n\n" + attribution + "\n";
+      return "## Applicability\n\n" + (applicabilityText() || "") + "\n\n## Attribution\n\n" + attribution + "\n";
     }
     return buildReportMarkdown(bank, responses, options);
   }
@@ -788,6 +816,7 @@
 
   NIS2.report = {
     attributionText: attributionText,
+    applicabilityText: applicabilityText,
     isNaEntry: isNaEntry,
     listNotApplicable: listNotApplicable,
     countNotApplicable: countNotApplicable,

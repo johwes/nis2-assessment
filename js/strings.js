@@ -24,6 +24,21 @@
   var DISCLAIMER =
     "Indicative self-assessment only. National law and authority take precedence.";
 
+  // Applicability statement (SPEC 1.3a, NIS-062). Keep verbatim; also mirrored
+  // in index.html (#applicability fallback) and in every exported report.
+  // Render with textContent only (NFR-6).
+  var APPLICABILITY_STATEMENT =
+    "Applicability: this survey follows the ENISA Technical Implementation Guidance v1.0 " +
+    "(June 2025) for Commission Implementing Regulation (EU) 2024/2690. " +
+    "That Regulation legally applies to eight entity types \u2014 DNS service providers, " +
+    "TLD name registries, cloud computing services, data centre services, " +
+    "content delivery networks, managed service and managed security service providers, " +
+    "online marketplaces, search engines and social networking platforms, " +
+    "and trust service providers. For all other organisations the guidance is " +
+    "voluntary good practice, not a legal requirement. " +
+    "This tool gives an indicative self-assessment only; " +
+    "national law and the competent national authority take precedence.";
+
   // Independence and trademark notice (SPEC 1.3b, NIS-001b). Keep verbatim;
   // also mirrored in README.md and index.html. Render with textContent only (NFR-6).
   var INDEPENDENCE_NOTICE =
@@ -43,7 +58,7 @@
   }
 
   function reportAttribution() {
-    return ENISA_ATTRIBUTION + "\n\n" + DISCLAIMER + "\n\n" + INDEPENDENCE_NOTICE;
+    return ENISA_ATTRIBUTION + "\n\n" + APPLICABILITY_STATEMENT + "\n\n" + DISCLAIMER + "\n\n" + INDEPENDENCE_NOTICE;
   }
 
   NIS2.strings = {
@@ -57,6 +72,7 @@
     ENISA_ATTRIBUTION: ENISA_ATTRIBUTION,
     ENISA_ATTRIBUTION_SHORT: ENISA_ATTRIBUTION_SHORT,
     DISCLAIMER: DISCLAIMER,
+    APPLICABILITY_STATEMENT: APPLICABILITY_STATEMENT,
     INDEPENDENCE_NOTICE: INDEPENDENCE_NOTICE,
     CONTENT_LICENCE_NOTE:
       "ENISA-derived content: CC BY 4.0, see data/LICENSE-CONTENT.md. Code: Apache-2.0.",
