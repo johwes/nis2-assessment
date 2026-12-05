@@ -85,7 +85,7 @@ flowchart LR
 ## E5: Playbook Export (M2)
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
-| [ ] NIS-050 | Gap-to-Solution Playbook (Markdown) | P0 | M | FR-R7. Includes weak domains, mapped capabilities, shared-responsibility boundaries and a customer-confirmation note. |
+| [x] NIS-050 | Gap-to-Solution Playbook (Markdown) | P0 | M | FR-R7. Includes weak domains, mapped capabilities, shared-responsibility boundaries and a customer-confirmation note. |
 | [ ] NIS-051 | Playbook print stylesheet | P1 | S | Clean PDF through browser print. |
 
 ## E6: Executive Reporting (M3)

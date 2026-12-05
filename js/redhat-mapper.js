@@ -1798,6 +1798,53 @@
     if (warnSection) {
       wrap.appendChild(warnSection);
     }
+    // NIS-050 FR-R7: playbook download for the current view. The closure
+    // rebuilds the Markdown on click so the file always matches the filter
+    // state and the live/uploaded answers. Only touches `wrap` (FR-R8).
+    try {
+      var playbookHost = makeEl(doc, "div", "nis2-playbook-host");
+      mark(playbookHost, "playbook-host");
+      wrap.appendChild(playbookHost);
+      var playbookHeading = makeEl(doc, "h3", "nis2-redhat-heading");
+      setText(playbookHeading, "Gap-to-Solution Playbook");
+      playbookHost.appendChild(playbookHeading);
+      var playbookHint = makeEl(doc, "p", "nis2-redhat-hint");
+      setText(playbookHint, "Markdown export of this analysis: weak domains, ranked capabilities, shared-responsibility boundaries and a customer-confirmation note.");
+      playbookHost.appendChild(playbookHint);
+      renderPlaybookControls(playbookHost, {
+        doc: doc,
+        bank: bank,
+        catalogue: catalogue,
+        responses: responses,
+        target: target,
+        metadata: metadata,
+        dateValue: exportedAt,
+        getMarkdown: function () {
+          var markdown = "";
+          try {
+            markdown = buildPlaybookMarkdown(bank, catalogue, responses, {
+              metadata: metadata,
+              target: target,
+              sourceName: sourceName,
+              exportedAt: exportedAt,
+              extraWarnings: warnings,
+              hideUnverified: hideUnverified
+            });
+          } catch (errPlaybook) {
+            markdown = "";
+          }
+          var filename = "";
+          try {
+            filename = playbookFilename(metadata, exportedAt);
+          } catch (errName) {
+            filename = "";
+          }
+          return { markdown: markdown, filename: filename };
+        }
+      });
+    } catch (errPlaybookHost) {
+      // Playbook controls are progressive enhancement; analysis above still renders.
+    }
 
     host.appendChild(wrap);
     return { gaps: JSON.parse(JSON.stringify(gaps)), rankedProducts: JSON.parse(JSON.stringify(ranked)), target: target, sourceName: sourceName, exportedAt: exportedAt, warnings: warnings, coverage: JSON.parse(JSON.stringify(coverage)), answered: answered, hideUnverified: hideUnverified };
@@ -1831,6 +1878,642 @@
   }
 
 
+  // --- NIS-050 Gap-to-Solution Playbook (Markdown, FR-R7) ---
+  // Pure Markdown export of the Tab 3 analysis: weak domains, ranked mapped
+  // capabilities, shared-responsibility boundaries and a customer-confirmation
+  // note. Classic script, no network, never throws. Callers download the
+  // returned string via the Blob API (works from file://, SPEC 2.5) and must
+  // insert any preview via textContent only (NFR-6).
+
+  var PLAYBOOK_PREFIX = "nis2-playbook";
+  var PLAYBOOK_ORG_FALLBACK = "Unnamed organisation";
+
+  function playbookOneLine(text) {
+    return String(text == null ? "" : text).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+
+  // Escape a table cell: collapse whitespace, escape pipes and backticks so
+  // prompts and capability names cannot break the Markdown table.
+  function playbookCell(text) {
+    var flat = playbookOneLine(text);
+    flat = flat.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/`/g, "'");
+    return flat;
+  }
+
+  function playbookInline(text) {
+    var flat = playbookOneLine(text);
+    return flat.replace(/\\/g, "\\\\").replace(/`/g, "'");
+  }
+
+  function playbookSlugifyOrganization(name) {
+    var text = name == null ? "" : String(name).toLowerCase();
+    try {
+      text = text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    } catch (err) {
+      // String.normalize may be missing in tiny sandboxes; use raw text.
+    }
+    var slug = text.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    slug = slug.replace(/-{2,}/g, "-");
+    if (!slug) {
+      return "assessment";
+    }
+    if (slug.length > 50) {
+      slug = slug.slice(0, 50).replace(/-+$/g, "");
+    }
+    if (!slug) {
+      return "assessment";
+    }
+    return slug;
+  }
+
+  function playbookDatePart(value) {
+    if (typeof value === "string") {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+      if (m) {
+        return m[1] + "-" + m[2] + "-" + m[3];
+      }
+    }
+    try {
+      var iso = new Date(value).toISOString();
+      return iso.slice(0, 10);
+    } catch (err) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  // Filename contract (FR-R7, mirrors FR-I1): nis2-playbook-<org>-<date>.md.
+  function playbookFilename(metadata, dateValue) {
+    var org = "";
+    if (metadata && typeof metadata.organization === "string") {
+      org = metadata.organization;
+    }
+    if (!org.replace(/^\s+|\s+$/g, "")) {
+      org = PLAYBOOK_ORG_FALLBACK;
+    }
+    return PLAYBOOK_PREFIX + "-" + playbookSlugifyOrganization(org) + "-" + playbookDatePart(dateValue) + ".md";
+  }
+
+  // ENISA attribution for the playbook (SPEC 7b). Prefers the shared strings
+  // module so the README, footer and reports never drift; falls back to a
+  // verbatim copy so the playbook always carries attribution even when
+  // strings.js loads in a different order.
+  function playbookAttributionText() {
+    try {
+      if (NIS2.strings && typeof NIS2.strings.reportAttribution === "function") {
+        var text = NIS2.strings.reportAttribution();
+        if (typeof text === "string" && text.replace(/^\s+|\s+$/g, "")) {
+          return text;
+        }
+      }
+    } catch (err) {
+      // Fall through to the verbatim copy below.
+    }
+    return "Requirement, guidance and evidence text is adapted from ENISA, " +
+      "Technical Implementation Guidance on Commission Implementing Regulation " +
+      "(EU) 2024/2690, version 1.0, June 2025 \u00A9 European Union Agency for " +
+      "Cybersecurity (ENISA), 2025, licensed under CC BY 4.0 " +
+      "(https://creativecommons.org/licenses/by/4.0/). " +
+      "Text has been shortened and reformatted. ENISA does not endorse this tool." +
+      "\n\nIndicative self-assessment only. National law and authority take precedence." +
+      "\n\nThis is an independent, community tool. " +
+      "It is not an official Red Hat product and is not endorsed by Red Hat or ENISA. " +
+      "Product names are trademarks of their respective owners.";
+  }
+
+  function playbookMean(values) {
+    if (!values || values.length === 0) {
+      return null;
+    }
+    var sum = 0;
+    for (var i = 0; i < values.length; i++) {
+      sum += values[i];
+    }
+    return sum / values.length;
+  }
+
+  function playbookDomainScoreOf(domain, responses) {
+    try {
+      if (NIS2.scoring && typeof NIS2.scoring.domainScore === "function") {
+        return NIS2.scoring.domainScore(domain, responses);
+      }
+    } catch (err) {
+      // Fall through to the local mean below.
+    }
+    if (!domain || !Array.isArray(domain.questions) || domain.questions.length === 0) {
+      return null;
+    }
+    var resp = isPlainObject(responses) ? responses : {};
+    var scores = [];
+    for (var i = 0; i < domain.questions.length; i++) {
+      var q = domain.questions[i] || {};
+      if (!q.id) {
+        continue;
+      }
+      var s = scoreOf(resp[q.id]);
+      if (typeof s === "number" && isFinite(s)) {
+        scores.push(s);
+      }
+    }
+    return playbookMean(scores);
+  }
+
+  // Weak domains, weakest first (FR-R7): every scored domain sorted by gap
+  // descending, then score ascending, then domainId for a stable order.
+  // Unscored domains sort last. Pure and never throws.
+  function buildWeakDomainRows(bank, responses, target) {
+    var out = [];
+    try {
+      var domains = domainsOf(bank);
+      var resp = isPlainObject(responses) ? responses : extractResponses(responses);
+      var t = normalizeTarget(target, DEFAULT_TARGET);
+      for (var i = 0; i < domains.length; i++) {
+        var domain = domains[i] || {};
+        var questions = Array.isArray(domain.questions) ? domain.questions : [];
+        var answered = 0;
+        for (var j = 0; j < questions.length; j++) {
+          if (questions[j] && questions[j].id && isAnswered(resp[questions[j].id])) {
+            answered += 1;
+          }
+        }
+        var score = playbookDomainScoreOf(domain, resp);
+        var gap = (typeof score === "number" && isFinite(score))
+          ? Math.max(0, t - score) : null;
+        out.push({
+          domainId: typeof domain.id === "string" ? domain.id : "",
+          label: domainLabel(domain, ""),
+          score: score,
+          target: t,
+          gap: gap,
+          answered: answered,
+          total: questions.length
+        });
+      }
+      out.sort(function (a, b) {
+        var ag = typeof a.gap === "number" ? a.gap : -1;
+        var bg = typeof b.gap === "number" ? b.gap : -1;
+        if (bg !== ag) {
+          return bg - ag;
+        }
+        var as = typeof a.score === "number" ? a.score : 99;
+        var bs = typeof b.score === "number" ? b.score : 99;
+        if (as !== bs) {
+          return as - bs;
+        }
+        if (a.domainId < b.domainId) {
+          return -1;
+        }
+        if (a.domainId > b.domainId) {
+          return 1;
+        }
+        return 0;
+      });
+      return out;
+    } catch (err) {
+      return out;
+    }
+  }
+
+  function playbookGeneratedAt(options) {
+    var opts = isPlainObject(options) ? options : {};
+    var candidates = [opts.now, opts.exportedAt];
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      if (c === null || c === undefined || c === "") {
+        continue;
+      }
+      try {
+        var d = c instanceof Date ? c : new Date(c);
+        var iso = d.toISOString();
+        if (typeof iso === "string" && iso.length >= 10) {
+          return iso;
+        }
+      } catch (err) {
+        // Try the next candidate.
+      }
+    }
+    try {
+      return new Date().toISOString();
+    } catch (err2) {
+      return "";
+    }
+  }
+
+  // Pure Markdown builder (FR-R7). Inputs mirror render(): bank, catalogue,
+  // responses (bare map or export wrapper; `computed` is ignored), plus
+  // options { metadata, target, sourceName, exportedAt, now, extraWarnings,
+  // hideUnverified }. Never throws: malformed input yields a short playbook
+  // that still carries the attribution and confirmation note.
+  function buildPlaybookMarkdown(bank, catalogue, responsesInput, options) {
+    var opts = isPlainObject(options) ? options : {};
+    try {
+      var metadata = isPlainObject(opts.metadata) ? opts.metadata : {};
+      var org = typeof metadata.organization === "string" && metadata.organization ? metadata.organization : PLAYBOOK_ORG_FALLBACK;
+      var classification = metadata.entityClassification === "important" || metadata.entityClassification === "essential"
+        ? metadata.entityClassification : "";
+      var target = normalizeTarget(opts.target, DEFAULT_TARGET);
+      if ((opts.target === undefined || opts.target === null || opts.target === "") &&
+          typeof metadata.targetBaseline === "number" && isFinite(metadata.targetBaseline)) {
+        target = normalizeTarget(metadata.targetBaseline, DEFAULT_TARGET);
+      }
+      var sourceName = typeof opts.sourceName === "string" && opts.sourceName ? opts.sourceName : "current session";
+      var exportedAt = typeof opts.exportedAt === "string" ? opts.exportedAt : null;
+      var generatedAt = playbookGeneratedAt(opts);
+      var hideUnverified = opts.hideUnverified === true;
+
+      var analysis = null;
+      try {
+        analysis = analyze(bank, catalogue, responsesInput, target);
+      } catch (errAnalyze) {
+        analysis = null;
+      }
+      var gaps = analysis && Array.isArray(analysis.gaps) ? analysis.gaps : [];
+      var ranked = analysis && Array.isArray(analysis.rankedProducts) ? analysis.rankedProducts : [];
+      if (hideUnverified === true) {
+        gaps = filterGapsByVerification(gaps, true);
+        ranked = filterProductsByVerification(ranked, true);
+      }
+      var coverage = summarizeCoverage(gaps);
+      var warnings = analysis && Array.isArray(analysis.warnings) ? analysis.warnings.slice() : [];
+      if (Array.isArray(opts.extraWarnings)) {
+        for (var w = 0; w < opts.extraWarnings.length; w++) {
+          if (typeof opts.extraWarnings[w] === "string" && opts.extraWarnings[w]) {
+            warnings.push(opts.extraWarnings[w]);
+          }
+        }
+      }
+      var weakRows = buildWeakDomainRows(bank, responsesInput, target);
+      var parts = partitionGaps(gaps);
+      var lookup = null;
+      try {
+        lookup = questionLookup(bank);
+      } catch (errLookup) {
+        lookup = {};
+      }
+
+      var lines = [];
+      lines.push("# NIS2 Gap-to-Solution Playbook");
+      lines.push("");
+      lines.push("Generated: " + (generatedAt || "unknown date") + ".");
+      var sourceLine = "Source: " + playbookInline(sourceName);
+      if (exportedAt) {
+        sourceLine += " (exported " + playbookInline(exportedAt) + ")";
+      }
+      sourceLine += ".";
+      lines.push(sourceLine);
+      var contextBits = [playbookInline(org)];
+      if (classification) {
+        contextBits.push(playbookInline(classification));
+      }
+      contextBits.push("target " + formatScore(target));
+      contextBits.push(String(gaps.length) + (gaps.length === 1 ? " gap" : " gaps"));
+      lines.push(contextBits.join(", ") + ".");
+      if (hideUnverified === true) {
+        lines.push("Showing verified mappings only (" + String(gaps.length) + " gaps). Untick the filter in Tab 3 to review proposed mappings.");
+      }
+      lines.push("");
+      lines.push(coverageSummaryText(coverage));
+      lines.push("");
+
+      lines.push("## How to use this playbook (customer confirmation)");
+      lines.push("");
+      lines.push("Review each section with the customer and confirm scope, ownership and priority before acting.");
+      lines.push("");
+      lines.push("- [ ] Confirm the weak domains below match the customer's priorities and risk appetite.");
+      lines.push("- [ ] Confirm each mapped Red Hat capability fits the customer's environment and lifecycle (GA, preview or emerging).");
+      lines.push("- [ ] Confirm partner-only gaps with the partner or third-party tool owner; Red Hat does not close these alone.");
+      lines.push("- [ ] Confirm governance and physical gaps have a process, people or premises owner; no product claim applies.");
+      lines.push("- [ ] Confirm mappings marked Proposed with a Red Hat owner before committing to them; verified mappings are signed off.");
+      lines.push("");
+      lines.push("Customer-confirmation note: this playbook is an indicative self-assessment aid, not legal advice and not a compliance certificate. " +
+        "National law and the competent authority take precedence. Product mappings are advisory until verified by a Red Hat owner for the customer's environment.");
+      lines.push("");
+
+      lines.push("## Weak domains (weakest first)");
+      lines.push("");
+      if (!weakRows || weakRows.length === 0) {
+        lines.push("No domains scored yet. Answer questions in Tab 1 or upload a maturity report to populate this playbook.");
+        lines.push("");
+      } else {
+        lines.push("| Domain | Score | Target | Gap | Answered |");
+        lines.push("| --- | --- | --- | --- | --- |");
+        for (var r = 0; r < weakRows.length; r++) {
+          var row = weakRows[r];
+          lines.push("| " + playbookCell(row.label || row.domainId) + " | " +
+            playbookCell(formatScore(row.score)) + " | " +
+            playbookCell(formatScore(row.target)) + " | " +
+            playbookCell(row.gap === null || row.gap === undefined ? "\u2014" : formatScore(row.gap)) + " | " +
+            playbookCell(String(row.answered) + " of " + String(row.total)) + " |");
+        }
+        lines.push("");
+      }
+
+      lines.push("## Ranked reference stack (mapped Red Hat capabilities)");
+      lines.push("");
+      lines.push("Products are ranked by the number of gaps they help close, then by total gap severity.");
+      lines.push("");
+      if (!ranked || ranked.length === 0) {
+        lines.push("No Red Hat-mapped gaps in this report, so the reference stack is empty. Per-gap actions below still explain each gap.");
+        lines.push("");
+      } else {
+        for (var p = 0; p < ranked.length; p++) {
+          var entry = ranked[p] || {};
+          var name = typeof entry.name === "string" && entry.name ? entry.name : String(entry.solutionId || "product");
+          lines.push("### " + String(p + 1) + ". " + playbookInline(name) +
+            " \u2014 closes " + String(entry.gapCount || 0) +
+            ((entry.gapCount === 1) ? " gap" : " gaps") +
+            " (total gap " + formatScore(entry.totalGap) + ")");
+          lines.push("");
+          var subBits = [];
+          if (typeof entry.layer === "string" && entry.layer) {
+            subBits.push(playbookInline(entry.layer));
+          }
+          if (typeof entry.tagline === "string" && entry.tagline) {
+            subBits.push(playbookInline(entry.tagline));
+          }
+          if (subBits.length > 0) {
+            lines.push(subBits.join(" \u00B7 "));
+            lines.push("");
+          }
+          lines.push("Lifecycle: " + playbookInline(entry.lifecycle || "\u2014") +
+            " \u00B7 Status: " + playbookInline(statusBadgeText(entry.status)) + ".");
+          lines.push("");
+          if (Array.isArray(entry.capabilities) && entry.capabilities.length > 0) {
+            lines.push("Capabilities:");
+            lines.push("");
+            for (var c = 0; c < entry.capabilities.length; c++) {
+              lines.push("- " + playbookInline(entry.capabilities[c]));
+            }
+            lines.push("");
+          }
+          if (Array.isArray(entry.evidenceGenerated) && entry.evidenceGenerated.length > 0) {
+            lines.push("Evidence it generates:");
+            lines.push("");
+            for (var e = 0; e < entry.evidenceGenerated.length; e++) {
+              lines.push("- " + playbookInline(entry.evidenceGenerated[e]));
+            }
+            lines.push("");
+          }
+          if (Array.isArray(entry.gaps) && entry.gaps.length > 0) {
+            var closedIds = [];
+            for (var g = 0; g < entry.gaps.length; g++) {
+              if (entry.gaps[g] && entry.gaps[g].questionId) {
+                closedIds.push(String(entry.gaps[g].questionId));
+              }
+            }
+            lines.push("Closes: " + playbookInline(closedIds.join(", ")) + ".");
+            lines.push("");
+          }
+        }
+      }
+
+      lines.push("## Per-gap actions");
+      lines.push("");
+      if (!gaps || gaps.length === 0) {
+        lines.push("No gaps in this report: every answered question meets the target.");
+        lines.push("");
+      } else {
+        for (var gi = 0; gi < gaps.length; gi++) {
+          var gap = gaps[gi] || {};
+          var qid = typeof gap.questionId === "string" ? gap.questionId : "";
+          var qEntry = (lookup && qid && lookup[qid]) || {};
+          var qDomain = qEntry.domain || null;
+          var qQuestion = qEntry.question || {};
+          lines.push("### " + playbookInline(qid) + " \u2014 gap " + formatScore(gap.gap) +
+            " (score " + formatScore(gap.score) + ", target " + formatScore(gap.target) + ")");
+          lines.push("");
+          var prompt = typeof gap.prompt === "string" && gap.prompt ? gap.prompt : qid;
+          lines.push(playbookInline(prompt));
+          lines.push("");
+          var metaParts = [];
+          if (qDomain) {
+            metaParts.push(domainLabel(qDomain, ""));
+          } else if (gap.domainId) {
+            metaParts.push(String(gap.domainId));
+          }
+          if (qQuestion && qQuestion.enisaRef) {
+            metaParts.push(String(qQuestion.enisaRef));
+          }
+          metaParts.push(qid);
+          lines.push(metaParts.map(playbookInline).join(" \u00B7 ") + ".");
+          lines.push("");
+          lines.push("Coverage: " + playbookInline(gap.coverage || "unmapped") +
+            " \u00B7 Mapping confidence: " + playbookInline(gap.confidence || "\u2014") +
+            " \u00B7 Status: " + playbookInline(statusBadgeText(gap.status)) + ".");
+          lines.push("");
+          if (gap.howItHelps) {
+            lines.push(playbookInline(gap.howItHelps));
+            lines.push("");
+          }
+          var solutionIds = Array.isArray(gap.solutionIds) ? gap.solutionIds : [];
+          if (solutionIds.length > 0) {
+            var catalogueSolutions = solutionsOf(catalogue);
+            lines.push("Mapped solutions:");
+            lines.push("");
+            for (var s = 0; s < solutionIds.length; s++) {
+              var detail = (catalogueSolutions && catalogueSolutions[solutionIds[s]]) || {};
+              var detailName = typeof detail.name === "string" && detail.name ? detail.name : String(solutionIds[s]);
+              lines.push("- " + playbookInline(detailName) +
+                " (" + playbookInline(lifecycleBadgeText(detail.lifecycle)) +
+                ", " + playbookInline(statusBadgeText(detail.status)) + ")");
+            }
+            lines.push("");
+          } else {
+            lines.push("No Red Hat product maps to this gap (" + playbookInline(gap.coverage || "unmapped") +
+              "). See the shared-responsibility boundaries below for next steps.");
+            lines.push("");
+          }
+        }
+      }
+
+      lines.push("## Shared-responsibility boundaries");
+      lines.push("");
+      lines.push("Red Hat relevance is partial by design: many controls are governance, people or physical and no product closes those gaps.");
+      lines.push("");
+      lines.push("- Red Hat core: a Red Hat capability directly helps close the gap.");
+      lines.push("- Red Hat with ecosystem: a Red Hat capability helps alongside partner or third-party tooling; confirm the partner scope with the customer.");
+      lines.push("- Partner-only (ecosystem_only): needs partner or third-party tooling. Red Hat can help alongside it but does not close the gap alone.");
+      lines.push("- Governance and physical (out_of_scope): no product claim. These need process, people and premises work owned by the customer.");
+      lines.push("");
+
+      lines.push("## Ecosystem and partner tooling gaps");
+      lines.push("");
+      if (!parts.ecosystemOnly || parts.ecosystemOnly.length === 0) {
+        lines.push("No ecosystem-only gaps in this report.");
+        lines.push("");
+      } else {
+        for (var ei = 0; ei < parts.ecosystemOnly.length; ei++) {
+          var eco = parts.ecosystemOnly[ei] || {};
+          lines.push("- " + playbookInline(eco.questionId || "") + " \u2014 gap " + formatScore(eco.gap) +
+            " (score " + formatScore(eco.score) + ", target " + formatScore(eco.target) + "): " +
+            playbookInline(eco.prompt || eco.questionId || ""));
+          if (eco.howItHelps) {
+            lines.push("  " + playbookInline(eco.howItHelps));
+          }
+        }
+        lines.push("");
+      }
+
+      lines.push("## Governance and physical gaps (no product claim)");
+      lines.push("");
+      if (!parts.outOfScope || parts.outOfScope.length === 0) {
+        lines.push("No governance/physical gaps in this report.");
+        lines.push("");
+      } else {
+        for (var oi = 0; oi < parts.outOfScope.length; oi++) {
+          var oos = parts.outOfScope[oi] || {};
+          lines.push("- " + playbookInline(oos.questionId || "") + " \u2014 gap " + formatScore(oos.gap) +
+            " (score " + formatScore(oos.score) + ", target " + formatScore(oos.target) + "): " +
+            playbookInline(oos.prompt || oos.questionId || ""));
+          if (oos.howItHelps) {
+            lines.push("  " + playbookInline(oos.howItHelps));
+          }
+          lines.push("  No product claim: governance/physical responsibility.");
+        }
+        lines.push("");
+      }
+
+      if (warnings.length > 0) {
+        lines.push("## Mapping notes");
+        lines.push("");
+        for (var ni = 0; ni < warnings.length; ni++) {
+          lines.push("- " + playbookInline(warnings[ni]));
+        }
+        lines.push("");
+      }
+
+      lines.push("## Attribution");
+      lines.push("");
+      lines.push(playbookAttributionText());
+      lines.push("");
+      return lines.join("\n");
+    } catch (errOuter) {
+      try {
+        return "# NIS2 Gap-to-Solution Playbook\n\n" + playbookAttributionText() + "\n";
+      } catch (errFallback) {
+        return "# NIS2 Gap-to-Solution Playbook\n";
+      }
+    }
+  }
+
+  // Blob download for the playbook (SPEC 2.5: File API + Blob work from
+  // file://). Returns { filename, markdown, downloaded }. Never throws.
+  function downloadPlaybook(markdown, options) {
+    var opts = isPlainObject(options) ? options : {};
+    var text = typeof markdown === "string" ? markdown : "";
+    var filename = typeof opts.filename === "string" && opts.filename
+      ? opts.filename
+      : playbookFilename(opts.metadata, opts.dateValue);
+    var downloaded = false;
+    try {
+      var BlobImpl = opts.BlobImpl || root.Blob || (typeof Blob !== "undefined" ? Blob : null);
+      var URLImpl = opts.URLImpl || root.URL || (typeof URL !== "undefined" ? URL : null);
+      var doc = opts.doc || (typeof document !== "undefined" ? document : null);
+      if (BlobImpl && URLImpl && doc && typeof doc.createElement === "function" && text) {
+        var blob = new BlobImpl([text], { type: "text/markdown" });
+        var url = URLImpl.createObjectURL(blob);
+        var anchor = doc.createElement("a");
+        anchor.setAttribute("href", url);
+        anchor.setAttribute("download", filename);
+        if (typeof anchor.click === "function") {
+          anchor.click();
+          downloaded = true;
+        }
+        if (typeof URLImpl.revokeObjectURL === "function") {
+          try {
+            URLImpl.revokeObjectURL(url);
+          } catch (revokeErr) {
+            // Best effort only.
+          }
+        }
+      }
+    } catch (err) {
+      downloaded = false;
+    }
+    return { filename: filename, markdown: text, downloaded: downloaded };
+  }
+
+  function playbookDefaultStatusText() {
+    return "Download this gap analysis as a Markdown playbook to share with the customer.";
+  }
+
+  // Render the "Download playbook (Markdown)" controls (FR-R7). Options:
+  // { doc, getMarkdown (function returning { markdown, filename }), metadata,
+  //   dateValue, filename, onDownload, URLImpl, BlobImpl }.
+  // Only touches `host` (FR-R8). Returns { element, button, statusEl }.
+  function renderPlaybookControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var doc = resolveDoc(host, opts.doc);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    var wrap = makeEl(doc, "div", "nis2-playbook-controls");
+    mark(wrap, "playbook");
+    var status = makeEl(doc, "p", "nis2-playbook-status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("id", "nis2-playbook-status");
+    setText(status, playbookDefaultStatusText());
+    wrap.appendChild(status);
+    var button = doc.createElement("button");
+    button.setAttribute("type", "button");
+    button.setAttribute("id", "nis2-playbook-download");
+    setText(button, "Download playbook (Markdown)");
+    if (typeof button.addEventListener === "function") {
+      button.addEventListener("click", function () {
+        var payload = null;
+        try {
+          if (typeof opts.getMarkdown === "function") {
+            payload = opts.getMarkdown();
+          }
+        } catch (errGet) {
+          payload = null;
+        }
+        var markdown = payload && typeof payload.markdown === "string"
+          ? payload.markdown
+          : (typeof payload === "string" ? payload : "");
+        // An explicit getMarkdown result is authoritative: an empty string
+        // means the build failed and the view must be left unchanged.
+        // Only fall back to the inline bank/catalogue when no getMarkdown
+        // was provided at all.
+        if (!markdown && typeof opts.getMarkdown !== "function") {
+          try {
+            markdown = buildPlaybookMarkdown(opts.bank, opts.catalogue, opts.responses || {}, opts);
+          } catch (errBuild) {
+            markdown = "";
+          }
+        }
+        if (!markdown) {
+          setText(status, "Playbook could not be built in this browser. Current view was left unchanged.");
+          return;
+        }
+        var filename = (payload && typeof payload.filename === "string" && payload.filename)
+          ? payload.filename
+          : (typeof opts.filename === "string" && opts.filename
+            ? opts.filename
+            : playbookFilename(opts.metadata, opts.dateValue));
+        var result = downloadPlaybook(markdown, {
+          filename: filename,
+          doc: doc,
+          URLImpl: opts.URLImpl,
+          BlobImpl: opts.BlobImpl
+        });
+        setText(status, "Playbook ready: " + result.filename + ". Share it with the customer alongside the ranked stack.");
+        if (typeof opts.onDownload === "function") {
+          try {
+            opts.onDownload(result);
+          } catch (errCb) {
+            // Status line already reflects the download; never throw.
+          }
+        }
+      });
+    }
+    wrap.appendChild(button);
+    host.appendChild(wrap);
+    return { element: wrap, button: button, statusEl: status };
+  }
+
   NIS2.redhatMapper = {
     DEFAULT_TARGET: DEFAULT_TARGET,
     normalizeResponse: normalizeResponse,
@@ -1860,7 +2543,13 @@
     sourceText: sourceText,
     renderUploadControls: renderUploadControls,
     render: render,
-    refresh: refresh
+    refresh: refresh,
+    PLAYBOOK_PREFIX: PLAYBOOK_PREFIX,
+    buildWeakDomainRows: buildWeakDomainRows,
+    buildPlaybookMarkdown: buildPlaybookMarkdown,
+    playbookFilename: playbookFilename,
+    downloadPlaybook: downloadPlaybook,
+    renderPlaybookControls: renderPlaybookControls
   };
 })(typeof window !== "undefined" ? window : globalThis);
 
