@@ -23,6 +23,7 @@ const fs = require("fs");
 const path = require("path");
 const { RUBRICS } = require("./rubrics");
 const { GUIDANCE } = require("./guidance");
+const { EVIDENCE } = require("./evidence");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INTERMEDIATE = path.join(__dirname, "enisa-intermediate.json");
@@ -436,35 +437,10 @@ function build() {
       const section = sectionById.get(sectionId);
       const deref = section.requirementIds.map((rid) => byId.get(rid)).filter(Boolean);
 
-      // Collect unique ENISA evidence across the section's requirements, in order,
-      // folding trailing-colon headers with their semicolon sub-bullets so no
-      // fragmentary bullets (like "timestamps;") appear in the UI.
-      const seen = new Set();
-      const collected = [];
-      for (const req of deref) {
-        const folded = foldEvidenceItems(req.evidence || []);
-        for (const item of folded) {
-          const clean = normalizeSpace(item);
-          if (!clean || seen.has(clean.toLowerCase())) {
-            continue;
-          }
-          seen.add(clean.toLowerCase());
-          collected.push(clean);
-        }
+      const auditEvidence = EVIDENCE[sectionId];
+      if (!Array.isArray(auditEvidence) || auditEvidence.length < 2 || auditEvidence.length > 5) {
+        throw new Error("author-assessment: missing or invalid auditEvidence for section " + sectionId);
       }
-      // Prefer complete, substantive items (>= 25 chars and not ending with ':')
-      // while preserving ENISA order.
-      const preferred = collected.filter((e) => e.length >= 25 && !e.endsWith(":"));
-      const pool = preferred.length >= 2 ? preferred : collected;
-      // Sections 7.1 and 9.1 carry a single evidence block in the PDF; the
-      // schema requires 2-5 items, so pad with an implementation-record
-      // checklist item derived from the requirement to maintain and apply
-      // the policy. All other sections use ENISA evidence verbatim (shortened).
-      const evidence = pool.slice(0, 3).map((e) => shortenEvidence(e, 240));
-      if (evidence.length < 2) {
-        evidence.push("Review or approval records showing the policy is maintained and followed.");
-      }
-      const auditEvidence = evidence.slice(0, 5);
       const guidance = GUIDANCE[sectionId];
       if (!Array.isArray(guidance) || guidance.length === 0) {
         throw new Error("author-assessment: missing guidance for section " + sectionId);

@@ -56,9 +56,9 @@
             "4": "The security policy is actively governed by the management body with compliance KPIs, linked to business strategy, updated promptly after incidents or regulatory shifts, and backed by tracked acknowledgement and exception records."
           },
           "auditEvidence": [
-            "Documented policy on the security of network and information systems which contains the elements required by points 1.1.1 (a) to 1.1.1 (k) of the Annex to the regulation.",
-            "The date of the formal approval by the management bodies of the relevant entities, indicated in the policy on the security of network and information systems.",
-            "Where applicable, acknowledgement forms or employment contracts, signed by personnel, which confirm they have read and understood the security policies."
+            "Current signed security policy (PDF or wiki page with version and date) covering risk, roles, incident handling, continuity, supply chain, secure lifecycle, effectiveness, training, cryptography, HR, access, assets, and physical security (Annex 1.1).",
+            "Dated board or executive approval record (board minutes or signed management decision showing approval date).",
+            "Sample onboarding policy acknowledgements (signed forms or HR-system acknowledgement export) for employees and key contractors."
           ],
           "standardRefs": {
             "iso27001": [
@@ -88,9 +88,9 @@
             "4": "Role accountability is tracked with clear RACI matrices, regular segregation-of-duties checks, executive security reporting, and prompt reassignment on organisational changes."
           },
           "auditEvidence": [
-            "List of security roles, who occupies them and contact information.",
-            "Formal appointment of the key security roles and responsibilities, for example, listed in the company organigram or management decision, etc.",
-            "List of appointments and description of responsibilities and tasks for security roles."
+            "Security role register naming the current holder and contact details for each security role (security lead, risk owner, system owners, incident lead).",
+            "Formal appointment records (org chart, job descriptions, or management decision naming assigned security authorities).",
+            "One-page RACI or responsibility matrix showing segregation of duties (who approves, who implements, and who audits)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -129,9 +129,9 @@
             "4": "Risk management is continuous and data-driven: threat intelligence, vulnerability telemetry, and incident trends dynamically update risk scores, treatment SLAs, and management decisions."
           },
           "auditEvidence": [
-            "Documented risk management framework.",
-            "Documented results from previous risk assessments.",
-            "Documented risk treatment plan."
+            "Documented risk management methodology (likelihood and impact scales plus management-approved risk tolerance, dated).",
+            "Latest risk assessment register covering in-scope assets, identified threats/vulnerabilities, risk scores, and assessment date.",
+            "Risk treatment plan extract linking each risk to a named owner, target due date, mitigation status, and signed acceptance for any residual risk."
           ],
           "standardRefs": {
             "iso27001": [
@@ -161,9 +161,9 @@
             "4": "Continuous automated compliance monitoring checks technical baselines in near real time, flags policy drift automatically, and feeds time-bound exception and remediation dashboards."
           },
           "auditEvidence": [
-            "Recent compliance review reports.",
-            "Logs of policy exceptions. Examples of such exceptions include, among others, the situations mentioned in the second paragraph of Article 2(2) and those under recital 5 of the regulation.",
-            "access control: if a particular user or system cannot support an authentication mechanism (e.g. multi-factor authentication (MFA)) due to technical limitations, an exception might be granted while alternative measures are implemented; and"
+            "Latest compliance review report (dated, stating scope, controls checked, and open findings).",
+            "Policy exception log recording each deviation, compensating control, approver, and expiry date (for example, a legacy host without MFA isolated on an admin VLAN until a target retirement date).",
+            "Technical compliance check output (such as baseline scan summary or remediation ticket tracker) showing follow-up on non-compliant systems."
           ],
           "standardRefs": {
             "iso27001": [
@@ -194,9 +194,9 @@
             "4": "Independent reviews follow a risk-based multi-year assurance programme covering technical, operational, and supplier controls, with verified remediation and recurring-finding analysis."
           },
           "auditEvidence": [
-            "Documented results of the review or audit.",
-            "Evidence of the competences of the independent reviewers, for example professional experience and academic qualifications, certifications such as certified information systems auditor, certified information systems security professional.",
-            "Documented process for independent review of information and network security."
+            "Independent review schedule and reviewer independence statement (internal audit charter or external auditor engagement letter).",
+            "Latest independent review or audit report covering security measures and incident handling, with scope, date, and findings.",
+            "Management follow-up tracker showing remediation owners, due dates, and verified closure for independent review findings."
           ],
           "standardRefs": {
             "iso27001": [
@@ -234,9 +234,9 @@
             "4": "The incident handling policy is validated through regular realistic exercises (including out-of-hours, executive, and CSIRT/supplier coordination) and continuously refined from real incidents and threat trends."
           },
           "auditEvidence": [
-            "Documented incident handling policy that contains, at least, the elements referred to in point 3.1.2 of the Annex to the regulation.",
-            "Documented standards and/or good practices that are taken into consideration for this policy.",
-            "Cross references between the incident handling policy and the business continuity and disaster recovery plan, if available."
+            "Approved incident handling policy (dated) covering roles, 24/7 escalation, internal/external comms, forensic preservation, supplier coordination, and NIS2 24h/72h/1-month CSIRT reporting workflows (Annex 3.1).",
+            "On-call contact sheet (CSIRT, competent authority, legal, PR, critical suppliers) with last-verified date and out-of-band communication channel.",
+            "Incident-plan test or tabletop exercise summary (date, scenario tested, participants, and resulting policy updates)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -266,9 +266,9 @@
             "4": "Automated detection engineering tunes correlation rules against current threat frameworks, verifies log pipeline health continuously, and links high-fidelity alerts directly to response workflows."
           },
           "auditEvidence": [
-            "Configuration settings of the logging function that serve the identified objectives.",
-            "Configuration settings of the logging function in line with documented standards and/or good practices.",
-            "Safeguards to protect the confidentiality, integrity and availability of logs."
+            "Log-source inventory mapping networks, firewalls, identity provider, Linux/Windows servers, containers, and critical apps to the central log platform with retention periods stated.",
+            "Log-integrity and time-synchronisation configuration note (tamper-resistant/write-once storage, NTP sync, restricted log access) plus pipeline-health check record.",
+            "Sample correlation/alert rules and recent alert triage tickets showing active monitoring and follow-up."
           ],
           "standardRefs": {
             "iso27001": [
@@ -299,9 +299,9 @@
             "4": "Frictionless reporting tools (such as one-click phishing and portal reporting) combine with automated alert enrichment, measured time-to-report metrics, and regular staff feedback."
           },
           "auditEvidence": [
-            "Documented mechanism that outlines the process for reporting security events.",
-            "Examples of templates for reporting ( 29).",
-            "Personnel aware of the mechanism and who to contact if they notice something suspicious."
+            "Documented event-reporting procedure and channel details (service-desk form, dedicated security email/hotline, and automated alert routing).",
+            "Reporting template or ticket form for suspicious events (phishing, lost device, anomaly) showing required fields and escalation target.",
+            "Evidence staff know how to report (onboarding slide or intranet guide plus a recent phishing-simulation or reporting participation export)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -332,9 +332,8 @@
             "4": "Event classification is supported by automated alert enrichment and pre-filled regulatory notification templates, regularly calibrated against exercises and authority guidance, with audited triage speed and accuracy."
           },
           "auditEvidence": [
-            "Defined criteria in place.",
-            "A categorisation system referred to in point 3.1.2 (a) of the Annex to the regulation.",
-            "Documented procedures or guidelines related to event assessment, including steps for gathering information, analysing impact and determining severity."
+            "Severity-tier classification table mapping observable impact (downtime, users affected, data exposure, malicious or cross-border indicators) to severity levels and explicit NIS2 significant-incident triggers (Annex 3.4).",
+            "Sample triage tickets or incident classification logs showing how recent events were scored, escalated, and decided within the 24h/72h reporting window."
           ],
           "standardRefs": {
             "iso27001": [
@@ -364,9 +363,9 @@
             "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict MTTR targets, and verified eradication checks."
           },
           "auditEvidence": [
-            "Assignment of roles within the incident response team.",
-            "Documented standards and/or good practices that are taken into account.",
-            "Playbooks or incident response plans for common types of incidents."
+            "Incident response team roster with assigned roles (incident commander, technical containment, forensics, comms) and on-call coverage.",
+            "Two sample response runbooks (for example phishing and malware/ransomware) covering host isolation, token revocation, eradication, clean recovery from trusted sources, and forensic log preservation.",
+            "Completed incident response log or drill record showing timestamps, actions taken, and chain-of-custody evidence handling."
           ],
           "standardRefs": {
             "iso27001": [
@@ -397,9 +396,9 @@
             "4": "Blameless post-incident reviews systematically feed lessons into detection rules, automation playbooks, risk registers, and exercises, with management tracking closure and recurrence reduction."
           },
           "auditEvidence": [
-            "Results of root cause analysis.",
-            "Individual reports of the handling of significant incidents.",
-            "Documented lessons learnt from incidents."
+            "Post-incident review reports for recent significant incidents documenting timeline, root-cause analysis, and response effectiveness.",
+            "Action tracker showing lessons learned converted into updated controls, detection rules, or runbooks with owners and closure dates.",
+            "Evidence of findings shared with relevant internal teams or external stakeholders (such as suppliers or upstream maintainers where applicable)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -437,9 +436,9 @@
             "4": "Continuity and failover plans are validated through regular live or simulated failover drills against strict RTO/RPO metrics, including cyber-attack and supplier-outage scenarios."
           },
           "auditEvidence": [
-            "Business continuity plan.",
-            "Business continuity and disaster recovery plans are in line with documented standards and/or good practices.",
-            "List of natural and/or major disasters that could affect the services and a list of disaster recovery capabilities (either those available internally or provided by third parties)."
+            "Business Impact Analysis (BIA) extract listing critical services with approved recovery time (RTO) and recovery point (RPO) targets, dated.",
+            "Business continuity and disaster recovery plans with step-by-step recovery order (identity, DNS, network, core apps, supplier dependencies).",
+            "Latest continuity/DR test report (date, scenario including cyber/outage, actual vs target recovery times, and follow-up fixes)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -470,9 +469,9 @@
             "4": "Automated, immutable, and geo-redundant backups undergo scheduled automated restore verification, with measured recovery times and full coverage of infrastructure-as-code and container workloads."
           },
           "auditEvidence": [
-            "Backups are physically separated from the systems that generated them.",
-            "If the service is offered by a third party, SLAs.",
-            "Logs from backup software that show regular backups are being performed."
+            "Backup schedule and architecture summary covering critical data, configurations, and infrastructure-as-code, including off-site/immutable isolation and access controls.",
+            "Documented periodic restore-test logs (date, system restored, verification result, and recovery duration).",
+            "Supplier SLA extract for outsourced backup or hosting services (RPO/RTO commitment and restore-test clause), where applicable."
           ],
           "standardRefs": {
             "iso27001": [
@@ -503,9 +502,9 @@
             "4": "Multi-disciplinary crisis exercises (spanning technical, legal, PR, executive, and key suppliers) run regularly, with out-of-band comms tested and lessons applied to crisis playbooks."
           },
           "auditEvidence": [
-            "Crisis management process is in line with documented standards and/or good practices.",
-            "Documented crisis management process.",
-            "List of members of the crisis management team, including their roles, contact information and alternatives."
+            "Crisis management plan naming crisis roles, executive decision authority, escalation thresholds, and stakeholder/authority communication templates.",
+            "Out-of-band communication directory and test record confirming crisis comms work when primary email or chat is unavailable.",
+            "Recent crisis tabletop exercise report (participants, scenario, decisions tested, and improvements tracked)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -544,9 +543,9 @@
             "4": "Continuous supplier and open-source risk monitoring integrates SBOM and build-provenance verification, contractual/support SLA tracking, OSS stewardship engagement, and formal exit plans."
           },
           "auditEvidence": [
-            "Supply chain security policy in place and is in line with industry-recognised standards and/or good practices.",
-            "Evidence (e.g. email, contract or announcements) of the communication of the role of the entity to the direct suppliers and service providers, where possible.",
-            "A policy containing the elements referred to in point 5.1.2 of the Annex to the regulation."
+            "Supply chain security policy (dated) covering both commercial suppliers (risk assessment, security/notification SLAs, sub-processors, exit plans) and open-source software governance (Annex 5.1).",
+            "Sample supplier risk assessment or contractual security addendum showing incident-notification timelines and end-of-life/support clauses.",
+            "Open-source component governance record (list of critical community/FOSS stacks with support/stewardship model, risk review, or SBOM/CVE monitoring plan)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -578,9 +577,8 @@
             "4": "The supplier registry is integrated with the asset inventory and risk register, tracks critical fourth-party/open-source dependencies, and triggers automated contact and review updates."
           },
           "auditEvidence": [
-            "Registry of direct suppliers and service providers.",
-            "Evidence of registry updates following direct supplier and service provider changes.",
-            "Review plans or schedules."
+            "Direct supplier and service provider registry listing supplier name, supplied ICT products/services, criticality tier, and named 24/7 security contacts.",
+            "Supplier registry review record showing last review date, named owner, and recent additions or offboarded vendors."
           ],
           "standardRefs": {
             "iso27001": [
@@ -619,9 +617,8 @@
             "4": "Standardised security-by-design acquisition gates verify SBOMs, provenance attestations, support lifecycles, and pre-deployment hardening automatically before any commercial or open-source component enters production."
           },
           "auditEvidence": [
-            "Tender templates for the acquisition of ICT services, systems or products which address cybersecurity.",
-            "Documented process which is based on relevant standards and good practices.",
-            "Past or ongoing tenders for acquiring ICT services, systems or products, that address cybersecurity by referring, as a minimum, to the elements outlined in point 6.1.2 of the Annex to the regulation."
+            "Documented ICT acquisition procedure integrating mandatory cybersecurity criteria into tenders, vendor evaluations, and open-source component selection (Annex 6.1).",
+            "Two sample tender/procurement or open-source intake records showing security requirements, support/end-of-life commitments, and pre-live acceptance sign-off, dated."
           ],
           "standardRefs": {
             "iso27001": [
@@ -652,9 +649,9 @@
             "4": "Automated CI/CD security gates enforce SAST/DAST, build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, cryptographically signed build provenance (aligned with SLSA/SSDF), and policy-as-code checks on every release."
           },
           "auditEvidence": [
-            "Documented rules for the secure development of network and information systems which align with the entity’s policies and norms and are based on relevant standards and good practices.",
-            "Evidence that secure development rules have been adopted (indicative, non-exhaustive list): documentation for each phase of the life cycle,; process and workflow diagrams,; audit and testing reports,; version control,.",
-            "project management tools."
+            "Documented secure development lifecycle (SSDLC) rules covering security requirements, threat modelling, peer code review, and separated dev/test/prod environments.",
+            "Lifecycle evidence sample: repository branch-protection policy, one completed security code-review record, and one CI/CD security test report.",
+            "Build and dependency evidence sample: one build-time SBOM (CycloneDX or SPDX) plus cryptographic signing/provenance record for a shipped release."
           ],
           "standardRefs": {
             "iso27001": [
@@ -686,9 +683,9 @@
             "4": "Declarative configuration-as-code and GitOps enforce hardened OS and cluster baselines continuously (with admission policy-as-code), automatically detect and remediate drift, and produce audit-ready compliance evidence."
           },
           "auditEvidence": [
-            "System configuration process, based on good practices and standards, in place and maintained.",
-            "System configuration tables containing configurations of hardware, software, services and networks.",
-            "Documented secure baseline configuration containing at least (indicative, non-exhaustive list): essential capabilities of operation; restricted use of functions; security by default; ports, protocols and/or services allowed."
+            "Hardened baseline configuration documents covering OS, network devices, and container/Kubernetes clusters (allowed ports, protocols, services, and default-deny settings).",
+            "Configuration management and drift-check output (configuration-as-code repo history, GitOps sync status, or baseline compliance scan report).",
+            "Baseline review log showing last review date, approver, and recorded configuration changes."
           ],
           "standardRefs": {
             "iso27001": [
@@ -718,9 +715,8 @@
             "4": "Automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, instant rollback, and full immutable change audit trails."
           },
           "auditEvidence": [
-            "Documented change management procedures for network and information systems that are based on standards or good practices.",
-            "For each relevant change, a record describing the steps and the result of the change.",
-            "A system maintenance procedure that addresses: purpose; scope; roles; responsibilities."
+            "Documented change, repair, and maintenance procedure covering impact assessment, approval, pre-production testing, rollback plans, and emergency change review.",
+            "Sample closed change tickets (standard and emergency) showing impact assessment, approval, pre-prod test result, rollback plan, and post-change verification."
           ],
           "standardRefs": {
             "iso27001": [
@@ -750,9 +746,9 @@
             "4": "Continuous automated vulnerability, container, and dependency scanning runs in pipelines and production alongside recurring red/purple-team exercises, with SLA-tracked remediation metrics."
           },
           "auditEvidence": [
-            "Documented security testing and procedures based on relevant standards and good practices.",
-            "Guidelines and standards that the entity adheres to for conducting security tests.",
-            "Documented security testing policy and procedures that include the elements referred to in point 5.2 (a) of the Annex to the regulation."
+            "Risk-based security testing schedule covering recurring vulnerability scans and periodic independent penetration tests across in-scope networks, hosts, containers, and apps (Annex 6.5).",
+            "Recent vulnerability scan and penetration test reports (scope, test date, methodology, and severity-ranked findings).",
+            "Remediation and retest tracker showing critical/high findings assigned to owners and verified closed."
           ],
           "standardRefs": {
             "iso27001": [
@@ -782,9 +778,9 @@
             "4": "Automated, risk-prioritised patching (including live/rolling updates and backported library fixes) meets strict CVE SLAs across all OS, container, and application layers, with real-time compliance telemetry and verified rollback."
           },
           "auditEvidence": [
-            "Detailed procedures and guidelines for how patches are identified, evaluated, tested, deployed and verified.",
-            "Logs or records showing the history of patch deployments across various systems. These may include (indicative, non-exhaustive list): timestamps; responsible personnel; and; affected systems.",
-            "Evidence that the asset inventory (Annex to the regulation, point 12.4) is updated after a new security patch is announced, if possible accompanied by the time plan for applying it."
+            "Documented security patch management procedure defining risk-based prioritisation, deployment SLAs, pre-rollout testing, and removal/isolation of unsupported software.",
+            "Patch deployment log extract (system, CVE/advisory ID, deployed date, verification status, and responsible owner).",
+            "Evidence linking patch tracking to the asset inventory (such as vulnerability/patch dashboard or scheduled rollout plan across OS, containers, and appliances)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -814,9 +810,9 @@
             "4": "Zero-trust network controls combine firewall-rules-as-code, encrypted east-west and north-south traffic, passive OT/cloud flow anomaly detection, and automated response to unauthorised lateral movement."
           },
           "auditEvidence": [
-            "Documented network security measures that are based on relevant standards and good practices.",
-            "Up-to-date network diagrams, including OOB connections.",
-            "Firewall(s) configured in accordance with the network traffic rules of the entity’s policies."
+            "Up-to-date network architecture diagrams showing perimeter, internal/east-west, hybrid-cloud, remote-access, and OT/edge boundaries.",
+            "Firewall and routing rule-base extract plus latest periodic rule-review sign-off showing stale or overly permissive rules removed.",
+            "Encryption-in-transit configuration summary (TLS/VPN/IPsec standards across external, internal API, and remote links) and network monitoring alerts."
           ],
           "standardRefs": {
             "iso27001": [
@@ -847,9 +843,9 @@
             "4": "Fine-grained micro-segmentation, software-defined/workload network policies, and CI/CD-verified firewall rules enforce default-deny east-west and IT/OT isolation automatically, validated by continuous flow monitoring."
           },
           "auditEvidence": [
-            "Documented network segmentation rules based on relevant standards and good practices.",
-            "Risk assessments that justify the segmentation decisions.",
-            "Interviews with IT and security staff to understand the rationale behind network segmentation."
+            "Network segmentation diagram and zone matrix separating production, OT/industrial, administration, corporate IT, and guest zones.",
+            "Container or cloud network policy extract (default-deny workload isolation rules) and firewall zone enforcement configuration.",
+            "Inter-zone access review record (last review date, stale rules removed, and verification that IT-to-OT traffic routes only through monitored DMZ proxies)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -879,9 +875,9 @@
             "4": "Layered prevention and runtime threat detection span endpoints, servers, and containers with cryptographic signature and provenance enforcement at admission, automated containment, and regular detection testing."
           },
           "auditEvidence": [
-            "Endpoint protection systems (EPS), such as endpoint protection platform (EPP) and endpoint detection and response (EDR), across the network.",
-            "Malware detection system present and up to date.",
-            "Tools for monitoring unauthorised software is in place and up to date."
+            "Endpoint protection / detection and response (EPP/EDR) deployment coverage report across workstations, servers, and email/web gateways.",
+            "Server and container execution-control configuration (application allow-listing, integrity enforcement, or signed-image admission policy).",
+            "Recent malware or runtime-threat alert logs showing quarantine, containment, and resolution."
           ],
           "standardRefs": {
             "iso27001": [
@@ -911,9 +907,9 @@
             "4": "Automated vulnerability intake correlates SBOM and VEX/CSAF data with threat intelligence for rapid triage across commercial and open-source components, tracks time-to-remediate SLAs, and maintains an active coordinated disclosure programme."
           },
           "auditEvidence": [
-            "Documentation of a risk-assessment framework used to evaluate the severity, impact and probability of exploitation of identified vulnerabilities (e.g. CVSS scores).",
-            "Logs of a vulnerability assessed as critical to check if it was addressed.",
-            "Licences or subscriptions for vulnerability-scanning tools."
+            "Public vulnerability disclosure policy and intake channel (such as published security.txt or disclosure web page with response commitments).",
+            "Vulnerability intake and triage tracker covering commercial vendor advisories, upstream open-source CVEs (correlated with SBOM/VEX), CVSS/EPSS scores, and remediation SLAs.",
+            "Sample coordinated disclosure or upstream-reporting record (communication with supplier, open-source maintainer, or national CSIRT)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -952,8 +948,8 @@
             "4": "The effectiveness-assessment policy ties technical metrics, audit outcomes, and exercise results directly to executive risk appetite and continual governance improvement."
           },
           "auditEvidence": [
-            "Documented policy and procedures for effectiveness assessments based on good practices and standards ( 73).",
-            "Review or approval records showing the policy is maintained and followed."
+            "Approved effectiveness-assessment policy (dated) defining scope, assessment methods (audits, technical tests, KPIs, exercises), cadence, roles, and board reporting (Annex 7.1).",
+            "Annual effectiveness-assessment plan or calendar showing scheduled reviews across technical and organisational controls."
           ],
           "standardRefs": {
             "iso27001": [
@@ -983,9 +979,8 @@
             "4": "Automated continuous control monitoring pulls live API telemetry across IAM, patching, hardening, and network controls into executive dashboards, generating audit-ready evidence and triggering corrective actions when performance degrades."
           },
           "auditEvidence": [
-            "Evidence that management has received reporting on the effective implementation of the measures.",
-            "Evidence that monitoring and measurement results are reported to the management bodies (Annex to the regulation, point 2.3.3 concerning compliance monitoring).",
-            "Documented objectives and KPIs for the implementation of the measures."
+            "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and MTTR targets).",
+            "Sample management effectiveness report (dated) combining live technical telemetry, audit/test results, and open remediation priorities."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1015,9 +1010,8 @@
             "4": "Review cycles continuously calibrate assessment criteria and KPIs against evolving threats, audit lessons, and business changes, with management sign-off on improvements."
           },
           "auditEvidence": [
-            "Logs or records from previous policy reviews.",
-            "Plans or schedules for future effectiveness assessment reviews.",
-            "Risk-treatment plan that takes into account the results of the effectiveness assessments."
+            "Periodic review record for the effectiveness-assessment policy and KPIs (review date, participants, and changes approved).",
+            "Evidence of assessment updates triggered by recent incidents, architecture shifts, or audit lessons."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1055,9 +1049,8 @@
             "4": "Ongoing awareness combines realistic simulations, targeted micro-learning, clear hygiene benchmarks, and behavioural metrics that drive continual improvement."
           },
           "auditEvidence": [
-            "Awareness raising programme, for example a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
-            "Awareness raising programme, that is, a comprehensive outline of the programme, detailing its objectives, content, frequency, syllabus and schedule.",
-            "Copies of the awareness-raising materials distributed to employees, including handouts, emails, presentations and online modules."
+            "Cyber hygiene and awareness programme outline covering phishing, safe remote work, password/MFA hygiene, device security, and incident reporting.",
+            "Employee and contractor participation records (who completed awareness briefings and when) plus one sample awareness material or phishing-simulation report."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1088,9 +1081,8 @@
             "4": "Role-based and executive training includes hands-on labs, board cyber-crisis simulations, and secure-engineering drills, mapped to competency matrices and adapted from incidents, audits, and emerging threats."
           },
           "auditEvidence": [
-            "A comprehensive outline of the training programme, detailing the objectives for different roles and how to reach them, content and frequency of the training.",
-            "Assessment of effect and feedback from trainings.",
-            "Comprehensive outline of the training programme, detailing the objectives of different roles and how to reach them, and the content and frequency of the training."
+            "Role-based security training curriculum covering general staff, technical specialists (admins, developers, cloud/container operators, responders), and management bodies.",
+            "Training completion matrix by role plus verifiable management-body (board/executive) cybersecurity risk-training attendance records (NIS2 Article 20)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1128,8 +1120,8 @@
             "4": "The cryptography policy is enforced through platform-wide crypto profiles, covers post-quantum readiness planning, and is continuously verified against asset classifications."
           },
           "auditEvidence": [
-            "Documented policy on cryptography and procedures related to cryptography.",
-            "Review or approval records showing the policy is maintained and followed."
+            "Approved cryptography policy (dated) defining where encryption and digital signatures are required for data in transit, data at rest, backups, and code/artifact signing (Annex 9.1).",
+            "Mapping or compliance record showing how cryptographic controls align with asset classification and risk assessments."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1159,9 +1151,9 @@
             "4": "Automated system-wide crypto policies and certificate/key lifecycle management enforce strong approved algorithms everywhere, prevent weak ciphers, and rotate keys/certificates automatically with full audit logs."
           },
           "auditEvidence": [
-            "Documented policy on cryptography in line with relevant regulations and state-of-the-art standards.",
-            "Documented guidelines for encryption.",
-            "Acceptable encryption algorithms, key lengths, protocols ( 88) or family of protocols ( 89) in line with the state of the art."
+            "Approved cryptographic standards list (permitted algorithms, minimum key lengths, TLS 1.2+/SSH cipher suites, and prohibited legacy protocols) (Annex 9.2).",
+            "Key and certificate management procedure covering generation, secure storage (HSM or secrets vault), rotation schedules, backup, and revocation.",
+            "Sample key/certificate inventory or automated renewal log showing active lifecycle management."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1191,9 +1183,8 @@
             "4": "A maintained cryptographic inventory (CBOM) supports automated discovery of weak/expiring crypto, proactive deprecation roadmaps, and crypto-agility readiness."
           },
           "auditEvidence": [
-            "Logs of changes made to the cryptography policy and procedures",
-            "Test plans and results that demonstrate the implementation and effectiveness of updated cryptographic measures.",
-            "Records of notifications or reminders sent to relevant personnel about upcoming reviews of the cryptography policy and procedures."
+            "Cryptographic inventory (or CBOM extract) listing active protocols, certificates, and cipher suites across external and internal services.",
+            "Latest periodic cryptography review record (dated) comparing current algorithms against state-of-the-art guidance, with a migration plan for deprecated items."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1232,9 +1223,8 @@
             "4": "HR and security workflows are tightly integrated across the full personnel lifecycle (employees and contractors), with audited compliance and automated onboarding/offboarding triggers."
           },
           "auditEvidence": [
-            "List of employees whose roles require specific security skills and their assignment to roles.",
-            "Documented evidence of regular training sessions on security of network and information systems for employees, direct suppliers and service providers, wherever applicable.",
-            "Signed acknowledgements from employees, direct suppliers and service providers, wherever applicable, confirming they have read, understood and agreed to comply with the policy."
+            "HR security procedure covering security responsibilities before, during, and after employment for both permanent staff and contractors.",
+            "Employment and contractor agreement template extract showing confidentiality and information-security obligations."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1265,9 +1255,8 @@
             "4": "Risk-tiered screening covers initial hiring, internal transfers to privileged roles, and periodic re-verification where legally permitted, integrated with access approval gates."
           },
           "auditEvidence": [
-            "Documented background verification process.",
-            "Results of background verification on employees and, where applicable, direct suppliers and service providers in accordance with point 5.1.4 (c).",
-            "Records of an analysis conducted to determine which roles, responsibilities and authorities require background verification."
+            "Risk-tiered background verification policy defining screening depth by role sensitivity in line with applicable employment law (Annex 10.2).",
+            "Background verification completion log (role tier, checks completed, completion date, and contractor/agency assurance route)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1297,9 +1286,8 @@
             "4": "HR-driven automated identity lifecycle workflows revoke or adjust logical and physical access immediately on termination or transfer, verified by regular reconciliation against active HR rosters."
           },
           "auditEvidence": [
-            "Documents, such as terms and conditions of employment, contracts or agreements, outlining responsibilities and duties still valid after termination of employment or contract.",
-            "Records confirming the timely return of the entity’s assets.",
-            "Records confirming the timely revocation of access rights."
+            "Documented termination and role-change checklist covering physical badges, corporate SSO/VPN, local Linux/OS accounts, SSH keys, cloud/cluster roles, and third-party tools.",
+            "Sample completed offboarding tickets with timestamps verifying timely access revocation and reconciliation against active directories."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1330,9 +1318,8 @@
             "4": "The disciplinary process is integrated with incident investigation and HR governance, communicated during onboarding/training, and periodically reviewed for fairness and effectiveness."
           },
           "auditEvidence": [
-            "Disciplinary process documentation outlining the types of violations that may be subject to disciplinary actions, and what steps to take when a violation occurs.",
-            "Evidence that the policy has been communicated to all employees, which could include email records, meeting minutes or training session materials.",
-            "Records of any violations of the network and information system security policies that have occurred and the corresponding disciplinary actions taken, demonstrating adherence to the disciplinary process."
+            "Documented HR disciplinary procedure explicitly covering intentional or repeated violations of information security policies, communicated to staff.",
+            "Sanitised review or HR/security governance record confirming consistent handling of policy-breach cases (where applicable)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1370,9 +1357,8 @@
             "4": "The access control policy is enforced through role- and attribute-based access models, continuous policy-compliance checks, and regular executive review of access risk."
           },
           "auditEvidence": [
-            "Access control policy document or documents outlining the access control requirements, procedures and responsibilities.",
-            "Access control policy document outlining the access control requirements, procedures and responsibilities.",
-            "User access records showing the list of users and their corresponding levels of access to various network and information systems."
+            "Approved access control policy (dated) defining least privilege, need-to-know, segregation of duties, session timeouts, and review cadence across all logical and physical systems.",
+            "Policy review record showing last review date, approver, and updates made."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1403,9 +1389,9 @@
             "4": "Automated identity governance enforces role-based provisioning, self-service approved requests, scheduled recertification campaigns with manager sign-off, and automated orphan-account detection."
           },
           "auditEvidence": [
-            "Clear definitions of user roles and their corresponding access rights.",
-            "A central record (register or database) detailing all granted access rights, including user names, roles, access levels and dates of access changes.",
-            "Approved access request forms supporting entries in the access rights register. Granting, withdrawals and changes of access should be appropriately documented and visible in the register and consistent with the process for granting."
+            "Access provisioning and review procedure covering formal approval, role-change updates, revocation, and periodic recertification for human and non-human/service accounts.",
+            "Sample approved access-request ticket plus account-change register extract showing grant, modify, and revoke dates.",
+            "Latest periodic access-rights recertification sign-off showing stale or excess permissions removed."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1435,9 +1421,9 @@
             "4": "Just-in-time privileged elevation, short-lived SSH certificates/ephemeral vaulted credentials, recorded admin sessions, and automated discovery/quarantine of unauthorised SSH keys are enforced across all infrastructure."
           },
           "auditEvidence": [
-            "Clear policy on privileged account usage and access rules for privileged accounts.",
-            "List of users with privileged access and what systems they can access.",
-            "Documented approval records for granting privileged access."
+            "Privileged account register listing root, sudo, domain, cloud, and Kubernetes admin accounts with named owners and separation from daily user accounts.",
+            "Privileged access vault, SSH key/certificate governance, or just-in-time elevation configuration summary.",
+            "Sample privileged session audit logs and latest periodic privileged-access review record."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1468,9 +1454,8 @@
             "4": "Dedicated hardened privileged-access workstations and audited bastion tiers enforce strict network isolation, hardware-backed MFA, and continuous device-posture verification before any control-plane or admin session opens."
           },
           "auditEvidence": [
-            "Regularly maintained logs that track access to system administration systems ( 93).",
-            "Audit reports from internal or external security audits that assess compliance with the policy.",
-            "Regularly maintained logs that track access to system administration systems."
+            "Hardening and network-isolation summary for administration systems, bastion/jump hosts, Kubernetes/cloud control planes, CI/CD runners, and out-of-band BMC interfaces.",
+            "Sample administrative access logs showing admin sessions originating only from authorised bastions or hardened administration workstations."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1500,9 +1485,8 @@
             "4": "Centralised federated identity and automated identity discovery ensure 100% unique human and workload identities, eliminating unmanaged local accounts and automatically quarantining stale or orphaned service accounts."
           },
           "auditEvidence": [
-            "Documented policy or procedure related to identity management, if available.",
-            "Reports from internal or external audits verifying that the management of identities aligns with the policy and regulatory requirements.",
-            "Identity records, for example user profiles with unique identifiers (e.g. usernames and employee IDs) and evidence of linking these identities to specific individuals (e.g. HR records)."
+            "Active account inventory covering corporate directory users, local OS accounts, vendor accounts, and non-human/service identities (API keys, CI/CD tokens) with named owners.",
+            "Policy or audit check confirming unique identifiers and documenting any break-glass shared account (vaulted and individually logged)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1532,9 +1516,8 @@
             "4": "Phishing-resistant authentication, centralised SSO/federation, automated secret discovery in repos/CI, short-lived dynamic secrets/SSH certificates, and continuous credential-hygiene monitoring protect all human and machine authentication."
           },
           "auditEvidence": [
-            "Access control policy documents outlining secure authentication procedures and technologies.",
-            "Logs from authentication systems showing successful and failed authentication attempts, which demonstrate secure implementation.",
-            "Evidence of the systems in place that enforce access controls, such as IAM solutions."
+            "Authentication configuration summary across identity provider, servers, and APIs (password/passphrase rules, brute-force lockout, secure credential storage).",
+            "Secret-scanning or secrets-vault report demonstrating elimination of hardcoded credentials in code repositories and CI/CD pipelines."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1565,9 +1548,8 @@
             "4": "Phishing-resistant MFA (such as FIDO2/WebAuthn or smartcards) is enforced across all privileged, remote, and critical access paths with continuous conditional-access verification."
           },
           "auditEvidence": [
-            "Logs showing MFA being used to access network and information systems.",
-            "Configuration of authentication solutions implementing MFA.",
-            "Access control policy outlining how different MFA methods are assigned, including whether phishing-resistant MFA is used."
+            "MFA policy and coverage report showing enforced MFA across corporate SSO/VPN, direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access.",
+            "MFA recovery verification procedure and documented exception log (with compensating controls and expiry dates) for any non-MFA legacy system."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1605,9 +1587,8 @@
             "4": "Classification metadata is integrated into the CMDB, data-loss prevention, and access policies, automatically enforcing handling and encryption rules based on asset sensitivity."
           },
           "auditEvidence": [
-            "Documented classification levels for the assets.",
-            "The latest, updated record of the entity’s assets and their classification based on the identified classification levels.",
-            "Documentation showing the schedule for reviews."
+            "Asset classification scheme defining sensitivity and criticality tiers, labelling rules, and owner responsibilities.",
+            "Sample classified asset list (systems, databases, repositories, and data stores) showing assigned classification labels and named owners."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1638,9 +1619,8 @@
             "4": "Automated data-handling controls, encrypted transfer channels, and certified media sanitisation workflows enforce classification rules continuously with full lifecycle audit trails."
           },
           "auditEvidence": [
-            "Policy on the proper handling of assets.",
-            "User manuals or instructions provided to employees, direct suppliers, service providers and any other third parties who use or handles the entity’s assets.",
-            "Documentation showing that employees have completed training sessions on the asset handling policy."
+            "Asset handling procedures mapping each classification tier to storage, labelling, transfer, test-data masking, retention, and secure disposal rules.",
+            "Sample media sanitisation or secure disposal certificates for decommissioned drives, servers, or sensitive media."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1671,9 +1651,8 @@
             "4": "Endpoint and host device-control policies block unauthorised removable media automatically, enforce hardware/software encryption on approved devices, and alert on policy violations."
           },
           "auditEvidence": [
-            "Documented policy on the management of removable media, including at least the items in point 12.3.2 of the Annex to the regulation.",
-            "User manuals or instructions provided to employees and third parties concerning the correct usage of the removable media.",
-            "Documentation showing that employees and third parties have completed training sessions on the policy or forms or electronic records that employees and third parties have signed to acknowledge they have read and understood the policy."
+            "Removable media policy extract covering permitted business cases, mandatory encryption, malware scanning, technical port-blocking, and field-exception approval (Annex 12.3).",
+            "Endpoint device-control policy status or approved removable-media exception register (with owner and expiry)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1704,9 +1683,8 @@
             "4": "Automated asset and software discovery (including build-time SBOM and package inventories) continuously reconciles live hosts and clusters against the CMDB, flagging shadow IT, vulnerable dependencies, and end-of-life components in real time."
           },
           "auditEvidence": [
-            "Documentation for the inventory of assets",
-            "Up to date inventory of assets",
-            "Records of reviews or history of changes."
+            "Asset inventory / CMDB extract covering hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (with owner, classification, and end-of-life date).",
+            "Inventory reconciliation record showing last automated discovery vs CMDB comparison and remediation of shadow IT or decommissioned assets."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1736,9 +1714,8 @@
             "4": "HR offboarding triggers automated asset-return tracking, remote device lock/wipe verification, and reconciliation against the asset inventory before offboarding tickets can close."
           },
           "auditEvidence": [
-            "Documented procedures for the timely return of assets upon termination of employment.",
-            "Logs or records indicating that data on returned assets was deleted according to the procedures.",
-            "Completed exit checklist forms that include asset return and data deletion steps, signed by the departing employee and relevant supervisors."
+            "Asset return and remote-wipe procedure covering laptops, phones, badges, tokens, and organisational data on BYOD or virtual/cloud test assets upon termination or transfer.",
+            "Sample signed asset-return forms or MDM remote-wipe completion logs reconciled against the asset inventory."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1777,9 +1754,8 @@
             "4": "Continuously monitored redundant utilities with automated failover telemetry, regular full-load failover drills, and strict vendor SLAs protect all core and edge facilities."
           },
           "auditEvidence": [
-            "List of supporting utilities and associated risk assessment results.",
-            "Measures to protect against the failure and disruption of supporting utilities.",
-            "Description of different types of supporting utilities."
+            "Facility utilities architecture summary documenting redundant power (UPS, generators), climate/cooling systems, and dual connectivity paths for critical sites.",
+            "Preventive maintenance and utility load-test logs (UPS battery tests, generator failover tests, and dates)."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1809,9 +1785,8 @@
             "4": "Real-time environmental telemetry feeds 24/7 facility monitoring with automated alerts, redundant suppression/containment systems, and periodic independent physical risk reviews."
           },
           "auditEvidence": [
-            "identification and evaluation of physical locations, such as data centres, offices and server rooms,",
-            "analysis of potential physical and environmental threats and",
-            "mapping of critical assets to physical locations."
+            "Site environmental risk assessment covering fire, flood, heat, humidity, and physical damage per critical location.",
+            "Physical/environmental control list (fire detection/suppression, water-leak and temperature sensors) with latest inspection and maintenance dates."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1841,9 +1816,8 @@
             "4": "Multi-layered physical security (mantraps/biometrics, CCTV integrated with access logs, automated revocation on HR offboarding, and regular physical penetration/tailgating tests) protects all critical sites."
           },
           "auditEvidence": [
-            "Documented policy for physical security measures, including a description of facilities and network and information systems in scope.",
-            "Existence of physical security measures",
-            "Procedures for granting, reviewing and revoking physical access rights in accordance with point 11.2 in the Annex to the regulation."
+            "Physical perimeter and server-room access control summary (badge/biometric zones, CCTV, locked racks, and escorted visitor rules).",
+            "Access evidence sample: recent badge entry/exit log extract, visitor sign-in log, and latest periodic physical-access review."
           ],
           "standardRefs": {
             "iso27001": [

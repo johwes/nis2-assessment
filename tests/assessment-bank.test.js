@@ -168,26 +168,17 @@ describe("NIS-010 question content (SPEC C-1a, C-2)", () => {
     }
   });
 
-  it("evidence is adapted from the ENISA intermediate blocks (SPEC C-1a)", () => {
+  it("evidence is plain-English, concrete, and free of PDF artifacts (SPEC C-1a, question-bank-review)", () => {
     const bank = loadJson("data/nis2-assessment.json");
-    const intermediate = loadJson("content-src/enisa-intermediate.json");
-    const haystack = intermediate.requirements
-      .flatMap((r) => r.evidence)
-      .map((e) => e.toLowerCase());
     for (const d of bank.domains) {
       for (const q of d.questions) {
-        const hits = q.auditEvidence.filter((item) => {
-          const probe = item.toLowerCase().slice(0, 60);
-          return haystack.some((h) => h.includes(probe) || probe.includes(h.slice(0, 60)));
-        });
-        // Sections 7.1/9.1 carry a single ENISA block, so one verbatim hit plus
-        // one authored implementation-record item is accepted; all other
-        // sections must carry at least two ENISA-derived items.
-        const minimum = q.id.startsWith("7-1-") || q.id.startsWith("9-1-") ? 1 : 2;
-        assert.ok(
-          hits.length >= minimum,
-          `${q.id}: expected >=${minimum} ENISA-derived evidence items, got ${hits.length}`
-        );
+        for (const item of q.auditEvidence) {
+          assert.ok(item.length >= 25, `${q.id}: auditEvidence item too short: ${item}`);
+          assert.ok(/^[A-Z]/.test(item), `${q.id}: auditEvidence must start with uppercase: ${item}`);
+          assert.doesNotMatch(item, /\(\s*\d+\s*\)/, `${q.id}: leftover PDF footnote number in auditEvidence: ${item}`);
+          assert.doesNotMatch(item, /,;|;\s*and\b|and;/i, `${q.id}: garbled punctuation in auditEvidence: ${item}`);
+          assert.doesNotMatch(item, /elements referred to in point/i, `${q.id}: opaque legal pointer in auditEvidence: ${item}`);
+        }
       }
     }
   });
