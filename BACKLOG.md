@@ -1,0 +1,129 @@
+# Backlog: NIS2 Maturity Survey & Red Hat Gap-Mapper
+
+Companion to [SPEC.md](SPEC.md). Size: S ≤ 1 day, M ≈ 2–3 days, L ≈ 4–5 days. Priority: P0 = MVP, P1 = release 1.0, P2 = later.
+
+## How this file is used by the Ralph loop
+- A task is a table row starting with `[ ]` (open) or `[x]` (done). The loop picks the **first open, unblocked row in milestone order** (M0, M1, M2, M3), P0 before P1 before P2 inside an epic, and respects the dependency diagram below.
+- Rows marked **(HUMAN)** need a person (decisions, sign-off). The agent must skip them and never tick them.
+- A row is ticked only when its acceptance criteria are met and tests pass. If a task is blocked, the agent adds a line under "Blocked / notes" at the bottom instead of ticking it.
+
+## Milestones
+| Milestone | Outcome | Epics |
+|---|---|---|
+| **M0 Foundations** | Repo, schemas, CI, decisions closed | E0 |
+| **M1 Survey MVP** | Neutral survey, chart, export, runs offline | E1, E2, E3 |
+| **M2 Red Hat Tool** | Tab 3 consumes a report, playbook export | E4, E5 |
+| **M3 Release 1.0** | Reports, demo, hosting, accessibility, content sign-off | E6, E7, E8 |
+
+```mermaid
+flowchart LR
+  E0 --> E1 --> E2 --> E3
+  E1 --> E4
+  E3 --> E4 --> E5
+  E3 --> E6
+  E5 --> E8
+  E6 --> E7 --> E8
+```
+
+---
+
+## E0: Foundations & Decisions (M0)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [x] NIS-001 | **(HUMAN)** Close remaining open questions | P0 | S | Done: OQ-5 resolved (no Red Hat branding, product names allowed, GitHub Pages). OQ-10 resolved (Apache-2.0). |
+| [ ] NIS-002 | Repo scaffold per SPEC §2.3, `package.json`, `build:data` generator, licence and README | P0 | S | Layout matches SPEC §2.3. `package.json` defines `build:data` (generating `data/generated/*.js` from `data/*.json` per SPEC §2.5). Apache-2.0 `LICENSE`, `NOTICE` and `README.md` are present. |
+| [ ] NIS-003 | Author JSON Schemas (assessment, export, solutions) | P0 | M | Schemas in `schemas/` match SPEC §3 (including `lifecycle`, `status`, `confidence` in `solutions.schema.json`). Valid and invalid fixtures are tested via `node --test`. |
+| [ ] NIS-004 | CI pipeline and npm scripts: `lint`, `test`, schema validation, `data/generated` sync check | P0 | S | `npm test`, `npm run lint` and `npm run build:data` work locally and in CI on every PR. Failures block merge. |
+| [ ] NIS-005 | Vendor Chart.js 4.x | P0 | S | Pinned `vendor/chart.umd.min.js` with Chart.js's MIT licence text in `vendor/`. No runtime CDN reference. |
+| [ ] NIS-006 | Parse the ENISA PDF (CC BY 4.0) into structured content | P0 | M | A script in `content-src/` converts `pdftotext` output into our intermediate JSON (sections, requirements, guidance, evidence, ref IDs). Counts match the PDF (about 52 sections, 154 numbered requirements, 198 evidence blocks). If a local CISO Assistant YAML is present, use it only as an uncommitted cross-check (never copy it into the repo). `content-src/PROVENANCE.md` records the source, version and licence. |
+| [ ] NIS-009 | Licence and attribution package | P0 | S | `data/LICENSE-CONTENT.md` (CC BY 4.0, ENISA) and the attribution text from SPEC §7b in `README.md` and a shared strings module for UI footer, evidence drawer and reports. `vendor/` keeps Chart.js's MIT licence text. (Owner legal review happens in NIS-083.) |
+| [ ] NIS-001b | Add the independence and trademark notice (SPEC §1.3b) and branding lint check | P0 | S | The notice text appears in `README.md` and the shared strings module (rendered in footer and reports when built). A lint check in `npm run lint` fails if Red Hat logos or brand assets exist in the repo. |
+| [ ] NIS-007 | Review the reference site (`index.html`, `style.css`, `app.js`) for reusable patterns | P1 | S | A short note lists what to reuse (layout, print report, radar styling) and what to change (CDN, 7 dimensions, results logic). Skip cleanly if offline. |
+| [ ] NIS-008 | Add ISO 27001:2022 and NIST CSF 2.0 identifiers per question (own mapping or ENISA's, not copied from CISO Assistant) | P2 | M | `standardRefs` shown in the evidence drawer. Sources are recorded. No ISO text is reproduced. |
+
+## E1: Neutral Assessment Content & Renderer (M1)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-010 | Author `nis2-assessment.json`: 13 chapters, about 52 questions (one per ENISA section) from the NIS-006 output | P0 | L | Meets SPEC C-1, C-1a and C-2. Each question cites its Annex section, has a 5-level rubric, evidence taken from the ENISA examples, and `controlCategory`. `npm run build:data`, schema validation and neutrality lint pass. (SME sign-off happens in NIS-083.) |
+| [ ] NIS-011 | Neutrality lint test | P0 | S | CI fails if the bank contains a configurable list of vendor and product terms. |
+| [ ] NIS-012 | App shell: tabs, CSS tokens, responsive layout | P0 | M | 3 tabs, keyboard navigable. Tab 3 is a placeholder. |
+| [ ] NIS-013 | Question renderer: 0–4 selector, rubric text, notes, evidence drawer | P0 | M | FR-A1 and FR-A2. Built with `textContent` only. |
+| [ ] NIS-014 | Metadata form and entity classification, targets | P0 | S | FR-A3. Changing the classification updates the default target. |
+| [ ] NIS-015 | N/A with justification | P1 | S | FR-A6. N/A answers are excluded from scores and shown in the report. |
+| [ ] NIS-016 | Progress indicators | P1 | S | FR-A5. Per-chapter and overall completion is shown. |
+
+## E2: Scoring & Visualisation (M1)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-020 | `scoring.js` pure functions | P0 | M | SPEC §6. Unit tests cover empty, partial, N/A and weighted cases. |
+| [ ] NIS-021 | 13-axis radar chart: current and target | P0 | M | FR-S3. Updates live. |
+| [ ] NIS-022 | Overview tab: score table and ranked gap list | P0 | S | FR-S2. Sorted by gap. Links back to the question. |
+| [ ] NIS-023 | Accessible chart alternative | P1 | S | The data table is available to screen readers. axe passes. |
+
+## E3: State, Export & Import (M1)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-030 | `localStorage` autosave and "New / Clear" | P0 | S | FR-A4. State survives reload. Clear asks for confirmation. |
+| [ ] NIS-031 | Export JSON per contract §3.2 | P0 | S | FR-I1. Validates against the export schema. Filename pattern is respected. |
+| [ ] NIS-032 | Import with validation | P0 | M | FR-I2. Non-destructive on error. Handles unknown IDs and version mismatch per spec. 2 MB limit. |
+| [ ] NIS-033 | Baseline import and radar overlay with deltas | P1 | M | FR-I3. A previous polygon and a per-domain delta are shown. |
+| [ ] NIS-034 | URL-hash share link | P2 | M | FR-I4. Read-only. A size warning is shown for large states. |
+| [ ] NIS-035 | Export versioning and migration notes | P1 | S | An older minor version imports with a warning. A major mismatch is rejected. |
+
+## E4: Red Hat Solutions Overlay (M2)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-040 | Author `redhat-solutions.json` catalogue from [RESEARCH_REDHAT_MAPPING.md](RESEARCH_REDHAT_MAPPING.md) §2 | P0 | L | 14 entries (Lightwell, Trusted Libraries, Hardened Images, Trusted Software Supply Chain, Quay, RHEL, Insights, Satellite, OpenShift, RHACS, AAP/EDA, IdM, Keycloak, Confidential Containers), each with capabilities, evidence, integrations, `lifecycle` and `status: "proposed"`. `docsUrl` may be omitted until human review. Schema validation and `build:data` pass. (Owner verification happens in NIS-083.) |
+| [ ] NIS-041 | Author `questionMappings` for every question from the research §3 map | P0 | M | Every question maps to `redhat_core`, `redhat_plus_ecosystem`, `ecosystem_only` or `out_of_scope`, with `confidence` and `status` (`proposed` or `verified`). CI checks for orphans and gaps. About 60% should be `out_of_scope` or `ecosystem_only`. |
+| [ ] NIS-046 | Visible "proposed / verified" badge and lifecycle (GA / preview) labels in Tab 3 | P1 | S | Unverified mappings are labelled. A filter can hide them. |
+| [ ] NIS-047 | Claims registry and quarterly re-validation process | P1 | S | Each product claim has a date and a source URL. A checklist for re-checking names (for example RHTAP renaming) is documented. |
+| [ ] NIS-042 | `redhat-mapper.js` core logic (pure) | P0 | M | Gap detection (FR-R2) and product ranking (FR-R3). Unit tests include ties and N/A. |
+| [ ] NIS-043 | Tab 3 UI: input source, ranked stack, per-gap cards | P0 | L | FR-R1, R3 and R4. Works standalone through upload. Never leaks into Tabs 1–2. |
+| [ ] NIS-044 | Ecosystem and out-of-scope panels, coverage summary | P0 | M | FR-R5 and R6. Always visible when applicable gaps exist. |
+| [ ] NIS-045 | Catalogue and assessment compatibility check | P1 | S | A warning is shown for a version mismatch and for unmapped questions. |
+
+## E5: Playbook Export (M2)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-050 | Gap-to-Solution Playbook (Markdown) | P0 | M | FR-R7. Includes weak domains, mapped capabilities, shared-responsibility boundaries and a customer-confirmation note. |
+| [ ] NIS-051 | Playbook print stylesheet | P1 | S | Clean PDF through browser print. |
+
+## E6: Executive Reporting (M3)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-060 | Print stylesheet: chart, table, gaps, evidence | P1 | M | FR-P1. Navigation is hidden. Page breaks are sensible. The chart prints in colour and in greyscale. |
+| [ ] NIS-061 | Markdown report export | P1 | S | FR-P2. Content mirrors the printed report. |
+| [ ] NIS-062 | Applicability statement and disclaimer | P0 | S | States that the ENISA guide is legally tied to eight entity types and is voluntary good practice for other sectors, that national law and authority take precedence, and that the result is an indicative self-assessment. Appears in the app and in every report. |
+
+## E7: Demo, Offline & Hosting (M3)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-070 | Sample assessment and "Load Sample" button | P1 | S | FR-C1. Realistic mid-maturity data. Confirmation before overwrite. |
+| [ ] NIS-071 | Strict CSP and the no-external-requests test | P0 | M | NFR-1. Playwright asserts zero cross-origin requests. |
+| [ ] NIS-072 | Verify `file://` local-run support per SPEC §2.5 and wire `npm run gate` | P0 | M | After a fresh `git clone`, double-clicking `index.html` works in Chromium/Firefox/WebKit with no server and no network. Playwright runs E2E against both `file://` and a static server. `npm run gate` (`lint && test && build:data && git diff --exit-code data/generated && test:e2e`) passes. |
+| [ ] NIS-075 | README: "Run locally" and "Deploy your own" instructions | P1 | S | Covers `file://`, `python3 -m http.server`, the localStorage caveat and the Pages fork steps. |
+| [ ] NIS-073 | GitHub Pages workflow | P0 | S | Tests run first, then it deploys on merge to main. Relative paths work under `/<repo>/`. |
+| [ ] NIS-074 | Containerfile (`ubi9/httpd-24`) and OpenShift deploy notes | P1 | M | The image runs as non-root and serves the app. Notes include a Route or Deployment example. |
+
+## E8: Quality & Release (M3)
+| ID | Task | Pri | Size | Acceptance criteria |
+|---|---|---|---|---|
+| [ ] NIS-080 | E2E suite (Playwright) | P0 | M | Sample, export, import, Tab 3 and playbook flows are green. |
+| [ ] NIS-081 | Accessibility audit (axe and manual keyboard pass) | P1 | M | WCAG 2.2 AA with no critical issues. |
+| [ ] NIS-082 | Security review of import and rendering | P1 | S | No `innerHTML` with user data. Fuzz tests on malformed JSON pass. |
+| [ ] NIS-083 | **(HUMAN)** Content review and sign-off | P0 | M | An SME signs off the question bank. A Red Hat owner signs off the product claims (SPEC C-4). |
+| [ ] NIS-084 | Docs: user guide, SA content-maintenance guide, schema reference, CHANGELOG | P1 | M | An SA can add a question and a mapping from the docs alone. |
+| [ ] NIS-085 | Release 1.0 tag | P0 | S | All SPEC §9 criteria are met. |
+
+## Later
+- Quick mode (about 25 questions): confirmed as **after** the full bank.
+- Sector-specific question packs for non-2024/2690 entities.
+- Integration with an external Red Hat tool's import API (if a separate tool is ever built).
+- Trend charts across more than two assessments.
+
+## Suggested first sprint
+NIS-001, 002, 003, 004, 005, 010 (start), 012, 020, 031.
+
+
+## Blocked / notes
+_(The agent appends dated one-line notes here when a task is blocked or a decision is needed.)_
