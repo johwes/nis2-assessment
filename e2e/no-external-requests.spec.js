@@ -3,10 +3,10 @@
 // switching through all three tabs issues zero cross-origin (non same-origin)
 // network requests. Allowed: same-origin http(s) to the test server, file://,
 // data:, blob:.
-// Run: npm run test:e2e (requires `npm i -D @playwright/test` + browsers;
-// full E2E wiring lands in NIS-080). Static half: tests/csp.test.js.
+// Run: npm run test:e2e. Static half: tests/csp.test.js.
 //
 // Covers SPEC 2.5 hosts: (1) file:// direct open, (2) static http server.
+// NIS-072: runs on Chromium, Firefox and WebKit via playwright.config.js.
 
 const { test, expect } = require("@playwright/test");
 const path = require("node:path");
@@ -14,7 +14,7 @@ const path = require("node:path");
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INDEX_FILE_URL = `file://${path.join(REPO_ROOT, "index.html")}`;
 
-function isAllowed(url, pageUrl) {
+function isAllowed(url, pageUrl, extraOrigins) {
   if (url.startsWith("data:") || url.startsWith("blob:")) {
     return true;
   }
@@ -26,6 +26,13 @@ function isAllowed(url, pageUrl) {
   }
   if (parsed.protocol === "file:" || parsed.protocol === "data:" || parsed.protocol === "blob:") {
     return true;
+  }
+  // NIS-072: the first document request fires while page.url() is still
+  // about:blank, so the test-server origin is allow-listed explicitly.
+  for (const origin of extraOrigins || []) {
+    if (origin && parsed.origin === origin) {
+      return true;
+    }
   }
   try {
     const page = new URL(pageUrl);
@@ -42,17 +49,33 @@ function isAllowed(url, pageUrl) {
   return false;
 }
 
-async function collectExternal(page) {
+function serverOrigin(baseURL) {
+  try {
+    if (typeof baseURL === "string" && baseURL) {
+      return new URL(baseURL).origin;
+    }
+  } catch {
+    // Ignore: no explicit server origin to allow-list.
+  }
+  return null;
+}
+
+async function collectExternal(page, baseURL) {
+  const allowed = [];
+  const origin = serverOrigin(baseURL);
+  if (origin) {
+    allowed.push(origin);
+  }
   const external = [];
   page.on("request", (request) => {
     const url = request.url();
-    if (!isAllowed(url, page.url())) {
+    if (!isAllowed(url, page.url(), allowed)) {
       external.push(`${request.method()} ${url}`);
     }
   });
   page.on("requestfailed", (request) => {
     const url = request.url();
-    if (!isAllowed(url, page.url())) {
+    if (!isAllowed(url, page.url(), allowed)) {
       external.push(`FAILED ${url} :: ${request.failure()?.errorText || "unknown"}`);
     }
   });
@@ -75,14 +98,14 @@ async function exerciseTabs(page) {
 
 test.describe("NIS-071 no external requests (NFR-1)", () => {
   test("static server run issues zero cross-origin requests", async ({ page, baseURL }) => {
-    const external = await collectExternal(page);
+    const external = await collectExternal(page, baseURL);
     await page.goto(baseURL || "/", { waitUntil: "domcontentloaded" });
     await exerciseTabs(page);
     expect(external).toEqual([]);
   });
 
-  test("file:// local run issues zero cross-origin requests", async ({ page }) => {
-    const external = await collectExternal(page);
+  test("file:// local run issues zero cross-origin requests", async ({ page, baseURL }) => {
+    const external = await collectExternal(page, baseURL);
     await page.goto(INDEX_FILE_URL, { waitUntil: "domcontentloaded" });
     await exerciseTabs(page);
     expect(external).toEqual([]);

@@ -7,10 +7,14 @@
     "build:data": "node scripts/build-data.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test e2e/no-external-requests.spec.js --reporter=list",
+    "gate": "npm run lint && npm test && npm run build:data && git diff --exit-code data/generated && npm run test:e2e",
     "lint": "node scripts/lint.js",
     "validate": "node scripts/schema-validate.js",
     "check:sync": "node scripts/check-generated-sync.js",
     "parse:enisa": "node content-src/parse-enisa.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   },
   "engines": {
     "node": ">=18"

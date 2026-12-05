@@ -2,8 +2,9 @@ name: CI
 
 # NIS-004: run lint, schema validation, build:data, the generated-files sync
 # check and the unit/schema tests on every PR and on every push to main.
-# A failing check fails the workflow run, which blocks merge when the branch
-# requires these checks to pass.
+# NIS-072: also install Playwright and run the file:// + static-server E2E
+# (SPEC 2.5). A failing check fails the workflow run, which blocks merge
+# when the branch requires these checks to pass.
 on:
   push:
     branches: [main]
@@ -30,6 +31,12 @@ jobs:
       - name: Show versions
         run: node --version && npm --version
 
+      - name: Install dev dependencies (Playwright for E2E; runtime stays dependency-free)
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit per SPEC 2.5)
+        run: npx playwright install --with-deps chromium firefox webkit
+
       - name: Lint (SPEC 2.5 runtime hygiene)
         run: npm run lint
 
@@ -46,3 +53,6 @@ jobs:
 
       - name: Unit, schema and data tests
         run: npm test
+
+      - name: E2E against file:// and static server (SPEC 2.5, NIS-072)
+        run: npm run test:e2e
