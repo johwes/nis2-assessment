@@ -14,6 +14,8 @@
 // - no ES modules (<script type="module">, import/export syntax)
 // - no runtime CDN references (remote src/href in index.html)
 // - no Red Hat logos or brand assets anywhere in the repo (SPEC 1.3b, NIS-001b)
+// - NIS-071 (NFR-1): strict CSP + no runtime network calls (XHR/WebSocket/
+//   EventSource/sendBeacon/importScripts, remote url(), inline code)
 
 "use strict";
 
@@ -44,19 +46,62 @@ function lintContent(rel, content) {
   if (content.includes('type="module"') || content.includes("type='module'")) {
     errors.push(`${rel}: ES modules are forbidden (SPEC 2.5); use classic <script> tags`);
   }
-  if (/[^a-zA-Z]fetch\s*\(/.test(content)) {
+  if (/(?:^|[^a-zA-Z])fetch\s*\(/.test(content)) {
     errors.push(`${rel}: fetch() is forbidden for data (SPEC 2.5); load data via generated <script> files`);
+  }
+  // NIS-071 (NFR-1): no runtime network APIs other than same-origin static
+  // assets. FileReader/Blob/URL.createObjectURL (local file + download) are
+  // allowed; everything that opens a network socket is forbidden.
+  if (content.includes("XMLHttpRequest")) {
+    errors.push(`${rel}: XMLHttpRequest is forbidden (NFR-1); no runtime network calls`);
+  }
+  if (/(?:^|[^a-zA-Z])WebSocket\s*\(/.test(content)) {
+    errors.push(`${rel}: WebSocket is forbidden (NFR-1); no runtime network calls`);
+  }
+  if (/(?:^|[^a-zA-Z])EventSource\s*\(/.test(content)) {
+    errors.push(`${rel}: EventSource is forbidden (NFR-1); no runtime network calls`);
+  }
+  if (content.includes("sendBeacon")) {
+    errors.push(`${rel}: navigator.sendBeacon is forbidden (NFR-1); no runtime network calls`);
+  }
+  if (content.includes("importScripts(")) {
+    errors.push(`${rel}: importScripts() is forbidden (NFR-1); load data via generated <script> files`);
   }
   // Remote scripts/stylesheets. Plain https:// mentions in comments are OK;
   // only actual remote references are flagged.
   if (/(src|href)\s*=\s*["']https?:\/\//.test(content)) {
     errors.push(`${rel}: remote src/href URL found; runtime must not use CDNs (NFR-1)`);
   }
+  if (/(src|href)\s*=\s*["']\/\/[^"'\s]/.test(content)) {
+    errors.push(`${rel}: protocol-relative src/href URL found; runtime must use relative paths (NFR-1)`);
+  }
+  if (/javascript\s*:/i.test(content)) {
+    errors.push(`${rel}: javascript: URL found; inline script URLs violate the strict CSP (NFR-1)`);
+  }
   if (/@import\s+["']https?:\/\//.test(content)) {
     errors.push(`${rel}: remote @import found; runtime must not use CDNs (NFR-1)`);
   }
-  if (/cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com/.test(content)) {
+  if (/url\s*\(\s*["']?https?:\/\//i.test(content)) {
+    errors.push(`${rel}: remote url() found; runtime must not fetch remote assets (NFR-1)`);
+  }
+  if (/url\s*\(\s*["']?\/\/[^"'\s)]/i.test(content)) {
+    errors.push(`${rel}: protocol-relative url() found; runtime must use relative paths (NFR-1)`);
+  }
+  if (/cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|ajax\.googleapis\.com/.test(content)) {
     errors.push(`${rel}: CDN host found; vendor dependencies instead (NFR-1)`);
+  }
+  // HTML-only: no inline scripts/styles/handlers (the strict CSP has no
+  // 'unsafe-inline', so any inline code would be blocked at runtime).
+  if (rel.endsWith(".html")) {
+    if (/<script(?![^>]*\bsrc\s*=)[^>]*>/i.test(content)) {
+      errors.push(`${rel}: inline <script> found; all scripts must load via src with the strict CSP (NFR-1)`);
+    }
+    if (/<style[\s>]/i.test(content)) {
+      errors.push(`${rel}: inline <style> found; all styles must load via <link> with the strict CSP (NFR-1)`);
+    }
+    if (/\son[a-z]+\s*=/i.test(content)) {
+      errors.push(`${rel}: inline event handler found; use addEventListener so the strict CSP holds (NFR-1)`);
+    }
   }
   // ES module syntax in runtime js (allow CommonJS guard `module.exports`).
   if (rel.endsWith(".js")) {
@@ -66,6 +111,103 @@ function lintContent(rel, content) {
       .join("\n");
     if (/^\s*import\s+[^=]/m.test(withoutGuard) || /^\s*export\s+(default|const|let|var|function|class|\{)/m.test(withoutGuard)) {
       errors.push(`${rel}: ES import/export syntax is forbidden (SPEC 2.5); use window.NIS2 namespace`);
+    }
+  }
+  return errors;
+}
+
+// NIS-071: strict Content-Security-Policy (NFR-1, SPEC 2.5).
+// The app must run from file://, GitHub Pages and any static server with no
+// network calls other than same-origin static assets. The meta CSP therefore
+// defaults to 'self', bans remote/object/frame/worker endpoints and allows
+// data: only for images (Chart.js canvas exports).
+const REQUIRED_CSP_DIRECTIVES = {
+  "default-src": ["'self'"],
+  "base-uri": ["'self'"],
+  "connect-src": ["'self'"],
+  "font-src": ["'self'"],
+  "form-action": ["'self'"],
+  "frame-src": ["'none'"],
+  "img-src": ["'self'", "data:"],
+  "object-src": ["'none'"],
+  "script-src": ["'self'"],
+  "style-src": ["'self'"],
+  "worker-src": ["'none'"],
+};
+
+function parseCspMeta(html) {
+  const match = String(html).match(
+    /<meta[^>]*http-equiv\s*=\s*["']Content-Security-Policy["'][^>]*>/i
+  );
+  if (!match) {
+    return { tag: null, content: null };
+  }
+  const tag = match[0];
+  const contentMatch = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const content = contentMatch ? contentMatch[1] || contentMatch[2] || contentMatch[3] : null;
+  return { tag, content };
+}
+
+function parseCspDirectives(content) {
+  const out = new Map();
+  for (const part of String(content || "").split(";")) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) {
+      continue;
+    }
+    out.set(tokens[0].toLowerCase(), tokens.slice(1));
+  }
+  return out;
+}
+
+function lintCsp(html, rel) {
+  const label = rel || "index.html";
+  const errors = [];
+  const { content } = parseCspMeta(html);
+  if (!content) {
+    return [`${label}: missing Content-Security-Policy meta tag (SPEC 2.5, NFR-1)`];
+  }
+  const directives = parseCspDirectives(content);
+  for (const [name, expected] of Object.entries(REQUIRED_CSP_DIRECTIVES)) {
+    if (!directives.has(name)) {
+      errors.push(`${label}: CSP must include "${name} ${expected.join(" ")}" (NFR-1)`);
+      continue;
+    }
+    const actual = directives.get(name);
+    for (const token of expected) {
+      if (!actual.includes(token)) {
+        errors.push(`${label}: CSP directive "${name}" must include ${token} (got "${actual.join(" ")}")`);
+      }
+    }
+  }
+  const raw = String(content);
+  for (const banned of ["'unsafe-inline'", "'unsafe-eval'", "*", "http:", "https:", "ws:", "wss:", "blob:"]) {
+    // data: is allowed only inside img-src (handled above).
+    if (banned === "*" ? /(^|[\s;])\*(?=$|[\s;])/.test(raw) : raw.includes(banned)) {
+      if (banned === "blob:" && /blob:/.test(raw)) {
+        errors.push(`${label}: CSP must not allow ${banned} (NFR-1)`);
+      } else if (banned !== "blob:") {
+        // data: is checked separately so canvas-safe img data: does not trip.
+        if (banned !== "data:") {
+          errors.push(`${label}: CSP must not contain ${banned} (NFR-1)`);
+        }
+      }
+    }
+  }
+  if (/data:/.test(raw)) {
+    const img = (directives.get("img-src") || []).join(" ");
+    const withoutImg = raw.replace(/img-src[^;]*/i, "");
+    if (/data:/.test(withoutImg)) {
+      errors.push(`${label}: CSP data: is allowed only in img-src (NFR-1)`);
+    } else if (!/data:/.test(img)) {
+      errors.push(`${label}: unexpected CSP data: handling (NFR-1)`);
+    }
+  }
+  for (const [name, values] of directives) {
+    for (const value of values) {
+      if (/^https?:\/\//i.test(value) || /^\/\//.test(value)) {
+        errors.push(`${label}: CSP directive "${name}" must not contain remote source ${value} (NFR-1)`);
+      }
     }
   }
   return errors;
@@ -276,6 +418,10 @@ function main() {
     const rel = path.relative(REPO_ROOT, file);
     const content = fs.readFileSync(file, "utf8");
     errors.push(...lintContent(rel, content));
+    // NIS-071: strict CSP is part of runtime hygiene (NFR-1).
+    if (rel === "index.html") {
+      errors.push(...lintCsp(content, rel));
+    }
   }
   errors.push(...lintBrandAssets(REPO_ROOT));
   errors.push(...lintNeutrality());
@@ -294,6 +440,10 @@ if (require.main === module) {
 
 module.exports = {
   lintContent,
+  lintCsp,
+  parseCspMeta,
+  parseCspDirectives,
+  REQUIRED_CSP_DIRECTIVES,
   lintBrandAssets,
   isBrandAssetPath,
   loadNeutralityTerms,

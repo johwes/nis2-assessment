@@ -6,6 +6,7 @@
   "scripts": {
     "build:data": "node scripts/build-data.js",
     "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test e2e/no-external-requests.spec.js --reporter=list",
     "lint": "node scripts/lint.js",
     "validate": "node scripts/schema-validate.js",
     "check:sync": "node scripts/check-generated-sync.js",
