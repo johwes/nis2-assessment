@@ -92,7 +92,7 @@ flowchart LR
 | ID | Task | Pri | Size | Acceptance criteria |
 |---|---|---|---|---|
 | [x] NIS-060 | Print stylesheet: chart, table, gaps, evidence | P1 | M | FR-P1. Navigation is hidden. Page breaks are sensible. The chart prints in colour and in greyscale. |
-| [ ] NIS-061 | Markdown report export | P1 | S | FR-P2. Content mirrors the printed report. |
+| [x] NIS-061 | Markdown report export | P1 | S | FR-P2. Content mirrors the printed report. |
 | [ ] NIS-062 | Applicability statement and disclaimer | P0 | S | States that the ENISA guide is legally tied to eight entity types and is voluntary good practice for other sectors, that national law and authority take precedence, and that the result is an indicative self-assessment. Appears in the app and in every report. |
 
 ## E7: Demo, Offline & Hosting (M3)

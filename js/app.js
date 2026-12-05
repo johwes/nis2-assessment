@@ -1074,6 +1074,68 @@
     }
   }
 
+  // NIS-061 FR-P2: Markdown executive report in Tab 2. Mirrors the printed
+  // report (FR-P1): score table, ranked gaps, evidence checklist, N/A and
+  // attribution. Downloads via the Blob API (works from file://). Only
+  // touches #report-controls; the Markdown is rebuilt on click so the file
+  // always matches the live answers. Returns the controls record (or null).
+  function initReportControls(doc, bank) {
+    if (!NIS2.report || typeof NIS2.report.renderReportControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("report-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      try {
+        var overviewHost = doc.getElementById("overview-root");
+        host = doc.createElement("div");
+        host.setAttribute("id", "report-controls");
+        if (overviewHost && overviewHost.parentNode && typeof overviewHost.parentNode.insertBefore === "function") {
+          overviewHost.parentNode.insertBefore(host, overviewHost);
+        } else if (doc.getElementById("overview")) {
+          doc.getElementById("overview").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.report.renderReportControls(host, {
+        doc: doc,
+        getMarkdown: function () {
+          var liveBank = bank || root.NIS2_ASSESSMENT || null;
+          var liveResponses = NIS2.app.currentResponses || {};
+          var liveMetadata = NIS2.app.currentMetadata || null;
+          var target = currentTargetValue(liveMetadata, liveBank);
+          var markdown = "";
+          try {
+            markdown = NIS2.report.buildReportMarkdown(liveBank, liveResponses, {
+              metadata: liveMetadata || {},
+              target: target
+            });
+          } catch (errBuild) {
+            markdown = "";
+          }
+          var filename = "";
+          try {
+            filename = NIS2.report.reportFilename(liveMetadata || {}, new Date().toISOString());
+          } catch (errName) {
+            filename = "nis2-report-assessment-unknown-date.md";
+          }
+          return { markdown: markdown, filename: filename };
+        }
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
   // NIS-043 Tab 3 (FR-R1, FR-R3, FR-R4): input source, ranked stack,
   // per-gap cards. Works standalone through upload and only ever touches
   // #redhat-root (FR-R8: never leaks into Tabs 1-2). The live session is
@@ -1400,6 +1462,8 @@
     NIS2.app.shareControls = initShareControls(document, bank);
     // NIS-033 FR-I3: baseline import + overlay in Tab 2.
     NIS2.app.baselineControls = initBaselineControls(document, bank);
+    // NIS-061 FR-P2: Markdown executive report download in Tab 2.
+    NIS2.app.reportControls = initReportControls(document, bank);
     if (shareDecoded) {
       enterReadOnlyShare(document, shareDecoded, sharePayload);
     } else if (shareError && NIS2.app.shareControls && NIS2.app.shareControls.statusEl) {
@@ -1451,6 +1515,7 @@
     initImportControls: initImportControls,
     initShareControls: initShareControls,
     initBaselineControls: initBaselineControls,
+    initReportControls: initReportControls,
     getBaselineResponses: getBaselineResponses,
     setBaseline: setBaseline,
     clearBaseline: clearBaseline,
@@ -1479,6 +1544,7 @@
     importControls: null,
     shareControls: null,
     baselineControls: null,
+    reportControls: null,
     init: init
   };
 
