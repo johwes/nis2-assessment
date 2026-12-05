@@ -77,7 +77,7 @@ flowchart LR
 | [x] NIS-041 | Author `questionMappings` for every question from the research §3 map | P0 | M | Every question maps to `redhat_core`, `redhat_plus_ecosystem`, `ecosystem_only` or `out_of_scope`, with `confidence` and `status` (`proposed` or `verified`). CI checks for orphans and gaps. About 60% should be `out_of_scope` or `ecosystem_only`. |
 | [ ] NIS-046 | Visible "proposed / verified" badge and lifecycle (GA / preview) labels in Tab 3 | P1 | S | Unverified mappings are labelled. A filter can hide them. |
 | [ ] NIS-047 | Claims registry and quarterly re-validation process | P1 | S | Each product claim has a date and a source URL. A checklist for re-checking names (for example RHTAP renaming) is documented. |
-| [ ] NIS-042 | `redhat-mapper.js` core logic (pure) | P0 | M | Gap detection (FR-R2) and product ranking (FR-R3). Unit tests include ties and N/A. |
+| [x] NIS-042 | `redhat-mapper.js` core logic (pure) | P0 | M | Gap detection (FR-R2) and product ranking (FR-R3). Unit tests include ties and N/A. |
 | [ ] NIS-043 | Tab 3 UI: input source, ranked stack, per-gap cards | P0 | L | FR-R1, R3 and R4. Works standalone through upload. Never leaks into Tabs 1–2. |
 | [ ] NIS-044 | Ecosystem and out-of-scope panels, coverage summary | P0 | M | FR-R5 and R6. Always visible when applicable gaps exist. |
 | [ ] NIS-045 | Catalogue and assessment compatibility check | P1 | S | A warning is shown for a version mismatch and for unmapped questions. |
