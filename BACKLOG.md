@@ -48,7 +48,7 @@ flowchart LR
 | [x] NIS-011 | Neutrality lint test | P0 | S | CI fails if the bank contains a configurable list of vendor and product terms. |
 | [x] NIS-012 | App shell: tabs, CSS tokens, responsive layout | P0 | M | 3 tabs, keyboard navigable. Tab 3 is a placeholder. |
 | [x] NIS-013 | Question renderer: 0–4 selector, rubric text, notes, evidence drawer | P0 | M | FR-A1 and FR-A2. Built with `textContent` only. |
-| [ ] NIS-014 | Metadata form and entity classification, targets | P0 | S | FR-A3. Changing the classification updates the default target. |
+| [x] NIS-014 | Metadata form and entity classification, targets | P0 | S | FR-A3. Changing the classification updates the default target. |
 | [ ] NIS-015 | N/A with justification | P1 | S | FR-A6. N/A answers are excluded from scores and shown in the report. |
 | [ ] NIS-016 | Progress indicators | P1 | S | FR-A5. Per-chapter and overall completion is shown. |
 

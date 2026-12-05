@@ -245,12 +245,43 @@
     }
   }
 
+  function initMetadata(doc) {
+    var scope = doc || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.getElementById !== "function") {
+      return null;
+    }
+    if (!NIS2.metadata || typeof NIS2.metadata.render !== "function") {
+      return null;
+    }
+    var host = scope.getElementById("metadata-root");
+    if (!host) {
+      return null;
+    }
+    var bank = root.NIS2_ASSESSMENT || null;
+    var metadata =
+      typeof NIS2.metadata.defaultMetadata === "function"
+        ? NIS2.metadata.defaultMetadata(bank)
+        : { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
+    try {
+      NIS2.metadata.render(host, { bank: bank, metadata: metadata });
+    } catch (err) {
+      return null;
+    }
+    return metadata;
+  }
+
   function init() {
     if (typeof document === "undefined") {
       return;
     }
     populateFooter(document);
     initTabs(document, typeof location !== "undefined" ? location : { hash: "" });
+    // NIS-014: organisation metadata + entity classification/targets (FR-A3).
+    // Rendered above the questions; classification changes update the target.
+    var metadata = initMetadata(document);
+    if (metadata) {
+      NIS2.app.currentMetadata = metadata;
+    }
     // Tab content renderers (NIS-013+) enhance these roots when present.
     if (NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
       var host = document.getElementById("assessment-root");
@@ -273,6 +304,8 @@
     wireTabs: wireTabs,
     initTabs: initTabs,
     populateFooter: populateFooter,
+    initMetadata: initMetadata,
+    currentMetadata: null,
     init: init
   };
 
