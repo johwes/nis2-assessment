@@ -748,6 +748,476 @@
     return { element: wrap, button: button, statusEl: status };
   }
 
+  // --- NIS-032 import with validation (FR-I2, SPEC 3.2) ----------------------
+
+  var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+  var SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
+  var RESPONSE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+  var IMPORT_RESPONSE_FIELDS = ["score", "notes", "na", "naJustification"];
+
+  function byteLengthOf(text) {
+    try {
+      if (typeof TextEncoder !== "undefined") {
+        return new TextEncoder().encode(text).length;
+      }
+    } catch (err) {
+      // Fall through to Buffer/length below.
+    }
+    try {
+      if (typeof Buffer !== "undefined" && typeof Buffer.byteLength === "function") {
+        return Buffer.byteLength(text, "utf8");
+      }
+    } catch (err2) {
+      // Fall through.
+    }
+    return String(text).length;
+  }
+
+  function parseSemver(version) {
+    if (typeof version !== "string") {
+      return null;
+    }
+    var text = version.replace(/^\s+|\s+$/g, "");
+    var m = /^(\d+)\.(\d+)\.(\d+)$/.exec(text);
+    if (!m) {
+      return null;
+    }
+    return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) };
+  }
+
+  // SPEC 3.2 version rule: same major accepted, minor drift warns, major
+  // drift is rejected. Patch-only drift is accepted silently.
+  function checkExportVersion(docVersion, currentVersion) {
+    var current = typeof currentVersion === "string" && currentVersion ? currentVersion : EXPORT_VERSION;
+    var docParts = parseSemver(docVersion);
+    var curParts = parseSemver(current);
+    if (!docParts) {
+      return {
+        ok: false,
+        error: "Unsupported exportVersion \"" + String(docVersion) + "\" (expected semver such as \"" + current + "\").",
+        warnings: []
+      };
+    }
+    if (!curParts) {
+      return { ok: true, error: null, warnings: [] };
+    }
+    if (docParts.major !== curParts.major) {
+      return {
+        ok: false,
+        error: "Unsupported report version " + String(docVersion) + " (expected major version " +
+          String(curParts.major) + "). Please export a new report from a compatible survey version.",
+        warnings: []
+      };
+    }
+    if (docParts.minor !== curParts.minor) {
+      return {
+        ok: true,
+        error: null,
+        warnings: [
+          "Report version " + String(docVersion) + " differs from supported version " + current +
+          "; imported with a warning. Scores were recomputed from the report's answers."
+        ]
+      };
+    }
+    return { ok: true, error: null, warnings: [] };
+  }
+
+  function isValidDateTimeString(value) {
+    if (typeof value !== "string" || value.length === 0) {
+      return false;
+    }
+    var ms = Date.parse(value);
+    return typeof ms === "number" && isFinite(ms);
+  }
+
+  // Parse raw file text: size cap (2 MB) + JSON shape. Never throws.
+  function parseImportJson(text) {
+    if (typeof text !== "string") {
+      return { ok: false, doc: null, error: "File is empty or could not be read. Current answers were left unchanged." };
+    }
+    if (text.replace(/^\s+|\s+$/g, "").length === 0) {
+      return { ok: false, doc: null, error: "File is empty. Current answers were left unchanged." };
+    }
+    var bytes = 0;
+    try {
+      bytes = byteLengthOf(text);
+    } catch (err) {
+      bytes = text.length;
+    }
+    if (bytes > MAX_IMPORT_BYTES) {
+      return {
+        ok: false,
+        doc: null,
+        error: "File is larger than 2 MB (" + String(bytes) + " bytes); import rejected. Current answers were left unchanged."
+      };
+    }
+    var parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      var detail = err && err.message ? String(err.message) : "invalid JSON";
+      return { ok: false, doc: null, error: "File is not valid JSON (" + detail + "). Current answers were left unchanged." };
+    }
+    if (!isPlainObject(parsed)) {
+      return { ok: false, doc: null, error: "Report must be a JSON object per SPEC 3.2. Current answers were left unchanged." };
+    }
+    return { ok: true, doc: parsed, error: null };
+  }
+
+  function collectKnownQuestionIds(bank) {
+    var known = {};
+    if (!bank || !Array.isArray(bank.domains)) {
+      return null;
+    }
+    for (var d = 0; d < bank.domains.length; d++) {
+      var domain = bank.domains[d] || {};
+      var questions = Array.isArray(domain.questions) ? domain.questions : [];
+      for (var i = 0; i < questions.length; i++) {
+        if (questions[i] && typeof questions[i].id === "string" && questions[i].id) {
+          known[questions[i].id] = true;
+        }
+      }
+    }
+    return known;
+  }
+
+  // Structural validation per SPEC 3.2 + export.schema.json (runtime subset
+  // that works from file:// with no schema fetch). Unknown question IDs are
+  // warnings, `computed` is ignored, major version drift is an error.
+  // Never throws; never mutates its inputs.
+  function validateImportDocument(doc, bank, currentVersion) {
+    var errors = [];
+    var warnings = [];
+    var unknownIds = [];
+    if (!isPlainObject(doc)) {
+      return { ok: false, errors: ["Report must be a JSON object per SPEC 3.2."], warnings: warnings, unknownIds: unknownIds };
+    }
+    if (typeof doc.exportVersion !== "string" || !SEMVER_RE.test(doc.exportVersion)) {
+      errors.push("Missing or invalid \"exportVersion\" (expected semver such as \"" + EXPORT_VERSION + "\").");
+    } else {
+      var versionCheck = checkExportVersion(doc.exportVersion, currentVersion);
+      if (!versionCheck.ok) {
+        errors.push(versionCheck.error);
+      } else {
+        for (var wi = 0; wi < versionCheck.warnings.length; wi++) {
+          warnings.push(versionCheck.warnings[wi]);
+        }
+      }
+    }
+    if (typeof doc.assessmentSchemaVersion !== "string" || !SEMVER_RE.test(doc.assessmentSchemaVersion)) {
+      errors.push("Missing or invalid \"assessmentSchemaVersion\" (expected semver such as \"" + EXPORT_VERSION + "\").");
+    }
+    if (!isValidDateTimeString(doc.exportedAt)) {
+      errors.push("Missing or invalid \"exportedAt\" (expected an ISO date-time string).");
+    }
+    if (!isPlainObject(doc.metadata)) {
+      errors.push("Missing \"metadata\" object with organization, entityClassification and targetBaseline.");
+    } else {
+      if (typeof doc.metadata.organization !== "string" || doc.metadata.organization.length < 1) {
+        errors.push("\"metadata.organization\" must be a non-empty string.");
+      }
+      if (doc.metadata.entityClassification !== "essential" && doc.metadata.entityClassification !== "important") {
+        errors.push("\"metadata.entityClassification\" must be \"essential\" or \"important\".");
+      }
+      if (typeof doc.metadata.targetBaseline !== "number" || !isFinite(doc.metadata.targetBaseline) ||
+          doc.metadata.targetBaseline < 0 || doc.metadata.targetBaseline > 4) {
+        errors.push("\"metadata.targetBaseline\" must be a number between 0 and 4.");
+      }
+    }
+    if (!isPlainObject(doc.responses)) {
+      errors.push("Missing \"responses\" object mapping question IDs to answers.");
+    } else {
+      var known = collectKnownQuestionIds(bank);
+      for (var key in doc.responses) {
+        if (!Object.prototype.hasOwnProperty.call(doc.responses, key)) {
+          continue;
+        }
+        if (!RESPONSE_ID_RE.test(key)) {
+          errors.push("Invalid question ID \"" + key + "\" (expected letters, digits, \"-\" or \"_\").");
+          continue;
+        }
+        if (known && !Object.prototype.hasOwnProperty.call(known, key)) {
+          unknownIds.push(key);
+          warnings.push("Unknown question \"" + key + "\" was ignored (not in this survey version).");
+          continue;
+        }
+        var entry = doc.responses[key];
+        if (!isPlainObject(entry)) {
+          errors.push("Response for \"" + key + "\" must be an object with an optional score, notes, na and naJustification.");
+          continue;
+        }
+        for (var fk in entry) {
+          if (!Object.prototype.hasOwnProperty.call(entry, fk)) {
+            continue;
+          }
+          if (IMPORT_RESPONSE_FIELDS.indexOf(fk) === -1) {
+            errors.push("Response for \"" + key + "\" has unknown field \"" + fk + "\".");
+          }
+        }
+        if (Object.prototype.hasOwnProperty.call(entry, "score") && entry.score !== null && entry.score !== undefined) {
+          if (typeof entry.score !== "number" || !isFinite(entry.score) ||
+              Math.floor(entry.score) !== entry.score || entry.score < 0 || entry.score > 4) {
+            errors.push("Response for \"" + key + "\" has invalid score (expected an integer 0-4 or null).");
+          }
+        }
+        if (Object.prototype.hasOwnProperty.call(entry, "notes") && typeof entry.notes !== "string") {
+          errors.push("Response for \"" + key + "\" has invalid notes (expected a string).");
+        }
+        if (Object.prototype.hasOwnProperty.call(entry, "na") && typeof entry.na !== "boolean") {
+          errors.push("Response for \"" + key + "\" has invalid na flag (expected a boolean).");
+        }
+        if (Object.prototype.hasOwnProperty.call(entry, "naJustification") && typeof entry.naJustification !== "string") {
+          errors.push("Response for \"" + key + "\" has invalid naJustification (expected a string).");
+        }
+      }
+    }
+    // `computed` is informational per SPEC 3.2 and is always ignored here.
+    return { ok: errors.length === 0, errors: errors, warnings: warnings, unknownIds: unknownIds };
+  }
+
+  // Convert a validated document into applyable { metadata, responses }.
+  // Unknown IDs are dropped; `computed` is ignored and scores are left for
+  // the caller to recompute via NIS2.scoring. Never throws.
+  function buildImportState(doc, bank) {
+    var src = isPlainObject(doc) ? doc : {};
+    var known = collectKnownQuestionIds(bank);
+    var metadata = normalizeMetadata(src.metadata, bank || null);
+    var responses = {};
+    var rawResponses = isPlainObject(src.responses) ? src.responses : {};
+    for (var key in rawResponses) {
+      if (!Object.prototype.hasOwnProperty.call(rawResponses, key)) {
+        continue;
+      }
+      if (known && !Object.prototype.hasOwnProperty.call(known, key)) {
+        continue;
+      }
+      if (!RESPONSE_ID_RE.test(key)) {
+        continue;
+      }
+      var entry = normalizeEntry(rawResponses[key]);
+      var original = rawResponses[key];
+      var hasData = false;
+      if (isPlainObject(original)) {
+        hasData = Object.prototype.hasOwnProperty.call(original, "score") ||
+          Object.prototype.hasOwnProperty.call(original, "notes") ||
+          Object.prototype.hasOwnProperty.call(original, "na") ||
+          Object.prototype.hasOwnProperty.call(original, "naJustification");
+      }
+      if (!hasData) {
+        hasData = entry.score !== null || entry.notes !== "" || entry.na === true || entry.naJustification !== "";
+      }
+      if (hasData) {
+        responses[String(key)] = entry;
+      }
+    }
+    return { metadata: metadata, responses: responses };
+  }
+
+  // Top-level import entry point: parse, validate, convert. Pure and
+  // non-destructive: it never touches localStorage, the DOM or the caller's
+  // live state; the caller applies `result.state` only when `result.ok`.
+  function importFromText(text, bank, options) {
+    var opts = isPlainObject(options) ? options : {};
+    var parsed = parseImportJson(text);
+    if (!parsed.ok) {
+      return { ok: false, doc: null, state: null, errors: [parsed.error], warnings: [], unknownIds: [] };
+    }
+    var checked = validateImportDocument(parsed.doc, bank || null, opts.currentVersion);
+    if (!checked.ok) {
+      return { ok: false, doc: parsed.doc, state: null, errors: checked.errors, warnings: checked.warnings, unknownIds: checked.unknownIds };
+    }
+    var state = null;
+    try {
+      state = buildImportState(parsed.doc, bank || null);
+    } catch (err) {
+      return { ok: false, doc: parsed.doc, state: null, errors: ["Could not read the report's answers. Current answers were left unchanged."], warnings: checked.warnings, unknownIds: checked.unknownIds };
+    }
+    return { ok: true, doc: parsed.doc, state: state, errors: [], warnings: checked.warnings, unknownIds: checked.unknownIds };
+  }
+
+  function importStatusText() {
+    return "Import a previously exported JSON maturity report. Your current answers stay untouched until a valid file is applied.";
+  }
+
+  // Render the Import JSON controls (FR-I2). Options:
+  // { getBank, doc, onImport, readFile, FileReaderImpl, currentVersion }.
+  // Uses the File API + FileReader (works from file://). `readFile` is an
+  // injectable (file, callback) override used by tests. Returns
+  // { element, input, statusEl } or null. Never throws and never mutates the
+  // live answers itself: `onImport(state, result)` runs only for valid files.
+  function renderImportControls(host, options) {
+    if (!host) {
+      return null;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var doc = opts.doc || host.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc || typeof doc.createElement !== "function") {
+      return null;
+    }
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    var wrap = makeEl(doc, "div", "nis2-import-controls");
+
+    var label = doc.createElement("label");
+    label.setAttribute("for", "nis2-import-file");
+    setText(label, "Import JSON report");
+    wrap.appendChild(label);
+
+    var input = doc.createElement("input");
+    input.setAttribute("type", "file");
+    input.setAttribute("id", "nis2-import-file");
+    input.setAttribute("name", "nis2-import-file");
+    input.setAttribute("accept", ".json,application/json");
+    wrap.appendChild(input);
+
+    var status = makeEl(doc, "p", "nis2-import-status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("id", "nis2-import-status");
+    setText(status, importStatusText());
+    wrap.appendChild(status);
+
+    function show(message) {
+      setText(status, message);
+    }
+
+    function currentBank() {
+      try {
+        if (typeof opts.getBank === "function") {
+          return opts.getBank();
+        }
+      } catch (errBank) {
+        // Fall through to the global bank below.
+      }
+      return root.NIS2_ASSESSMENT || null;
+    }
+
+    function handleText(text, fileName) {
+      var result = null;
+      try {
+        result = importFromText(text, currentBank(), { currentVersion: opts.currentVersion });
+      } catch (err) {
+        show("Import failed: could not read the report. Current answers were left unchanged.");
+        return;
+      }
+      if (!result || result.ok !== true) {
+        var failures = (result && result.errors) || ["could not read the report"];
+        var first = String(failures[0] || "could not read the report");
+        var extra = failures.length > 1 ? " (+" + String(failures.length - 1) + " more)" : "";
+        show("Import failed: " + first + extra + " Current answers were left unchanged.");
+        return;
+      }
+      var count = 0;
+      try {
+        count = Object.keys(result.state.responses).length;
+      } catch (errCount) {
+        count = 0;
+      }
+      var labelName = fileName ? String(fileName) : "report";
+      var warnSuffix = result.warnings.length > 0 ? " Warnings: " + result.warnings.join(" ") : "";
+      show("Imported " + labelName + ": " + String(count) + " answers applied." + warnSuffix);
+      if (typeof opts.onImport === "function") {
+        try {
+          opts.onImport(result.state, result);
+        } catch (errCb) {
+          // Status line already reflects the import; never throw.
+        }
+      }
+      try {
+        input.value = "";
+      } catch (errReset) {
+        // Ignore when unsupported.
+      }
+      try {
+        if (typeof input.setAttribute === "function") {
+          input.setAttribute("value", "");
+        }
+      } catch (errAttr) {
+        // Ignore when unsupported.
+      }
+    }
+
+    function handleFile(file) {
+      if (!file) {
+        return;
+      }
+      var size = (file && typeof file.size === "number") ? file.size : null;
+      if (size !== null && size > MAX_IMPORT_BYTES) {
+        show("Import failed: file is larger than 2 MB (" + String(size) + " bytes); import rejected. Current answers were left unchanged.");
+        return;
+      }
+      var name = (file && typeof file.name === "string" && file.name) ? file.name : "report";
+      if (typeof opts.readFile === "function") {
+        try {
+          opts.readFile(file, function (err, text) {
+            if (err) {
+              show("Import failed: could not read the file. Current answers were left unchanged.");
+              return;
+            }
+            handleText(text, name);
+          });
+        } catch (errRead) {
+          show("Import failed: could not read the file. Current answers were left unchanged.");
+        }
+        return;
+      }
+      var ReaderImpl = opts.FileReaderImpl || root.FileReader || (typeof FileReader !== "undefined" ? FileReader : null);
+      if (!ReaderImpl) {
+        show("Import failed: file reading is not supported in this browser. Current answers were left unchanged.");
+        return;
+      }
+      try {
+        var reader = new ReaderImpl();
+        reader.onload = function (event) {
+          var text = null;
+          try {
+            text = event && event.target ? event.target.result : null;
+          } catch (errEvent) {
+            text = null;
+          }
+          if (typeof text !== "string") {
+            try {
+              text = reader.result;
+            } catch (errResult) {
+              text = null;
+            }
+          }
+          if (typeof text !== "string") {
+            show("Import failed: could not read the file. Current answers were left unchanged.");
+            return;
+          }
+          handleText(text, name);
+        };
+        reader.onerror = function () {
+          show("Import failed: could not read the file. Current answers were left unchanged.");
+        };
+        reader.readAsText(file);
+      } catch (errNew) {
+        show("Import failed: could not read the file. Current answers were left unchanged.");
+      }
+    }
+
+    if (typeof input.addEventListener === "function") {
+      input.addEventListener("change", function () {
+        var file = null;
+        try {
+          if (input.files && input.files.length > 0) {
+            file = input.files[0];
+          }
+        } catch (errFiles) {
+          file = null;
+        }
+        // Test doubles inject the file directly when .files is unavailable.
+        if (!file && opts.testFile) {
+          file = opts.testFile;
+        }
+        handleFile(file);
+      });
+    }
+    host.appendChild(wrap);
+    return { element: wrap, input: input, statusEl: status };
+  }
+
   NIS2.state = {
     STORAGE_KEY: STORAGE_KEY,
     STATE_VERSION: STATE_VERSION,
@@ -778,7 +1248,16 @@
     exportJsonString: exportJsonString,
     downloadExport: downloadExport,
     exportStatusText: exportStatusText,
-    renderExportControls: renderExportControls
+    renderExportControls: renderExportControls,
+    MAX_IMPORT_BYTES: MAX_IMPORT_BYTES,
+    parseSemver: parseSemver,
+    checkExportVersion: checkExportVersion,
+    parseImportJson: parseImportJson,
+    validateImportDocument: validateImportDocument,
+    buildImportState: buildImportState,
+    importFromText: importFromText,
+    importStatusText: importStatusText,
+    renderImportControls: renderImportControls
   };
 })(typeof window !== "undefined" ? window : globalThis);
 

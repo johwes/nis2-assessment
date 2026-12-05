@@ -527,6 +527,117 @@
 
   // NIS-030 "New / Clear": empty the in-memory answers + metadata, drop the
   // stored payload, and re-render Tab 1 + Tab 2 from the fresh defaults.
+  // NIS-032 FR-I2: render the "Import JSON" controls (SPEC 3.2).
+  // Non-destructive: the live answers change only when a valid file is
+  // applied via applyImportedState. Returns the controls record (or null).
+  function initImportControls(doc, bank) {
+    if (!NIS2.state || typeof NIS2.state.renderImportControls !== "function") {
+      return null;
+    }
+    var host = null;
+    try {
+      host = doc.getElementById("import-controls");
+    } catch (err) {
+      host = null;
+    }
+    if (!host) {
+      // Older markup without the dedicated host: insert one after the
+      // export controls so import stays reachable in Tab 1.
+      try {
+        var fallback = doc.getElementById("export-controls") || doc.getElementById("state-controls");
+        host = doc.createElement("div");
+        host.setAttribute("id", "import-controls");
+        if (fallback && fallback.parentNode && typeof fallback.parentNode.insertBefore === "function") {
+          if (typeof fallback.nextSibling !== "undefined") {
+            fallback.parentNode.insertBefore(host, fallback.nextSibling);
+          } else {
+            fallback.parentNode.appendChild(host);
+          }
+        } else if (doc.getElementById("assessment")) {
+          doc.getElementById("assessment").appendChild(host);
+        } else {
+          return null;
+        }
+      } catch (err2) {
+        return null;
+      }
+    }
+    try {
+      return NIS2.state.renderImportControls(host, {
+        doc: doc,
+        getBank: function () {
+          return bank || root.NIS2_ASSESSMENT || null;
+        },
+        onImport: function (importedState) {
+          applyImportedState(doc, bank, importedState);
+        }
+      });
+    } catch (err3) {
+      return null;
+    }
+  }
+
+  // NIS-032 FR-I2: replace the live answers + metadata with an already
+  // validated import. Called only for valid files, so the current state is
+  // untouched on any error. Re-renders Tab 1 + Tab 2 and persists.
+  function applyImportedState(doc, bank, importedState) {
+    if (!importedState || typeof importedState !== "object") {
+      return false;
+    }
+    var responses = NIS2.app.currentResponses;
+    if (!responses || typeof responses !== "object") {
+      NIS2.app.currentResponses = {};
+      responses = NIS2.app.currentResponses;
+    }
+    for (var key in responses) {
+      if (Object.prototype.hasOwnProperty.call(responses, key)) {
+        delete responses[key];
+      }
+    }
+    var incoming = importedState.responses && typeof importedState.responses === "object"
+      ? importedState.responses
+      : {};
+    for (var id in incoming) {
+      if (Object.prototype.hasOwnProperty.call(incoming, id)) {
+        var entry = incoming[id] || {};
+        responses[id] = {
+          score: entry.score !== undefined ? entry.score : null,
+          notes: typeof entry.notes === "string" ? entry.notes : "",
+          na: entry.na === true,
+          naJustification: typeof entry.naJustification === "string" ? entry.naJustification : ""
+        };
+      }
+    }
+    var meta = importedState.metadata;
+    if (!NIS2.app.currentMetadata || typeof NIS2.app.currentMetadata !== "object") {
+      NIS2.app.currentMetadata = { organization: "", entityClassification: "essential", targetBaseline: 3.0 };
+    }
+    if (meta && typeof meta === "object") {
+      NIS2.app.currentMetadata.organization = typeof meta.organization === "string" ? meta.organization : "";
+      NIS2.app.currentMetadata.entityClassification = meta.entityClassification;
+      NIS2.app.currentMetadata.targetBaseline = meta.targetBaseline;
+    }
+    persistNow(bank, NIS2.app.stateControls || null);
+    renderMetadataInto(doc, bank, NIS2.app.currentMetadata, function (next) {
+      NIS2.app.currentMetadata = next;
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(doc);
+    });
+    renderQuestionsInto(doc, bank, responses, function () {
+      persistNow(bank, NIS2.app.stateControls || null);
+      refreshOverview(doc);
+    });
+    refreshOverview(doc);
+    try {
+      if (NIS2.app.stateControls && typeof NIS2.app.stateControls.refresh === "function") {
+        NIS2.app.stateControls.refresh();
+      }
+    } catch (err) {
+      // Ignore.
+    }
+    return true;
+  }
+
   function resetAssessment(doc, bank) {
     var responses = NIS2.app.currentResponses;
     if (responses && typeof responses === "object") {
@@ -645,6 +756,8 @@
     NIS2.app.stateControls = initStateControls(document, bank);
     // NIS-031 FR-I1: Export JSON per SPEC 3.2.
     NIS2.app.exportControls = initExportControls(document, bank);
+    // NIS-032 FR-I2: Import JSON with validation (non-destructive).
+    NIS2.app.importControls = initImportControls(document, bank);
     // NIS-021 FR-S3: 13-axis radar (current vs target) in Tab 2.
     initOverview(document, { bank: bank, responses: responses, metadata: NIS2.app.currentMetadata });
   }
@@ -673,11 +786,14 @@
     persistNow: persistNow,
     initStateControls: initStateControls,
     initExportControls: initExportControls,
+    initImportControls: initImportControls,
+    applyImportedState: applyImportedState,
     resetAssessment: resetAssessment,
     currentMetadata: null,
     currentResponses: null,
     stateControls: null,
     exportControls: null,
+    importControls: null,
     init: init
   };
 
