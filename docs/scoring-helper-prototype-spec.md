@@ -2,10 +2,17 @@
 
 > **Status:** Draft / Prototype Proposal (captured for external review — not yet committed to `SPEC.md` or `BACKLOG.md`).
 
-## 1. Goal & Motivation
+## 1. Goal, Background & Motivation
 
-NIS2 and ENISA's Technical Implementation Guidance (Reg. EU 2024/2690) are intentionally **outcome-based**. Even with concrete `0–4` rubrics and plain-English *"What good looks like"* guidance, an IT manager who personally chose a stack (e.g., community-supported Rocky Linux or DIY Kubernetes) can easily rationalise a `2` or `3` when reading paragraph-length rubrics.
+### Why we need this (the "translation gap")
+NIS2 and ENISA's Technical Implementation Guidance (Reg. EU 2024/2690) are intentionally **outcome-based**. A CISO or compliance officer generally understands the legal obligations, but the people who actually answer technical profiles — OS managers, platform leads, network engineers, and app teams — have to translate legal outcomes into daily IT-Ops reality.
 
+Even with our concrete `0–4` rubrics and plain-English *"What good looks like"* guidance, paragraph-length rubrics leave room for **defensive self-assessment optimism**:
+- **Worked example (OS Manager running community Rocky Linux):** Imagine an IT manager who chose community-supported Rocky Linux with their team and now has to score `5-1` (Supply Chain Security). Reading a paragraph rubric, it is easy to rationalise: *"Procurement handles our vendor contracts, we run `dnf update` monthly, and Rocky RPMs are GPG-signed — so we're probably a 2 or 3."*
+- What cuts through that rationalisation in five seconds is 3–4 blunt, observable **yes/no IT-Ops litmus tests**: *Can you show a management-signed risk assessment accepting the lack of a vendor SLA? If a critical zero-day drops Friday evening and community rebuilds lag by 72 hours, do you have a funded way to mitigate inside your SLA? Do you have a tested exit plan if upstream stalls?* An engineer who answers "no" to those immediately sees why they sit at Level 1–2 rather than Level 3–4 — and **learns what NIS2 actually requires of their team** in the process.
+- **Why deterministic checks instead of embedded AI?** An embedded LLM would violate our zero-network/offline constraint and produce probabilistic, inconsistent answers across teams. Deterministic yes/no checks are 100% offline, reproducible, and auditable — while an optional offline *"Copy AI discussion prompt"* button still supports weird edge cases (e.g., legacy telecom appliances) without adding network calls or UI bloat.
+
+### What this prototype adds
 This prototype adds a **zero-bloat, educational calibration helper** to each question:
 1. **Deterministic "Reality Check" (4 blunt yes/no IT-Ops checks):** Translates the legal outcome into 3 concrete Level-3 baseline checks + 1 Level-4 optimised check and computes a deterministic, non-binding score suggestion.
 2. **Offline "Copy AI discussion prompt" button:** For unusual edge cases (legacy telecom gear, hybrid OT/cloud exceptions), copies a structured, vendor-neutral prompt to the clipboard so the respondent can talk through their environment with an approved AI assistant — with **zero network calls** and **zero confidential form data included**.
