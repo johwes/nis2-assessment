@@ -14,15 +14,15 @@
   "responses": {
     "2-2-compliance-monitoring": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring. [CISO, GRC, HR & Facilities] Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+      "notes": "[Linux & Container Platform Team] Compliance checks against hardening baselines on community Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring. [CISO, GRC, HR & Facilities] Compliance checks against hardening baselines on community Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
     },
     "3-2-monitoring-logging": {
       "score": 2,
-      "notes": "[Linux & Container Platform Team] Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete. [Core Network & Perimeter Team] Core Ericsson/Nokia network alarms and carrier perimeter firewalls stream reliably to the SIEM."
+      "notes": "[Linux & Container Platform Team] Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from community Linux hosts and DIY Kubernetes pods are incomplete. [Core Network & Perimeter Team] Core Ericsson/Nokia network alarms and carrier perimeter firewalls stream reliably to the SIEM."
     },
     "3-5-incident-response": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+      "notes": "[Linux & Container Platform Team] Containment and recovery on community Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
     },
     "4-2-backup-redundancy": {
       "score": 3,
@@ -30,11 +30,11 @@
     },
     "5-1-supply-chain-policy": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship. [OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review. [CISO, GRC, HR & Facilities] Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
+      "notes": "[Linux & Container Platform Team] Community-supported Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship. [OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review. [CISO, GRC, HR & Facilities] Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
     },
     "6-3-configuration-management": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks. [Core Network & Perimeter Team] Ericsson and Nokia core network baselines are tightly controlled under vendor-certified templates."
+      "notes": "[Linux & Container Platform Team] community Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks. [Core Network & Perimeter Team] Ericsson and Nokia core network baselines are tightly controlled under vendor-certified templates."
     },
     "6-4-change-maintenance": {
       "score": 1,
@@ -42,7 +42,7 @@
     },
     "6-6-patch-management": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA. [OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes. [Core Network & Perimeter Team] Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
+      "notes": "[Linux & Container Platform Team] community Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA. [OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes. [Core Network & Perimeter Team] Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
     },
     "6-8-network-segmentation": {
       "score": 2,
@@ -50,19 +50,19 @@
     },
     "6-9-malware-protection": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+      "notes": "[Linux & Container Platform Team] Endpoint protection is deployed on corporate workstations, but community Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
     },
     "6-10-vulnerability-disclosure": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS. [OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies."
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for community Linux and in-house OSS/BSS. [OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies."
     },
     "9-2-crypto-requirements": {
       "score": 2,
-      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals. [OSS/BSS Billing App Team] Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices."
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but community Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals. [OSS/BSS Billing App Team] Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices."
     },
     "11-3-privileged-accounts": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance. [Identity & Access Management Team] Shared root accounts and static SSH authorized_keys files remain common on Linux fleets."
+      "notes": "[Linux & Container Platform Team] Shared root access, static SSH keys, and ad-hoc sudoers files are still used across community Linux fleets with no centralized privileged session governance. [Identity & Access Management Team] Shared root accounts and static SSH authorized_keys files remain common on Linux fleets."
     },
     "11-4-admin-systems": {
       "score": 1,
@@ -70,7 +70,7 @@
     },
     "12-4-asset-inventory": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets. [Core Network & Perimeter Team] Core network appliances and telecom circuits are tracked accurately in the CMDB."
+      "notes": "[Linux & Container Platform Team] community Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets. [Core Network & Perimeter Team] Core network appliances and telecom circuits are tracked accurately in the CMDB."
     },
     "6-1-secure-acquisition": {
       "score": 2,
@@ -86,11 +86,11 @@
     },
     "11-6-authentication": {
       "score": 2,
-      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys. [Identity & Access Management Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys. [Identity & Access Management Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
     },
     "11-7-mfa": {
       "score": 1,
-      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles. [Identity & Access Management Team] MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
+      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles. [Identity & Access Management Team] MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
     },
     "6-7-network-security": {
       "score": 3,
@@ -98,7 +98,7 @@
     },
     "10-3-termination-procedures": {
       "score": 2,
-      "notes": "[Identity & Access Management Team] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers. [CISO, GRC, HR & Facilities] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+      "notes": "[Identity & Access Management Team] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on community Linux servers. [CISO, GRC, HR & Facilities] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on community Linux servers."
     },
     "11-1-access-policy": {
       "score": 2,
@@ -106,7 +106,7 @@
     },
     "11-2-access-rights": {
       "score": 1,
-      "notes": "[Identity & Access Management Team] Provisioning and access reviews across Rocky Linux, OpenLDAP, and COTS billing apps are manual."
+      "notes": "[Identity & Access Management Team] Provisioning and access reviews across community Linux, OpenLDAP, and COTS billing apps are manual."
     },
     "11-5-identification": {
       "score": 2,
@@ -122,7 +122,7 @@
     },
     "1-2-roles-responsibilities": {
       "score": 2,
-      "notes": "[CISO, GRC, HR & Facilities] Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community Rocky Linux and in-house OSS/BSS teams is fragmented."
+      "notes": "[CISO, GRC, HR & Facilities] Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community-supported Linux and in-house OSS/BSS teams is fragmented."
     },
     "2-1-risk-framework": {
       "score": 2,
@@ -243,15 +243,15 @@
       "responses": {
         "2-2-compliance-monitoring": {
           "score": 1,
-          "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+          "notes": "Compliance checks against hardening baselines on community Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
         },
         "3-2-monitoring-logging": {
           "score": 2,
-          "notes": "Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete."
+          "notes": "Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from community Linux hosts and DIY Kubernetes pods are incomplete."
         },
         "3-5-incident-response": {
           "score": 1,
-          "notes": "Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+          "notes": "Containment and recovery on community Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
         },
         "4-2-backup-redundancy": {
           "score": 3,
@@ -259,11 +259,11 @@
         },
         "5-1-supply-chain-policy": {
           "score": 1,
-          "notes": "Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship."
+          "notes": "Community-supported Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship."
         },
         "6-3-configuration-management": {
           "score": 1,
-          "notes": "Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks."
+          "notes": "community Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks."
         },
         "6-4-change-maintenance": {
           "score": 1,
@@ -271,7 +271,7 @@
         },
         "6-6-patch-management": {
           "score": 1,
-          "notes": "Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA."
+          "notes": "community Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA."
         },
         "6-8-network-segmentation": {
           "score": 2,
@@ -279,19 +279,19 @@
         },
         "6-9-malware-protection": {
           "score": 1,
-          "notes": "Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+          "notes": "Endpoint protection is deployed on corporate workstations, but community Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
         },
         "6-10-vulnerability-disclosure": {
           "score": 1,
-          "notes": "Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS."
+          "notes": "Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for community Linux and in-house OSS/BSS."
         },
         "9-2-crypto-requirements": {
           "score": 2,
-          "notes": "Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals."
+          "notes": "Ericsson/Nokia links enforce strong TLS/IPsec, but community Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals."
         },
         "11-3-privileged-accounts": {
           "score": 1,
-          "notes": "Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance."
+          "notes": "Shared root access, static SSH keys, and ad-hoc sudoers files are still used across community Linux fleets with no centralized privileged session governance."
         },
         "11-4-admin-systems": {
           "score": 1,
@@ -304,7 +304,7 @@
         },
         "12-4-asset-inventory": {
           "score": 1,
-          "notes": "Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets."
+          "notes": "community Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets."
         }
       },
       "updatedAt": "2026-12-06T09:00:00.000Z"
@@ -349,11 +349,11 @@
         },
         "11-6-authentication": {
           "score": 2,
-          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+          "notes": "Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
         },
         "11-7-mfa": {
           "score": 1,
-          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
         }
       },
       "updatedAt": "2026-12-06T09:30:00.000Z"
@@ -409,7 +409,7 @@
       "responses": {
         "10-3-termination-procedures": {
           "score": 2,
-          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on community Linux servers."
         },
         "11-1-access-policy": {
           "score": 2,
@@ -417,7 +417,7 @@
         },
         "11-2-access-rights": {
           "score": 1,
-          "notes": "Provisioning and access reviews across Rocky Linux, OpenLDAP, and COTS billing apps are manual."
+          "notes": "Provisioning and access reviews across community Linux, OpenLDAP, and COTS billing apps are manual."
         },
         "11-3-privileged-accounts": {
           "score": 1,
@@ -433,7 +433,7 @@
         },
         "11-6-authentication": {
           "score": 2,
-          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+          "notes": "Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
         },
         "11-7-mfa": {
           "score": 1,
@@ -457,7 +457,7 @@
         },
         "1-2-roles-responsibilities": {
           "score": 2,
-          "notes": "Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community Rocky Linux and in-house OSS/BSS teams is fragmented."
+          "notes": "Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community-supported Linux and in-house OSS/BSS teams is fragmented."
         },
         "2-1-risk-framework": {
           "score": 2,
@@ -465,7 +465,7 @@
         },
         "2-2-compliance-monitoring": {
           "score": 1,
-          "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+          "notes": "Compliance checks against hardening baselines on community Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
         },
         "2-3-independent-review": {
           "score": 2,
@@ -546,7 +546,7 @@
         },
         "10-3-termination-procedures": {
           "score": 2,
-          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on community Linux servers."
         },
         "10-4-disciplinary-process": {
           "score": 2,

@@ -38,11 +38,11 @@
     },
     "11-6-authentication": {
       "score": 2,
-      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
     },
     "11-7-mfa": {
       "score": 1,
-      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
     }
   },
   "computed": {
@@ -104,11 +104,11 @@
         },
         "11-6-authentication": {
           "score": 2,
-          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+          "notes": "Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
         },
         "11-7-mfa": {
           "score": 1,
-          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
         }
       },
       "updatedAt": "2026-12-06T09:30:00.000Z"

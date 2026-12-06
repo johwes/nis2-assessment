@@ -168,7 +168,7 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
   "responses": {
     "6-6-patch-management": {
       "score": 1,
-      "notes": "[Platform Ops] Rocky Linux rebuild lag… (truncated) [Billing App Team] Unpatched Java deps. [Network] Vendor appliances patched quarterly."
+      "notes": "[Platform Ops] community Linux rebuild lag… (truncated) [Billing App Team] Unpatched Java deps. [Network] Vendor appliances patched quarterly."
     }
   },
   // Optional v1.3.0 multi-profile payload: lossless per-instance answers.
@@ -180,7 +180,7 @@ Instead of a single flat `responses` map that forces teams to overwrite each oth
       "name": "Platform Ops",
       "updatedAt": "2026-12-05T10:00:00.000Z",
       "responses": {
-        "6-6-patch-management": { "score": 1, "notes": "Rocky Linux rebuild lag." }
+        "6-6-patch-management": { "score": 1, "notes": "community Linux rebuild lag." }
       }
     },
     {
