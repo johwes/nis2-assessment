@@ -56,7 +56,8 @@ Machine-readable record: `data/redhat-claims.json` (schema:
   vulnerability, compliance, advisor and remediation service; keep stable
   catalogue ID `rh-insights`.
 - [ ] **No NIS2 profile:** never claim a dedicated NIS2 Compliance Operator
-  profile. Allowed: "profiles aligned to CIS, NIST 800-53, BSI and ANSSI".
+  profile. Allowed: OpenShift profiles aligned to CIS, NIST 800-53 and BSI
+  (ANSSI BP-028 on RHEL OpenSCAP).
 - [ ] **Lightwell scope:** Validated, Remediated and Predisclosure repository
   tiers; Network (self-service) vs Clearinghouse (custom requests); SBOMs,
   VEX/CSAF and SLSA L3 provenance (confirmed for both Lightwell Network and
@@ -69,8 +70,9 @@ Machine-readable record: `data/redhat-claims.json` (schema:
   without a dated owner source.
 - [ ] **Crypto / PQC:** re-check RHEL system-wide crypto policies, FIPS mode,
   and RHEL 10 post-quantum wording (ML-KEM, ML-DSA; medium confidence).
-- [ ] **Compliance Operator list:** re-check the CIS/NIST/BSI/ANSSI profile
-  list and the OpenShift OADP / Virtualization / Logging / GitOps wording.
+- [ ] **Compliance Operator list:** re-check the OpenShift CIS/NIST/BSI
+  profile list (and ANSSI BP-028 on RHEL OpenSCAP) plus OpenShift OADP /
+  Virtualization / Logging / GitOps wording.
 - [ ] **Confidential Containers boundary:** keep "does not replace physical
   controls".
 - [ ] **Event-Driven Ansible:** part of Ansible Automation Platform, not a

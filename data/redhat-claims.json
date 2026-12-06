@@ -11,7 +11,7 @@
       "lastChecked": "2026-12-06",
       "status": "proposed",
       "claimsSummary": "Lightwell Network repository tiers: Validated (rebuilt upstream-parity OSS packages with SLSA L3 provenance and SBOMs for governed intake), Remediated (exact-version backported fixes starting with Java), and Predisclosure; plus Lightwell Clearinghouse (custom requests and disclosure coordination) and VEX/CSAF advisories.",
-      "notes": "No .rhlw suffix (unverified). Validated, Remediated and Predisclosure tiers, SLSA L3 provenance, SBOMs and VEX/CSAF confirmed via redhat.com/en/lightwell and Lightwell Network docs. Does not replace vulnerability scanning or app testing; benefits apply to dependencies routed through Lightwell.",
+      "notes": "Validated, Remediated and Predisclosure tiers, SLSA L3 provenance, SBOMs and VEX/CSAF confirmed via redhat.com/en/lightwell and Lightwell Network docs. Remediated/Predisclosure backport packages carry Lightwell version suffixes (internal packaging detail, not needed in UI copy). Does not replace vulnerability scanning or app testing; benefits apply to dependencies routed through Lightwell.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightwell confirmed) and section 2 (rh-lightwell row); https://www.redhat.com/en/lightwell",
@@ -249,7 +249,7 @@
     },
     {
       "id": "nis2-profile",
-      "check": "Never claim a dedicated NIS2 Compliance Operator profile. Allowed wording: profiles aligned to CIS, NIST 800-53, BSI and ANSSI.",
+      "check": "Never claim a dedicated NIS2 Compliance Operator profile. Allowed wording: OpenShift Compliance Operator profiles aligned to CIS, NIST 800-53 and BSI (with ANSSI BP-028 on RHEL OpenSCAP).",
       "why": "A dedicated NIS2 profile was not confirmed (RESEARCH section 1)."
     },
     {
@@ -279,7 +279,7 @@
     },
     {
       "id": "compliance-profiles",
-      "check": "Re-check the Compliance Operator profile list (CIS, NIST 800-53, BSI/ANSSI-aligned) and OADP/Virtualization/Logging inclusion in the OpenShift entry.",
+      "check": "Re-check the Compliance Operator profile list (CIS, NIST 800-53 and BSI on OpenShift; ANSSI BP-028 on RHEL OpenSCAP) and OADP/Virtualization/Logging inclusion in the OpenShift entry.",
       "why": "Profile lists drift; NIS2 profile must never be invented."
     },
     {

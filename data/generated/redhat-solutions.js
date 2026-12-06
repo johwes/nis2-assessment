@@ -124,7 +124,7 @@
         "Auditing with auditd",
         "System-wide crypto policies, FIPS mode and post-quantum cryptography in RHEL 10 (ML-KEM, ML-DSA)",
         "Live patching for the kernel",
-        "Compliance scanning with OpenSCAP",
+        "Compliance scanning with OpenSCAP (profiles aligned to CIS, NIST 800-53, BSI and ANSSI)",
         "Immutable OS and hardened images with image mode (bootc) and Image Builder",
         "Host controls with firewalld, nftables and fapolicyd allow-listing"
       ],
@@ -192,7 +192,7 @@
       "capabilities": [
         "Role-based access control for clusters and workloads",
         "Workload segmentation with OVN-Kubernetes NetworkPolicy and multi-network support",
-        "Continuous compliance scanning with the Compliance Operator (profiles aligned to CIS, NIST 800-53, BSI and ANSSI)",
+        "Continuous compliance scanning with the Compliance Operator (profiles aligned to CIS, NIST 800-53 and BSI)",
         "Audit logging with OpenShift Logging and forwarding to a SIEM",
         "Virtual machines alongside containers with OpenShift Virtualization",
         "Backup and restore for OpenShift workloads with OADP",
