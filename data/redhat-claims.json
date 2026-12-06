@@ -30,14 +30,14 @@
     {
       "solutionId": "rh-trusted-libraries",
       "productName": "Red Hat Trusted Libraries",
-      "lastChecked": "2026-12-05",
+      "lastChecked": "2026-12-06",
       "status": "proposed",
-      "claimsSummary": "Curated, continuously tested Python and Java dependencies; SLSA L3 builds; SBOMs.",
-      "notes": "SLSA L3 confirmed for Trusted Libraries and Lightwell (NIS-040 guardrail).",
+      "claimsSummary": "Curated, continuously tested Python dependencies (GA); SLSA L3 builds; SBOMs. Overlaps with Red Hat Lightwell for dependency supply chain.",
+      "notes": "Owner confirmed Python-only and GA (2026-12-06); overlaps with Lightwell. SLSA L3 confirmed for Trusted Libraries and Lightwell (NIS-040 guardrail).",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Trusted Libraries found) and section 2 (rh-trusted-libraries row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -46,14 +46,14 @@
     {
       "solutionId": "rh-hardened-images",
       "productName": "Red Hat Hardened Images",
-      "lastChecked": "2026-12-05",
+      "lastChecked": "2026-12-06",
       "status": "proposed",
-      "claimsSummary": "Minimal near-zero-CVE container images with SBOMs (Project Hummingbird); availability to be verified.",
-      "notes": "Lifecycle stays preview until the owner confirms GA; verify Hummingbird naming every quarter.",
+      "claimsSummary": "Minimal near-zero-CVE container images with signed SBOMs and provenance (Project Hummingbird); GA.",
+      "notes": "Owner confirmed GA (2026-12-06). Keep Hummingbird named as the upstream/engineering initiative; re-check catalog scope quarterly.",
       "sources": [
         {
-          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Hummingbird found, verify GA) and section 2 (rh-hardened-images row)",
-          "checkedOn": "2026-12-05",
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Hummingbird / Hardened Images GA) and section 2 (rh-hardened-images row)",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -259,8 +259,8 @@
     },
     {
       "id": "hardened-images-ga",
-      "check": "Re-check Hardened Images / Project Hummingbird availability and lifecycle. Keep lifecycle preview/emerging until the owner confirms GA.",
-      "why": "Availability was flagged verify-before-release (RESEARCH section 1)."
+      "check": "Re-check Red Hat Hardened Images (Project Hummingbird) catalog scope and lifecycle (owner confirmed GA on 2026-12-06).",
+      "why": "Keep Project Hummingbird naming and Hardened Images GA scope current each quarter."
     },
     {
       "id": "docsUrl-fill",

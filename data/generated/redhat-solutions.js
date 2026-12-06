@@ -35,9 +35,9 @@
     "rh-trusted-libraries": {
       "name": "Red Hat Trusted Libraries",
       "layer": "Software Supply Chain",
-      "tagline": "Curated, continuously tested Python and Java dependencies with SLSA L3 builds and SBOMs.",
+      "tagline": "Curated, continuously tested Python dependencies with SLSA L3 builds and SBOMs (overlaps with Red Hat Lightwell for dependency supply chain).",
       "capabilities": [
-        "Curated Python and Java dependencies",
+        "Curated Python dependencies",
         "Continuously tested library releases",
         "SLSA L3 builds",
         "SBOMs for consumed libraries"
@@ -56,10 +56,11 @@
     "rh-hardened-images": {
       "name": "Red Hat Hardened Images",
       "layer": "Software Supply Chain",
-      "tagline": "Minimal, near-zero-CVE container images with SBOMs (Project Hummingbird); verify availability before release.",
+      "tagline": "Minimal, near-zero-CVE container images with signed SBOMs and provenance (Project Hummingbird).",
       "capabilities": [
         "Minimal container images with near-zero CVEs",
-        "SBOMs for shipped images"
+        "Signed SBOMs for shipped images",
+        "Reproducible builds and provenance attestations"
       ],
       "evidenceGenerated": [
         "SBOMs for image releases",
@@ -69,7 +70,7 @@
         "Container scanners consuming image SBOMs",
         "Container registries hosting hardened images"
       ],
-      "lifecycle": "preview",
+      "lifecycle": "ga",
       "status": "proposed"
     },
     "rh-tssc": {
@@ -491,9 +492,10 @@
       "solutionIds": [
         "rh-tssc",
         "rh-quay",
-        "rh-lightwell"
+        "rh-lightwell",
+        "rh-hardened-images"
       ],
-      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores, signs and scans images with Clair, while Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
+      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores, signs and scans images with Clair, Red Hat Hardened Images supply minimal near-zero-CVE base container images with signed SBOMs, and Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
       "confidence": "high",
       "status": "proposed"
     },

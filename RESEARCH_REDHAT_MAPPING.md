@@ -21,8 +21,8 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 | Compliance profiles | **Confirmed (partly).** The Compliance Operator ships CIS, NIST 800-53, and BSI and ANSSI-aligned profiles. A dedicated **NIS2 profile was not confirmed.** | Never claim "NIS2 profile". Say "profiles aligned to CIS, NIST, BSI, ANSSI". |
 
 ### Products found that are missing from the background files
-- **Red Hat Trusted Libraries** (Python and Java): curated, continuously tested dependencies, SLSA L3 builds, SBOMs.
-- **Red Hat Hardened Images / Project Hummingbird**: minimal, near-zero-CVE container images with SBOMs. Treat this as **preview or emerging** and verify availability.
+- **Red Hat Trusted Libraries** (Python, GA): curated, continuously tested Python dependencies, SLSA L3 builds, SBOMs (overlaps with Red Hat Lightwell for dependency supply chain).
+- **Red Hat Hardened Images / Project Hummingbird** (GA): minimal, near-zero-CVE container images with signed SBOMs and provenance.
 - **Red Hat Quay** (with Clair scanning): registry with scanning and signing.
 - **Red Hat Lightspeed (formerly Red Hat Insights)**: vulnerability, compliance and remediation service (`https://www.redhat.com/en/lightspeed`). It generates Ansible remediation playbooks.
 - **RHEL image mode (bootc) and Image Builder**: immutable OS and hardened images, rollback.
@@ -37,8 +37,8 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 | ID | Product | Layer |
 |---|---|---|
 | `rh-lightwell` | Lightwell (Network: Validated / Remediated / Predisclosure; Clearinghouse) | Supply chain |
-| `rh-trusted-libraries` | Trusted Libraries (Python, Java) | Supply chain |
-| `rh-hardened-images` | Hardened Images (Hummingbird) *(verify GA)* | Supply chain |
+| `rh-trusted-libraries` | Trusted Libraries (Python, GA; overlaps with Lightwell) | Supply chain |
+| `rh-hardened-images` | Hardened Images (Project Hummingbird, GA) | Supply chain |
 | `rh-tssc` | Trusted Software Supply Chain: Profile Analyzer, Artifact Signer, Application Pipeline, Developer Hub (Advanced Developer Suite) | Supply chain and SDLC |
 | `rh-quay` | Quay (with Clair) | Supply chain |
 | `rh-rhel` | RHEL (SELinux, auditd, crypto policies, FIPS, live patching, OpenSCAP, image mode) | Platform |

@@ -74,9 +74,10 @@ describe("NIS-040 catalogue shape (RESEARCH section 2, SPEC 3.3)", () => {
     }
   });
 
-  it("marks Hardened Images as non-GA pending verification", () => {
+  it("marks Hardened Images and Trusted Libraries as owner-confirmed GA", () => {
     const catalogue = loadJson("data/redhat-solutions.json");
-    assert.ok(["preview", "emerging"].includes(catalogue.solutions["rh-hardened-images"].lifecycle));
+    assert.equal(catalogue.solutions["rh-hardened-images"].lifecycle, "ga");
+    assert.equal(catalogue.solutions["rh-trusted-libraries"].lifecycle, "ga");
   });
 
   it("validates against schemas/solutions.schema.json", () => {

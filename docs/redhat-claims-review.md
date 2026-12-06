@@ -61,8 +61,8 @@ Machine-readable record: `data/redhat-claims.json` (schema:
   tiers; Network (self-service) vs Clearinghouse (custom requests); SBOMs,
   VEX/CSAF and SLSA L3 provenance (confirmed for both Lightwell Network and
   Trusted Libraries).
-- [ ] **Hardened Images / Hummingbird:** re-check availability; keep
-  `preview`/`emerging` until the owner confirms GA.
+- [ ] **Hardened Images / Hummingbird:** owner confirmed GA (2026-12-06);
+  re-check catalog scope and Hummingbird naming quarterly.
 - [ ] **docsUrl:** fill per-solution `docsUrl` from redhat.com by hand
   (link only, never fetched at runtime, `https://` only); omit until verified.
 - [ ] **Unverified extras:** no session recording, USBGuard, or ReaR claims
