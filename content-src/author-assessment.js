@@ -468,8 +468,8 @@ function build() {
         checkNeutral(text, id);
       }
 
-      // NIS-092a: optional Reality Check selfCheck (baseline[3] + optimised[1]).
-      // Only the 4 pilot questions carry it; all strings stay vendor-neutral.
+      // NIS-092a/092b: optional Reality Check selfCheck (baseline[3] + optimised[1]).
+      // All 53 questions carry it (NIS-092b); all strings stay vendor-neutral.
       let selfCheck = null;
       if (Object.prototype.hasOwnProperty.call(SELF_CHECKS, id)) {
         const raw = SELF_CHECKS[id];

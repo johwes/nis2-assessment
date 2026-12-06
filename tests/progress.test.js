@@ -336,7 +336,8 @@ describe("NIS-016 FR-A5: overall and per-chapter progress in the DOM", () => {
     NIS2.assessmentUI.render(host, { bank, responses, doc });
     const qid = bank.domains[0].questions[0].id;
     const article = findAll(host, (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === qid)[0];
-    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox")[0];
+    // NIS-092b: select the N/A box by id (Reality Check checkboxes share the article).
+    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("id") === `nis2-na-${qid}`)[0];
     box.checked = true;
     fire(box, "change", {});
     let overall = findAll(host, (n) => n.getAttribute && n.getAttribute("data-progress") === "overall")[0];

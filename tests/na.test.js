@@ -289,7 +289,9 @@ describe("NIS-015 FR-A6: N/A checkbox with justification", () => {
     const calls = [];
     NIS2.assessmentUI.render(host, { bank, responses, doc, onAnswer: (id, e) => calls.push([id, e]) });
     const article = findAll(host, (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === qid)[0];
-    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox")[0];
+    // NIS-092b: every question also renders 4 Reality Check checkboxes, so
+    // select the N/A box by its stable id instead of first-checkbox index.
+    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("id") === `nis2-na-${qid}`)[0];
     box.checked = true;
     fire(box, "change", {});
     assert.equal(responses[qid].na, true);
@@ -317,7 +319,8 @@ describe("NIS-015 FR-A6: N/A checkbox with justification", () => {
     const responses = { [qid]: { score: 3, notes: "", na: false, naJustification: "" } };
     NIS2.assessmentUI.render(host, { bank, responses, doc });
     const article = findAll(host, (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === qid)[0];
-    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox")[0];
+    // NIS-092b: select the N/A box by id (Reality Check checkboxes share the article).
+    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("id") === `nis2-na-${qid}`)[0];
     box.checked = true;
     fire(box, "change", {});
     assert.equal(responses[qid].score, 3, "score is preserved while N/A");
@@ -366,7 +369,8 @@ describe("NIS-015 FR-A6: N/A checkbox with justification", () => {
     });
     const article = findAll(host, (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === qid)[0];
     assert.match(article.getAttribute("class"), /is-na/);
-    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("type") === "checkbox")[0];
+    // NIS-092b: select the N/A box by id (Reality Check checkboxes share the article).
+    const box = findAll(article, (n) => n.tagName === "INPUT" && n.getAttribute("id") === `nis2-na-${qid}`)[0];
     assert.equal(box.getAttribute("checked"), "checked");
     const why = findAll(article, (n) => n.tagName === "TEXTAREA" && n.getAttribute("id") === `nis2-na-why-${qid}`)[0];
     assert.equal(why.value, "SaaS only");

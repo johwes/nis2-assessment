@@ -243,6 +243,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Can you produce dated board or executive minutes showing active approval (not just IT sign-off) of your current information security policy within the last 12 months?",
+              "Does the policy explicitly cover all required Annex 1.1 areas — risk, roles, incident handling, continuity, supply chain, lifecycle, effectiveness, training, crypto, HR, access, assets, and physical (all areas must be covered — otherwise No)?",
+              "Can you show acknowledgement records confirming employees and key contractors have received and accepted the current policy?"
+            ],
+            "optimised": [
+              "Do compliance KPIs and incident/regulatory changes trigger tracked policy updates and board reviews throughout the year?"
+            ]
+          },
           "guidance": [
             "Good practice: The board or executive management actively reviews and approves a written information security policy (with dated approval in board minutes), sets clear risk tolerance, and links the policy to supporting technical standards.",
             "Good practice: All employees and relevant external parties (contractors, key suppliers) acknowledge the policy at onboarding and after major updates, and the policy is reviewed at least once a year.",
@@ -279,6 +289,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Is a named person formally accountable (with management reporting line and authority) for security governance, risk, incident response, and each critical system?",
+              "Are conflicting duties separated so no single person can deploy production changes, self-approve them, and erase their own audit logs?",
+              "Are security roles and responsibilities documented (e.g., RACI/job descriptions) and reviewed when teams or leadership change?"
+            ],
+            "optimised": [
+              "Are segregation-of-duties conflicts checked automatically against live access rights, with quarterly executive trend reporting on role gaps and reassignment speed?"
+            ]
+          },
           "guidance": [
             "Good practice: Named individuals own security governance, risk management, incident response, and each critical system, with a clear reporting line to senior management and enough budget/authority to act.",
             "Good practice: Conflicting duties are separated (for example, the person who writes or deploys production changes cannot also self-approve them or delete their own audit logs).",
@@ -322,6 +342,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you use a documented risk methodology with management-approved likelihood/impact scales and risk tolerance covering IT, cloud, OT, and key suppliers?",
+              "Does your latest risk register link every high/medium risk to a named owner, target due date, and signed management acceptance for any residual risk?",
+              "Has the risk assessment been updated within the last 12 months or after your most recent major architecture or threat change?"
+            ],
+            "optimised": [
+              "Do live vulnerability telemetry, threat intelligence, and incident trends continuously update risk scores and treatment priorities?"
+            ]
+          },
           "guidance": [
             "Good practice: You use a repeatable risk methodology with defined likelihood/impact scales and management-approved risk tolerance, covering all critical IT, OT, cloud, and supplier assets.",
             "Good practice: Identified risks flow into a tracked risk treatment plan with named owners, target dates, and documented management sign-off for any accepted residual risk, updated at least annually and on major changes.",
@@ -360,6 +390,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you run scheduled technical and procedural compliance checks across all in-scope systems (not just before an external audit)?",
+              "Is every temporary policy exception logged with compensating controls, named approver, and a hard expiry date?",
+              "Are non-compliant findings tracked in tickets to verified remediation?"
+            ],
+            "optimised": [
+              "Does automated continuous compliance monitoring detect technical baseline drift in near real time and feed time-bound exception dashboards?"
+            ]
+          },
           "guidance": [
             "Good practice: Scheduled technical and procedural checks verify that systems actually follow your security policies and legal obligations, rather than assuming compliance once a policy is published.",
             "Good practice: Any temporary policy exception (such as a delayed patch on a legacy system) is formally logged with compensating controls, management approval, and an expiry date.",
@@ -395,6 +435,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Have your security measures and incident handling been reviewed by qualified reviewers independent of the team operating them (internal audit or external specialists)?",
+              "Are independent review reports delivered directly to senior management with scope and findings documented?",
+              "Are audit findings tracked to verified closure with owners and deadlines?"
+            ],
+            "optimised": [
+              "Do independent reviews follow a multi-year risk-based assurance programme with recurring-finding trend analysis?"
+            ]
+          },
           "guidance": [
             "Good practice: Qualified reviewers who are independent of the team operating the controls (internal audit or external specialists) periodically review both your security measures and your incident handling.",
             "Good practice: Review reports go straight to senior management, and every finding is tracked to verified closure with clear deadlines.",
@@ -439,6 +489,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does an approved incident policy define roles, 24/7 or on-call escalation, evidence preservation, and NIS2 notification timelines (24h early warning, 72h notification, 1-month final report; trust services: notification at 24h)?",
+              "If an incident starts Friday at 22:00, can your on-call team reach legal, management, CSIRT, and key suppliers via verified out-of-band contacts?",
+              "Has the incident handling policy been tested (tabletop or live drill) and reviewed within the last 12 months?"
+            ],
+            "optimised": [
+              "Do regular multi-disciplinary exercises (including out-of-hours, executive, and CSIRT/supplier coordination) continuously refine the policy?"
+            ]
+          },
           "guidance": [
             "Good practice: A written, tested incident handling policy defines who declares an incident, 24/7 or on-call escalation paths, internal/external comms, forensic preservation, and NIS2 notification timelines (24h early warning, 72h notification, 1-month final report; trust services: notification also at 24h).",
             "Good practice: Key contacts (national CSIRT, legal, PR, critical suppliers, and open-source/upstream escalation channels) are kept current and reachable even if primary email or chat is down.",
@@ -478,6 +538,16 @@
             "network-infra",
             "secops-csirt"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do security logs from networks, firewalls, identity providers, Linux/Windows servers, containers, and critical apps stream to a central, time-synchronised log platform?",
+              "Are logs protected against tampering/deletion with defined retention periods and monitored pipeline health?",
+              "Are correlation rules actively triaged (including alerts for upstream/open-source vulnerabilities), not just archived?"
+            ],
+            "optimised": [
+              "Does detection engineering continuously tune rules against current threat frameworks and trigger automated response workflows?"
+            ]
+          },
           "guidance": [
             "Good practice: Security logs from networks, firewalls, identity directories, Linux/Windows servers, containers, and critical apps stream to a central, time-synchronised, tamper-resistant log platform with defined retention.",
             "Good practice: Correlation rules and alerts are actively monitored (not just stored), with clear triage ownership and coverage of upstream/open-source component alerts.",
@@ -515,6 +585,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do all staff and contractors know a single, simple channel to report suspicious events (phishing, anomalies, lost devices) promptly?",
+              "Do automated security alerts route reliably into an actively monitored triage queue, including outside business hours?",
+              "Can you show evidence (onboarding material, reporting templates, or simulation exports) that personnel actually use the reporting channel?"
+            ],
+            "optimised": [
+              "Do one-click reporting tools combine with automated alert enrichment and measured time-to-report metrics?"
+            ]
+          },
           "guidance": [
             "Good practice: Every employee, contractor, and supplier knows a simple, single channel to report suspicious activity (phishing, lost devices, anomalies) quickly and without fear of blame.",
             "Good practice: Automated alerts from security tools route reliably into the same triage queue with clear response expectations, including outside normal business hours.",
@@ -550,6 +630,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you have a written severity-tier table mapping observable impact (outage duration, users affected, data exposure, malicious/cross-border flags) to incident levels?",
+              "Does the table define explicit NIS2 significant-incident thresholds so on-call staff know within hours whether a 24h early warning is triggered?",
+              "Can you show sample triage tickets demonstrating consistent classification within the 24h/72h reporting clock?"
+            ],
+            "optimised": [
+              "Are alert enrichment and pre-filled regulatory notification templates automated and calibrated through timed exercises?"
+            ]
+          },
           "guidance": [
             "Good practice: Written classification criteria map observable impact (outage duration, affected users, data exposure, cross-border or malicious indicators) to severity tiers and explicit NIS2 significant-incident triggers.",
             "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required (trust services: full notification also due at 24h).",
@@ -588,6 +678,16 @@
             "platform-ops",
             "secops-csirt"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do tested response runbooks cover containment, eradication, clean recovery from trusted sources, and forensic evidence preservation for critical systems?",
+              "Can responders isolate compromised hosts, revoke tokens, and block traffic repeatably without relying on one engineer improvising manual SSH commands?",
+              "Are incident actions logged with timestamps and chain-of-custody records?"
+            ],
+            "optimised": [
+              "Do automated containment and orchestration playbooks isolate workloads and verify clean eradication against strict MTTR targets?"
+            ]
+          },
           "guidance": [
             "Good practice: Tested response playbooks cover containment (isolating hosts, revoking tokens, blocking traffic), eradication of root cause, clean recovery from trusted sources, and preserving forensic evidence.",
             "Good practice: Responders can execute containment repeatably across fleets (ideally via orchestration/automation) without relying on one engineer manually SSHing into dozens of hosts.",
@@ -624,6 +724,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you produce a written post-incident review (timeline, root cause, response effectiveness) after every significant incident?",
+              "Are resulting remediation actions assigned owners and tracked to verified closure?",
+              "Do lessons feed back into risk registers, runbooks, detection rules, or supplier/maintainer notifications where relevant?"
+            ],
+            "optimised": [
+              "Do blameless post-incident reviews systematically measure recurrence reduction and drive automated detection/playbook updates?"
+            ]
+          },
           "guidance": [
             "Good practice: After every significant incident (or near-miss), a structured review documents the timeline, root cause, what worked, and what failed, producing tracked action items.",
             "Good practice: Lessons feed directly back into risk assessments, detection rules, patching, runbooks, and supplier/open-source maintainer notifications where relevant.",
@@ -668,6 +778,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are your business continuity and disaster recovery plans backed by a dated Business Impact Analysis with approved RTO and RPO targets per critical service?",
+              "Do plans document recovery order and dependencies (identity, DNS, network, cloud/containers, critical suppliers)?",
+              "Have you tested and updated the plans within the last 12 months (including a cyber-attack scenario where primary systems cannot be trusted)?"
+            ],
+            "optimised": [
+              "Are failover and recovery plans validated through regular live or simulated failover drills against measured RTO/RPO targets?"
+            ]
+          },
           "guidance": [
             "Good practice: Business continuity and disaster recovery plans are based on a Business Impact Analysis that sets realistic recovery time (RTO) and recovery point (RPO) targets for every critical service.",
             "Good practice: Plans specify step-by-step recovery order, dependencies (identity, DNS, network, suppliers), and named roles, and are tested and updated at least annually.",
@@ -752,6 +872,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you have a named crisis team (executive, technical, legal, comms, HR) with clear decision authority and stakeholder/regulator templates?",
+              "Have you tested out-of-band communication channels that work if corporate email and chat are compromised?",
+              "Has the crisis team run a realistic tabletop exercise (such as multi-day ransomware or major supplier outage) within the last 12 months?"
+            ],
+            "optimised": [
+              "Do multi-disciplinary crisis exercises regularly include key suppliers/authorities with tracked improvements to crisis playbooks?"
+            ]
+          },
           "guidance": [
             "Good practice: A named crisis team (executive, technical, legal, communications, HR) has clear decision authority, prepared stakeholder/regulator templates, and out-of-band communication channels.",
             "Good practice: The team runs periodic cyber-crisis tabletop exercises (such as a multi-day ransomware or major supplier outage) and updates the plan based on gaps found.",
@@ -846,6 +976,16 @@
             "technical-controls",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you maintain a single up-to-date registry of all direct ICT suppliers and service providers (not scattered across finance emails)?",
+              "Does each entry list supplied products/services, operational criticality, and named 24/7 security/incident contacts?",
+              "Has the registry been reviewed and updated by a named owner within the last 12 months?"
+            ],
+            "optimised": [
+              "Is the supplier registry linked to your asset inventory and risk register, tracking critical fourth-party/open-source dependencies automatically?"
+            ]
+          },
           "guidance": [
             "Good practice: A single, maintained registry lists every direct ICT supplier and service provider, what products/services they supply, their criticality to your operations, and named 24/7 security/incident contacts.",
             "Good practice: The registry is reviewed periodically and updated when contracts start, change, or end, so during an incident you know immediately which vendors to contact.",
@@ -891,6 +1031,16 @@
             "app-devsecops",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are security requirements (hardening, SSO/MFA, encryption, logging, CVE handling) mandatory criteria in tenders and open-source intake before selection?",
+              "Do you verify support lifecycles and clear end-of-life commitments (who ships security fixes and until when) before adopting commercial or open-source software?",
+              "Can you show dated pre-production security acceptance sign-offs for recently acquired or adopted systems?"
+            ],
+            "optimised": [
+              "Do automated security-by-design acquisition gates verify SBOMs, provenance attestations, support lifecycles, and pre-live hardening before production entry?"
+            ]
+          },
           "guidance": [
             "Good practice: Security requirements (hardening, encryption, authentication, logging, vulnerability handling) are mandatory evaluation criteria before buying commercial ICT products or adopting open-source components.",
             "Good practice: Before go-live, you verify clear end-of-life/support commitments (who ships security fixes and until when) and run a documented security acceptance check.",
@@ -929,6 +1079,16 @@
             "technical-controls",
             "app-devsecops"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do in-house and customised apps follow documented SSDLC rules (security requirements, peer/security code review, separated dev/test/prod environments)?",
+              "Are third-party open-source dependencies and base container images vetted before use, with SBOMs (CycloneDX/SPDX) generated for critical releases?",
+              "Are build artifacts and releases cryptographically signed with verified build integrity (preventing unmanaged local production builds)?"
+            ],
+            "optimised": [
+              "Do automated CI/CD gates block releases that lack SAST/DAST passes, verified build-time SBOMs, VEX/CSAF triage, and signed build provenance (SLSA/SSDF)?"
+            ]
+          },
           "guidance": [
             "Good practice: In-house and customised software follows a secure development lifecycle with threat modelling, peer/security code reviews, separated dev/test/prod environments, and automated static/dynamic testing.",
             "Good practice: Third-party open-source dependencies and base container images are vetted before use, with build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, and cryptographically signed builds/provenance (aligned with SLSA/SSDF).",
@@ -966,6 +1126,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do documented hardened baselines (aligned with recognised benchmarks) exist for all in-scope OS fleets, network devices, cloud accounts, and container/Kubernetes clusters?",
+              "Are baselines applied consistently (not ad-hoc manual setups) with configuration changes recorded and reviewed periodically?",
+              "Can you produce recent compliance/drift check evidence showing production hosts and clusters match their baselines?"
+            ],
+            "optimised": [
+              "Do declarative configuration-as-code and GitOps (plus cluster admission policy-as-code) continuously detect and remediate drift automatically?"
+            ]
+          },
           "guidance": [
             "Good practice: Hardened baseline configurations (aligned with recognised benchmarks) are documented and enforced across all operating systems, network devices, cloud accounts, and container/Kubernetes clusters.",
             "Good practice: Changes to baselines are version-controlled and recorded, and automated checks (or GitOps/configuration-as-code) detect and remediate configuration drift.",
@@ -1003,6 +1173,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do production changes across servers, networks, and platforms require documented impact assessment, independent approval, and pre-production testing?",
+              "Does every production change include a documented rollback plan and post-change verification (no live unlogged SSH edits)?",
+              "Are emergency changes logged and reviewed retrospectively with an audit trail?"
+            ],
+            "optimised": [
+              "Do automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod tests, canary/blue-green rollouts, and instant rollback?"
+            ]
+          },
           "guidance": [
             "Good practice: Every production change, repair, or maintenance activity follows a documented workflow with impact assessment, independent approval, pre-production testing, a tested rollback plan, and post-change verification.",
             "Good practice: Emergency changes are logged and reviewed after the fact, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
@@ -1040,6 +1220,16 @@
             "app-devsecops",
             "secops-csirt"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you run scheduled vulnerability scanning across networks, servers, containers, and application dependencies (not only one-off scans)?",
+              "Are critical and internet-facing systems tested periodically by independent penetration testers with documented scope and reports?",
+              "Are critical and high findings tracked to verified remediation and retesting?"
+            ],
+            "optimised": [
+              "Do continuous automated scanning in CI/CD and production combine with recurring red/purple-team exercises and SLA-tracked closure metrics?"
+            ]
+          },
           "guidance": [
             "Good practice: Risk-based security testing combines scheduled vulnerability scanning across networks, hosts, containers, and dependencies with periodic independent penetration testing of critical and external-facing systems.",
             "Good practice: Test scope, methods, and results are documented clearly, and high/critical findings are tracked to verified remediation and re-testing.",
@@ -1125,6 +1315,16 @@
             "technical-controls",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you enforce least-privilege filtering and strong encryption in transit across perimeter, internal/API, hybrid-cloud, remote, and OT/edge links?",
+              "Are network architecture diagrams current and firewall/routing rules periodically reviewed to remove stale or overly permissive entries?",
+              "Is network traffic actively monitored for anomalies and unauthorised flows?"
+            ],
+            "optimised": [
+              "Do zero-trust controls combine firewall-rules-as-code, encrypted east-west/north-south traffic, and automated response to unauthorised lateral movement?"
+            ]
+          },
           "guidance": [
             "Good practice: Network architecture enforces least-privilege filtering and strong encryption in transit across perimeter firewalls, east-west internal/API traffic, hybrid-cloud/edge links, and OT/remote connections.",
             "Good practice: Firewall and routing rules are documented, justified by business need, reviewed periodically to remove stale rules, and paired with active traffic monitoring.",
@@ -1162,6 +1362,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are critical production, OT/industrial, administration, corporate IT, and guest networks isolated into distinct zones with default-deny inter-zone rules?",
+              "Do container/cloud workloads enforce network policies to block lateral movement, and does IT-to-OT traffic pass only through monitored DMZ/proxy points?",
+              "Can you show a dated inter-zone access review verifying stale rules were removed?"
+            ],
+            "optimised": [
+              "Do fine-grained micro-segmentation and CI/CD-verified network policies enforce default-deny east-west and IT/OT isolation with continuous flow validation?"
+            ]
+          },
           "guidance": [
             "Good practice: Critical production systems, OT/industrial zones, administration planes, corporate IT, and guest networks are separated into distinct zones with default-deny, least-privilege inter-zone rules.",
             "Good practice: Container and cloud workloads enforce network policies to prevent lateral movement, and IT-to-OT boundaries route only through dedicated, monitored DMZ/proxy points.",
@@ -1199,6 +1409,16 @@
             "platform-ops",
             "secops-csirt"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Is managed, up-to-date anti-malware / endpoint detection (EPP/EDR) deployed across workstations, email/web gateways, and servers with central alerting?",
+              "Do servers and container runtimes enforce execution controls (such as application allow-listing, integrity checks, or signed-image admission) blocking unverified binaries/images?",
+              "Can you show alert logs verifying malware or runtime threats are quarantined and resolved?"
+            ],
+            "optimised": [
+              "Do layered prevention and runtime threat detection enforce cryptographic signature/provenance admission across all hosts and containers with automated containment?"
+            ]
+          },
           "guidance": [
             "Good practice: Managed, up-to-date anti-malware and runtime threat detection protect workstations, email/web gateways, Linux/Windows servers, and container runtimes with centralised alerting.",
             "Good practice: Execution controls (such as application allow-listing, integrity checks, and signed-only container image admission) block unauthorised binaries and unverified upstream images from running.",
@@ -1238,6 +1458,16 @@
             "platform-ops",
             "secops-csirt"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you publish an external vulnerability-reporting channel (such as security.txt) with clear intake and response handling?",
+              "Are commercial vendor advisories and upstream open-source CVEs triaged centrally using structured severity scoring (e.g., CVSS/EPSS) and tracked to SLA closure?",
+              "Do you have a documented process to coordinate vulnerability disclosure with suppliers, open-source maintainers, or national CSIRTs?"
+            ],
+            "optimised": [
+              "Does automated vulnerability intake correlate SBOM and VEX/CSAF data with threat intelligence to drive SLA-tracked remediation across commercial and open-source stacks?"
+            ]
+          },
           "guidance": [
             "Good practice: A public vulnerability-reporting channel (such as security.txt) and internal advisory intake funnel both commercial vendor advisories and upstream open-source CVEs into structured severity triage (CVSS/EPSS + SBOM/VEX context).",
             "Good practice: Remediation is tracked to SLA closure, and confirmed vulnerabilities in third-party or open-source software are coordinated responsibly with suppliers, maintainers, or national CSIRTs.",
@@ -1280,6 +1510,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Is there a management-approved policy defining how you verify that cybersecurity controls actually work (scope, methods, cadence, roles)?",
+              "Does the policy require technical tests, audits, KPIs, and exercises (not just paperwork checks)?",
+              "Does it define regular reporting of effectiveness results to senior management / the board?"
+            ],
+            "optimised": [
+              "Does the policy tie live technical metrics, audit outcomes, and exercise results directly to executive risk appetite and governance investment decisions?"
+            ]
+          },
           "guidance": [
             "Good practice: A management-approved policy defines how you verify that your cybersecurity controls actually work—specifying scope, assessment methods (audits, tests, metrics, exercises), cadence, roles, and board reporting.",
             "Good practice: The policy ensures effectiveness assessments cover technical, operational, and supplier controls rather than only paperwork reviews.",
@@ -1315,6 +1555,16 @@
             "secops-csirt",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, MTTR) rather than only self-reported checklists?",
+              "Is effectiveness evidence pulled from repeatable technical checks and live telemetry (not manual pre-audit screenshots)?",
+              "Can you show recent dated management reports presenting control effectiveness trends and open gaps?"
+            ],
+            "optimised": [
+              "Does automated continuous control monitoring feed live executive dashboards via APIs and trigger corrective workflows when control performance degrades?"
+            ]
+          },
           "guidance": [
             "Good practice: Concrete KPIs and repeatable technical checks measure real control performance (for example patch SLA compliance, MFA coverage, backup restore success, baseline drift, and mean time to detect/contain) and report trends to management.",
             "Good practice: Evidence comes from live system telemetry and test results rather than manual pre-audit screenshots or self-reported checklists.",
@@ -1349,6 +1599,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are your effectiveness-assessment policy, KPIs, and testing methods reviewed on a planned schedule with dated review records?",
+              "Do significant incidents, major architecture shifts (e.g., cloud/container adoption), or audit findings trigger updates to what you measure?",
+              "Are stale metrics retired and replaced when they no longer reflect real risk?"
+            ],
+            "optimised": [
+              "Are assessment KPIs continuously calibrated against incident post-mortems, repeat-finding trends, and emerging threats, with tracked management sign-off on every change?"
+            ]
+          },
           "guidance": [
             "Good practice: Your effectiveness-assessment policy, KPIs, and testing methods are reviewed at planned intervals—and promptly after major incidents, architecture shifts, or regulatory updates—with review records kept.",
             "Good practice: Metrics that no longer reflect real risk are retired and replaced with stronger technical indicators.",
@@ -1392,6 +1652,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do all staff and contractors receive practical cyber hygiene guidance (phishing, safe remote work, password/MFA hygiene, incident reporting) at onboarding and regularly thereafter?",
+              "Can you show participation records proving who completed awareness briefings and when?",
+              "Do you reinforce awareness through practical exercises (such as phishing simulations) or multi-channel updates?"
+            ],
+            "optimised": [
+              "Does ongoing awareness combine realistic simulations, targeted micro-learning, and behavioural metrics that drive continual improvement?"
+            ]
+          },
           "guidance": [
             "Good practice: All personnel (including contractors and leadership) receive practical cyber hygiene guidance at onboarding and regularly thereafter—covering phishing, safe remote work, password/MFA hygiene, device locking, and how to report incidents.",
             "Good practice: Awareness is reinforced through multiple channels and realistic exercises (such as phishing simulations), with participation tracked.",
@@ -1426,6 +1696,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Can you produce verifiable completion records showing management bodies (board/executives) have completed mandatory cybersecurity risk-management training (NIS2 Art. 20)?",
+              "Do technical roles (sysadmins, developers, cloud/Kubernetes operators, incident responders) receive periodic role-based security training?",
+              "Is training completion tracked in a role-based matrix and reviewed periodically?"
+            ],
+            "optimised": [
+              "Does role-based and executive training include hands-on labs, board cyber-crisis simulations, and competency-matrix tracking updated from real incidents?"
+            ]
+          },
           "guidance": [
             "Good practice: Management bodies (board/executives) complete and document mandatory cybersecurity risk-management training (NIS2 Article 20), enabling them to challenge and oversee security investments.",
             "Good practice: Technical teams (system admins, developers, Kubernetes/cloud operators, incident responders) receive periodic role-based training (secure coding, hardening, incident drills) with completion records kept.",
@@ -1469,6 +1749,16 @@
             "technical-controls",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does an approved cryptography policy specify where encryption and digital signatures are mandatory (external/internal transit, sensitive data at rest, backups, artifact signing)?",
+              "Are cryptographic requirements linked directly to asset classification and risk assessments?",
+              "Is the policy communicated to engineering/ops teams and reviewed periodically?"
+            ],
+            "optimised": [
+              "Is the cryptography policy enforced via platform-wide crypto profiles with post-quantum readiness planning continuously verified against classifications?"
+            ]
+          },
           "guidance": [
             "Good practice: An approved cryptography policy clearly states where encryption and digital signatures are mandatory—covering data in transit (external and internal), sensitive data at rest, backups, and code/artifact signing.",
             "Good practice: Policy rules map directly to your asset classification and risk assessment so engineers know exactly what must be encrypted without guessing.",
@@ -1506,6 +1796,16 @@
             "app-devsecops",
             "platform-ops"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do written standards specify approved algorithms, protocols (e.g., TLS 1.2+/strong SSH ciphers), and minimum key lengths while prohibiting weak/legacy ciphers?",
+              "Do formal key-management procedures govern generation, secure storage (HSM/vault), rotation, backup, and revocation?",
+              "Can you show a maintained certificate/key inventory or renewal log preventing surprise expiry outages and unmanaged private-key copies?"
+            ],
+            "optimised": [
+              "Do automated system-wide crypto policies and automated certificate/key lifecycle management enforce approved algorithms everywhere with full audit logs?"
+            ]
+          },
           "guidance": [
             "Good practice: Written standards define approved algorithms, protocols, and minimum key lengths (disabling weak TLS/SSH ciphers), backed by formal key management covering generation, secure storage (HSM/vault), rotation, backup, and revocation.",
             "Good practice: System-wide crypto policies and automated certificate lifecycle management prevent weak ciphers and surprise certificate-expiry outages.",
@@ -1542,6 +1842,16 @@
             "technical-controls",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you maintain a cryptographic inventory (or CBOM) knowing which protocols, certificates, and ciphers run across external and internal services?",
+              "Are cryptographic policies and live implementations reviewed on a planned schedule against current state-of-the-art guidance?",
+              "Do you maintain a documented migration plan to replace deprecated algorithms or legacy protocols before they fail audits or break?"
+            ],
+            "optimised": [
+              "Does automated cryptographic discovery feed a living CBOM with proactive deprecation roadmaps and crypto-agility readiness?"
+            ]
+          },
           "guidance": [
             "Good practice: You periodically review your cryptographic policy, algorithms, and live implementations against current standards and state-of-the-art guidance, maintaining a migration roadmap for deprecated protocols and post-quantum readiness.",
             "Good practice: You keep a cryptographic inventory so you know where legacy ciphers, certificates, or keys are still in use before they break or become insecure.",
@@ -1585,6 +1895,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are security and confidentiality responsibilities communicated before hiring and written into both employee and contractor agreements?",
+              "Do HR, legal, and security coordinate so temporary/agency staff face the same baseline security obligations as permanent employees?",
+              "Are ongoing security responsibilities reinforced throughout employment?"
+            ],
+            "optimised": [
+              "Are HR and security workflows tightly integrated across the entire personnel lifecycle with audited compliance and automated triggers?"
+            ]
+          },
           "guidance": [
             "Good practice: Security responsibilities are built into the entire employment lifecycle—communicated during recruitment, written into employee and contractor agreements (including confidentiality), and reinforced throughout employment.",
             "Good practice: HR, legal, and security coordinate so contractors and temporary staff face the same baseline security obligations as permanent employees.",
@@ -1619,6 +1939,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are background and qualification checks applied proportionately to role risk (in line with local employment law) before granting access?",
+              "Do checks cover both permanent hires and contractors (directly or via contractual agency assurance) for privileged/sensitive roles?",
+              "Can you produce a dated screening completion log?"
+            ],
+            "optimised": [
+              "Does risk-tiered screening cover hiring, internal transfers into privileged roles, and periodic re-verification (where permitted), integrated with access approval gates?"
+            ]
+          },
           "guidance": [
             "Good practice: Proportionate background and qualification checks (aligned with local employment law) are completed before granting access, with stricter verification for privileged admins, security staff, and roles handling sensitive data.",
             "Good practice: Verification applies to both employees and contractors (directly or via contractual assurance from staffing agencies), with completion dates recorded.",
@@ -1655,6 +1985,16 @@
             "iam-security",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does HR trigger a tracked workflow on exit or role change that revokes or adjusts physical badges, corporate SSO/VPN, local Linux/OS accounts, SSH keys, cloud/cluster roles, and third-party tools?",
+              "Can you show completed offboarding tickets with timestamps verifying timely revocation across non-SSO/local accounts (not just corporate email)?",
+              "Are post-employment confidentiality obligations reaffirmed and asset returns verified?"
+            ],
+            "optimised": [
+              "Do HR-driven automated identity lifecycle workflows revoke logical and physical access immediately on exit/transfer, verified by regular reconciliation against active HR rosters?"
+            ]
+          },
           "guidance": [
             "Good practice: HR immediately triggers a tracked offboarding or role-change workflow that revokes or adjusts physical badges and logical access across corporate SSO, VPN, local Linux/OS accounts, SSH keys, cloud/cluster roles, and third-party tools.",
             "Good practice: Access revocation is verified against active account inventories (not just assumed complete when a ticket is closed), and post-employment confidentiality obligations are reaffirmed.",
@@ -1689,6 +2029,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Is there a formal, communicated HR disciplinary procedure explicitly covering intentional or repeated security policy violations (aligned with labour law)?",
+              "Are security and HR both involved to ensure fair, consistent handling (while encouraging blame-free reporting of honest mistakes)?",
+              "Are redacted governance records maintained where cases occur?"
+            ],
+            "optimised": [
+              "Is the disciplinary process integrated with incident investigation and HR governance and periodically reviewed for fairness and effectiveness?"
+            ]
+          },
           "guidance": [
             "Good practice: A clear, communicated disciplinary process (aligned with labour law) addresses intentional or repeated security policy breaches fairly and consistently, with security and HR involved and records kept.",
             "Good practice: Staff understand both the consequences of deliberate policy violations and that honest mistake reporting (such as clicking a phishing link) is encouraged rather than punished.",
@@ -1733,6 +2083,16 @@
             "iam-security",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does a management-approved access control policy enforce least privilege, need-to-know, and segregation of duties across corporate IT, servers, cloud, containers, OT, and third parties?",
+              "Does it define account types, approval authority, session timeouts, and review cadence?",
+              "Can you show a dated policy review record with approver sign-off?"
+            ],
+            "optimised": [
+              "Is the access policy enforced through role/attribute-based access models with continuous compliance checks and regular executive access-risk reviews?"
+            ]
+          },
           "guidance": [
             "Good practice: A management-approved access control policy enforces least privilege, need-to-know, and segregation of duties across all logical and physical systems (corporate IT, servers, cloud, containers, OT, and third parties).",
             "Good practice: The policy sets clear rules for account types, approval authority, session timeouts, and periodic access reviews, and is reviewed periodically.",
@@ -1769,6 +2129,16 @@
             "technical-controls",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does granting or modifying access across corporate apps, servers, and clusters require documented owner approval (not informal chat requests)?",
+              "Are access rights updated promptly on role change and revoked on exit across both human and non-human/service accounts?",
+              "Can you show a dated periodic access-rights recertification sign-off proving stale or excess permissions were actually removed?"
+            ],
+            "optimised": [
+              "Does automated identity governance enforce role-based provisioning, scheduled manager recertification campaigns, and automated orphan-account detection?"
+            ]
+          },
           "guidance": [
             "Good practice: Formal workflows require owner approval before provisioning access, prompt modification when roles change, immediate removal on exit, and scheduled access-rights recertifications across human and non-human/service accounts.",
             "Good practice: Access reviews produce auditable sign-off records and actually remove stale or over-privileged permissions (including on Linux hosts, clusters, and COTS apps).",
@@ -1811,7 +2181,7 @@
             "baseline": [
               "Are privileged accounts (root, sudo, domain/cloud/Kubernetes admin) strictly separated from daily user accounts and restricted to authorised staff?",
               "Are shared root passwords and unmanaged static SSH authorized_keys files eliminated (or vaulted with rotation and periodic review)?",
-              "Can you audit who executed privileged commands (e.g. sudo or cluster-admin actions) on a production system last week?"
+              "Can you audit who executed privileged commands (e.g., sudo or cluster-admin actions) on a production system last week?"
             ],
             "optimised": [
               "Do all privileged sessions use just-in-time elevation, short-lived SSH certificates/ephemeral vaulted credentials, session recording, and automated discovery/quarantine of unauthorised SSH keys?"
@@ -1854,6 +2224,16 @@
             "network-infra",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are administration interfaces — including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band BMC controllers — isolated on dedicated management networks and hardened?",
+              "Are admins required to connect through audited bastion/jump hosts or dedicated hardened administration workstations (never directly from general internet-browsing laptops)?",
+              "Can you show administrative access logs confirming sessions originate only from authorised bastions or admin endpoints?"
+            ],
+            "optimised": [
+              "Do dedicated hardened privileged-access workstations and audited bastion tiers enforce hardware-backed MFA and continuous device-posture verification before opening admin sessions?"
+            ]
+          },
           "guidance": [
             "Good practice: Administration systems—including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band management (BMC/baseboard controllers)—are isolated on dedicated management networks and hardened.",
             "Good practice: Admins reach management interfaces only through audited bastion/jump hosts or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
@@ -1889,6 +2269,16 @@
             "technical-controls",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does every human user and non-human/service identity (API keys, CI/CD tokens, service principals) have a unique identifier, with shared generic logins prohibited (or strictly break-glass, vaulted, and logged)?",
+              "Do you maintain a complete inventory of active corporate, local OS, vendor, and service accounts?",
+              "Does every non-human/service account have a named human owner?"
+            ],
+            "optimised": [
+              "Do federated identity and automated account discovery eliminate unmanaged local accounts and automatically quarantine stale or orphaned service identities?"
+            ]
+          },
           "guidance": [
             "Good practice: Every human user and non-human workload (service accounts, API keys, CI/CD tokens) has a unique identity—shared generic logins are prohibited (or strictly break-glass, vaulted, and logged).",
             "Good practice: You maintain a complete inventory of active corporate, local OS, vendor, and service accounts with a named owner for every non-human identity.",
@@ -1926,6 +2316,16 @@
             "app-devsecops",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are strong authentication rules (password/passphrase rules, brute-force lockout/throttling, secure credential storage) enforced consistently across corporate portals, servers, SSH keys, and APIs?",
+              "Do you prevent hardcoded passwords and API secrets in source code, config files, and CI/CD pipelines (via secret scanning and vaulting)?",
+              "Are machine credentials and SSH keys rotated on a defined lifecycle?"
+            ],
+            "optimised": [
+              "Do phishing-resistant authentication, automated secret discovery in repos/CI, and short-lived dynamic secrets/SSH certificates protect all human and machine logins?"
+            ]
+          },
           "guidance": [
             "Good practice: Strong authentication rules (password length/complexity, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
             "Good practice: Automated secret scanning prevents hardcoded passwords and API tokens in source code, config files, and CI/CD pipelines, and credentials rotate on a defined lifecycle.",
@@ -1962,6 +2362,16 @@
             "app-devsecops",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all paths must be covered — otherwise No)?",
+              "Are MFA reset and account recovery flows tightly verified against social engineering?",
+              "Is every rare non-MFA legacy exception documented with compensating controls and an expiry date?"
+            ],
+            "optimised": [
+              "Is phishing-resistant MFA (such as FIDO2/WebAuthn or smartcards) enforced across all privileged, remote, and critical access paths with continuous conditional-access verification?"
+            ]
+          },
           "guidance": [
             "Good practice: Strong multi-factor authentication (ideally phishing-resistant such as FIDO2/WebAuthn or smartcards) is mandatory for all privileged accounts, remote access, and critical systems—including direct server SSH, cluster/cloud APIs, internal admin consoles, and third-party remote access.",
             "Good practice: Account recovery and MFA reset flows are tightly verified so social engineering cannot bypass MFA, and any rare technical exception is documented with compensating controls.",
@@ -2005,6 +2415,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do you have a documented classification scheme defining sensitivity and criticality tiers and mapping each tier to protection rules?",
+              "Are classification labels and named owners actually applied to systems, databases, repositories, and data stores (not just written in a policy)?",
+              "Are asset classifications reviewed when system sensitivity or business criticality changes?"
+            ],
+            "optimised": [
+              "Is classification metadata integrated into your CMDB, data-loss prevention, and access policies to enforce handling and encryption automatically?"
+            ]
+          },
           "guidance": [
             "Good practice: A clear classification scheme (such as public, internal, confidential, restricted) defines sensitivity and criticality levels, assigns an owner to every asset, and maps each level to required protection controls.",
             "Good practice: Classification is applied consistently across information, databases, servers, applications, and repositories—and updated when an asset's sensitivity changes.",
@@ -2040,6 +2460,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do practical handling procedures specify storage, labelling, transfer, retention, and secure disposal rules for each classification tier?",
+              "Is sensitive production data prevented from being copied unmasked into developer test environments or personal cloud drives?",
+              "Can you show media sanitisation or secure disposal certificates for decommissioned drives and sensitive media?"
+            ],
+            "optimised": [
+              "Do automated data-handling controls, encrypted transfer channels, and certified sanitisation workflows enforce classification rules continuously with lifecycle audit trails?"
+            ]
+          },
           "guidance": [
             "Good practice: Practical handling rules tell staff how to store, label, share, back up, and securely wipe or destroy assets based on their classification (both digital and physical media).",
             "Good practice: Sensitive production data is not copied unprotected into developer test environments or personal cloud drives, and secure disposal/sanitisation is logged.",
@@ -2076,6 +2506,16 @@
             "technical-controls",
             "platform-ops"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does a documented policy restrict removable media (USB drives, external disks) to authorised business cases with mandatory encryption and malware scanning?",
+              "Are technical port controls enforced on endpoints/servers where feasible?",
+              "Are legitimate exceptions (such as field-maintenance drives for remote sites) formally approved, encrypted, and logged with expiry?"
+            ],
+            "optimised": [
+              "Do endpoint and host device-control policies automatically block unauthorised removable media, enforce encryption on approved devices, and alert on violations?"
+            ]
+          },
           "guidance": [
             "Good practice: A documented policy restricts removable media (USB drives, external disks) to authorised business cases, requiring hardware/software encryption, malware scanning before use, and technical port blocking where feasible.",
             "Good practice: Exceptions (such as field engineers maintaining remote sites or air-gapped equipment) are formally approved, logged, and use managed encrypted media.",
@@ -2112,6 +2552,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Does your inventory cover all in-scope hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (not just laptops/appliances)?",
+              "Does each asset carry a named owner, classification, and end-of-life/support status?",
+              "Can you show a recent reconciliation record comparing live network/cluster discovery against the CMDB?"
+            ],
+            "optimised": [
+              "Does automated asset and software discovery (including build-time SBOM/package inventories) continuously reconcile live infrastructure against the CMDB and flag shadow IT and EOL assets in real time?"
+            ]
+          },
           "guidance": [
             "Good practice: A complete, reconciled inventory covers all in-scope hardware, virtual machines, Linux/Windows hosts, Kubernetes clusters, cloud services, software, and open-source dependencies (via SBOMs/package lists) with named owners and end-of-life dates.",
             "Good practice: Automated discovery periodically reconciles the live network and clusters against the CMDB so shadow IT, decommissioned hosts, and end-of-life software are caught promptly.",
@@ -2148,6 +2598,16 @@
             "iam-security",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do offboarding and transfer checklists cover physical return of laptops, phones, badges, and hardware tokens for both employees and contractors?",
+              "Are organisational data copies on mobile/BYOD devices and virtual/cloud test machines securely wiped or deleted on exit?",
+              "Are signed return forms or remote-wipe logs reconciled against the asset inventory before offboarding closes?"
+            ],
+            "optimised": [
+              "Does HR offboarding automatically trigger asset-return tracking, remote lock/wipe verification, and inventory reconciliation before tickets can close?"
+            ]
+          },
           "guidance": [
             "Good practice: Offboarding and transfer checklists ensure timely physical return of laptops, phones, keys, badges, and tokens—and verified remote wipe or deletion of organisational data on mobile/BYOD or virtual assets.",
             "Good practice: Signed return or wipe records are reconciled against the asset inventory before offboarding is marked complete.",
@@ -2190,6 +2650,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do critical facilities and server rooms have redundant power (UPS and generators), climate/cooling control, and dual connectivity paths?",
+              "Do supporting utilities undergo scheduled preventive maintenance and load/failover testing?",
+              "Can you produce dated UPS battery and generator failover test logs across all critical sites (including secondary/aggregation rooms)?"
+            ],
+            "optimised": [
+              "Do continuously monitored redundant utilities with automated failover telemetry and regular full-load drills protect all core and edge facilities?"
+            ]
+          },
           "guidance": [
             "Good practice: Critical facilities and server rooms have redundant power (UPS and generators), climate/cooling control, and dual connectivity paths sized for expected outage durations.",
             "Good practice: Supporting utilities undergo scheduled preventive maintenance and load/failover testing, with test logs kept.",
@@ -2224,6 +2694,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Have all critical locations been assessed for physical and environmental threats (fire, flood, heat, humidity, physical damage)?",
+              "Are appropriate controls (fire detection/suppression, water-leak and temperature sensors) installed across both primary data centres and regional equipment rooms?",
+              "Can you show dated inspection and maintenance records with alarms routed to 24/7 monitoring?"
+            ],
+            "optimised": [
+              "Does real-time environmental telemetry feed 24/7 monitoring with automated alerts, redundant containment, and periodic independent physical risk reviews?"
+            ]
+          },
           "guidance": [
             "Good practice: Physical sites are assessed for environmental risks (fire, flood, heat, humidity, physical damage) and equipped with appropriate detection/suppression (such as gas/clean-agent fire suppression and water-leak sensors).",
             "Good practice: Environmental controls are inspected and maintained on a schedule, and alarms route to 24/7 monitoring.",
@@ -2259,6 +2739,16 @@
           "tags": [
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do physical perimeters and server/network rooms enforce individual badge or biometric access (no shared door PINs or untracked keys) with logged entry/exit?",
+              "Are visitors signed in, escorted, and logged, and are sensitive server cabinets locked?",
+              "Are physical access lists reviewed periodically and revoked promptly when staff or contractors leave?"
+            ],
+            "optimised": [
+              "Do multi-layered controls (mantraps/biometrics, CCTV integrated with access logs, automated HR-triggered badge revocation, and periodic physical penetration/tailgating tests) protect all critical sites?"
+            ]
+          },
           "guidance": [
             "Good practice: Physical perimeters and server/network rooms use individual badge or biometric access, logged entry/exit, CCTV where appropriate, escorted visitor sign-in, and locked cabinets for sensitive hardware.",
             "Good practice: Physical access lists are reviewed periodically and revoked immediately when someone leaves or changes roles.",

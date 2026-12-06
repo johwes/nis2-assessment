@@ -199,22 +199,29 @@ describe("NIS-092a schema: optional selfCheck (1.4.0)", () => {
     assert.ok(validate(bad2, schema).length > 0, "empty optimised must fail");
   });
 
-  it("bank carries selfCheck on exactly the 4 pilot questions", () => {
+  it("NIS-092b: bank carries selfCheck on all 53 questions (212 checks)", () => {
     const bank = loadJson("data/nis2-assessment.json");
     assert.equal(bank.schemaVersion, "1.4.0");
-    const withHelper = bank.domains
-      .flatMap((d) => d.questions)
+    const questions = bank.domains.flatMap((d) => d.questions);
+    assert.equal(questions.length, 53);
+    const withHelper = questions
       .filter((q) => q.selfCheck)
       .map((q) => q.id)
       .sort();
-    assert.deepEqual(withHelper, [...PILOTS].sort());
-    for (const qid of PILOTS) {
-      const q = bank.domains.flatMap((d) => d.questions).find((x) => x.id === qid);
-      assert.equal(q.selfCheck.baseline.length, 3, qid);
-      assert.equal(q.selfCheck.optimised.length, 1, qid);
+    assert.deepEqual(withHelper, questions.map((q) => q.id).sort());
+    let total = 0;
+    for (const q of questions) {
+      assert.equal(q.selfCheck.baseline.length, 3, q.id);
+      assert.equal(q.selfCheck.optimised.length, 1, q.id);
       for (const text of [...q.selfCheck.baseline, ...q.selfCheck.optimised]) {
-        assert.ok(text.length >= 20, `${qid}: check too short`);
+        assert.ok(text.length >= 20, `${q.id}: check too short`);
       }
+      total += q.selfCheck.baseline.length + q.selfCheck.optimised.length;
+    }
+    assert.equal(total, 212);
+    for (const qid of PILOTS) {
+      const q = questions.find((x) => x.id === qid);
+      assert.ok(q && q.selfCheck, `pilot still carries selfCheck: ${qid}`);
     }
   });
 });
@@ -258,7 +265,7 @@ describe("NIS-092a deterministic suggestion rules (5 rows + guardrail)", () => {
 });
 
 describe("NIS-092a UI: collapsed helper under the prompt, above the radios", () => {
-  it("renders only on pilot questions, collapsed, with 4 checkboxes", () => {
+  it("NIS-092b: renders on every question, collapsed, with 4 checkboxes", () => {
     const NIS2 = loadUI();
     const bank = loadJson("data/nis2-assessment.json");
     const doc = makeDoc();
@@ -272,11 +279,15 @@ describe("NIS-092a UI: collapsed helper under the prompt, above the radios", () 
     for (const box of boxes) {
       assert.equal(box.getAttribute("height"), null);
     }
-    const nonPilot = bank.domains
+    const formerNonPilot = bank.domains
       .flatMap((d) => d.questions)
       .map((q) => q.id)
       .find((id) => !PILOTS.includes(id));
-    assert.equal(helperFor(host, nonPilot), null, "non-pilot must not render a helper");
+    assert.ok(helperFor(host, formerNonPilot), "NIS-092b: every question renders a helper");
+    const allIds = bank.domains.flatMap((d) => d.questions).map((q) => q.id);
+    for (const qid of allIds) {
+      assert.ok(helperFor(host, qid), `NIS-092b: helper missing for ${qid}`);
+    }
   });
 
   it("sits under the prompt/legend and above the 0-4 radios in DOM order", () => {
