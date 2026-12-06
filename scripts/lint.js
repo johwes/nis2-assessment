@@ -381,6 +381,19 @@ function collectBankStrings(bank) {
           out.push({ location: `question "${qid}".auditEvidence[${i}]`, text: question.auditEvidence[i] });
         }
       }
+      // NIS-092a: Reality Check strings stay vendor-neutral in Tab 1.
+      if (question.selfCheck && typeof question.selfCheck === "object") {
+        for (let i = 0; i < (question.selfCheck.baseline || []).length; i++) {
+          if (typeof question.selfCheck.baseline[i] === "string") {
+            out.push({ location: `question "${qid}".selfCheck.baseline[${i}]`, text: question.selfCheck.baseline[i] });
+          }
+        }
+        for (let i = 0; i < (question.selfCheck.optimised || []).length; i++) {
+          if (typeof question.selfCheck.optimised[i] === "string") {
+            out.push({ location: `question "${qid}".selfCheck.optimised[${i}]`, text: question.selfCheck.optimised[i] });
+          }
+        }
+      }
     }
   }
   // NIS-090: profile labels and descriptions stay vendor-neutral in Tabs 1-2.

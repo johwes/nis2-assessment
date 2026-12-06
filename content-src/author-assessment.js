@@ -25,12 +25,13 @@ const { RUBRICS } = require("./rubrics");
 const { GUIDANCE } = require("./guidance");
 const { EVIDENCE } = require("./evidence");
 const { PROFILES, tagsForQuestion } = require("./profiles");
+const { SELF_CHECKS } = require("./self-checks");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const INTERMEDIATE = path.join(__dirname, "enisa-intermediate.json");
 const OUTPUT = path.join(REPO_ROOT, "data", "nis2-assessment.json");
 
-const SCHEMA_VERSION = "1.3.0";
+const SCHEMA_VERSION = "1.4.0";
 const FRAMEWORK = "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)";
 
 // Banned vendor/product terms for the neutral bank, loaded from the
@@ -467,6 +468,32 @@ function build() {
         checkNeutral(text, id);
       }
 
+      // NIS-092a: optional Reality Check selfCheck (baseline[3] + optimised[1]).
+      // Only the 4 pilot questions carry it; all strings stay vendor-neutral.
+      let selfCheck = null;
+      if (Object.prototype.hasOwnProperty.call(SELF_CHECKS, id)) {
+        const raw = SELF_CHECKS[id];
+        if (
+          !raw ||
+          !Array.isArray(raw.baseline) ||
+          raw.baseline.length !== 3 ||
+          !Array.isArray(raw.optimised) ||
+          raw.optimised.length !== 1
+        ) {
+          throw new Error("author-assessment: invalid SELF_CHECKS entry for " + id);
+        }
+        for (const text of [...raw.baseline, ...raw.optimised]) {
+          if (typeof text !== "string" || text.length < 20) {
+            throw new Error("author-assessment: selfCheck text too short for " + id);
+          }
+          checkNeutral(text, id + " selfCheck");
+        }
+        selfCheck = {
+          baseline: raw.baseline.slice(),
+          optimised: raw.optimised.slice(),
+        };
+      }
+
       const refs = STANDARD_REFS[sectionId];
       if (!refs || !Array.isArray(refs.iso27001) || !Array.isArray(refs.nistCsf)) {
         throw new Error("author-assessment: missing STANDARD_REFS for section " + sectionId);
@@ -486,6 +513,9 @@ function build() {
         standardRefs: standardRefs,
         tags: tagsForQuestion(id),
       };
+      if (selfCheck) {
+        questionObj.selfCheck = selfCheck;
+      }
       if (guidance.length > 0) {
         questionObj.guidance = guidance;
       }

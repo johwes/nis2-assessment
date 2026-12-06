@@ -179,13 +179,21 @@ describe("NIS-008 standardRefs shown in the evidence drawer", () => {
     const doc = makeDoc();
     const host = new FakeElement("div", doc);
     NIS2.assessmentUI.render(host, { bank, responses: {}, doc });
-    const details = findAll(host, (n) => n.tagName === "DETAILS");
+    // NIS-092a adds a Reality Check <details> on pilot questions: select the
+    // evidence drawer by class to keep identical assertion strength.
+    const details = findAll(
+      host,
+      (n) => n.tagName === "DETAILS" && (n.getAttribute("class") || "").split(" ").includes("nis2-evidence")
+    );
     assert.equal(details.length, NIS2.assessmentUI.countQuestions(bank));
     const first = bank.domains[0].questions[0];
     const article = findAll(host,
       (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === first.id)[0];
     assert.ok(article, "first question must render");
-    const drawer = findAll(article, (n) => n.tagName === "DETAILS")[0];
+    const drawer = findAll(
+      article,
+      (n) => n.tagName === "DETAILS" && (n.getAttribute("class") || "").split(" ").includes("nis2-evidence")
+    )[0];
     for (const id of [...first.standardRefs.iso27001, ...first.standardRefs.nistCsf]) {
       assert.ok(drawer.textContent.includes(id), `drawer must show ${id}`);
     }

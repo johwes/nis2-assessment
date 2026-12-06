@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.3.0",
+  "schemaVersion": "1.4.0",
   "framework": "ENISA NIS2 Technical Implementation Guidance (Reg. EU 2024/2690)",
   "maturityLevels": [
     {
@@ -702,6 +702,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are backups of critical data, configurations, and infrastructure-as-code stored off-site AND isolated/immutable so compromised production admin credentials cannot encrypt or delete them (both must hold — otherwise No)?",
+              "Have you actually restored a critical system from backup in the last 6–12 months and recorded the verified recovery time against your RTO/RPO?",
+              "Do critical services have documented redundancy (and supplier restore-test SLAs where hosted externally)?"
+            ],
+            "optimised": [
+              "Do automated, immutable, geo-redundant backups undergo scheduled automated restore verification covering infrastructure-as-code and container workloads?"
+            ]
+          },
           "guidance": [
             "Good practice: Backups cover critical data, system configurations, and infrastructure-as-code, with off-site and offline/immutable copies isolated from production admin credentials so ransomware cannot encrypt them.",
             "Good practice: Restores are actually tested on a schedule against RTO/RPO targets (not just checking 'backup job succeeded' emails), and critical services have tested redundancy.",
@@ -786,6 +796,16 @@
             "platform-ops",
             "grc-hr-facilities"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Do your critical commercial supplier contracts include security requirements and fast incident-notification SLAs aligned with your 24h/72h NIS2 clock?",
+              "For every critical open-source or community-supported stack (OS, container platform, libraries), can you show either a commercial support/stewardship contract or a management-signed risk assessment accepting the lack of a vendor SLA?",
+              "Do you actively monitor upstream security advisories and end-of-life dates for both commercial suppliers and critical open-source components?"
+            ],
+            "optimised": [
+              "Do you continuously verify build-time SBOMs and cryptographic provenance across critical dependencies, backed by a tested exit/migration plan if a supplier or upstream community stalls?"
+            ]
+          },
           "guidance": [
             "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually.",
             "Good practice (open-source & community software): Because community projects do not sign SLAs, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
@@ -1054,6 +1074,16 @@
             "platform-ops",
             "network-infra"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Can you list every host, container image, or appliance affected by a newly disclosed critical CVE within hours (not days of manual spreadsheets) using your asset/software inventory?",
+              "Do you enforce risk-based patch SLAs (with pre-rollout testing and deployment logs) across OS fleets, containers, appliances, and open-source libraries—not just office laptops?",
+              "Are end-of-life/unsupported OS versions and software tracked and removed on a risk-based schedule (or isolated with documented compensating controls)?"
+            ],
+            "optimised": [
+              "Does automated, risk-prioritised patching (including rolling/live updates and backported library fixes) meet strict CVE SLAs with real-time compliance telemetry and verified rollback?"
+            ]
+          },
           "guidance": [
             "Good practice: A formal patch process linked to your asset inventory prioritises CVEs by severity and exposure, sets clear deployment SLAs across OS, containers, appliances, and open-source libraries, tests patches before rollout, and logs every deployment.",
             "Good practice: Unsupported or end-of-life hardware and software are tracked and removed on a risk-based schedule (or isolated with documented compensating controls until replaced).",
@@ -1773,6 +1803,16 @@
             "platform-ops",
             "iam-security"
           ],
+          "selfCheck": {
+            "baseline": [
+              "Are privileged accounts (root, sudo, domain/cloud/Kubernetes admin) strictly separated from daily user accounts and restricted to authorised staff?",
+              "Are shared root passwords and unmanaged static SSH authorized_keys files eliminated (or vaulted with rotation and periodic review)?",
+              "Can you audit who executed privileged commands (e.g. sudo or cluster-admin actions) on a production system last week?"
+            ],
+            "optimised": [
+              "Do all privileged sessions use just-in-time elevation, short-lived SSH certificates/ephemeral vaulted credentials, session recording, and automated discovery/quarantine of unauthorised SSH keys?"
+            ]
+          },
           "guidance": [
             "Good practice: Privileged accounts (root, sudo, domain/cloud/Kubernetes admin) are separated from daily user accounts, restricted to authorised staff, vaulted with rotation or just-in-time elevation, and fully session-logged.",
             "Good practice: Static SSH keys (authorized_keys) are eliminated or centrally governed with expiration/certificates, and privileged access is reviewed regularly.",

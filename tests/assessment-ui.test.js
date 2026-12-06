@@ -457,11 +457,19 @@ describe("NIS-013 FR-A2: notes and collapsible audit-evidence", () => {
     const doc = makeDoc();
     const host = makeHost(doc);
     NIS2.assessmentUI.render(host, { bank, responses: {}, doc });
-    const details = findAll(host, (n) => n.tagName === "DETAILS");
+    // NIS-092a adds a second <details> per pilot question (the Reality Check
+    // helper), so select the evidence drawer by class, not by tag.
+    const details = findAll(
+      host,
+      (n) => n.tagName === "DETAILS" && (n.getAttribute("class") || "").split(" ").includes("nis2-evidence")
+    );
     assert.equal(details.length, NIS2.assessmentUI.countQuestions(bank));
     const first = bank.domains[0].questions[0];
     const article = findAll(host, (n) => n.tagName === "ARTICLE" && n.getAttribute("data-question") === first.id)[0];
-    const drawer = findAll(article, (n) => n.tagName === "DETAILS")[0];
+    const drawer = findAll(
+      article,
+      (n) => n.tagName === "DETAILS" && (n.getAttribute("class") || "").split(" ").includes("nis2-evidence")
+    )[0];
     const summaries = findAll(drawer, (n) => n.tagName === "SUMMARY");
     assert.equal(summaries.length, 1);
     assert.match(summaries[0].textContent, /Audit evidence/);

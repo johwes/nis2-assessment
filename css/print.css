@@ -67,6 +67,11 @@
     display: none !important;
   }
 
+  /* NIS-092a: Reality Check is an interactive scoring aid — never on paper. */
+  .nis2-score-helper {
+    display: none !important;
+  }
+
   .site-header .brand-name {
     font-size: 16pt;
     margin: 0 0 4pt;

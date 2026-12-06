@@ -375,7 +375,170 @@
     return labelEl;
   }
 
-  function buildQuestion(doc, bank, question, responses, onAnswer) {
+  // NIS-092a: Reality Check helper (collapsed "Help me score this").
+  // Deterministic, ephemeral, non-binding. Ticks never persist; Apply is
+  // enabled only when b >= 1 and the question is editable (not read-only,
+  // not N/A). Export/scoring/localStorage payloads are untouched.
+  function selfCheckFor(question) {
+    if (!question || typeof question !== "object") {
+      return null;
+    }
+    var sc = question.selfCheck;
+    if (!sc || typeof sc !== "object") {
+      return null;
+    }
+    if (!Array.isArray(sc.baseline) || sc.baseline.length !== 3) {
+      return null;
+    }
+    if (!Array.isArray(sc.optimised) || sc.optimised.length !== 1) {
+      return null;
+    }
+    for (var i = 0; i < 3; i++) {
+      if (typeof sc.baseline[i] !== "string" || sc.baseline[i].length < 20) {
+        return null;
+      }
+    }
+    if (typeof sc.optimised[0] !== "string" || sc.optimised[0].length < 20) {
+      return null;
+    }
+    return sc;
+  }
+
+  // Let b = baseline ticks (0..3), o = optimised ticks (0..1).
+  // Returns { text, suggested } where suggested is null at b = 0.
+  function selfCheckSuggestion(b, o) {
+    var base = Math.max(0, Math.min(3, b | 0));
+    var opt = o ? 1 : 0;
+    var text = "";
+    var suggested = null;
+    if (base === 0) {
+      text = "0 of 3 baseline checks met \u2014 typically Level 0 (absent) or Level 1 (informal/ad hoc). Pick 0 or 1 directly.";
+      suggested = null;
+    } else if (base === 1) {
+      text = "1 of 3 baseline checks met \u2014 typically Level 1 (Initial).";
+      suggested = 1;
+    } else if (base === 2) {
+      text = "2 of 3 baseline checks met \u2014 typically Level 2 (Developing).";
+      suggested = 2;
+    } else if (base === 3 && opt === 0) {
+      text = "All 3 baseline checks met \u2014 typically Level 3 (Defined / ENISA baseline).";
+      suggested = 3;
+    } else {
+      text = "All baseline + optimised checks met \u2014 typically Level 4 (Optimised).";
+      suggested = 4;
+    }
+    if (opt === 1 && base < 3) {
+      text += " Note: Level 4 requires meeting all 3 baseline checks first.";
+    }
+    return { text: text, suggested: suggested };
+  }
+
+  // Offline discussion prompt: static bank text + ephemeral Yes/No ticks.
+  // Never includes the current 0-4 score, organisation name, or notes.
+  function selfCheckPromptText(question, ticks) {
+    var sc = selfCheckFor(question);
+    if (!sc) {
+      return "";
+    }
+    var marks = Array.isArray(ticks) ? ticks : [];
+    var lines = [];
+    lines.push("NIS2 Reality Check \u2014 discussion prompt (offline draft, nothing is sent)");
+    lines.push("");
+    lines.push("Question " + (question.enisaRef ? String(question.enisaRef) : "") + ": " + String(question.prompt || ""));
+    lines.push("");
+    lines.push("Maturity levels:");
+    var levelNames = ["Non-Existent", "Initial", "Developing", "Defined", "Optimised"];
+    try {
+      var globalBank = root.NIS2_ASSESSMENT;
+      if (globalBank && Array.isArray(globalBank.maturityLevels)) {
+        for (var li = 0; li < globalBank.maturityLevels.length; li++) {
+          var ml = globalBank.maturityLevels[li];
+          if (ml && typeof ml.level === "number" && ml.level >= 0 && ml.level <= 4 && ml.label) {
+            levelNames[ml.level] = String(ml.label);
+          }
+        }
+      }
+    } catch (errBank) {
+      // Static fallback below stays.
+    }
+    for (var level = 0; level <= 4; level++) {
+      var rubric = rubricText(question, level);
+      lines.push("Level " + level + " \u2013 " + levelNames[level] + (rubric ? ": " + rubric : ""));
+    }
+    lines.push("");
+    lines.push("Reality Check (my ticks \u2014 Yes = met, otherwise No/Unsure):");
+    var all = sc.baseline.concat(sc.optimised);
+    for (var i = 0; i < all.length; i++) {
+      var yes = marks[i] === true;
+      lines.push("[" + (yes ? "Yes" : "No/Unsure") + "] " + all[i]);
+    }
+    lines.push("");
+    lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then tell me which maturity level (0\u20134) best fits and what concrete gap separates me from Level 3.");
+    return lines.join("\n");
+  }
+
+  function copyTextWithFallback(doc, text, clipboard) {
+    var done = false;
+    try {
+      var clip = clipboard || null;
+      if (!clip && typeof navigator !== "undefined" && navigator.clipboard) {
+        clip = navigator.clipboard;
+      }
+      if (!clip && typeof root.navigator !== "undefined" && root.navigator && root.navigator.clipboard) {
+        clip = root.navigator.clipboard;
+      }
+      if (clip && typeof clip.writeText === "function") {
+        var maybe = clip.writeText(String(text));
+        if (maybe && typeof maybe.catch === "function") {
+          maybe.catch(function () {
+            // Clipboard denial is not fatal; the fallback below still helps.
+          });
+        }
+        done = true;
+      }
+    } catch (errClip) {
+      done = false;
+    }
+    if (!done) {
+      try {
+        var scope = doc || (typeof document !== "undefined" ? document : null);
+        if (scope && typeof scope.createElement === "function") {
+          var area = scope.createElement("textarea");
+          try {
+            area.value = String(text);
+          } catch (errVal) {
+            // Ignore.
+          }
+          try {
+            area.setAttribute("readonly", "readonly");
+          } catch (errRo) {
+            // Ignore.
+          }
+          if (area && typeof area.select === "function") {
+            try {
+              area.select();
+            } catch (errSel) {
+              // Best effort only.
+            }
+          }
+          if (typeof scope.execCommand === "function") {
+            try {
+              scope.execCommand("copy");
+              done = true;
+            } catch (errExec) {
+              // Best effort only.
+            }
+          }
+        }
+      } catch (errFall) {
+        // Best effort only.
+      }
+    }
+    return done;
+  }
+
+  function buildQuestion(doc, bank, question, responses, onAnswer, opts) {
+    var readOnlyOpt = opts && opts.readOnly === true;
     var entry = currentEntry(responses, question.id);
     var baseClass = "nis2-question";
     if (entry.score !== null && entry.na !== true && entry.unknown !== true) {
@@ -399,6 +562,199 @@
     setText(refEl, question.enisaRef ? String(question.enisaRef) : "");
     legend.appendChild(refEl);
     fieldset.appendChild(legend);
+
+    // NIS-092a: collapsed Reality Check directly under the prompt / above
+    // the 0-4 radios. Ephemeral only; never persisted, exported, or scored.
+    var scoreHelper = null;
+    var scoreHelperBoxes = [];
+    var scoreHelperSuggestion = null;
+    var scoreHelperApply = null;
+    var scoreHelperCopy = null;
+    var scoreHelperCopyStatus = null;
+    var scoreHelperRef = selfCheckFor(question);
+    function currentHelperTicks() {
+      var out = [];
+      for (var bi = 0; bi < scoreHelperBoxes.length; bi++) {
+        var box = scoreHelperBoxes[bi];
+        var checked = false;
+        try {
+          if (typeof box.checked === "boolean") {
+            checked = box.checked;
+          } else {
+            checked = box.getAttribute("checked") === "checked";
+          }
+        } catch (errTick) {
+          checked = box.getAttribute("checked") === "checked";
+        }
+        out.push(checked === true);
+      }
+      return out;
+    }
+    function refreshScoreHelper(snapshot) {
+      if (!scoreHelper) {
+        return;
+      }
+      var snap = snapshot || currentEntry(responses, question.id);
+      var ticks = currentHelperTicks();
+      var b = 0;
+      var o = 0;
+      for (var ti = 0; ti < ticks.length; ti++) {
+        if (ticks[ti] === true) {
+          if (ti < 3) {
+            b++;
+          } else {
+            o++;
+          }
+        }
+      }
+      var guide = selfCheckSuggestion(b, o);
+      if (scoreHelperSuggestion) {
+        if (snap.na === true) {
+          setText(scoreHelperSuggestion, "Marked Not Applicable \u2014 uncheck N/A to score.");
+        } else {
+          setText(scoreHelperSuggestion, guide.text);
+        }
+      }
+      if (scoreHelperApply) {
+        var editable = readOnlyOpt !== true && snap.na !== true;
+        var enabled = editable && guide.suggested !== null;
+        setDisabled(scoreHelperApply, !enabled);
+        if (guide.suggested !== null && editable) {
+          setText(scoreHelperApply, "Apply Level " + guide.suggested);
+        } else if (guide.suggested !== null) {
+          setText(scoreHelperApply, "Apply Level " + guide.suggested);
+        } else {
+          setText(scoreHelperApply, "Apply suggestion");
+        }
+        // Keep the suggestion level on the button for tests and AT.
+        try {
+          if (guide.suggested !== null) {
+            scoreHelperApply.setAttribute("data-suggested", String(guide.suggested));
+          } else if (typeof scoreHelperApply.removeAttribute === "function") {
+            scoreHelperApply.removeAttribute("data-suggested");
+          }
+        } catch (errAttr) {
+          // Ignore when unsupported.
+        }
+      }
+      // N/A collapses the helper so the form stays uncluttered.
+      try {
+        if (snap.na === true) {
+          if (typeof scoreHelper.removeAttribute === "function" && scoreHelper.getAttribute("open") !== null) {
+            scoreHelper.removeAttribute("open");
+          }
+        }
+      } catch (errCollapse) {
+        // Ignore when unsupported.
+      }
+    }
+    if (scoreHelperRef) {
+      scoreHelper = makeEl(doc, "details", "nis2-score-helper");
+      var helperSummary = doc.createElement("summary");
+      setText(helperSummary, "Help me score this (Reality Check)");
+      scoreHelper.appendChild(helperSummary);
+      var helperIntro = makeEl(doc, "p", "nis2-score-helper-intro");
+      setText(
+        helperIntro,
+        "Tick what is true for your environment. This only suggests a level \u2014 it never changes your answer automatically."
+      );
+      scoreHelper.appendChild(helperIntro);
+      var allChecks = scoreHelperRef.baseline.concat(scoreHelperRef.optimised);
+      for (var ci = 0; ci < allChecks.length; ci++) {
+        (function (idx) {
+          var row = makeEl(doc, "label", "nis2-score-check");
+          var box = doc.createElement("input");
+          box.setAttribute("type", "checkbox");
+          box.setAttribute("id", "nis2-sc-" + question.id + "-" + idx);
+          box.setAttribute("name", "nis2-sc-" + question.id + "-" + idx);
+          try {
+            box.checked = false;
+          } catch (errBox) {
+            // Fake DOM: attribute carries the state.
+          }
+          row.appendChild(box);
+          var span = makeEl(doc, "span", "nis2-score-check-text");
+          setText(span, allChecks[idx]);
+          row.appendChild(span);
+          if (typeof box.addEventListener === "function") {
+            box.addEventListener("change", function () {
+              var isChecked = false;
+              try {
+                if (typeof box.checked === "boolean") {
+                  isChecked = box.checked;
+                } else {
+                  isChecked = box.getAttribute("checked") === "checked";
+                }
+              } catch (errRead) {
+                isChecked = box.getAttribute("checked") === "checked";
+              }
+              try {
+                if (isChecked) {
+                  box.setAttribute("checked", "checked");
+                } else if (typeof box.removeAttribute === "function") {
+                  box.removeAttribute("checked");
+                }
+              } catch (errSync) {
+                // Ignore when unsupported.
+              }
+              refreshScoreHelper();
+            });
+          }
+          scoreHelperBoxes.push(box);
+          scoreHelper.appendChild(row);
+        })(ci);
+      }
+      scoreHelperSuggestion = makeEl(doc, "p", "nis2-score-suggestion");
+      scoreHelperSuggestion.setAttribute("aria-live", "polite");
+      scoreHelperSuggestion.setAttribute("id", "nis2-score-suggestion-" + question.id);
+      setText(scoreHelperSuggestion, selfCheckSuggestion(0, 0).text);
+      scoreHelper.appendChild(scoreHelperSuggestion);
+      scoreHelperApply = doc.createElement("button");
+      scoreHelperApply.setAttribute("type", "button");
+      scoreHelperApply.setAttribute("id", "nis2-score-apply-" + question.id);
+      try {
+        scoreHelperApply.setAttribute("class", "nis2-score-apply");
+      } catch (errCls) {
+        // Ignore when unsupported.
+      }
+      setText(scoreHelperApply, "Apply suggestion");
+      setDisabled(scoreHelperApply, true);
+      scoreHelper.appendChild(scoreHelperApply);
+      scoreHelperCopy = doc.createElement("button");
+      scoreHelperCopy.setAttribute("type", "button");
+      scoreHelperCopy.setAttribute("id", "nis2-score-copy-" + question.id);
+      try {
+        scoreHelperCopy.setAttribute("class", "nis2-score-copy");
+      } catch (errCopyCls) {
+        // Ignore when unsupported.
+      }
+      setText(scoreHelperCopy, "Copy discussion prompt (offline, nothing is sent)");
+      scoreHelper.appendChild(scoreHelperCopy);
+      var copyNote = makeEl(doc, "p", "nis2-score-copy-note");
+      setText(
+        copyNote,
+        "Copies a generic, vendor-neutral prompt (no organisation name, score, or notes included). Do not paste confidential details into unapproved AI tools."
+      );
+      scoreHelper.appendChild(copyNote);
+      scoreHelperCopyStatus = makeEl(doc, "p", "nis2-score-copy-status");
+      scoreHelperCopyStatus.setAttribute("aria-live", "polite");
+      scoreHelperCopyStatus.setAttribute("id", "nis2-score-copy-status-" + question.id);
+      setText(scoreHelperCopyStatus, "");
+      scoreHelper.appendChild(scoreHelperCopyStatus);
+      if (typeof scoreHelperCopy.addEventListener === "function") {
+        scoreHelperCopy.addEventListener("click", function () {
+          var promptText = selfCheckPromptText(question, currentHelperTicks());
+          var ok = copyTextWithFallback(doc, promptText, null);
+          setText(
+            scoreHelperCopyStatus,
+            ok
+              ? "Discussion prompt copied. Paste it into your approved AI assistant \u2014 nothing was sent anywhere."
+              : "Copy unavailable in this browser. Select the prompt manually: " + promptText.slice(0, 120) + "\u2026"
+          );
+        });
+      }
+      fieldset.appendChild(scoreHelper);
+    }
 
     var live = makeEl(doc, "p", "nis2-selected-rubric");
     live.setAttribute("aria-live", "polite");
@@ -479,8 +835,72 @@
       refreshArticleClass(merged);
       refreshLive(merged);
       refreshUnknownHint(merged);
+      refreshScoreHelper(merged);
       notify(merged);
     }
+
+    // NIS-092a: Apply button writes the suggested level (clearing unknown,
+    // matching radio-click behaviour). Disabled at b = 0, in N/A, and in
+    // read-only/Merged views so it can never bypass the read-only guard.
+    function applySuggestedScore() {
+      var ticks = currentHelperTicks();
+      var b = 0;
+      var o = 0;
+      for (var ai = 0; ai < ticks.length; ai++) {
+        if (ticks[ai] === true) {
+          if (ai < 3) {
+            b++;
+          } else {
+            o++;
+          }
+        }
+      }
+      var guide = selfCheckSuggestion(b, o);
+      if (guide.suggested === null) {
+        return;
+      }
+      var current = currentEntry(responses, question.id);
+      if (current.na === true || readOnlyOpt === true) {
+        return;
+      }
+      current.score = guide.suggested;
+      current.unknown = false;
+      var merged = writeEntry(responses, question.id, current);
+      // Sync the radios to the applied level.
+      for (var rj = 0; rj < radioInputs.length; rj++) {
+        var radio = radioInputs[rj];
+        var val = null;
+        try {
+          val = radio.getAttribute("value");
+        } catch (errVal) {
+          val = null;
+        }
+        var isTarget = String(val) === String(guide.suggested);
+        try {
+          radio.checked = isTarget;
+        } catch (errChk) {
+          // Fake DOM: attribute carries the state.
+        }
+        try {
+          if (isTarget) {
+            radio.setAttribute("checked", "checked");
+          } else if (typeof radio.removeAttribute === "function") {
+            radio.removeAttribute("checked");
+          }
+        } catch (errSync) {
+          // Ignore when unsupported.
+        }
+      }
+      refreshArticleClass(merged);
+      refreshLive(merged);
+      refreshUnknownHint(merged);
+      refreshScoreHelper(merged);
+      notify(merged);
+    }
+    if (scoreHelperApply && typeof scoreHelperApply.addEventListener === "function") {
+      scoreHelperApply.addEventListener("click", applySuggestedScore);
+    }
+    refreshScoreHelper(entry);
 
     for (var level = 0; level <= 4; level++) {
       var optionEl = buildOption(doc, bank, question, level, entry, handleScore, entry.na === true || entry.unknown === true);
@@ -630,6 +1050,7 @@
       refreshArticleClass(snapshot);
       refreshLive(snapshot);
       refreshNaHint(snapshot);
+      refreshScoreHelper(snapshot);
     }
 
     refreshNaHint(entry);
@@ -754,6 +1175,7 @@
       refreshArticleClass(snapshot);
       refreshLive(snapshot);
       refreshUnknownHint(snapshot);
+      refreshScoreHelper(snapshot);
     }
 
     refreshUnknownHint(entry);
@@ -762,6 +1184,7 @@
     refreshNaVisibility = function (snapshot) {
       baseRefreshNaVisibility(snapshot);
       refreshUnknownHint(snapshot);
+      refreshScoreHelper(snapshot);
       var disabled = snapshot.na === true || snapshot.unknown === true;
       for (var rj = 0; rj < radioInputs.length; rj++) {
         setDisabled(radioInputs[rj], disabled);
@@ -909,7 +1332,8 @@
     return { label: label, bar: bar };
   }
 
-  function buildDomain(doc, bank, domain, responses, onAnswer) {
+  function buildDomain(doc, bank, domain, responses, onAnswer, opts) {
+    var readOnlyDomain = opts && opts.readOnly === true;
     var section = makeEl(doc, "section", "nis2-domain");
     section.setAttribute("data-domain", domain.id);
     var heading = doc.createElement("h3");
@@ -941,7 +1365,7 @@
     }
     var questions = Array.isArray(domain.questions) ? domain.questions : [];
     for (var i = 0; i < questions.length; i++) {
-      section.appendChild(buildQuestion(doc, bank, questions[i], responses, onAnswer));
+      section.appendChild(buildQuestion(doc, bank, questions[i], responses, onAnswer, { readOnly: readOnlyDomain }));
     }
     return section;
   }
@@ -1127,7 +1551,7 @@
         }
         filtered = { id: domain.id, chapter: domain.chapter, title: domain.title, weight: domain.weight, questions: kept };
       }
-      wrap.appendChild(buildDomain(doc, bank, filtered, responses, liveOnAnswer));
+      wrap.appendChild(buildDomain(doc, bank, filtered, responses, liveOnAnswer, { readOnly: readOnly }));
     }
     host.appendChild(wrap);
     return { domains: bank.domains.length, questions: countQuestions(bank) };
@@ -1138,6 +1562,10 @@
     refreshProgress: refreshProgress,
     buildQuestion: buildQuestion,
     buildDomain: buildDomain,
+    selfCheckFor: selfCheckFor,
+    selfCheckSuggestion: selfCheckSuggestion,
+    selfCheckPromptText: selfCheckPromptText,
+    copyTextWithFallback: copyTextWithFallback,
     getBank: function () {
       return getBank();
     },

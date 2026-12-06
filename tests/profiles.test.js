@@ -83,9 +83,9 @@ describe("NIS-090 profiles data model (prototype spec 2-3)", () => {
     });
   });
 
-  it("bank carries profiles + per-question tags and validates against 1.3.0 schema", () => {
+  it("bank carries profiles + per-question tags and validates against 1.4.0 schema", () => {
     const bank = loadJson("data/nis2-assessment.json");
-    assert.equal(bank.schemaVersion, "1.3.0");
+    assert.equal(bank.schemaVersion, "1.4.0");
     assert.ok(Array.isArray(bank.profiles) && bank.profiles.length === 7);
     for (const d of bank.domains) {
       for (const q of d.questions) {

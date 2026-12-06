@@ -201,7 +201,7 @@ describe("NIS-045 checkCatalogueCompatibility", () => {
     const bank = loadJson("data/nis2-assessment.json");
     const catalogue = loadJson("data/redhat-solutions.json");
     const result = plain(mapper.checkCatalogueCompatibility(bank, catalogue));
-    assert.equal(result.bankVersion, "1.3.0");
+    assert.equal(result.bankVersion, "1.4.0");
     assert.equal(result.compatibleRange, "1.x");
     assert.equal(result.compatible, true);
     assert.deepEqual(result.unmappedQuestionIds, []);

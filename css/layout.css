@@ -1688,3 +1688,109 @@ select:focus-visible {
   font-size: 0.85rem;
   margin: 0;
 }
+
+/* NIS-092a Reality Check helper: collapsed educational aid under the prompt. */
+.nis2-score-helper {
+  background: var(--nis2-tab-active-bg);
+  border: 1px dashed var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  margin: var(--nis2-gap-sm) 0;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-score-helper summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nis2-score-helper summary:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-score-helper-intro {
+  color: var(--nis2-muted);
+  font-size: 0.9rem;
+  margin: var(--nis2-gap-sm) 0;
+}
+
+.nis2-score-check {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  gap: var(--nis2-gap-sm);
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-score-check input[type="checkbox"] {
+  flex-shrink: 0;
+  height: 1.5rem;
+  margin-top: 0.15rem;
+  width: 1.5rem;
+}
+
+.nis2-score-check input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-score-check-text {
+  font-size: 0.95rem;
+}
+
+.nis2-score-suggestion {
+  background: var(--nis2-accent-soft);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-accent-dark);
+  font-size: 0.9rem;
+  margin: var(--nis2-gap-sm) 0;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-score-apply,
+.nis2-score-copy {
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-fg);
+  cursor: pointer;
+  font: inherit;
+  justify-self: start;
+  margin: 0 var(--nis2-gap-sm) var(--nis2-gap-sm) 0;
+  min-height: 2.25rem;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-score-apply:hover,
+.nis2-score-copy:hover {
+  background: var(--nis2-accent-soft);
+}
+
+.nis2-score-apply:focus-visible,
+.nis2-score-copy:focus-visible {
+  outline: 3px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-score-apply:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nis2-score-copy-note {
+  color: var(--nis2-muted);
+  font-size: 0.85rem;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-score-copy-status {
+  color: var(--nis2-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.nis2-score-copy-status:not(:empty) {
+  background: var(--nis2-accent-soft);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}

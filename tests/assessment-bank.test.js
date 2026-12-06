@@ -24,7 +24,7 @@ const STABLE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 describe("NIS-010 bank shape (SPEC C-1: 13 chapters, about 52 questions)", () => {
   it("data/nis2-assessment.json parses with framework, levels and targets", () => {
     const bank = loadJson("data/nis2-assessment.json");
-    assert.equal(bank.schemaVersion, "1.3.0");
+    assert.equal(bank.schemaVersion, "1.4.0");
     assert.match(bank.framework, /ENISA/);
     assert.match(bank.framework, /2024\/2690/);
     assert.equal(bank.targets.important, 2.5);
