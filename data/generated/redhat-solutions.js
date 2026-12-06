@@ -125,7 +125,7 @@
         "Live patching for the kernel",
         "Compliance scanning with OpenSCAP",
         "Immutable OS and hardened images with image mode (bootc) and Image Builder",
-        "Host controls with firewalld and nftables"
+        "Host controls with firewalld, nftables and fapolicyd allow-listing"
       ],
       "evidenceGenerated": [
         "auditd logs",
@@ -272,6 +272,7 @@
         "Host-based access control (HBAC) rules",
         "Centrally managed sudo rules",
         "Integrated certificate authority",
+        "Multi-factor authentication with one-time passwords and smart cards",
         "Access provisioning and de-provisioning"
       ],
       "evidenceGenerated": [
@@ -492,7 +493,7 @@
         "rh-quay",
         "rh-lightwell"
       ],
-      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores and scans images with Clair signing, while Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
+      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores, signs and scans images with Clair, while Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
       "confidence": "high",
       "status": "proposed"
     },

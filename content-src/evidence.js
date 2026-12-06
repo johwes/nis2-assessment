@@ -142,7 +142,7 @@ const EVIDENCE = {
   ],
   "7.2": [
     "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and MTTR targets).",
-    "Sample management effectiveness report (dated) combining live technical telemetry, audit/test results, and open remediation priorities."
+    "Sample management effectiveness report (dated) combining repeatable technical check results, audit/test findings, and open remediation priorities."
   ],
   "7.3": [
     "Periodic review record for the effectiveness-assessment policy and KPIs (review date, participants, and changes approved).",
@@ -166,7 +166,7 @@ const EVIDENCE = {
     "Sample key/certificate inventory or automated renewal log showing active lifecycle management."
   ],
   "9.3": [
-    "Cryptographic inventory (or CBOM extract) listing active protocols, certificates, and cipher suites across external and internal services.",
+    "Summary of active cryptographic protocols, certificates, and cipher suites across external and internal services (or CBOM extract where maintained).",
     "Latest periodic cryptography review record (dated) comparing current algorithms against state-of-the-art guidance, with a migration plan for deprecated items."
   ],
   "10.1": [

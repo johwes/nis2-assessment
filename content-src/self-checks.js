@@ -32,7 +32,7 @@ const SELF_CHECKS = {
     baseline: [
       "Do you use a documented risk methodology with management-approved likelihood/impact scales and risk tolerance covering IT, cloud, OT, and key suppliers?",
       "Does your latest risk register link every high/medium risk to a named owner, target due date, and signed management acceptance for any residual risk?",
-      "Has the risk assessment been updated within the last 12 months or after your most recent major architecture or threat change?",
+      "Has the risk assessment been updated within the last 12 months and after any major architecture or threat change (if applicable)?",
     ],
     optimised: [
       "Do live vulnerability telemetry, threat intelligence, and incident trends continuously update risk scores and treatment priorities?",
@@ -281,7 +281,7 @@ const SELF_CHECKS = {
   "7-2-effectiveness-measurement": {
     baseline: [
       "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, MTTR) rather than only self-reported checklists?",
-      "Is effectiveness evidence pulled from repeatable technical checks and live telemetry (not manual pre-audit screenshots)?",
+      "Is effectiveness evidence pulled from repeatable technical checks or system telemetry (not manual pre-audit screenshots)?",
       "Can you show recent dated management reports presenting control effectiveness trends and open gaps?",
     ],
     optimised: [
@@ -340,7 +340,7 @@ const SELF_CHECKS = {
   },
   "9-3-crypto-review": {
     baseline: [
-      "Do you maintain a cryptographic inventory (or CBOM) knowing which protocols, certificates, and ciphers run across external and internal services?",
+      "Do you know which protocols, certificates, and ciphers are currently running across in-scope external and internal services?",
       "Are cryptographic policies and live implementations reviewed on a planned schedule against current state-of-the-art guidance?",
       "Do you maintain a documented migration plan to replace deprecated algorithms or legacy protocols before they fail audits or break?",
     ],
@@ -450,7 +450,7 @@ const SELF_CHECKS = {
   },
   "11-7-mfa": {
     baseline: [
-      "Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all paths must be covered — otherwise No)?",
+      "Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all applicable paths covered, except formally documented legacy exceptions — otherwise No)?",
       "Are MFA reset and account recovery flows tightly verified against social engineering?",
       "Is every rare non-MFA legacy exception documented with compensating controls and an expiry date?",
     ],
@@ -502,7 +502,7 @@ const SELF_CHECKS = {
     baseline: [
       "Do offboarding and transfer checklists cover physical return of laptops, phones, badges, and hardware tokens for both employees and contractors?",
       "Are organisational data copies on mobile/BYOD devices and virtual/cloud test machines securely wiped or deleted on exit?",
-      "Are signed return forms or remote-wipe logs reconciled against the asset inventory before offboarding closes?",
+      "Can you show signed return forms or remote-wipe logs for recent exits, reconciled against the asset inventory?",
     ],
     optimised: [
       "Does HR offboarding automatically trigger asset-return tracking, remote lock/wipe verification, and inventory reconciliation before tickets can close?",
@@ -521,8 +521,8 @@ const SELF_CHECKS = {
   "13-2-physical-threats": {
     baseline: [
       "Have all critical locations been assessed for physical and environmental threats (fire, flood, heat, humidity, physical damage)?",
-      "Are appropriate controls (fire detection/suppression, water-leak and temperature sensors) installed across both primary data centres and regional equipment rooms?",
-      "Can you show dated inspection and maintenance records with alarms routed to 24/7 monitoring?",
+      "Are fire detection/suppression, water-leak, and temperature/humidity controls installed and maintained across both primary data centres and regional equipment rooms?",
+      "Can you show dated inspection and maintenance records confirming those environmental controls are tested and operational?",
     ],
     optimised: [
       "Does real-time environmental telemetry feed 24/7 monitoring with automated alerts, redundant containment, and periodic independent physical risk reviews?",

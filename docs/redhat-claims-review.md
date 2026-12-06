@@ -40,9 +40,9 @@ Machine-readable record: `data/redhat-claims.json` (schema:
    `verified` in NIS-083.
 4. If a claim changed, update the catalogue/mapping first
    (`data/redhat-solutions.json` per SPEC §3.3), then the registry summary.
-   Never add session recording, USBGuard, ReaR, an `.rhlw` suffix, SLSA L3
-   outside Trusted Libraries, a dedicated NIS2 Compliance Operator profile,
-   or Lightspeed-as-compliance without a dated owner source.
+   Never add session recording, USBGuard, ReaR, SLSA L3 outside confirmed
+   solutions (Lightwell Network and Trusted Libraries), or a dedicated NIS2
+   Compliance Operator profile without a dated owner source.
 5. Run `npm run validate` (covers `data/redhat-claims.json`) and `npm test`
    (covers `tests/claims-registry.test.js`), then commit.
 
@@ -51,13 +51,16 @@ Machine-readable record: `data/redhat-claims.json` (schema:
 - [ ] **RHTAP renaming:** use "Trusted Application Pipeline" (with Developer
   Hub in Advanced Developer Suite packaging). The old name RHTAP must never
   appear as a current product name.
-- [ ] **Lightspeed vs Insights:** compliance/vulnerability/remediation is
-  **Insights**. Lightspeed is an AI assistant, not a compliance product.
+- [ ] **Lightspeed / Insights rebrand:** use "Red Hat Lightspeed (formerly
+  Red Hat Insights)" (`https://www.redhat.com/en/lightspeed`) for the
+  vulnerability, compliance, advisor and remediation service; keep stable
+  catalogue ID `rh-insights`.
 - [ ] **No NIS2 profile:** never claim a dedicated NIS2 Compliance Operator
   profile. Allowed: "profiles aligned to CIS, NIST 800-53, BSI and ANSSI".
-- [ ] **Lightwell scope:** exact-version backports starting with Java;
-  Network (self-service) vs Clearinghouse (custom requests); signed
-  artifacts. No `.rhlw` suffix. SLSA L3 belongs to Trusted Libraries only.
+- [ ] **Lightwell scope:** Validated, Remediated and Predisclosure repository
+  tiers; Network (self-service) vs Clearinghouse (custom requests); SBOMs,
+  VEX/CSAF and SLSA L3 provenance (confirmed for both Lightwell Network and
+  Trusted Libraries).
 - [ ] **Hardened Images / Hummingbird:** re-check availability; keep
   `preview`/`emerging` until the owner confirms GA.
 - [ ] **docsUrl:** fill per-solution `docsUrl` from redhat.com by hand
@@ -79,13 +82,13 @@ Machine-readable record: `data/redhat-claims.json` (schema:
 
 | Solution | Checked | Status | Source |
 |---|---|---|---|
-| Red Hat Lightwell (`rh-lightwell`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Lightwell (`rh-lightwell`) | 2026-12-06 | proposed | RESEARCH §1 + §2; `redhat.com/en/lightwell` & `docs.redhat.com/en/documentation/lightwell_network/` |
 | Red Hat Trusted Libraries (`rh-trusted-libraries`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat Hardened Images (`rh-hardened-images`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat Trusted Software Supply Chain (`rh-tssc`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat Quay (`rh-quay`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat Enterprise Linux (`rh-rhel`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Insights (`rh-insights`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Lightspeed (formerly Red Hat Insights) (`rh-insights`) | 2026-12-06 | proposed | RESEARCH §1 + §2; `redhat.com/en/lightspeed` |
 | Red Hat Satellite (`rh-satellite`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat OpenShift (`rh-openshift`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
 | Red Hat Advanced Cluster Security for Kubernetes (`rh-acs`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |

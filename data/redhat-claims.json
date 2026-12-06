@@ -244,8 +244,8 @@
     },
     {
       "id": "lightspeed-insights",
-      "check": "Confirm Insights (vulnerability/compliance/remediation) versus Lightspeed (AI assistant). The catalogue must use Insights, never Lightspeed, for compliance.",
-      "why": "Background files misused Lightspeed; RESEARCH section 1 corrects this."
+      "check": "Keep the official rebrand wording 'Red Hat Lightspeed (formerly Red Hat Insights)' (https://www.redhat.com/en/lightspeed) for vulnerability, compliance, advisor and remediation; retain stable catalogue ID rh-insights for backwards compatibility.",
+      "why": "Red Hat Insights was officially rebranded to Red Hat Lightspeed; verify naming and scope each quarter."
     },
     {
       "id": "nis2-profile",
@@ -254,8 +254,8 @@
     },
     {
       "id": "lightwell-scope",
-      "check": "Re-check Lightwell scope: exact-version backports starting with Java, Network versus Clearinghouse offerings; no .rhlw suffix; SLSA L3 stays attributed to Trusted Libraries only.",
-      "why": "Suffix and SLSA scope were unverified (RESEARCH section 1, NIS-040 guardrails)."
+      "check": "Re-check Lightwell scope: Validated, Remediated and Predisclosure repository tiers, Network versus Clearinghouse offerings, SBOMs, VEX/CSAF, and SLSA L3 provenance (confirmed for both Lightwell Network and Trusted Libraries).",
+      "why": "Keep tier names, language coverage and SLSA L3 attribution aligned with current redhat.com/en/lightwell and Lightwell Network docs."
     },
     {
       "id": "hardened-images-ga",

@@ -332,7 +332,8 @@
           ],
           "standardRefs": {
             "iso27001": [
-              "A.5.7"
+              "A.5.1",
+              "A.5.36"
             ],
             "nistCsf": [
               "GV.RM-01",
@@ -346,7 +347,7 @@
             "baseline": [
               "Do you use a documented risk methodology with management-approved likelihood/impact scales and risk tolerance covering IT, cloud, OT, and key suppliers?",
               "Does your latest risk register link every high/medium risk to a named owner, target due date, and signed management acceptance for any residual risk?",
-              "Has the risk assessment been updated within the last 12 months or after your most recent major architecture or threat change?"
+              "Has the risk assessment been updated within the last 12 months and after any major architecture or threat change (if applicable)?"
             ],
             "optimised": [
               "Do live vulnerability telemetry, threat intelligence, and incident trends continuously update risk scores and treatment priorities?"
@@ -377,8 +378,8 @@
           ],
           "standardRefs": {
             "iso27001": [
-              "A.5.33",
-              "A.5.35"
+              "A.5.36",
+              "A.5.31"
             ],
             "nistCsf": [
               "GV.OV-01",
@@ -529,7 +530,8 @@
             ],
             "nistCsf": [
               "DE.CM-01",
-              "DE.CM-02"
+              "DE.CM-09",
+              "PR.PS-04"
             ]
           },
           "tags": [
@@ -578,7 +580,7 @@
             ],
             "nistCsf": [
               "RS.CO-02",
-              "DE.AE-01"
+              "DE.AE-06"
             ]
           },
           "tags": [
@@ -622,8 +624,8 @@
               "A.5.25"
             ],
             "nistCsf": [
-              "RS.AN-01",
-              "DE.AE-02"
+              "RS.MA-03",
+              "DE.AE-08"
             ]
           },
           "tags": [
@@ -670,7 +672,8 @@
             ],
             "nistCsf": [
               "RS.MI-01",
-              "RS.AN-01"
+              "RS.MI-02",
+              "RS.AN-03"
             ]
           },
           "tags": [
@@ -717,7 +720,7 @@
             ],
             "nistCsf": [
               "ID.IM-01",
-              "RS.MI-02"
+              "ID.IM-03"
             ]
           },
           "tags": [
@@ -772,7 +775,7 @@
             ],
             "nistCsf": [
               "RC.RP-01",
-              "PR.IR-01"
+              "PR.IR-03"
             ]
           },
           "tags": [
@@ -817,7 +820,8 @@
               "A.8.14"
             ],
             "nistCsf": [
-              "PR.DS-01",
+              "PR.DS-11",
+              "PR.IR-04",
               "RC.RP-02"
             ]
           },
@@ -865,8 +869,9 @@
               "A.5.29"
             ],
             "nistCsf": [
-              "RC.CO-01",
-              "RS.CO-01"
+              "RS.CO-02",
+              "RS.CO-03",
+              "RC.CO-03"
             ]
           },
           "tags": [
@@ -941,7 +946,7 @@
             ]
           },
           "guidance": [
-            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually. For commercial products with digital elements on the EU market, an EU Cyber Resilience Act (CRA) CE marking / Declaration of Conformity and declared support period (full application Dec 2027) provide useful baseline due-diligence evidence—though they do not replace contractual incident SLAs, SaaS/operational checks, or your own risk review.",
+            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually. For commercial products with digital elements on the EU market, an EU Cyber Resilience Act (CRA) CE marking / Declaration of Conformity and declared support period (full application 11 December 2027) provide useful baseline due-diligence evidence—though they do not replace contractual incident SLAs, SaaS/operational checks, or your own risk review.",
             "Good practice (open-source & community software): Because non-commercial community projects are largely outside the EU CRA and carry no CE marking or SLA, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs and build provenance, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
             "Common gap: Standard procurement contracts omit cyber-incident notification clauses, while engineering teams adopt community-supported Linux, DIY container clusters, and upstream libraries with no risk review, no SBOM, and no owner when a critical CVE lands."
           ]
@@ -969,7 +974,7 @@
             ],
             "nistCsf": [
               "GV.SC-01",
-              "ID.AM-01"
+              "GV.SC-04"
             ]
           },
           "tags": [
@@ -1023,7 +1028,7 @@
             ],
             "nistCsf": [
               "GV.SC-02",
-              "PR.PS-01"
+              "GV.SC-05"
             ]
           },
           "tags": [
@@ -1071,8 +1076,8 @@
               "A.8.28"
             ],
             "nistCsf": [
-              "PR.PS-01",
-              "PR.PS-02"
+              "PR.PS-06",
+              "PR.PS-01"
             ]
           },
           "tags": [
@@ -1163,8 +1168,8 @@
               "A.8.32"
             ],
             "nistCsf": [
-              "PR.PS-03",
-              "ID.IM-01"
+              "PR.PS-01",
+              "PR.PS-02"
             ]
           },
           "tags": [
@@ -1258,8 +1263,8 @@
               "A.8.8"
             ],
             "nistCsf": [
-              "PR.PS-03",
-              "DE.CM-01"
+              "PR.PS-02",
+              "ID.RA-01"
             ]
           },
           "tags": [
@@ -1307,7 +1312,7 @@
               "A.8.21"
             ],
             "nistCsf": [
-              "PR.AC-05",
+              "PR.IR-01",
               "PR.DS-02"
             ]
           },
@@ -1353,8 +1358,8 @@
               "A.8.22"
             ],
             "nistCsf": [
-              "PR.AC-05",
-              "PR.IR-01"
+              "PR.IR-01",
+              "PR.AA-05"
             ]
           },
           "tags": [
@@ -1400,8 +1405,8 @@
               "A.8.7"
             ],
             "nistCsf": [
-              "PR.PS-01",
-              "DE.CM-01"
+              "PR.PS-05",
+              "DE.CM-09"
             ]
           },
           "tags": [
@@ -1448,7 +1453,7 @@
               "A.5.26"
             ],
             "nistCsf": [
-              "RS.AN-01",
+              "ID.RA-08",
               "ID.RA-01"
             ]
           },
@@ -1500,7 +1505,8 @@
           ],
           "standardRefs": {
             "iso27001": [
-              "A.5.35"
+              "A.5.35",
+              "A.5.36"
             ],
             "nistCsf": [
               "GV.OV-01",
@@ -1540,11 +1546,12 @@
           },
           "auditEvidence": [
             "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and MTTR targets).",
-            "Sample management effectiveness report (dated) combining live technical telemetry, audit/test results, and open remediation priorities."
+            "Sample management effectiveness report (dated) combining repeatable technical check results, audit/test findings, and open remediation priorities."
           ],
           "standardRefs": {
             "iso27001": [
-              "A.5.35"
+              "A.5.35",
+              "A.5.36"
             ],
             "nistCsf": [
               "GV.OV-02",
@@ -1558,7 +1565,7 @@
           "selfCheck": {
             "baseline": [
               "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, MTTR) rather than only self-reported checklists?",
-              "Is effectiveness evidence pulled from repeatable technical checks and live telemetry (not manual pre-audit screenshots)?",
+              "Is effectiveness evidence pulled from repeatable technical checks or system telemetry (not manual pre-audit screenshots)?",
               "Can you show recent dated management reports presenting control effectiveness trends and open gaps?"
             ],
             "optimised": [
@@ -1589,7 +1596,8 @@
           ],
           "standardRefs": {
             "iso27001": [
-              "A.5.35"
+              "A.5.35",
+              "A.5.36"
             ],
             "nistCsf": [
               "GV.OV-03",
@@ -1645,8 +1653,7 @@
               "A.7.7"
             ],
             "nistCsf": [
-              "PR.AT-01",
-              "PR.AT-02"
+              "PR.AT-01"
             ]
           },
           "tags": [
@@ -1788,7 +1795,8 @@
             ],
             "nistCsf": [
               "PR.DS-01",
-              "PR.AC-01"
+              "PR.DS-02",
+              "PR.AA-01"
             ]
           },
           "tags": [
@@ -1825,7 +1833,7 @@
             "4": "A maintained cryptographic inventory (CBOM) supports automated discovery of weak/expiring crypto, proactive deprecation roadmaps, and crypto-agility readiness."
           },
           "auditEvidence": [
-            "Cryptographic inventory (or CBOM extract) listing active protocols, certificates, and cipher suites across external and internal services.",
+            "Summary of active cryptographic protocols, certificates, and cipher suites across external and internal services (or CBOM extract where maintained).",
             "Latest periodic cryptography review record (dated) comparing current algorithms against state-of-the-art guidance, with a migration plan for deprecated items."
           ],
           "standardRefs": {
@@ -1844,7 +1852,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Do you maintain a cryptographic inventory (or CBOM) knowing which protocols, certificates, and ciphers run across external and internal services?",
+              "Do you know which protocols, certificates, and ciphers are currently running across in-scope external and internal services?",
               "Are cryptographic policies and live implementations reviewed on a planned schedule against current state-of-the-art guidance?",
               "Do you maintain a documented migration plan to replace deprecated algorithms or legacy protocols before they fail audits or break?"
             ],
@@ -1888,8 +1896,8 @@
               "A.6.2"
             ],
             "nistCsf": [
-              "PR.AT-01",
-              "GV.RR-01"
+              "GV.RR-04",
+              "PR.AT-01"
             ]
           },
           "tags": [
@@ -1932,8 +1940,8 @@
               "A.6.1"
             ],
             "nistCsf": [
-              "GV.RR-01",
-              "PR.AT-01"
+              "GV.RR-04",
+              "GV.RR-01"
             ]
           },
           "tags": [
@@ -1977,8 +1985,9 @@
               "A.5.18"
             ],
             "nistCsf": [
-              "PR.AC-04",
-              "GV.RR-03"
+              "PR.AA-01",
+              "PR.AA-05",
+              "GV.RR-04"
             ]
           },
           "tags": [
@@ -2022,8 +2031,8 @@
               "A.6.4"
             ],
             "nistCsf": [
-              "GV.RR-02",
-              "PR.AT-01"
+              "GV.RR-04",
+              "GV.RR-02"
             ]
           },
           "tags": [
@@ -2076,7 +2085,7 @@
             ],
             "nistCsf": [
               "GV.PO-01",
-              "PR.AC-01"
+              "PR.AA-05"
             ]
           },
           "tags": [
@@ -2121,8 +2130,8 @@
               "A.5.18"
             ],
             "nistCsf": [
-              "PR.AC-01",
-              "PR.AC-04"
+              "PR.AA-01",
+              "PR.AA-05"
             ]
           },
           "tags": [
@@ -2168,8 +2177,8 @@
               "A.8.5"
             ],
             "nistCsf": [
-              "PR.AC-04",
-              "PR.AC-01"
+              "PR.AA-05",
+              "PR.AA-01"
             ]
           },
           "tags": [
@@ -2214,7 +2223,7 @@
               "A.8.2"
             ],
             "nistCsf": [
-              "PR.AC-01",
+              "PR.AA-05",
               "PR.PS-01"
             ]
           },
@@ -2261,8 +2270,8 @@
               "A.5.16"
             ],
             "nistCsf": [
-              "PR.AC-01",
-              "ID.AM-01"
+              "PR.AA-01",
+              "PR.AA-02"
             ]
           },
           "tags": [
@@ -2307,8 +2316,8 @@
               "A.8.5"
             ],
             "nistCsf": [
-              "PR.AC-01",
-              "PR.AC-02"
+              "PR.AA-01",
+              "PR.AA-03"
             ]
           },
           "tags": [
@@ -2353,8 +2362,8 @@
               "A.8.5"
             ],
             "nistCsf": [
-              "PR.AC-02",
-              "PR.AC-03"
+              "PR.AA-03",
+              "PR.AA-05"
             ]
           },
           "tags": [
@@ -2364,7 +2373,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all paths must be covered — otherwise No)?",
+              "Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all applicable paths covered, except formally documented legacy exceptions — otherwise No)?",
               "Are MFA reset and account recovery flows tightly verified against social engineering?",
               "Is every rare non-MFA legacy exception documented with compensating controls and an expiry date?"
             ],
@@ -2408,7 +2417,7 @@
               "A.5.9"
             ],
             "nistCsf": [
-              "ID.AM-01",
+              "ID.AM-05",
               "PR.DS-01"
             ]
           },
@@ -2499,7 +2508,7 @@
             ],
             "nistCsf": [
               "PR.DS-01",
-              "PR.AC-02"
+              "PR.PS-01"
             ]
           },
           "tags": [
@@ -2590,8 +2599,8 @@
               "A.6.5"
             ],
             "nistCsf": [
-              "PR.DS-01",
-              "ID.AM-01"
+              "ID.AM-08",
+              "GV.RR-04"
             ]
           },
           "tags": [
@@ -2602,7 +2611,7 @@
             "baseline": [
               "Do offboarding and transfer checklists cover physical return of laptops, phones, badges, and hardware tokens for both employees and contractors?",
               "Are organisational data copies on mobile/BYOD devices and virtual/cloud test machines securely wiped or deleted on exit?",
-              "Are signed return forms or remote-wipe logs reconciled against the asset inventory before offboarding closes?"
+              "Can you show signed return forms or remote-wipe logs for recent exits, reconciled against the asset inventory?"
             ],
             "optimised": [
               "Does HR offboarding automatically trigger asset-return tracking, remote lock/wipe verification, and inventory reconciliation before tickets can close?"
@@ -2644,7 +2653,8 @@
             ],
             "nistCsf": [
               "PR.IR-02",
-              "PR.IR-01"
+              "PR.IR-03",
+              "PR.IR-04"
             ]
           },
           "tags": [
@@ -2688,7 +2698,7 @@
             ],
             "nistCsf": [
               "PR.IR-02",
-              "ID.RA-01"
+              "ID.RA-03"
             ]
           },
           "tags": [
@@ -2697,8 +2707,8 @@
           "selfCheck": {
             "baseline": [
               "Have all critical locations been assessed for physical and environmental threats (fire, flood, heat, humidity, physical damage)?",
-              "Are appropriate controls (fire detection/suppression, water-leak and temperature sensors) installed across both primary data centres and regional equipment rooms?",
-              "Can you show dated inspection and maintenance records with alarms routed to 24/7 monitoring?"
+              "Are fire detection/suppression, water-leak, and temperature/humidity controls installed and maintained across both primary data centres and regional equipment rooms?",
+              "Can you show dated inspection and maintenance records confirming those environmental controls are tested and operational?"
             ],
             "optimised": [
               "Does real-time environmental telemetry feed 24/7 monitoring with automated alerts, redundant containment, and periodic independent physical risk reviews?"
@@ -2732,8 +2742,7 @@
               "A.7.2"
             ],
             "nistCsf": [
-              "PR.AC-01",
-              "PR.IR-02"
+              "PR.AA-06"
             ]
           },
           "tags": [

@@ -337,7 +337,7 @@ The repository's code licence is **Apache-2.0** (decided). It is separate from t
 > **Regulatory scope.** The ENISA guidance is legally tied to eight entity types. The tool serves all sectors, so the UI states clearly that for other entities this is a voluntary good-practice benchmark (NIS-062).
 
 > [!WARNING]
-> **Product names (research result).** Web research (see [RESEARCH_REDHAT_MAPPING.md](RESEARCH_REDHAT_MAPPING.md) §1) confirmed Lightwell (Red Hat and IBM), Trusted Profile Analyzer, Trusted Artifact Signer, the Compliance Operator, RHACS, EDA, Keycloak and IdM. It also found problems in the background files: "RHTAP" has been renamed and repackaged (Trusted Application Pipeline, Advanced Developer Suite), "Lightspeed" is an AI assistant and not a compliance product (the compliance service is **Insights**), `.rhlw` is unverified, and **no dedicated NIS2 profile** in the Compliance Operator was confirmed. A Red Hat product owner must still sign off every claim before release.
+> **Product names (research result).** Web research (see [RESEARCH_REDHAT_MAPPING.md](RESEARCH_REDHAT_MAPPING.md) §1) confirmed Lightwell (Red Hat and IBM), Trusted Profile Analyzer, Trusted Artifact Signer, the Compliance Operator, RHACS, EDA, Keycloak and IdM. It also caught naming and claim drift: "RHTAP" has been renamed and repackaged (Trusted Application Pipeline, Advanced Developer Suite), Red Hat Insights was officially rebranded to **Red Hat Lightspeed** (`https://www.redhat.com/en/lightspeed`), and **no dedicated NIS2 profile** in the Compliance Operator was confirmed. A Red Hat product owner must still sign off every claim before release.
 
 ---
 

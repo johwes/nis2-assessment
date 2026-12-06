@@ -24,6 +24,13 @@ function loadJson(rel) {
 
 const ISO_RE = /^A\.[5-8]\.[0-9]{1,2}$/;
 const CSF_RE = /^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-[0-9]{2}$/;
+// Retired CSF 1.1 subcategory IDs that do not exist in NIST CSF 2.0.
+const RETIRED_CSF_IDS = new Set([
+  "DE.AE-01",
+  "RS.AN-01",
+  "RC.CO-01",
+  "RS.CO-01",
+]);
 
 // Minimal fake DOM (same shape as tests/assessment-ui.test.js).
 function FakeElement(tag, doc) {
@@ -106,6 +113,8 @@ describe("NIS-008 every question carries standardRefs identifiers", () => {
         }
         for (const id of q.standardRefs.nistCsf) {
           assert.match(id, CSF_RE, `${q.id}: bad NIST CSF identifier ${id}`);
+          assert.ok(!id.startsWith("PR.AC-"), `${q.id}: retired CSF 1.1 category PR.AC (${id}); use PR.AA-* or PR.IR-*`);
+          assert.ok(!RETIRED_CSF_IDS.has(id), `${q.id}: non-existent CSF 2.0 identifier ${id}`);
         }
         assert.equal(new Set(q.standardRefs.iso27001).size, q.standardRefs.iso27001.length,
           `${q.id}: duplicate ISO identifiers`);
