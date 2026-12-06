@@ -327,4 +327,55 @@ describe("NIS-042 integration with the real bank and catalogue", () => {
     assert.deepEqual(result.warnings, []);
     assert.equal(result.totalGaps, result.gaps.length);
   });
+
+  it("Acme Telco sample surfaces all 5 Red Hat Lightwell gaps and validated-package claims", () => {
+    const mapper = loadMapper();
+    const bank = loadJson("data/nis2-assessment.json");
+    const catalogue = loadJson("data/redhat-solutions.json");
+    const acme = loadJson("data/samples/acme-telco.json");
+
+    const result = plain(mapper.analyze(bank, catalogue, acme.responses, acme.metadata.targetBaseline));
+    assert.deepEqual(result.unmappedQuestionIds, []);
+    assert.deepEqual(result.warnings, []);
+
+    const lightwell = result.rankedProducts.find((p) => p.solutionId === "rh-lightwell");
+    assert.ok(lightwell, "Acme Telco must surface rh-lightwell in rankedProducts");
+    assert.equal(lightwell.name, "Red Hat Lightwell");
+    assert.equal(lightwell.status, "proposed");
+    assert.equal(catalogue.solutions["rh-lightwell"].docsUrl, "https://www.redhat.com/en/lightwell");
+
+    const expectedGaps = [
+      "5-1-supply-chain-policy",
+      "6-2-secure-development",
+      "6-6-patch-management",
+      "6-9-malware-protection",
+      "6-10-vulnerability-disclosure",
+    ];
+    assert.equal(lightwell.gapCount, expectedGaps.length);
+    assert.equal(lightwell.totalGap, 10);
+    const actualGapIds = lightwell.gaps.map((g) => g.questionId).sort();
+    assert.deepEqual(actualGapIds, [...expectedGaps].sort());
+
+    const caps = lightwell.capabilities.join(" ");
+    assert.match(caps, /Validated repository/i);
+    assert.match(caps, /Remediated repository/i);
+    assert.match(caps, /Predisclosure repository/i);
+    assert.match(caps, /SLSA L3/);
+    assert.match(caps, /SBOMs \(CycloneDX\)/);
+    assert.match(caps, /VEX\/CSAF/);
+    assert.match(caps, /Clearinghouse/);
+
+    const evidence = lightwell.evidenceGenerated.join(" ");
+    assert.match(evidence, /SLSA L3 build provenance/);
+    assert.match(evidence, /SBOMs \(CycloneDX\)/);
+
+    const gapById = new Map(result.gaps.map((g) => [g.questionId, g]));
+    for (const gap of lightwell.gaps) {
+      assert.equal(gap.score, 1, `${gap.questionId} in Acme Telco should have score 1`);
+      assert.equal(gap.gap, 2, `${gap.questionId} in Acme Telco should have gap 2`);
+      const fullGap = gapById.get(gap.questionId);
+      assert.ok(fullGap, `${gap.questionId} must appear in result.gaps`);
+      assert.match(fullGap.howItHelps, /Lightwell/i, `${gap.questionId} howItHelps should explain Lightwell's role`);
+    }
+  });
 });

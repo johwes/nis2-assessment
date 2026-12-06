@@ -9,22 +9,24 @@
     "rh-lightwell": {
       "name": "Red Hat Lightwell",
       "layer": "Software Supply Chain",
-      "tagline": "Exact-version backported fixes for open-source libraries, starting with Java, with SLSA L3 provenance, SBOMs and VEX/CSAF advisories (Network / Clearinghouse).",
+      "tagline": "Governed open-source library intake with Validated (rebuilt upstream-parity), Remediated (exact-version backports) and Predisclosure repository tiers, SLSA L3 provenance, SBOMs and VEX/CSAF advisories (Network / Clearinghouse).",
       "capabilities": [
-        "Exact-version backported security fixes for open-source libraries, starting with Java",
-        "SLSA L3 build integrity and cryptographically signed provenance for consumed libraries and patches",
-        "SBOMs (CycloneDX) and VEX/CSAF vulnerability advisories for distributed artifacts",
-        "Self-service signed libraries and patches (Lightwell Network)",
+        "Validated repository of upstream-parity open-source packages rebuilt from source in Red Hat pipelines for governed intake",
+        "Remediated repository providing exact-version backported security fixes for pinned open-source libraries, starting with Java",
+        "Predisclosure repository for coordinated early-access vulnerability fixes",
+        "SLSA L3 build provenance and cryptographically signed artifacts tying each binary digest to upstream source and build environment",
+        "SBOMs (CycloneDX) and VEX/CSAF vulnerability advisories alongside every covered package",
         "Custom vulnerability and package requests, verification and disclosure coordination (Lightwell Clearinghouse)"
       ],
       "evidenceGenerated": [
-        "Signed library artifacts and SLSA L3 build provenance records",
+        "Signed library artifacts and SLSA L3 build provenance attestations",
         "SBOMs (CycloneDX) and VEX/CSAF advisories",
-        "Backport fix and patch records"
+        "Governed repository intake and exact-version backport patch records"
       ],
       "ecosystemIntegrations": [
-        "Build systems consuming signed libraries",
-        "Software composition analysis tooling consuming SBOM and VEX/CSAF metadata"
+        "Repository managers and build systems routing dependency intake through Lightwell Network",
+        "Policy engines (such as Conforma) verifying signatures, provenance and SBOMs at build time",
+        "Software composition analysis and SBOM tooling (such as Red Hat Trusted Profile Analyzer)"
       ],
       "docsUrl": "https://www.redhat.com/en/lightwell",
       "lifecycle": "ga",
@@ -462,7 +464,7 @@
         "rh-trusted-libraries",
         "rh-tssc"
       ],
-      "howItHelps": "The supplier policy and contract terms are organisational, but the guide's free and open-source question is where supported stewardship helps: Lightwell signed libraries and Clearinghouse requests, Trusted Libraries curated dependencies, and Trusted Software Supply Chain SBOM, VEX and signing evidence feed supplier risk assessment.",
+      "howItHelps": "The supplier policy and contract terms are organisational, but the guide's free and open-source question is where supported stewardship helps: Lightwell Network's Validated repository shifts OSS consumption from ad-hoc public registry downloads to governed intake with signed build provenance and SBOMs (plus Clearinghouse for custom requests), alongside Trusted Libraries and Trusted Software Supply Chain evidence.",
       "confidence": "medium",
       "status": "proposed"
     },
@@ -490,7 +492,7 @@
         "rh-quay",
         "rh-lightwell"
       ],
-      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores and scans images with Clair signing, while Lightwell supplies signed, provenanced third-party open-source dependencies with SBOMs, VEX/CSAF advisories and backported security fixes.",
+      "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores and scans images with Clair signing, while Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
       "confidence": "high",
       "status": "proposed"
     },
@@ -536,7 +538,7 @@
         "rh-rhel",
         "rh-lightwell"
       ],
-      "howItHelps": "Red Hat Lightspeed (formerly Insights) prioritises vulnerabilities and generates Ansible remediation playbooks, Satellite and Ansible Automation Platform orchestrate rolling patching with logs and rollback, RHEL live patching covers the kernel, and Lightwell backports fixes for application libraries. Prioritisation policy and maintenance windows remain organisational.",
+      "howItHelps": "Red Hat Lightspeed (formerly Insights) prioritises vulnerabilities and generates Ansible remediation playbooks, Satellite and Ansible Automation Platform orchestrate rolling patching with logs and rollback, RHEL live patching covers the kernel, and Lightwell covers application libraries via Validated upstream-parity upgrades and Remediated exact-version security backports. Prioritisation policy and maintenance windows remain organisational.",
       "confidence": "high",
       "status": "proposed"
     },
@@ -568,9 +570,10 @@
       "solutionIds": [
         "rh-acs",
         "rh-tssc",
-        "rh-rhel"
+        "rh-rhel",
+        "rh-lightwell"
       ],
-      "howItHelps": "Advanced Cluster Security admission control blocks unsigned or violating workloads with runtime detection, Trusted Software Supply Chain verifies signatures and provenance, and RHEL SELinux with fapolicyd enforces allow-listing on hosts. Endpoint detection and response for workstations is ecosystem tooling.",
+      "howItHelps": "Advanced Cluster Security admission control blocks unsigned or violating workloads with runtime detection, Trusted Software Supply Chain verifies signatures and provenance, Lightwell Validated packages mitigate upstream registry or build tampering at intake time by rebuilding covered OSS libraries from source with verifiable digests, and RHEL SELinux with fapolicyd enforces allow-listing on hosts. Endpoint detection and response for workstations is ecosystem tooling.",
       "confidence": "medium",
       "status": "proposed"
     },
@@ -583,7 +586,7 @@
         "rh-tssc",
         "rh-lightwell"
       ],
-      "howItHelps": "Red Hat Lightspeed (formerly Insights), Advanced Cluster Security and Trusted Software Supply Chain with VEX detect, triage and track vulnerabilities, and Lightwell supplies fixed libraries. Intake, coordinated disclosure policy and remediation ownership remain organisational.",
+      "howItHelps": "Red Hat Lightspeed (formerly Insights), Advanced Cluster Security and Trusted Software Supply Chain with VEX detect, triage and track vulnerabilities, and Lightwell supplies SBOMs, VEX/CSAF advisories and Predisclosure/Remediated library fixes. Intake, coordinated disclosure policy and remediation ownership remain organisational.",
       "confidence": "medium",
       "status": "proposed"
     },

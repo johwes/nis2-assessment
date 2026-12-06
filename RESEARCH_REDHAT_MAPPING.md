@@ -12,7 +12,7 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 
 | Claim in background files | Result | Action |
 |---|---|---|
-| **Red Hat Lightwell** | **Confirmed.** A joint Red Hat and IBM initiative (`https://www.redhat.com/en/lightwell`). It delivers exact-version backported fixes for open-source libraries, starting with Java, with **SLSA Level 3** build provenance, cryptographically signed artifacts, **SBOMs** (CycloneDX), and **VEX/CSAF** advisories. It has two offerings: *Lightwell Network* (self-service signed libraries and patches) and *Lightwell Clearinghouse* (custom vulnerability and package requests, verification, disclosure coordination, Security TAM). | Keep. Describe both offerings plus SLSA L3 provenance, SBOMs, and VEX/CSAF. |
+| **Red Hat Lightwell** | **Confirmed.** A joint Red Hat and IBM initiative (`https://www.redhat.com/en/lightwell`, `https://docs.redhat.com/en/documentation/lightwell_network/`). *Lightwell Network* organises content into three repository tiers: **Validated** (upstream-parity OSS packages rebuilt from source in Red Hat pipelines with **SLSA Level 3** provenance and **SBOMs** for governed intake), **Remediated** (exact-version backported security fixes, starting with Java, with **VEX/CSAF** advisories), and **Predisclosure**. *Lightwell Clearinghouse* handles custom vulnerability/package requests, verification, disclosure coordination and Security TAM support. | Keep. Describe Validated/Remediated/Predisclosure tiers, governed-intake provenance, SBOMs, VEX/CSAF and Clearinghouse. |
 | `.rhlw` suffix | **Unverified.** | Remove `.rhlw`. SLSA L3 is confirmed for both **Red Hat Lightwell** (`https://www.redhat.com/en/lightwell`) and **Red Hat Trusted Libraries**. |
 | **RHTPA, RHTAS** | **Confirmed.** Trusted Profile Analyzer covers SBOM, VEX and CVE analysis. Trusted Artifact Signer is Sigstore-based keyless signing and provenance. | Keep. |
 | **RHTAP** | **Renamed or repackaged.** Sources now call it *Trusted Application Pipeline* and show it bundled with Developer Hub in **Red Hat Advanced Developer Suite**. | Use "Trusted Software Supply Chain (Trusted Profile Analyzer, Trusted Artifact Signer, Trusted Application Pipeline)" and mention Advanced Developer Suite as packaging. Re-check names before release. |
@@ -36,7 +36,7 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 
 | ID | Product | Layer |
 |---|---|---|
-| `rh-lightwell` | Lightwell (Network / Clearinghouse) | Supply chain |
+| `rh-lightwell` | Lightwell (Network: Validated / Remediated / Predisclosure; Clearinghouse) | Supply chain |
 | `rh-trusted-libraries` | Trusted Libraries (Python, Java) | Supply chain |
 | `rh-hardened-images` | Hardened Images (Hummingbird) *(verify GA)* | Supply chain |
 | `rh-tssc` | Trusted Software Supply Chain: Profile Analyzer, Artifact Signer, Application Pipeline, Developer Hub (Advanced Developer Suite) | Supply chain and SDLC |
@@ -93,14 +93,14 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 | Sections | Cov. | Products | Rationale | Conf. |
 |---|---|---|---|---|
 | 6.1 Security in ICT acquisition | ⬜/🟧 | `rh-trusted-libraries`, `rh-hardened-images`, `rh-lightwell` (as procurement sources) | Criteria are organisational. | Medium |
-| 6.2 Secure development life cycle | 🟥 | `rh-tssc` (Developer Hub, Application Pipeline, Profile Analyzer, Artifact Signer), `rh-quay` | Secure pipelines, SBOM, signing, provenance. | High |
+| 6.2 Secure development life cycle | 🟥 | `rh-tssc` (Developer Hub, Application Pipeline, Profile Analyzer, Artifact Signer), `rh-quay`, `rh-lightwell` (Validated/Remediated) | Secure pipelines, SBOM, signing, provenance (including third-party library provenance via Lightwell Validated). | High |
 | 6.3 Configuration management | 🟥 | `rh-aap`, `rh-rhel` (image mode), `rh-satellite`, `rh-openshift` (GitOps) | Declarative configuration, drift detection and enforcement. | High |
 | 6.4 Change management | 🟧 | `rh-aap` (RBAC, audit trail), `rh-openshift` (GitOps) | Technical enforcement and evidence. The approval process is organisational. | Medium |
 | 6.5 Security testing | 🟨/🟧 | `rh-acs` (image and config checks), `rh-quay` (Clair) | Scanning only. Penetration and DAST testing are ecosystem. | Medium |
 | 6.6 Security patch management | 🟥 | `rh-insights`, `rh-satellite`, `rh-aap` (rolling patching), `rh-rhel` (live patching), `rh-lightwell` (app dependencies) | Patch the OS, platform and app libraries. Evidence includes logs and rollback. | High |
 | 6.7 Network security | 🟧 | `rh-openshift` (OVN-K, NetworkPolicy), `rh-rhel` (firewalld, nftables) | Cluster and host controls. Perimeter and firewall are ecosystem. | High |
 | 6.8 Network segmentation | 🟧 | `rh-openshift` (NetworkPolicy, multi-network), `rh-acs` (flow visualisation and policy generation) | Workload segmentation. | High |
-| 6.9 Malicious and unauthorised software | 🟧 | `rh-acs` (admission control, runtime), `rh-tssc` (signature verification), `rh-rhel` (SELinux, fapolicyd) | Allow-listing, signed-only deployment, runtime detection. EDR is ecosystem. | Medium |
+| 6.9 Malicious and unauthorised software | 🟧 | `rh-acs` (admission control, runtime), `rh-tssc` (signature verification), `rh-lightwell` (Validated intake provenance), `rh-rhel` (SELinux, fapolicyd) | Allow-listing, signed-only deployment, verified OSS library intake, runtime detection. EDR is ecosystem. | Medium |
 | 6.10 Vulnerability handling and disclosure | 🟧 | `rh-insights`, `rh-acs`, `rh-tssc` (VEX), `rh-lightwell` | Detection, VEX, remediation. The public disclosure policy is organisational. | Medium |
 
 ### Chapter 7: Effectiveness assessment
