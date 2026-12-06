@@ -105,7 +105,7 @@ const SELF_CHECKS = {
       "Are incident actions logged with timestamps and chain-of-custody records?",
     ],
     optimised: [
-      "Do automated containment and orchestration playbooks isolate workloads and verify clean eradication against strict MTTR targets?",
+      "Do automated containment and orchestration playbooks isolate workloads and verify clean eradication against strict Mean Time to Respond & Recover (MTTR) targets?",
     ],
   },
   "3-6-post-incident-review": {
@@ -280,7 +280,7 @@ const SELF_CHECKS = {
   },
   "7-2-effectiveness-measurement": {
     baseline: [
-      "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, MTTR) rather than only self-reported checklists?",
+      "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, Mean Time to Recovery (MTTR)) rather than only self-reported checklists?",
       "Is effectiveness evidence pulled from repeatable technical checks or system telemetry (not manual pre-audit screenshots)?",
       "Can you show recent dated management reports presenting control effectiveness trends and open gaps?",
     ],

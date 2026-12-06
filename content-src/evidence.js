@@ -141,7 +141,7 @@ const EVIDENCE = {
     "Annual effectiveness-assessment plan or calendar showing scheduled reviews across technical and organisational controls."
   ],
   "7.2": [
-    "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and MTTR targets).",
+    "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and Mean Time to Recovery (MTTR) targets).",
     "Sample management effectiveness report (dated) combining repeatable technical check results, audit/test findings, and open remediation priorities."
   ],
   "7.3": [

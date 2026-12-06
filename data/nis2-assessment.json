@@ -663,7 +663,7 @@
             "1": "Responders improvise containment via manual logins and ad-hoc scripts, with high risk of incomplete eradication or lost forensic evidence.",
             "2": "Documented response runbooks exist for common scenarios (such as phishing or malware), but containment, recovery verification, and forensic chain-of-custody are manual and uneven.",
             "3": "Documented response procedures cover containment, eradication, clean recovery, and forensic evidence preservation across all critical systems, with trained responders and logged actions.",
-            "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict MTTR targets, and verified eradication checks."
+            "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict Mean Time to Respond & Recover (MTTR) targets, and verified eradication checks."
           },
           "auditEvidence": [
             "Incident response team roster with assigned roles (incident commander, technical containment, forensics, comms) and on-call coverage.",
@@ -693,7 +693,7 @@
               "Are incident actions logged with timestamps and chain-of-custody records?"
             ],
             "optimised": [
-              "Do automated containment and orchestration playbooks isolate workloads and verify clean eradication against strict MTTR targets?"
+              "Do automated containment and orchestration playbooks isolate workloads and verify clean eradication against strict Mean Time to Respond & Recover (MTTR) targets?"
             ]
           },
           "guidance": [
@@ -1568,7 +1568,7 @@
             "4": "Automated continuous control monitoring pulls live API telemetry across IAM, patching, hardening, and network controls into executive dashboards, generating audit-ready evidence and triggering corrective actions when performance degrades."
           },
           "auditEvidence": [
-            "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and MTTR targets).",
+            "Defined security KPI and control-effectiveness register (for example patch SLA rates, MFA coverage, restore-test pass rates, baseline drift, and Mean Time to Recovery (MTTR) targets).",
             "Sample management effectiveness report (dated) combining repeatable technical check results, audit/test findings, and open remediation priorities."
           ],
           "standardRefs": {
@@ -1587,7 +1587,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, MTTR) rather than only self-reported checklists?",
+              "Do you track concrete technical and operational KPIs (e.g., patch SLA rates, MFA coverage, backup restore success, baseline drift, Mean Time to Recovery (MTTR)) rather than only self-reported checklists?",
               "Is effectiveness evidence pulled from repeatable technical checks or system telemetry (not manual pre-audit screenshots)?",
               "Can you show recent dated management reports presenting control effectiveness trends and open gaps?"
             ],

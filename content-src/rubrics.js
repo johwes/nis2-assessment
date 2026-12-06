@@ -76,7 +76,7 @@ const RUBRICS = {
     "1": "Responders improvise containment via manual logins and ad-hoc scripts, with high risk of incomplete eradication or lost forensic evidence.",
     "2": "Documented response runbooks exist for common scenarios (such as phishing or malware), but containment, recovery verification, and forensic chain-of-custody are manual and uneven.",
     "3": "Documented response procedures cover containment, eradication, clean recovery, and forensic evidence preservation across all critical systems, with trained responders and logged actions.",
-    "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict MTTR targets, and verified eradication checks."
+    "4": "Automated containment and orchestration playbooks accelerate isolation and recovery, backed by rehearsed forensic workflows, strict Mean Time to Respond & Recover (MTTR) targets, and verified eradication checks."
   },
   "3.6": {
     "0": "No post-incident reviews are conducted after security incidents.",
