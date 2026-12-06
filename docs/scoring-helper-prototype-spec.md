@@ -146,7 +146,7 @@ A clean, self-contained plain-text prompt built purely from the static question 
 ## 5. Locked Decisions & Suggested Backlog Split
 
 ### Decisions settled for v1
-1. **Phased coverage:** Ship the framework + **4 pilot questions** (`5-1`, `4-2`, `6-6`, `11-3`) first (`NIS-092a`), then the remaining **22 technical questions** (`NIS-092b`); backfill governance/physical questions only if workshops ask for them.
+1. **Phased rollout backed by full 53-question research catalog:** All **53 × 4 = 212** proposed litmus checks (grounded in ENISA v1.0, UK NCSC CAF v4.0 IGPs, and CISA CPG 2.0) are drafted up front in [docs/scoring-helper-checks-catalog.md](scoring-helper-checks-catalog.md) for single-pass SME review. Implementation still ships cleanly in two steps: **`NIS-092a`** (framework + UI + 4 pilot questions: `5-1`, `4-2`, `6-6`, `11-3`) followed by **`NIS-092b`** (loading the remaining reviewed checks — technical 22 first, or all 49 once spot-checked).
 2. **Placement:** Option A — collapsed `<details class="nis2-score-helper">` directly under the prompt, above the `0–4` radios (with `.nis2-evidence` class selector fix in `tests/assessment-ui.test.js`).
 3. **Apply button:** Included when `b >= 1` and editable; disabled at `b = 0`, in `N/A`, and in read-only/Merged views.
 4. **Copy prompt:** Ship together with the Reality Check, labelled **"Copy discussion prompt (offline, nothing is sent)"**, excluding current score, organisation name, and notes.
