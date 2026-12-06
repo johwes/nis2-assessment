@@ -1417,8 +1417,23 @@
         NIS2.app.profileView.instances = Array.isArray(importedState.profileInstances)
           ? JSON.parse(JSON.stringify(importedState.profileInstances))
           : [];
+        // Keep NIS2.app.profileInstances pointing to the live view array so
+        // edits inside an imported team instance flow straight to export/save.
+        NIS2.app.profileInstances = NIS2.app.profileView.instances;
+        if (NIS2.app.profileView.instances.length === 1) {
+          NIS2.app.profileView.activeInstanceId = NIS2.app.profileView.instances[0].instanceId;
+          NIS2.app.profileView.activeProfileId = null;
+        } else {
+          NIS2.app.profileView.activeInstanceId = null;
+          NIS2.app.profileView.activeProfileId = "merged";
+        }
       } catch (errView) {
         // Buckets above still drive export; switchers fall back to merged.
+      }
+      try {
+        NIS2.app.profileControls = initProfileControls(doc, bank);
+      } catch (errPC) {
+        // Ignore.
       }
       try {
         renderViewControls(doc, bank);
@@ -1441,10 +1456,52 @@
       persistNow(bank, NIS2.app.stateControls || null);
       refreshOverview(doc);
     });
-    renderQuestionsInto(doc, bank, responses, function () {
-      persistNow(bank, NIS2.app.stateControls || null);
-      refreshOverview(doc);
-    });
+    var activeImportedInst = null;
+    if (NIS2.app.profileView && NIS2.app.profileView.activeInstanceId && Array.isArray(NIS2.app.profileView.instances)) {
+      for (var ai = 0; ai < NIS2.app.profileView.instances.length; ai++) {
+        if (NIS2.app.profileView.instances[ai] && NIS2.app.profileView.instances[ai].instanceId === NIS2.app.profileView.activeInstanceId) {
+          activeImportedInst = NIS2.app.profileView.instances[ai];
+          break;
+        }
+      }
+    }
+    if (activeImportedInst && NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
+      if (!activeImportedInst.responses || typeof activeImportedInst.responses !== "object") {
+        activeImportedInst.responses = {};
+      }
+      var visibleIds = null;
+      try {
+        if (NIS2.profiles && typeof NIS2.profiles.questionsForProfile === "function" && activeImportedInst.profileId) {
+          visibleIds = NIS2.profiles.questionsForProfile(bank, activeImportedInst.profileId);
+        }
+      } catch (errVis) {
+        visibleIds = null;
+      }
+      try {
+        NIS2.assessmentUI.render(doc.getElementById("assessment-root"), {
+          bank: bank,
+          responses: activeImportedInst.responses,
+          doc: doc,
+          visibleQuestionIds: visibleIds,
+          readOnly: false,
+          onAnswer: function () {
+            syncMergedFromInstances();
+            persistNow(bank, NIS2.app.stateControls || null);
+            refreshOverview(doc);
+          }
+        });
+      } catch (errAI) {
+        renderQuestionsInto(doc, bank, responses, function () {
+          persistNow(bank, NIS2.app.stateControls || null);
+          refreshOverview(doc);
+        });
+      }
+    } else {
+      renderQuestionsInto(doc, bank, responses, function () {
+        persistNow(bank, NIS2.app.stateControls || null);
+        refreshOverview(doc);
+      });
+    }
     refreshOverview(doc);
     try {
       if (NIS2.app.stateControls && typeof NIS2.app.stateControls.refresh === "function") {
@@ -1513,10 +1570,52 @@
       persistNow(bank, NIS2.app.stateControls || null);
       refreshOverview(doc);
     });
-    renderQuestionsInto(doc, bank, responses, function () {
-      persistNow(bank, NIS2.app.stateControls || null);
-      refreshOverview(doc);
-    });
+    var activeImportedInst = null;
+    if (NIS2.app.profileView && NIS2.app.profileView.activeInstanceId && Array.isArray(NIS2.app.profileView.instances)) {
+      for (var ai = 0; ai < NIS2.app.profileView.instances.length; ai++) {
+        if (NIS2.app.profileView.instances[ai] && NIS2.app.profileView.instances[ai].instanceId === NIS2.app.profileView.activeInstanceId) {
+          activeImportedInst = NIS2.app.profileView.instances[ai];
+          break;
+        }
+      }
+    }
+    if (activeImportedInst && NIS2.assessmentUI && typeof NIS2.assessmentUI.render === "function") {
+      if (!activeImportedInst.responses || typeof activeImportedInst.responses !== "object") {
+        activeImportedInst.responses = {};
+      }
+      var visibleIds = null;
+      try {
+        if (NIS2.profiles && typeof NIS2.profiles.questionsForProfile === "function" && activeImportedInst.profileId) {
+          visibleIds = NIS2.profiles.questionsForProfile(bank, activeImportedInst.profileId);
+        }
+      } catch (errVis) {
+        visibleIds = null;
+      }
+      try {
+        NIS2.assessmentUI.render(doc.getElementById("assessment-root"), {
+          bank: bank,
+          responses: activeImportedInst.responses,
+          doc: doc,
+          visibleQuestionIds: visibleIds,
+          readOnly: false,
+          onAnswer: function () {
+            syncMergedFromInstances();
+            persistNow(bank, NIS2.app.stateControls || null);
+            refreshOverview(doc);
+          }
+        });
+      } catch (errAI) {
+        renderQuestionsInto(doc, bank, responses, function () {
+          persistNow(bank, NIS2.app.stateControls || null);
+          refreshOverview(doc);
+        });
+      }
+    } else {
+      renderQuestionsInto(doc, bank, responses, function () {
+        persistNow(bank, NIS2.app.stateControls || null);
+        refreshOverview(doc);
+      });
+    }
     refreshOverview(doc);
     try {
       if (NIS2.app.stateControls && typeof NIS2.app.stateControls.refresh === "function") {
