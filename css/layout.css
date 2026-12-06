@@ -1500,7 +1500,138 @@ select:focus-visible {
   }
 }
 
-/* NIS-091: Merged vs Single Instance views (prototype spec sections 6-8). */
+/* NIS-091: Unified control design system across Team profile view, Sample,
+   Export/Import and Tab 2/3 view switchers. Matches the clean rounded
+   surface/button/select aesthetic of #nis2-load-sample and #nis2-sample-select. */
+.nis2-profile-controls,
+.nis2-sample-controls,
+.nis2-export-controls,
+.nis2-import-controls,
+.nis2-view-controls {
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  margin: 0 0 var(--nis2-gap);
+  padding: var(--nis2-gap);
+}
+
+.nis2-profile-controls h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+}
+
+.nis2-profile-hint,
+.nis2-sample-status,
+.nis2-export-status,
+.nis2-import-status {
+  color: var(--nis2-muted);
+  font-size: 0.92rem;
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-profile-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nis2-gap-sm);
+  margin: 0 0 var(--nis2-gap-sm);
+}
+
+.nis2-profile-row label {
+  font-weight: 600;
+  min-width: 9.5rem;
+}
+
+.nis2-profile-controls select,
+.nis2-view-controls select,
+#nis2-profile-add,
+#nis2-load-sample,
+#nis2-sample-select,
+#nis2-export,
+#nis2-report-download {
+  background: var(--nis2-tab-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-fg);
+  cursor: pointer;
+  font: inherit;
+  min-height: 2.25rem;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-profile-controls select:hover,
+.nis2-view-controls select:hover,
+#nis2-profile-add:hover,
+#nis2-load-sample:hover,
+#nis2-sample-select:hover,
+#nis2-export:hover,
+#nis2-report-download:hover {
+  background: var(--nis2-accent-soft);
+}
+
+#nis2-profile-name {
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  color: var(--nis2-fg);
+  font: inherit;
+  min-height: 2.25rem;
+  min-width: 15rem;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-profile-tags {
+  background: var(--nis2-bg);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: var(--nis2-gap-sm) 0 0;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-profile-tags legend {
+  color: var(--nis2-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0 0.35rem;
+}
+
+.nis2-tag-option {
+  align-items: center;
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.9rem;
+  gap: 0.45rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.nis2-tag-option:hover {
+  background: var(--nis2-accent-soft);
+  border-color: var(--nis2-accent);
+}
+
+.nis2-tag-option input[type="checkbox"] {
+  accent-color: var(--nis2-accent);
+  height: 1.5rem;
+  margin: 0;
+  width: 1.5rem;
+}
+
+.nis2-merged-guard {
+  background: var(--nis2-accent-soft);
+  border-left: 3px solid var(--nis2-accent);
+  border-radius: var(--nis2-radius);
+  font-size: 0.9rem;
+  margin: var(--nis2-gap-sm) 0 0;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
 .nis2-scope-banner {
   background: var(--nis2-accent-soft);
   border: 1px solid var(--nis2-border);
@@ -1513,13 +1644,9 @@ select:focus-visible {
 }
 
 .nis2-view-controls {
-  border: 1px solid var(--nis2-border);
-  border-radius: var(--nis2-radius);
   display: flex;
   flex-wrap: wrap;
   gap: var(--nis2-gap-sm) var(--nis2-gap);
-  margin: 0 0 var(--nis2-gap);
-  padding: var(--nis2-gap-sm) var(--nis2-gap);
 }
 
 .nis2-view-row {
