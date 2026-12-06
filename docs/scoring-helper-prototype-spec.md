@@ -60,14 +60,14 @@ Let `b` = number of `baseline` checks ticked (`0..3`) and `o` = number of `optim
 
 | Checked (`b` baseline, `o` optimised) | Displayed guidance | Suggested integer (for optional *Apply*) |
 |---|---|---:|
-| `b = 0, o = 0` | *"0 of 3 baseline checks met — typically **Level 0** (absent) or **Level 1** (informal/ad hoc)."* | `1` *(or `0` if none exist; user chooses)* |
+| `b = 0` (any `o`) | *"0 of 3 baseline checks met — typically **Level 0** (absent) or **Level 1** (informal/ad hoc). Pick 0 or 1 directly."* | *(none — Apply button disabled so user picks 0 vs 1)* |
 | `b = 1` (any `o`) | *"1 of 3 baseline checks met — typically **Level 1 (Initial)**."* | `1` |
 | `b = 2` (any `o`) | *"2 of 3 baseline checks met — typically **Level 2 (Developing)**."* | `2` |
 | `b = 3, o = 0` | *"All 3 baseline checks met — typically **Level 3 (Defined / ENISA baseline)**."* | `3` |
 | `b = 3, o = 1` | *"All baseline + optimised checks met — typically **Level 4 (Optimised)**."* | `4` |
 
 - **Guardrail when `o = 1` and `b < 3`:** Append *"Note: Level 4 requires meeting all 3 baseline checks first."* so ticking an advanced practice cannot mask missing fundamentals.
-- **No automatic overwrite:** The helper never mutates the live radio selection on checkbox click. An optional **"Apply Level N"** button lets the user copy the suggestion into the `0–4` selector in one click (when `b = 0`, offer no single auto-apply button or leave it disabled so the user explicitly decides between `0` and `1`).
+- **No automatic overwrite:** The helper never mutates the live radio selection on checkbox click. A one-click **"Apply Level N"** button is enabled only when `b >= 1` and the question is editable (not read-only, not Merged view, not N/A); at `b = 0`, the Apply button stays disabled so the helper never nudges a generous `1` when `0` is warranted.
 
 ### 2.3 Worked examples (exact tone & IT-Ops granularity)
 
@@ -105,48 +105,52 @@ Let `b` = number of `baseline` checks ticked (`0..3`) and `o` = number of `optim
 
 ---
 
-## 3. Part 2 — Offline "Copy AI Discussion Prompt" Button
+## 3. Part 2 — Offline "Copy Discussion Prompt" Button
 
-Inside the same collapsed `<details class="nis2-score-helper">` drawer, below the Reality Check, include a secondary button: **"Copy AI discussion prompt"**.
+Inside the same collapsed `<details class="nis2-score-helper">` drawer, below the Reality Check, include a secondary button labelled unmistakably offline: **"Copy discussion prompt (offline, nothing is sent)"**.
 
 ### 3.1 What it copies
 A clean, self-contained plain-text prompt built purely from the static question bank + the user's ephemeral Reality Check ticks:
 - The question's `enisaRef` and `prompt`.
 - The `0–4` rubric definitions.
 - Which Reality Check items the user ticked as Yes vs. No/Unsure (if any).
+- **Explicitly excludes the user's current `0–4` selection** — including the score invites an external AI to merely ratify the user's optimism rather than calibrate objectively.
 - Clear instructions for the AI: *"Ask me 2–3 short, practical questions about my environment (without assuming specific vendors), then tell me which maturity level (0–4) best fits and what concrete gap separates me from Level 3."*
 
 ### 3.2 Privacy, offline & CSP guardrails
-- **Zero confidential leakage:** The copied prompt **never** includes `metadata.organization`, `responses[].notes`, `naJustification`, or any other user-entered text.
-- **Explicit reminder:** Display a short static note right next to the button: *"Copies a generic, vendor-neutral prompt (no organisation name or notes included). Do not paste confidential details into unapproved AI tools."*
+- **Zero confidential leakage:** The copied prompt **never** includes `metadata.organization`, `responses[].notes`, `naJustification`, current `0–4` score, or any other user-entered text.
+- **Explicit reminder:** Display a short static note right next to the button: *"Copies a generic, vendor-neutral prompt (no organisation name, score, or notes included). Do not paste confidential details into unapproved AI tools."*
 - **Offline / `file://` safe:** Uses `navigator.clipboard.writeText` with a readonly `<textarea>` fallback (matching `js/state.js`'s share-link copy pattern), zero network calls, zero `innerHTML`.
 
 ---
 
-## 4. UI Placement, Accessibility & Compatibility Guardrails
+## 4. UI Placement, Interactions, Accessibility & Test Guardrails
 
-1. **DOM placement & existing tests:**
-   - `tests/assessment-ui.test.js` currently selects `findAll(article, n => n.tagName === "DETAILS")[0]` expecting the `"Guidance & Audit evidence"` drawer.
-   - To keep existing tests green without weakening them, place `<details class="nis2-score-helper">` **after** `.nis2-evidence` inside `<article>` (or explicitly update `tests/assessment-ui.test.js` to query `.nis2-evidence` by class while keeping `.nis2-score-helper` visually right above the `0–4` options). Decision to lock in §5 below.
-2. **WCAG 2.2 AA (`scripts/a11y-audit.js`):**
-   - Reality Check checkboxes use `1.5rem` (24px, WCAG 2.5.8) inside clickable `<label>` rows.
-   - Summary toggle and buttons carry `:focus-visible` outlines (WCAG 2.4.7) and `min-height: 2.25rem` matching the unified control system.
+1. **DOM placement & existing tests (Option A locked):**
+   - Place `<details class="nis2-score-helper">` **right under the prompt / above the `0–4` radios** for best discoverability at scoring time.
+   - Update `tests/assessment-ui.test.js` line 460 from `findAll(article, n => n.tagName === "DETAILS")[0]` to query `.nis2-evidence` by class while keeping identical assertion strength.
+2. **Interactions with `N/A`, `Don't know`, read-only & multi-instance views:**
+   - **`N/A` (FR-A6):** When a question is marked `N/A`, collapse the helper and disable the *Apply* button with a one-line note (*"Marked Not Applicable — uncheck N/A to score"*).
+   - **`Don't know` (NIS-090):** Applying a suggested score clears `unknown: true` and sets the score, matching radio-click behaviour.
+   - **Read-only modes (NIS-034 share link & NIS-090 Merged view):** Disable/hide *"Apply Level N"* so it can never bypass the Merged-view read-only guard; the educational checkboxes and *"Copy discussion prompt"* remain usable for learning.
+   - **Multi-instance ephemerality:** Reality Check ticks are purely ephemeral UI state — they never persist in `localStorage`, `profileInstances`, or Merged views, and reset cleanly when switching team instances.
+3. **Neutrality & WCAG 2.2 AA (`scripts/lint.js`, `scripts/a11y-audit.js`):**
+   - Add `selfCheck` strings to the neutrality lint corpus (`config/neutrality-terms.json`) and test coverage.
+   - Reality Check checkboxes use `1.5rem` (24px, WCAG 2.5.8) inside clickable `<label>` rows; summary toggle and buttons carry `:focus-visible` outlines (WCAG 2.4.7) and `min-height: 2.25rem`.
    - Live suggestion paragraph uses `aria-live="polite"`.
-3. **Read-only modes (NIS-034 share link & NIS-090 Merged view):**
-   - When the survey is read-only (share link or Merged view), the *"Apply Level N"* button is disabled/hidden so it can never bypass the Merged-view read-only guard. The educational checkboxes and *"Copy AI discussion prompt"* button remain usable for learning.
 4. **Print (`css/print.css`):**
    - Hide `.nis2-score-helper` in `@media print` so executive reports and printed worksheets stay clean.
 
 ---
 
-## 5. Open Decisions Before Implementation
+## 5. Locked Decisions & Suggested Backlog Split
 
-1. **Question coverage:** Author `selfCheck` for **all 53 questions** (recommended — uniform UX across every chapter) or start with the **26 technical questions** only?
-2. **Placement inside `<article>`:**
-   - **Option A (right under the prompt / above the `0–4` radios):** Best discoverability when deciding a score; requires updating `tests/assessment-ui.test.js` line 460 to select `.nis2-evidence` by class instead of `[0]`.
-   - **Option B (right after `.nis2-evidence`):** Zero changes to existing test selectors, slightly further from the `0–4` radios.
-3. **"Apply Level N" button:** Include a one-click *"Apply Level N"* button (when `b >= 1` and not read-only), or keep the suggestion text-only so the user always clicks the `0–4` radio themselves?
-4. **Include "Copy AI discussion prompt" button?** Confirm whether to ship both the deterministic Reality Check and the offline AI prompt copy button together in one task, or ship the Reality Check alone first.
+### Decisions settled for v1
+1. **Phased coverage:** Ship the framework + **4 pilot questions** (`5-1`, `4-2`, `6-6`, `11-3`) first (`NIS-092a`), then the remaining **22 technical questions** (`NIS-092b`); backfill governance/physical questions only if workshops ask for them.
+2. **Placement:** Option A — collapsed `<details class="nis2-score-helper">` directly under the prompt, above the `0–4` radios (with `.nis2-evidence` class selector fix in `tests/assessment-ui.test.js`).
+3. **Apply button:** Included when `b >= 1` and editable; disabled at `b = 0`, in `N/A`, and in read-only/Merged views.
+4. **Copy prompt:** Ship together with the Reality Check, labelled **"Copy discussion prompt (offline, nothing is sent)"**, excluding current score, organisation name, and notes.
 
-### Suggested backlog item (when ready to schedule)
-- **`NIS-092` (P1, M):** Add optional `selfCheck` (`baseline[3]` + `optimised[1]`) to `schemas/assessment.schema.json` (`1.4.0`), author `content-src/self-checks.js` for all 53 questions (vendor-neutral), render the collapsed *"Help me score this"* Reality Check + optional offline *"Copy AI discussion prompt"* button in `js/assessment-ui.js`, hide in print, and add unit/a11y/neutrality tests.
+### Suggested backlog split (when ready to schedule)
+- **`NIS-092a` (P1, M):** Add optional `selfCheck` (`baseline[3]` + `optimised[1]`) to `schemas/assessment.schema.json` (`1.4.0`), author `content-src/self-checks.js` for the 4 pilot questions (`5-1`, `4-2`, `6-6`, `11-3`), render the collapsed *"Help me score this"* Reality Check + *"Copy discussion prompt (offline, nothing is sent)"* button in `js/assessment-ui.js`, hide in print, add `selfCheck` to neutrality lint, update `tests/assessment-ui.test.js` `.nis2-evidence` selector, and unit-test all 5 suggestion rows + the `o=1, b<3` guardrail + `N/A`/read-only guards.
+- **`NIS-092b` (P1, M):** Author `selfCheck` checks in `content-src/self-checks.js` for the remaining 22 technical questions (`technical_core` + `technical_ecosystem`), rebuild `data/nis2-assessment.json` & `data/generated/nis2-assessment.js`, and verify neutrality/schema/unit tests (gated on SME spot-check).
