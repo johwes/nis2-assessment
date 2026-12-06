@@ -937,8 +937,8 @@
             ]
           },
           "guidance": [
-            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually.",
-            "Good practice (open-source & community software): Because community projects do not sign SLAs, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
+            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually. For commercial products with digital elements on the EU market, an EU Cyber Resilience Act (CRA) CE marking / Declaration of Conformity and declared support period (full application Dec 2027) provide useful baseline due-diligence evidence—though they do not replace contractual incident SLAs, SaaS/operational checks, or your own risk review.",
+            "Good practice (open-source & community software): Because non-commercial community projects are largely outside the EU CRA and carry no CE marking or SLA, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs and build provenance, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
             "Common gap: Standard procurement contracts omit cyber-incident notification clauses, while engineering teams adopt community-supported Linux, DIY container clusters, and upstream libraries with no risk review, no SBOM, and no owner when a critical CVE lands."
           ]
         },
@@ -1039,7 +1039,7 @@
           },
           "guidance": [
             "Good practice: Security requirements (hardening, encryption, authentication, logging, vulnerability handling) are mandatory evaluation criteria before buying commercial ICT products or adopting open-source components.",
-            "Good practice: Before go-live, you verify clear end-of-life/support commitments (who ships security fixes and until when) and run a documented security acceptance check.",
+            "Good practice: Before go-live, you verify clear end-of-life/support commitments (including an EU CRA Declaration of Conformity and stated support period where applicable for commercial digital products), run a documented security acceptance check, and—for community open-source components that carry no CE marking—verify active maintenance, SBOM availability, and build provenance.",
             "Common gap: Business units buy SaaS/COTS tools or engineers pull in community OS images and upstream packages on speed alone, discovering missing SSO, short support lifecycles, or unpatched CVEs only after production launch."
           ]
         },
