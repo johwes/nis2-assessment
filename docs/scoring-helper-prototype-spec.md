@@ -81,7 +81,7 @@ Let `b` = number of `baseline` checks ticked (`0..3`) and `o` = number of `optim
 
 **`4-2-backup-redundancy` (Backup & Redundancy)**
 - *Baseline (Level 3):*
-  1. Are backups of critical data, configurations, and infrastructure-as-code stored off-site and isolated/immutable so compromised production admin credentials cannot encrypt or delete them?
+  1. Are backups of critical data, configurations, and infrastructure-as-code stored off-site AND isolated/immutable so compromised production admin credentials cannot encrypt or delete them (both must hold — otherwise No)?
   2. Have you actually restored a critical system from backup in the last 6–12 months and recorded the verified recovery time against your RTO/RPO?
   3. Do critical services have documented redundancy (and supplier restore-test SLAs where hosted externally)?
 - *Optimised (Level 4):*
@@ -89,7 +89,7 @@ Let `b` = number of `baseline` checks ticked (`0..3`) and `o` = number of `optim
 
 **`6-6-patch-management` (Security Patch Management)**
 - *Baseline (Level 3):*
-  1. Can you list every host, container image, or appliance affected by a newly disclosed critical CVE in under 15 minutes using your asset/software inventory?
+  1. Can you list every host, container image, or appliance affected by a newly disclosed critical CVE within hours (not days of manual spreadsheets) using your asset/software inventory?
   2. Do you enforce risk-based patch SLAs (with pre-rollout testing and deployment logs) across OS fleets, containers, appliances, and open-source libraries—not just office laptops?
   3. Are end-of-life/unsupported OS versions and software tracked and removed on a risk-based schedule (or isolated with documented compensating controls)?
 - *Optimised (Level 4):*
@@ -98,8 +98,8 @@ Let `b` = number of `baseline` checks ticked (`0..3`) and `o` = number of `optim
 **`11-3-privileged-accounts` (Privileged Account Control)**
 - *Baseline (Level 3):*
   1. Are privileged accounts (root, sudo, domain/cloud/Kubernetes admin) strictly separated from daily user accounts and restricted to authorised staff?
-  2. Are shared root passwords and unmanaged static SSH `authorized_keys` files eliminated (or vaulted with rotation and periodic review)?
-  3. Can you audit who executed privileged commands (e.g., `sudo` or cluster-admin actions) on a production system last week?
+  2. Are shared root passwords and unmanaged static SSH authorized_keys files eliminated (or vaulted with rotation and periodic review)?
+  3. Can you audit who executed privileged commands (e.g., sudo or cluster-admin actions) on a production system last week?
 - *Optimised (Level 4):*
   4. Do all privileged sessions use just-in-time elevation, short-lived SSH certificates/ephemeral vaulted credentials, session recording, and automated discovery/quarantine of unauthorised SSH keys?
 
@@ -153,4 +153,4 @@ A clean, self-contained plain-text prompt built purely from the static question 
 
 ### Suggested backlog split (when ready to schedule)
 - **`NIS-092a` (P1, M):** Add optional `selfCheck` (`baseline[3]` + `optimised[1]`) to `schemas/assessment.schema.json` (`1.4.0`), author `content-src/self-checks.js` for the 4 pilot questions (`5-1`, `4-2`, `6-6`, `11-3`), render the collapsed *"Help me score this"* Reality Check + *"Copy discussion prompt (offline, nothing is sent)"* button in `js/assessment-ui.js`, hide in print, add `selfCheck` to neutrality lint, update `tests/assessment-ui.test.js` `.nis2-evidence` selector, and unit-test all 5 suggestion rows + the `o=1, b<3` guardrail + `N/A`/read-only guards.
-- **`NIS-092b` (P1, M):** Author `selfCheck` checks in `content-src/self-checks.js` for the remaining 22 technical questions (`technical_core` + `technical_ecosystem`), rebuild `data/nis2-assessment.json` & `data/generated/nis2-assessment.js`, and verify neutrality/schema/unit tests (gated on SME spot-check).
+- **`NIS-092b` (P1, M):** Convert the remaining 49 reviewed questions from [docs/scoring-helper-checks-catalog.md](scoring-helper-checks-catalog.md) into `content-src/self-checks.js` (so all 53 questions carry `selfCheck`), rebuild `data/nis2-assessment.json` & `data/generated/nis2-assessment.js`, and add a mechanical count/shape/neutrality check verifying all 53 questions × 4 checks = 212 checks pass schema, neutrality, and sync tests.

@@ -1,10 +1,11 @@
 # Reality Check Litmus Catalog — All 53 Questions (Draft for Review)
 
 > **Status:** Draft research catalog accompanying [docs/scoring-helper-prototype-spec.md](scoring-helper-prototype-spec.md).  
-> **Method & prior art:** Grounded in ENISA Technical Implementation Guidance v1.0 (June 2025, Reg. EU 2024/2690, CC BY 4.0) and patterned on **UK NCSC CAF v4.0 Indicators of Good Practice (IGPs)** (*"evidence, not intentions; test how controls operate under pressure"*) and **CISA CPG 2.0** operational diagnostic checks. All 212 checks are vendor-neutral and aligned with each question's Level 3 (ENISA baseline) and Level 4 (Optimised) rubrics.
+> **Method & prior art:** Grounded in ENISA Technical Implementation Guidance v1.0 (June 2025, Reg. EU 2024/2690, CC BY 4.0), which remains the **sole source of record**. Diagnostic phrasing is patterned on **UK NCSC CAF v4.0 Indicators of Good Practice (IGPs)** (*"evidence, not intentions; test how controls operate under pressure"*) and **CISA CPG 2.0** (pattern inspiration only — UK/US guidance is not NIS2 law). All 212 checks are vendor-neutral and aligned with each question's Level 3 (ENISA baseline) and Level 4 (Optimised) rubrics.
 
 Each question carries **3 Baseline (Level 3)** checks (`B1`–`B3`) and **1 Optimised (Level 4)** check (`O1`).  
-Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1; `2/3` → Level 2; `3/3` → Level 3; `3/3 + O1` → Level 4 (`O1` alone without all 3 baseline checks never unlocks Level 4).
+**All-or-nothing rule:** When a check lists multiple parts, tick **Yes** only if all parts hold across your in-scope estate (otherwise leave unchecked).  
+**Scoring rule:** `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1; `2/3` → Level 2; `3/3` → Level 3; `3/3 + O1` → Level 4 (`O1` alone without all 3 baseline checks never unlocks Level 4).
 
 ---
 
@@ -12,7 +13,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 
 ### `1-1-policy-security`
 - **B1:** Can you produce dated board or executive minutes showing active approval (not just IT sign-off) of your current information security policy within the last 12 months?
-- **B2:** Does the policy explicitly cover all required Annex 1.1 areas (risk, roles, incident handling, continuity, supply chain, lifecycle, effectiveness, training, crypto, HR, access, assets, physical)?
+- **B2:** Does the policy explicitly cover all required Annex 1.1 areas — risk, roles, incident handling, continuity, supply chain, lifecycle, effectiveness, training, crypto, HR, access, assets, and physical (all areas must be covered — otherwise No)?
 - **B3:** Can you show acknowledgement records confirming employees and key contractors have received and accepted the current policy?
 - **O1:** Do compliance KPIs and incident/regulatory changes trigger tracked policy updates and board reviews throughout the year?
 
@@ -20,7 +21,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **B1:** Is a named person formally accountable (with management reporting line and authority) for security governance, risk, incident response, and each critical system?
 - **B2:** Are conflicting duties separated so no single person can deploy production changes, self-approve them, and erase their own audit logs?
 - **B3:** Are security roles and responsibilities documented (e.g., RACI/job descriptions) and reviewed when teams or leadership change?
-- **O1:** Are segregation-of-duties conflicts checked systematically and reported to executive management on a regular cadence?
+- **O1:** Are segregation-of-duties conflicts checked automatically against live access rights, with quarterly executive trend reporting on role gaps and reassignment speed?
 
 ---
 
@@ -95,7 +96,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **O1:** Are failover and recovery plans validated through regular live or simulated failover drills against measured RTO/RPO targets?
 
 ### `4-2-backup-redundancy` *(pilot)*
-- **B1:** Are backups of critical data, configurations, and infrastructure-as-code stored off-site and isolated/immutable so compromised production admin credentials cannot encrypt or delete them?
+- **B1:** Are backups of critical data, configurations, and infrastructure-as-code stored off-site AND isolated/immutable so compromised production admin credentials cannot encrypt or delete them (both must hold — otherwise No)?
 - **B2:** Have you actually restored a critical system from backup in the last 6–12 months and recorded the verified recovery time against your RTO/RPO?
 - **B3:** Do critical services have documented redundancy (and supplier restore-test SLAs where hosted externally)?
 - **O1:** Do automated, immutable, geo-redundant backups undergo scheduled automated restore verification covering infrastructure-as-code and container workloads?
@@ -134,9 +135,9 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 
 ### `6-2-secure-development`
 - **B1:** Do in-house and customised apps follow documented SSDLC rules (security requirements, peer/security code review, separated dev/test/prod environments)?
-- **B2:** Are third-party open-source dependencies and base container images vetted before use, with build-time SBOMs (CycloneDX/SPDX) generated for shipped releases?
+- **B2:** Are third-party open-source dependencies and base container images vetted before use, with SBOMs (CycloneDX/SPDX) generated for critical releases?
 - **B3:** Are build artifacts and releases cryptographically signed with verified build integrity (preventing unmanaged local production builds)?
-- **O1:** Do automated CI/CD gates enforce SAST/DAST, build-time SBOMs, VEX/CSAF triage, and signed build provenance (SLSA/SSDF) on every release?
+- **O1:** Do automated CI/CD gates block releases that lack SAST/DAST passes, verified build-time SBOMs, VEX/CSAF triage, and signed build provenance (SLSA/SSDF)?
 
 ### `6-3-configuration-management`
 - **B1:** Do documented hardened baselines (aligned with recognised benchmarks) exist for all in-scope OS fleets, network devices, cloud accounts, and container/Kubernetes clusters?
@@ -157,7 +158,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **O1:** Do continuous automated scanning in CI/CD and production combine with recurring red/purple-team exercises and SLA-tracked closure metrics?
 
 ### `6-6-patch-management` *(pilot)*
-- **B1:** Can you list every host, container image, or appliance affected by a newly disclosed critical CVE in under 15 minutes using your asset/software inventory?
+- **B1:** Can you list every host, container image, or appliance affected by a newly disclosed critical CVE within hours (not days of manual spreadsheets) using your asset/software inventory?
 - **B2:** Do you enforce risk-based patch SLAs (with pre-rollout testing and deployment logs) across OS fleets, containers, appliances, and open-source libraries—not just office laptops?
 - **B3:** Are end-of-life/unsupported OS versions and software tracked and removed on a risk-based schedule (or isolated with documented compensating controls)?
 - **O1:** Does automated, risk-prioritised patching (including rolling/live updates and backported library fixes) meet strict CVE SLAs with real-time compliance telemetry and verified rollback?
@@ -181,7 +182,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **O1:** Do layered prevention and runtime threat detection enforce cryptographic signature/provenance admission across all hosts and containers with automated containment?
 
 ### `6-10-vulnerability-disclosure`
-- **B1:** Do you publish an external vulnerability-reporting channel (such as `security.txt`) with clear intake and response handling?
+- **B1:** Do you publish an external vulnerability-reporting channel (such as security.txt) with clear intake and response handling?
 - **B2:** Are commercial vendor advisories and upstream open-source CVEs triaged centrally using structured severity scoring (e.g., CVSS/EPSS) and tracked to SLA closure?
 - **B3:** Do you have a documented process to coordinate vulnerability disclosure with suppliers, open-source maintainers, or national CSIRTs?
 - **O1:** Does automated vulnerability intake correlate SBOM and VEX/CSAF data with threat intelligence to drive SLA-tracked remediation across commercial and open-source stacks?
@@ -206,7 +207,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **B1:** Are your effectiveness-assessment policy, KPIs, and testing methods reviewed on a planned schedule with dated review records?
 - **B2:** Do significant incidents, major architecture shifts (e.g., cloud/container adoption), or audit findings trigger updates to what you measure?
 - **B3:** Are stale metrics retired and replaced when they no longer reflect real risk?
-- **O1:** Are assessment criteria and KPIs continuously calibrated against evolving threats and audit lessons with formal management sign-off?
+- **O1:** Are assessment KPIs continuously calibrated against incident post-mortems, repeat-finding trends, and emerging threats, with tracked management sign-off on every change?
 
 ---
 
@@ -292,8 +293,8 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 
 ### `11-3-privileged-accounts` *(pilot)*
 - **B1:** Are privileged accounts (root, sudo, domain/cloud/Kubernetes admin) strictly separated from daily user accounts and restricted to authorised staff?
-- **B2:** Are shared root passwords and unmanaged static SSH `authorized_keys` files eliminated (or vaulted with rotation and periodic review)?
-- **B3:** Can you audit who executed privileged commands (e.g., `sudo` or cluster-admin actions) on a production system last week?
+- **B2:** Are shared root passwords and unmanaged static SSH authorized_keys files eliminated (or vaulted with rotation and periodic review)?
+- **B3:** Can you audit who executed privileged commands (e.g., sudo or cluster-admin actions) on a production system last week?
 - **O1:** Do all privileged sessions use just-in-time elevation, short-lived SSH certificates/ephemeral vaulted credentials, session recording, and automated discovery/quarantine of unauthorised SSH keys?
 
 ### `11-4-admin-systems`
@@ -315,7 +316,7 @@ Scoring rule: `0/3` baseline → Level 0–1 (no auto-apply); `1/3` → Level 1;
 - **O1:** Do phishing-resistant authentication, automated secret discovery in repos/CI, and short-lived dynamic secrets/SSH certificates protect all human and machine logins?
 
 ### `11-7-mfa`
-- **B1:** Is MFA enforced on all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (not just VPN/email)?
+- **B1:** Is MFA enforced across all privileged accounts, remote access, and critical systems — including direct server SSH, Kubernetes/cloud APIs, internal admin consoles, and third-party remote access (all paths must be covered — otherwise No)?
 - **B2:** Are MFA reset and account recovery flows tightly verified against social engineering?
 - **B3:** Is every rare non-MFA legacy exception documented with compensating controls and an expiry date?
 - **O1:** Is phishing-resistant MFA (such as FIDO2/WebAuthn or smartcards) enforced across all privileged, remote, and critical access paths with continuous conditional-access verification?
