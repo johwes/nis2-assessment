@@ -142,11 +142,11 @@ const RUBRICS = {
     "4": "Declarative configuration-as-code and GitOps enforce hardened OS and cluster baselines continuously (with admission policy-as-code), automatically detect and remediate drift, and produce audit-ready compliance evidence."
   },
   "6.4": {
-    "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or rollback plans.",
-    "1": "Major outages trigger informal change coordination, but routine maintenance and emergency fixes lack testing, approval records, or rollback procedures.",
-    "2": "A change ticket process exists for core systems, but pre-production testing, rollback verification, or maintenance controls for secondary/open-source infrastructure are uneven.",
-    "3": "Formal change, repair, and maintenance procedures require impact assessment, approval, pre-deployment testing, documented rollback plans, and post-change verification across all in-scope systems.",
-    "4": "Automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, instant rollback, and full immutable change audit trails."
+    "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or recovery plans.",
+    "1": "Major outages trigger informal change coordination, but routine maintenance and emergency fixes lack testing, approval records, or rollback/recovery procedures.",
+    "2": "A change process exists for core systems, but pre-production testing, recovery verification, or peer-review controls for secondary/open-source infrastructure are uneven.",
+    "3": "Formal change, repair, and maintenance procedures—enforced via structured change workflows or peer-reviewed pull requests and CI/CD pipelines—require impact assessment, independent approval, pre-deployment testing, documented rollback or safe roll-forward plans, and post-change verification across all in-scope systems.",
+    "4": "Automated CI/CD and GitOps pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, automated rollback or tested roll-forward recovery, and full immutable change audit trails."
   },
   "6.5": {
     "0": "No security testing (vulnerability scanning or penetration testing) is performed on systems or applications.",

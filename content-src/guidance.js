@@ -123,9 +123,9 @@ const GUIDANCE = {
     "Why auditors care: Default credentials, open management ports, and silent configuration drift are among the easiest initial-access paths for attackers—baselines without drift detection erode within weeks."
   ],
   "6.4": [
-    "Good practice: Every production change, repair, or maintenance activity follows a documented workflow with impact assessment, independent approval, pre-production testing, a tested rollback plan, and post-change verification.",
-    "Good practice: Emergency changes are logged and reviewed after the fact, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
-    "Common gap: Core appliances go through a change board, while Linux hosts, scripts, and container clusters are edited live via manual SSH with no rollback test or audit trail.",
+    "Good practice: Every production change, repair, or maintenance activity follows a documented workflow—either formal change tickets or enforced pull-request reviews (e.g. branch protection with peer approval), automated CI/CD gates, and declarative GitOps history—with impact assessment, independent approval, pre-production testing, a tested rollback or safe roll-forward/fallback plan, and post-change verification.",
+    "Good practice: Emergency hotfixes are logged and reviewed retrospectively, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
+    "Common gap: Traditional IT infrastructure goes through formal change tickets, while Linux hosts, IaC repositories, and container clusters are edited live via manual SSH or unreviewed pushes with no automated tests, recovery path, or audit trail.",
     "Why auditors care: Untested manual production edits cause avoidable essential-service outages and make it impossible for incident responders to tell an authorised maintenance change apart from an attacker's tampering."
   ],
   "6.5": [
@@ -256,7 +256,7 @@ const GUIDANCE = {
   ],
   "11.4": [
     "Good practice: Administration systems—including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band management (BMC/baseboard controllers)—are isolated on dedicated management networks and hardened.",
-    "Good practice: Admins reach management interfaces only through audited bastion/jump hosts or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
+    "Good practice: Admins reach management interfaces only through audited bastion/jump hosts, identity-aware access proxies (ZTNA), or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
     "Common gap: A jump box protects core routers, while cloud consoles, Kubernetes APIs, hypervisors, and Linux servers are administered directly from everyday corporate laptops.",
     "Why auditors care: Exposed hypervisor, BMC, or Kubernetes control-plane interfaces let attackers bypass guest OS controls completely and wipe entire clusters or virtual estates from a single compromised laptop."
   ],
@@ -267,7 +267,7 @@ const GUIDANCE = {
     "Why auditors care: Shared logins and unowned service accounts make forensic attribution impossible—during an incident you cannot prove who ran a command or safely revoke a compromised token without knowing what breaks."
   ],
   "11.6": [
-    "Good practice: Strong authentication rules (password length/complexity, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
+    "Good practice: Strong authentication rules (password/passphrase length and breached-password screening or passwordless/FIDO2 auth, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
     "Good practice: Automated secret scanning prevents hardcoded passwords and API tokens in source code, config files, and CI/CD pipelines, and credentials rotate on a defined lifecycle.",
     "Common gap: Corporate SSO has strong password rules, while internal tools, Linux hosts, and CI/CD pipelines rely on static passwords, unrotated SSH keys, or secrets committed to repositories.",
     "Why auditors care: Hardcoded secrets in repositories and weak local server passwords bypass your corporate identity provider entirely and are routinely harvested automatically by attackers."

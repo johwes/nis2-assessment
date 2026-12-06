@@ -1168,15 +1168,15 @@
           "controlCategory": "technical_core",
           "prompt": "How mature are change, repair, and maintenance procedures across servers, networks, and platforms, including repeatable testing, rollback, and audit trails?",
           "rubric": {
-            "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or rollback plans.",
-            "1": "Major outages trigger informal change coordination, but routine maintenance and emergency fixes lack testing, approval records, or rollback procedures.",
-            "2": "A change ticket process exists for core systems, but pre-production testing, rollback verification, or maintenance controls for secondary/open-source infrastructure are uneven.",
-            "3": "Formal change, repair, and maintenance procedures require impact assessment, approval, pre-deployment testing, documented rollback plans, and post-change verification across all in-scope systems.",
-            "4": "Automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, instant rollback, and full immutable change audit trails."
+            "0": "No change, repair, or maintenance procedures exist; production changes are made directly without approval or recovery plans.",
+            "1": "Major outages trigger informal change coordination, but routine maintenance and emergency fixes lack testing, approval records, or rollback/recovery procedures.",
+            "2": "A change process exists for core systems, but pre-production testing, recovery verification, or peer-review controls for secondary/open-source infrastructure are uneven.",
+            "3": "Formal change, repair, and maintenance procedures—enforced via structured change workflows or peer-reviewed pull requests and CI/CD pipelines—require impact assessment, independent approval, pre-deployment testing, documented rollback or safe roll-forward plans, and post-change verification across all in-scope systems.",
+            "4": "Automated CI/CD and GitOps pipelines enforce peer review, automated pre-prod testing, canary/blue-green rollouts, automated rollback or tested roll-forward recovery, and full immutable change audit trails."
           },
           "auditEvidence": [
-            "Documented change, repair, and maintenance procedure covering impact assessment, approval, pre-production testing, rollback plans, and emergency change review.",
-            "Sample closed change tickets (standard and emergency) showing impact assessment, approval, pre-prod test result, rollback plan, and post-change verification."
+            "Documented change, repair, and maintenance procedure (covering ITSM change workflows and/or peer-reviewed GitOps/CI-CD pipelines) defining impact assessment, independent approval, pre-production testing, rollback or safe roll-forward plans, and emergency change review.",
+            "Sample closed change tickets or merged, peer-reviewed pull requests and CI/CD deployment logs (standard and emergency) showing impact assessment, independent approval, pre-prod test result, recovery plan, and post-change verification."
           ],
           "standardRefs": {
             "iso27001": [
@@ -1195,18 +1195,18 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Do production changes across servers, networks, and platforms require documented impact assessment, independent approval, and pre-production testing?",
-              "Does every production change include a documented rollback plan and post-change verification (no live unlogged SSH edits)?",
-              "Are emergency changes logged and reviewed retrospectively with an audit trail?"
+              "Do production changes across servers, networks, and platforms require documented impact assessment, independent approval (such as peer PR review or change sign-off), and pre-production testing?",
+              "Does every production change include a documented rollback or safe roll-forward/fallback plan and post-change verification (no live unlogged SSH edits or unreviewed direct pushes)?",
+              "Are emergency changes logged and reviewed retrospectively with an immutable audit trail?"
             ],
             "optimised": [
-              "Do automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod tests, canary/blue-green rollouts, and instant rollback?"
+              "Do automated CI/CD and GitOps pipelines enforce peer review, automated pre-prod tests, canary/blue-green rollouts, and automated rollback or tested roll-forward recovery?"
             ]
           },
           "guidance": [
-            "Good practice: Every production change, repair, or maintenance activity follows a documented workflow with impact assessment, independent approval, pre-production testing, a tested rollback plan, and post-change verification.",
-            "Good practice: Emergency changes are logged and reviewed after the fact, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
-            "Common gap: Core appliances go through a change board, while Linux hosts, scripts, and container clusters are edited live via manual SSH with no rollback test or audit trail.",
+            "Good practice: Every production change, repair, or maintenance activity follows a documented workflow—either formal change tickets or enforced pull-request reviews (e.g. branch protection with peer approval), automated CI/CD gates, and declarative GitOps history—with impact assessment, independent approval, pre-production testing, a tested rollback or safe roll-forward/fallback plan, and post-change verification.",
+            "Good practice: Emergency hotfixes are logged and reviewed retrospectively, and repeatable automation/CI-CD pipelines replace error-prone manual production edits.",
+            "Common gap: Traditional IT infrastructure goes through formal change tickets, while Linux hosts, IaC repositories, and container clusters are edited live via manual SSH or unreviewed pushes with no automated tests, recovery path, or audit trail.",
             "Why auditors care: Untested manual production edits cause avoidable essential-service outages and make it impossible for incident responders to tell an authorised maintenance change apart from an attacker's tampering."
           ]
         },
@@ -2253,7 +2253,7 @@
           },
           "auditEvidence": [
             "Hardening and network-isolation summary for administration systems, bastion/jump hosts, Kubernetes/cloud control planes, CI/CD runners, and out-of-band BMC interfaces.",
-            "Sample administrative access logs showing admin sessions originating only from authorised bastions or hardened administration workstations."
+            "Sample administrative access logs showing admin sessions originating only from authorised bastions, identity-aware proxies (ZTNA), or hardened administration workstations."
           ],
           "standardRefs": {
             "iso27001": [
@@ -2273,8 +2273,8 @@
           "selfCheck": {
             "baseline": [
               "Are administration interfaces — including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band BMC controllers — isolated on dedicated management networks and hardened?",
-              "Are admins required to connect through audited bastion/jump hosts or dedicated hardened administration workstations (never directly from general internet-browsing laptops)?",
-              "Can you show administrative access logs confirming sessions originate only from authorised bastions or admin endpoints?"
+              "Are admins required to connect through audited bastion/jump hosts, identity-aware proxies (ZTNA), or dedicated hardened administration workstations (never directly from general internet-browsing laptops)?",
+              "Can you show administrative access logs confirming sessions originate only from authorised bastions, ZTNA proxies, or hardened admin endpoints?"
             ],
             "optimised": [
               "Do dedicated hardened privileged-access workstations and audited bastion tiers enforce hardware-backed MFA and continuous device-posture verification before opening admin sessions?"
@@ -2282,7 +2282,7 @@
           },
           "guidance": [
             "Good practice: Administration systems—including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band management (BMC/baseboard controllers)—are isolated on dedicated management networks and hardened.",
-            "Good practice: Admins reach management interfaces only through audited bastion/jump hosts or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
+            "Good practice: Admins reach management interfaces only through audited bastion/jump hosts, identity-aware access proxies (ZTNA), or dedicated, hardened administration workstations (never directly from general internet-browsing laptops).",
             "Common gap: A jump box protects core routers, while cloud consoles, Kubernetes APIs, hypervisors, and Linux servers are administered directly from everyday corporate laptops.",
             "Why auditors care: Exposed hypervisor, BMC, or Kubernetes control-plane interfaces let attackers bypass guest OS controls completely and wipe entire clusters or virtual estates from a single compromised laptop."
           ]
@@ -2375,7 +2375,7 @@
             ]
           },
           "guidance": [
-            "Good practice: Strong authentication rules (password length/complexity, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
+            "Good practice: Strong authentication rules (password/passphrase length and breached-password screening or passwordless/FIDO2 auth, brute-force lockout/throttling, secure hashed storage, and secret vaulting) apply consistently across corporate portals, servers, SSH keys, and APIs.",
             "Good practice: Automated secret scanning prevents hardcoded passwords and API tokens in source code, config files, and CI/CD pipelines, and credentials rotate on a defined lifecycle.",
             "Common gap: Corporate SSO has strong password rules, while internal tools, Linux hosts, and CI/CD pipelines rely on static passwords, unrotated SSH keys, or secrets committed to repositories.",
             "Why auditors care: Hardcoded secrets in repositories and weak local server passwords bypass your corporate identity provider entirely and are routinely harvested automatically by attackers."
@@ -2589,7 +2589,7 @@
           },
           "auditEvidence": [
             "Asset inventory / CMDB extract covering hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (with owner, classification, and end-of-life date).",
-            "Inventory reconciliation record showing last automated discovery vs CMDB comparison and remediation of shadow IT or decommissioned assets."
+            "Inventory reconciliation record showing last periodic discovery or reconciliation against your authoritative asset inventory / CMDB and remediation of shadow IT or decommissioned assets."
           ],
           "standardRefs": {
             "iso27001": [
@@ -2609,7 +2609,7 @@
             "baseline": [
               "Does your inventory cover all in-scope hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (not just laptops/appliances)?",
               "Does each asset carry a named owner, classification, and end-of-life/support status?",
-              "Can you show a recent reconciliation record comparing live network/cluster discovery against the CMDB?"
+              "Can you show a recent reconciliation record comparing live network/cluster discovery against your authoritative asset inventory or CMDB?"
             ],
             "optimised": [
               "Does automated asset and software discovery (including build-time SBOM/package inventories) continuously reconcile live infrastructure against the CMDB and flag shadow IT and EOL assets in real time?"

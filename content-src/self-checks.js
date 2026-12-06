@@ -200,12 +200,12 @@ const SELF_CHECKS = {
   },
   "6-4-change-maintenance": {
     baseline: [
-      "Do production changes across servers, networks, and platforms require documented impact assessment, independent approval, and pre-production testing?",
-      "Does every production change include a documented rollback plan and post-change verification (no live unlogged SSH edits)?",
-      "Are emergency changes logged and reviewed retrospectively with an audit trail?",
+      "Do production changes across servers, networks, and platforms require documented impact assessment, independent approval (such as peer PR review or change sign-off), and pre-production testing?",
+      "Does every production change include a documented rollback or safe roll-forward/fallback plan and post-change verification (no live unlogged SSH edits or unreviewed direct pushes)?",
+      "Are emergency changes logged and reviewed retrospectively with an immutable audit trail?",
     ],
     optimised: [
-      "Do automated CI/CD and infrastructure pipelines enforce peer review, automated pre-prod tests, canary/blue-green rollouts, and instant rollback?",
+      "Do automated CI/CD and GitOps pipelines enforce peer review, automated pre-prod tests, canary/blue-green rollouts, and automated rollback or tested roll-forward recovery?",
     ],
   },
   "6-5-security-testing": {
@@ -421,8 +421,8 @@ const SELF_CHECKS = {
   "11-4-admin-systems": {
     baseline: [
       "Are administration interfaces — including Kubernetes/cloud control planes, hypervisors, CI/CD runners, and out-of-band BMC controllers — isolated on dedicated management networks and hardened?",
-      "Are admins required to connect through audited bastion/jump hosts or dedicated hardened administration workstations (never directly from general internet-browsing laptops)?",
-      "Can you show administrative access logs confirming sessions originate only from authorised bastions or admin endpoints?",
+      "Are admins required to connect through audited bastion/jump hosts, identity-aware proxies (ZTNA), or dedicated hardened administration workstations (never directly from general internet-browsing laptops)?",
+      "Can you show administrative access logs confirming sessions originate only from authorised bastions, ZTNA proxies, or hardened admin endpoints?",
     ],
     optimised: [
       "Do dedicated hardened privileged-access workstations and audited bastion tiers enforce hardware-backed MFA and continuous device-posture verification before opening admin sessions?",
@@ -492,7 +492,7 @@ const SELF_CHECKS = {
     baseline: [
       "Does your inventory cover all in-scope hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (not just laptops/appliances)?",
       "Does each asset carry a named owner, classification, and end-of-life/support status?",
-      "Can you show a recent reconciliation record comparing live network/cluster discovery against the CMDB?",
+      "Can you show a recent reconciliation record comparing live network/cluster discovery against your authoritative asset inventory or CMDB?",
     ],
     optimised: [
       "Does automated asset and software discovery (including build-time SBOM/package inventories) continuously reconcile live infrastructure against the CMDB and flag shadow IT and EOL assets in real time?",

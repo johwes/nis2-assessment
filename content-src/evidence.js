@@ -103,8 +103,8 @@ const EVIDENCE = {
     "Baseline review log showing last review date, approver, and recorded configuration changes."
   ],
   "6.4": [
-    "Documented change, repair, and maintenance procedure covering impact assessment, approval, pre-production testing, rollback plans, and emergency change review.",
-    "Sample closed change tickets (standard and emergency) showing impact assessment, approval, pre-prod test result, rollback plan, and post-change verification."
+    "Documented change, repair, and maintenance procedure (covering ITSM change workflows and/or peer-reviewed GitOps/CI-CD pipelines) defining impact assessment, independent approval, pre-production testing, rollback or safe roll-forward plans, and emergency change review.",
+    "Sample closed change tickets or merged, peer-reviewed pull requests and CI/CD deployment logs (standard and emergency) showing impact assessment, independent approval, pre-prod test result, recovery plan, and post-change verification."
   ],
   "6.5": [
     "Risk-based security testing schedule covering recurring vulnerability scans and periodic independent penetration tests across in-scope networks, hosts, containers, and apps (Annex 6.5).",
@@ -201,7 +201,7 @@ const EVIDENCE = {
   ],
   "11.4": [
     "Hardening and network-isolation summary for administration systems, bastion/jump hosts, Kubernetes/cloud control planes, CI/CD runners, and out-of-band BMC interfaces.",
-    "Sample administrative access logs showing admin sessions originating only from authorised bastions or hardened administration workstations."
+    "Sample administrative access logs showing admin sessions originating only from authorised bastions, identity-aware proxies (ZTNA), or hardened administration workstations."
   ],
   "11.5": [
     "Active account inventory covering corporate directory users, local OS accounts, vendor accounts, and non-human/service identities (API keys, CI/CD tokens) with named owners.",
@@ -229,7 +229,7 @@ const EVIDENCE = {
   ],
   "12.4": [
     "Asset inventory / CMDB extract covering hardware, VMs, Linux/Windows hosts, Kubernetes clusters, cloud services, commercial software, and open-source components (with owner, classification, and end-of-life date).",
-    "Inventory reconciliation record showing last automated discovery vs CMDB comparison and remediation of shadow IT or decommissioned assets."
+    "Inventory reconciliation record showing last periodic discovery or reconciliation against your authoritative asset inventory / CMDB and remediation of shadow IT or decommissioned assets."
   ],
   "12.5": [
     "Asset return and remote-wipe procedure covering laptops, phones, badges, tokens, and organisational data on BYOD or virtual/cloud test assets upon termination or transfer.",
