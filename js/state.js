@@ -401,12 +401,18 @@
 
   function toStorable(state, bank) {
     var src = isPlainObject(state) ? state : {};
-    return {
+    var out = {
       version: STATE_VERSION,
       savedAt: new Date().toISOString(),
       metadata: normalizeMetadata(src.metadata, bank || null),
       responses: normalizeResponses(src.responses)
     };
+    var instances = normalizeProfileInstances(src.profileInstances, bank || null);
+    if (instances.length > 0) {
+      out.profileInstances = instances;
+      out.mergeStrategy = normalizeMergeStrategy(src.mergeStrategy);
+    }
+    return out;
   }
 
   // Load persisted state. Returns { metadata, responses, savedAt } or null
@@ -439,11 +445,17 @@
     if (!isPlainObject(parsed.metadata) && !isPlainObject(parsed.responses)) {
       return null;
     }
-    return {
+    var loaded = {
       metadata: normalizeMetadata(parsed.metadata, bank || null),
       responses: normalizeResponses(parsed.responses),
       savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : null
     };
+    var instances = normalizeProfileInstances(parsed.profileInstances, bank || null);
+    if (instances.length > 0) {
+      loaded.profileInstances = instances;
+      loaded.mergeStrategy = normalizeMergeStrategy(parsed.mergeStrategy);
+    }
+    return loaded;
   }
 
   // Persist state synchronously. Returns true on success, false when storage

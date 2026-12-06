@@ -356,4 +356,29 @@ describe("NIS-030 app wiring (FR-A4)", () => {
     assert.equal(fresh.metadata.entityClassification, "essential");
     assert.equal(typeof fresh.metadata.targetBaseline, "number");
   });
+
+  it("save/load round-trips profileInstances and mergeStrategy", () => {
+    const state = loadState();
+    const bank = JSON.parse(read("data/nis2-assessment.json"));
+    const storage = makeStorage();
+    const input = {
+      metadata: { organization: "MyOrg", entityClassification: "important", targetBaseline: 2.5 },
+      responses: { "5-1-supply-chain-policy": { score: 2, notes: "[MyApp] ok" } },
+      profileInstances: [
+        {
+          instanceId: "app-devsecops-myapp",
+          profileId: "app-devsecops",
+          name: "MyApp",
+          responses: { "5-1-supply-chain-policy": { score: 2, notes: "ok" } },
+        },
+      ],
+      mergeStrategy: "mean",
+    };
+    assert.equal(state.save(input, storage, bank), true);
+    const loaded = JSON.parse(JSON.stringify(state.load(storage, bank)));
+    assert.equal(loaded.mergeStrategy, "mean");
+    assert.equal(loaded.profileInstances.length, 1);
+    assert.equal(loaded.profileInstances[0].instanceId, "app-devsecops-myapp");
+    assert.equal(loaded.profileInstances[0].responses["5-1-supply-chain-policy"].score, 2);
+  });
 });

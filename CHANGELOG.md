@@ -16,6 +16,17 @@ All notable changes to this project. Versioning follows semver:
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-06
+
+### Fixed
+
+- **Team instance answer routing (`js/app.js`)**: answering questions inside a newly created team instance (`+ Add team instance`) now writes directly to that instance's `responses` bucket and re-merges top-level `currentResponses`, so Tab 2 charts, Tab 3 gap mapping, and **Export JSON** all reflect the team's answers instead of reading an empty bucket.
+- **Team instance persistence (`js/state.js`, `js/app.js`)**: `localStorage` autosave/restore and **New / Clear** now preserve and reset `profileInstances` and `mergeStrategy` cleanly across page reloads.
+
+### Added
+
+- Collapsible in-app **How to use this tool** quick guide (`index.html`, hidden in print) and updated `docs/user-guide.md` for team profiles, filters, multi-team merge, and Reality Check.
+
 ## [1.0.0] — 2026-12-06 (Release 1.0)
 
 First production release following human SME and Red Hat owner sign-off (`NIS-083`) and full Release 1.0 acceptance verification (`NIS-085`).

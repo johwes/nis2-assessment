@@ -460,6 +460,8 @@
       var view = NIS2.app.profileView;
       if (change && Object.prototype.hasOwnProperty.call(change, "mergeStrategy")) {
         NIS2.app.mergeStrategy = change.mergeStrategy === "mean" ? "mean" : "weakest-link";
+        syncMergedFromInstances();
+        persistNow(root.NIS2_ASSESSMENT || null, NIS2.app.stateControls || null);
       }
       if (change && Object.prototype.hasOwnProperty.call(change, "activeProfileId")) {
         view.activeProfileId = change.activeProfileId;
@@ -712,17 +714,52 @@
   // Never throws; a missing or full store simply means no persistence.
   // NIS-034 FR-I4: a read-only share link never writes to storage so the
   // viewer's own saved progress survives opening someone else's link.
+  function syncMergedFromInstances() {
+    var instances = currentViewInstances();
+    if (instances.length === 0) {
+      return;
+    }
+    NIS2.app.profileInstances = instances;
+    if (!NIS2.profiles || typeof NIS2.profiles.mergeInstances !== "function") {
+      return;
+    }
+    try {
+      var res = NIS2.profiles.mergeInstances(instances, currentMergeStrategy());
+      var merged = res && res.merged ? res.merged : {};
+      var target = NIS2.app.currentResponses;
+      if (!target || typeof target !== "object") {
+        target = {};
+        NIS2.app.currentResponses = target;
+      }
+      var k;
+      for (k in target) {
+        if (Object.prototype.hasOwnProperty.call(target, k)) {
+          delete target[k];
+        }
+      }
+      for (k in merged) {
+        if (Object.prototype.hasOwnProperty.call(merged, k)) {
+          target[k] = merged[k];
+        }
+      }
+    } catch (err) {
+      // Leave currentResponses untouched if merge fails.
+    }
+  }
+
   function persistNow(bank, controls) {
     if (NIS2.app.isReadOnlyShare === true) {
       return;
     }
     try {
       if (NIS2.state && typeof NIS2.state.save === "function") {
-        NIS2.state.save(
-          { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses },
-          null,
-          bank
-        );
+        var payload = { metadata: NIS2.app.currentMetadata, responses: NIS2.app.currentResponses };
+        var instances = currentViewInstances();
+        if (instances.length > 0) {
+          payload.profileInstances = instances;
+          payload.mergeStrategy = currentMergeStrategy();
+        }
+        NIS2.state.save(payload, null, bank);
       }
     } catch (err) {
       // Ignore: the survey stays usable without persistence.
@@ -962,21 +999,42 @@
       }
       return null;
     }
-    function rerenderQuestions() {
-      var responses = NIS2.app.currentResponses || {};
+    function findActiveInstance() {
       var view = NIS2.app.profileView;
+      if (!view || !view.activeInstanceId || !Array.isArray(view.instances)) {
+        return null;
+      }
+      for (var i = 0; i < view.instances.length; i++) {
+        if (view.instances[i] && view.instances[i].instanceId === view.activeInstanceId) {
+          return view.instances[i];
+        }
+      }
+      return null;
+    }
+    function rerenderQuestions() {
+      var view = NIS2.app.profileView;
+      var activeInst = findActiveInstance();
+      var targetResponses;
+      if (activeInst) {
+        if (!activeInst.responses || typeof activeInst.responses !== "object") {
+          activeInst.responses = {};
+        }
+        targetResponses = activeInst.responses;
+      } else {
+        targetResponses = NIS2.app.currentResponses || {};
+      }
       var readOnly = !view.activeInstanceId && (view.activeProfileId === "merged" || view.activeProfileId === "all" || !view.activeProfileId);
-      // Answering inside a team instance writes to the flat responses for
-      // v1 (per-instance buckets travel via export/import); the filter only
-      // scopes which questions are shown.
       try {
         NIS2.assessmentUI.render(doc.getElementById("assessment-root"), {
           bank: bank,
-          responses: responses,
+          responses: targetResponses,
           doc: doc,
           visibleQuestionIds: currentVisibleIds(),
           readOnly: readOnly,
           onAnswer: function () {
+            if (activeInst) {
+              syncMergedFromInstances();
+            }
             persistNow(bank, NIS2.app.stateControls || null);
             refreshOverview(doc);
           }
@@ -1021,6 +1079,8 @@
         view.instances.push({ instanceId: instanceId, profileId: profileId, name: teamName, responses: {} });
         view.activeInstanceId = instanceId;
         view.activeProfileId = null;
+        NIS2.app.profileInstances = view.instances;
+        persistNow(bank, NIS2.app.stateControls || null);
       }
       try {
         var fresh = NIS2.profiles.renderProfileControls(host, {
@@ -1430,10 +1490,23 @@
       NIS2.app.currentMetadata.entityClassification = fresh.metadata.entityClassification;
       NIS2.app.currentMetadata.targetBaseline = fresh.metadata.targetBaseline;
     }
+    NIS2.app.profileInstances = null;
+    NIS2.app.mergeStrategy = "weakest-link";
+    NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
     try {
       NIS2.state.clear(null);
     } catch (err2) {
       // Storage already cleared by the button handler; ignore.
+    }
+    try {
+      NIS2.app.profileControls = initProfileControls(doc, bank);
+    } catch (errP) {
+      // Ignore.
+    }
+    try {
+      renderViewControls(doc, bank);
+    } catch (errV) {
+      // Ignore.
     }
     renderMetadataInto(doc, bank, NIS2.app.currentMetadata, function (next) {
       NIS2.app.currentMetadata = next;
@@ -1932,6 +2005,14 @@
             responses[key] = restored.responses[key];
           }
         }
+      }
+      if (Array.isArray(restored.profileInstances) && restored.profileInstances.length > 0) {
+        NIS2.app.profileInstances = restored.profileInstances;
+        NIS2.app.mergeStrategy = restored.mergeStrategy === "mean" ? "mean" : "weakest-link";
+        if (!NIS2.app.profileView || typeof NIS2.app.profileView !== "object") {
+          NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
+        }
+        NIS2.app.profileView.instances = restored.profileInstances;
       }
     }
     // NIS-014: organisation metadata + entity classification/targets (FR-A3).

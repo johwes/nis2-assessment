@@ -241,3 +241,44 @@ test.describe("NIS-080 file:// local run (SPEC 2.5)", () => {
     await expect(page.locator("#redhat-root")).toContainText(/Upload maturity report|reference stack|No answers yet/);
   });
 });
+
+test.describe("v1.0.1 regression: team instance answers persist to Tab 2, Export JSON and reload", () => {
+  test("Answering inside a newly added team instance scores Tab 2, exports and survives reload", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#nis2-profile-view")).toBeVisible({ timeout: 10000 });
+
+    // Create a new team instance ("MyApp" under app-devsecops)
+    await page.selectOption("#nis2-profile-template", "app-devsecops");
+    await page.fill("#nis2-profile-name", "MyApp");
+    await page.click("#nis2-profile-add");
+
+    // Answer two questions inside MyApp (Ch 5 and Ch 6)
+    await page.check('input[name="nis2-5-1-supply-chain-policy"][value="2"]');
+    await page.check('input[name="nis2-6-2-secure-development"][value="1"]');
+
+    // Switch to Tab 2: chart status must reflect scored domains (not 0 of 4)
+    await page.click("#tab-overview");
+    await expect(page.locator("#overview-root")).toContainText(/2 of 4 domains scored/);
+
+    // Switch back to Tab 1 and export JSON
+    await page.click("#tab-assessment");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#nis2-export"),
+    ]);
+    const exportedText = await downloadPath(download);
+    const exported = JSON.parse(exportedText);
+    expect(exported.profileInstances).toHaveLength(1);
+    expect(exported.profileInstances[0].instanceId).toBe("app-devsecops-myapp");
+    expect(exported.profileInstances[0].responses["5-1-supply-chain-policy"].score).toBe(2);
+    expect(exported.profileInstances[0].responses["6-2-secure-development"].score).toBe(1);
+    expect(exported.responses["5-1-supply-chain-policy"].score).toBe(2);
+    expect(exported.responses["6-2-secure-development"].score).toBe(1);
+
+    // Reload page and confirm MyApp + answers survive via localStorage
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("#nis2-profile-view")).toContainText("MyApp");
+    await page.click("#tab-overview");
+    await expect(page.locator("#overview-root")).toContainText(/2 of 13 domains scored/);
+  });
+});
