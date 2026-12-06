@@ -16,7 +16,7 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 | `.rhlw` suffix | **Unverified.** | Remove `.rhlw`. SLSA L3 is confirmed for both **Red Hat Lightwell** (`https://www.redhat.com/en/lightwell`) and **Red Hat Trusted Libraries**. |
 | **RHTPA, RHTAS** | **Confirmed.** Trusted Profile Analyzer covers SBOM, VEX and CVE analysis. Trusted Artifact Signer is Sigstore-based keyless signing and provenance. | Keep. |
 | **RHTAP** | **Renamed or repackaged.** Sources now call it *Trusted Application Pipeline* and show it bundled with Developer Hub in **Red Hat Advanced Developer Suite**. | Use "Trusted Software Supply Chain (Trusted Profile Analyzer, Trusted Artifact Signer, Trusted Application Pipeline)" and mention Advanced Developer Suite as packaging. Re-check names before release. |
-| **"Red Hat Lightspeed"** as a compliance product | **Misleading.** RHEL Lightspeed is an AI command-line assistant. Red Hat **Insights** is the compliance, vulnerability and remediation service. | Drop Lightspeed from the mappings. Use Insights. |
+| **Red Hat Lightspeed** (formerly Red Hat Insights) | **Confirmed (rebranded).** Red Hat Insights has been officially rebranded to **Red Hat Lightspeed** (`https://www.redhat.com/en/lightspeed`), unifying the vulnerability, compliance, advisor and remediation service with AI-assisted guidance. | Use "Red Hat Lightspeed (formerly Red Hat Insights)" and keep stable catalogue ID `rh-insights`. |
 | RHEL, Satellite, OpenShift, RHACS, Compliance Operator, AAP and EDA, Keycloak, IdM | **Confirmed.** | Keep. |
 | Compliance profiles | **Confirmed (partly).** The Compliance Operator ships CIS, NIST 800-53, and BSI and ANSSI-aligned profiles. A dedicated **NIS2 profile was not confirmed.** | Never claim "NIS2 profile". Say "profiles aligned to CIS, NIST, BSI, ANSSI". |
 
@@ -24,7 +24,7 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 - **Red Hat Trusted Libraries** (Python and Java): curated, continuously tested dependencies, SLSA L3 builds, SBOMs.
 - **Red Hat Hardened Images / Project Hummingbird**: minimal, near-zero-CVE container images with SBOMs. Treat this as **preview or emerging** and verify availability.
 - **Red Hat Quay** (with Clair scanning): registry with scanning and signing.
-- **Red Hat Insights**: vulnerability, compliance and remediation service. It generates Ansible remediation playbooks.
+- **Red Hat Lightspeed (formerly Red Hat Insights)**: vulnerability, compliance and remediation service (`https://www.redhat.com/en/lightspeed`). It generates Ansible remediation playbooks.
 - **RHEL image mode (bootc) and Image Builder**: immutable OS and hardened images, rollback.
 - **RHEL 10 post-quantum cryptography** (ML-KEM, ML-DSA) and system-wide **crypto policies and FIPS mode**.
 - **OpenShift Logging**: audit and log forwarding to a SIEM.
@@ -42,7 +42,7 @@ Input to `data/redhat-solutions.json` (SPEC §3.3, BL/NIS-040/041).
 | `rh-tssc` | Trusted Software Supply Chain: Profile Analyzer, Artifact Signer, Application Pipeline, Developer Hub (Advanced Developer Suite) | Supply chain and SDLC |
 | `rh-quay` | Quay (with Clair) | Supply chain |
 | `rh-rhel` | RHEL (SELinux, auditd, crypto policies, FIPS, live patching, OpenSCAP, image mode) | Platform |
-| `rh-insights` | Insights (vulnerability, compliance, advisor, remediation) | Platform and operations |
+| `rh-insights` | Red Hat Lightspeed (formerly Insights: vulnerability, compliance, advisor, remediation) | Platform and operations |
 | `rh-satellite` | Satellite (patch and content lifecycle) | Platform and operations |
 | `rh-openshift` | OpenShift (RBAC, OVN-K NetworkPolicy, Compliance Operator, Logging, Virtualization, OADP) | Platform |
 | `rh-acs` | Advanced Cluster Security | Platform and runtime |

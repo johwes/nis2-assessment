@@ -103,7 +103,7 @@ describe("NIS-040 catalogue shape (RESEARCH section 2, SPEC 3.3)", () => {
 describe("NIS-040 no invented claims (RESEARCH section 1 guardrails)", () => {
   it("avoids unverified or renamed claims", () => {
     const raw = fs.readFileSync(path.join(ROOT, "data/redhat-solutions.json"), "utf8");
-    for (const banned of [".rhlw", "RHTAP", "Lightspeed", "NIS2 profile", "NIS2 Profile"]) {
+    for (const banned of [".rhlw", "RHTAP", "NIS2 profile", "NIS2 Profile"]) {
       assert.ok(!raw.includes(banned), `catalogue must not claim: ${banned}`);
     }
   });

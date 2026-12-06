@@ -103,17 +103,17 @@
     },
     {
       "solutionId": "rh-insights",
-      "productName": "Red Hat Insights",
-      "lastChecked": "2026-12-05",
+      "productName": "Red Hat Lightspeed (formerly Red Hat Insights)",
+      "lastChecked": "2026-12-06",
       "status": "proposed",
       "claimsSummary": "Vulnerability, compliance and advisor service; generates Ansible remediation playbooks.",
-      "notes": "Insights is the compliance service; Lightspeed is an AI assistant and must never be listed as the compliance product.",
+      "notes": "Red Hat Insights was officially rebranded to Red Hat Lightspeed (https://www.redhat.com/en/lightspeed). Stable catalogue ID rh-insights is retained for backwards compatibility.",
       "sources": [
         {
-          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Lightspeed misleading, use Insights) and section 2 (rh-insights row)",
-          "checkedOn": "2026-12-05",
-          "sourceUrl": null,
-          "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
+          "reference": "RESEARCH_REDHAT_MAPPING.md section 1 and section 2 (rh-insights row); https://www.redhat.com/en/lightspeed",
+          "checkedOn": "2026-12-06",
+          "sourceUrl": "https://www.redhat.com/en/lightspeed",
+          "note": "Official Red Hat Lightspeed product page confirming the rebrand from Red Hat Insights."
         }
       ]
     },

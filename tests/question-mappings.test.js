@@ -97,7 +97,7 @@ describe("NIS-041 coverage honesty (SPEC 1.3a, RESEARCH section 3)", () => {
   it("avoids unverified or renamed claims in mappings", () => {
     const catalogue = loadJson("data/redhat-solutions.json");
     const raw = JSON.stringify(catalogue.questionMappings);
-    for (const banned of [".rhlw", "RHTAP", "Lightspeed", "NIS2 profile", "NIS2 Profile"]) {
+    for (const banned of [".rhlw", "RHTAP", "NIS2 profile", "NIS2 Profile"]) {
       assert.ok(!raw.includes(banned), `mappings must not claim: ${banned}`);
     }
     assert.ok(!raw.includes("SLSA L3"), "mappings must not repeat the SLSA L3 claim (catalogue-only, Trusted Libraries)");

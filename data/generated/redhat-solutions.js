@@ -139,7 +139,7 @@
       "status": "proposed"
     },
     "rh-insights": {
-      "name": "Red Hat Insights",
+      "name": "Red Hat Lightspeed (formerly Red Hat Insights)",
       "layer": "Platform and operations",
       "tagline": "Vulnerability, compliance and advisor service that generates Ansible remediation playbooks.",
       "capabilities": [
@@ -157,6 +157,7 @@
         "Ansible Automation Platform executing remediation playbooks",
         "Ticketing systems tracking findings"
       ],
+      "docsUrl": "https://www.redhat.com/en/lightspeed",
       "lifecycle": "ga",
       "status": "proposed"
     },
@@ -359,7 +360,7 @@
         "rh-acs",
         "rh-rhel"
       ],
-      "howItHelps": "Red Hat Insights, the OpenShift Compliance Operator, Advanced Cluster Security and RHEL OpenSCAP provide continuous technical compliance scanning and reports. Scope, acceptance of findings and remediation ownership remain organisational, and the non-Red Hat estate needs other tooling.",
+      "howItHelps": "Red Hat Lightspeed (formerly Red Hat Insights), the OpenShift Compliance Operator, Advanced Cluster Security and RHEL OpenSCAP provide continuous technical compliance scanning and reports. Scope, acceptance of findings and remediation ownership remain organisational, and the non-Red Hat estate needs other tooling.",
       "confidence": "high",
       "status": "proposed"
     },
@@ -535,7 +536,7 @@
         "rh-rhel",
         "rh-lightwell"
       ],
-      "howItHelps": "Insights prioritises vulnerabilities and generates Ansible remediation playbooks, Satellite and Ansible Automation Platform orchestrate rolling patching with logs and rollback, RHEL live patching covers the kernel, and Lightwell backports fixes for application libraries. Prioritisation policy and maintenance windows remain organisational.",
+      "howItHelps": "Red Hat Lightspeed (formerly Insights) prioritises vulnerabilities and generates Ansible remediation playbooks, Satellite and Ansible Automation Platform orchestrate rolling patching with logs and rollback, RHEL live patching covers the kernel, and Lightwell backports fixes for application libraries. Prioritisation policy and maintenance windows remain organisational.",
       "confidence": "high",
       "status": "proposed"
     },
@@ -582,7 +583,7 @@
         "rh-tssc",
         "rh-lightwell"
       ],
-      "howItHelps": "Insights, Advanced Cluster Security and Trusted Software Supply Chain with VEX detect, triage and track vulnerabilities, and Lightwell supplies fixed libraries. Intake, coordinated disclosure policy and remediation ownership remain organisational.",
+      "howItHelps": "Red Hat Lightspeed (formerly Insights), Advanced Cluster Security and Trusted Software Supply Chain with VEX detect, triage and track vulnerabilities, and Lightwell supplies fixed libraries. Intake, coordinated disclosure policy and remediation ownership remain organisational.",
       "confidence": "medium",
       "status": "proposed"
     },
@@ -602,7 +603,7 @@
         "rh-openshift",
         "rh-aap"
       ],
-      "howItHelps": "Insights, the OpenShift Compliance Operator and scheduled Ansible Automation Platform audits generate effectiveness evidence with reports. Metrics, targets, management reporting and decisions remain organisational.",
+      "howItHelps": "Red Hat Lightspeed (formerly Insights), the OpenShift Compliance Operator and scheduled Ansible Automation Platform audits generate effectiveness evidence with reports. Metrics, targets, management reporting and decisions remain organisational.",
       "confidence": "medium",
       "status": "proposed"
     },
@@ -797,7 +798,7 @@
         "rh-aap",
         "rh-tssc"
       ],
-      "howItHelps": "Satellite, Insights and Ansible Automation Platform inventory managed hosts and software, and Trusted Software Supply Chain SBOMs inventory application components. Coverage is the connected Red Hat estate; a full configuration database and unmanaged assets need ecosystem tooling.",
+      "howItHelps": "Satellite, Red Hat Lightspeed (formerly Insights) and Ansible Automation Platform inventory managed hosts and software, and Trusted Software Supply Chain SBOMs inventory application components. Coverage is the connected Red Hat estate; a full configuration database and unmanaged assets need ecosystem tooling.",
       "confidence": "medium",
       "status": "proposed"
     },
