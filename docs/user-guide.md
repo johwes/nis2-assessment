@@ -53,6 +53,13 @@ see `README.md` “Run locally”.
 - Changing the classification updates the default target; it never
   deletes your answers.
 
+### Team profiles, filters, and multi-team instances
+
+- **Role / Team profile selector** (top of Tab 1): filter the 53 questions to a single team's scope (e.g. *Platform Ops*, *App / DevSecOps*, *Network*, *IAM*, *SecOps*, *GRC / HR*) or stay in **All questions**.
+- **Filter by tags**: tick one or more workshop tag checkboxes to combine multiple scopes on the fly.
+- **Multi-team instances (`+ Add team instance`)**: create separate scorecards for different teams (for example *Linux & Container Platform Team* and *OSS/BSS Billing App Team*). Each team can answer its own questions and export its own JSON; use **Import JSON** to merge team files into the **Merged (All Teams)** view.
+- **Don't know / Needs follow-up**: tick this on any question where another team must provide input. Unresolved items are listed in Tab 2 under **Open / Needs Follow-Up** and excluded from averages until answered.
+
 ### Answering questions
 
 - The bank holds **53 questions in 13 chapters** (one per ENISA section),
@@ -61,9 +68,15 @@ see `README.md` “Run locally”.
   for every level, from 0 (Non-Existent) to 4 (optimised/measured). Pick
   the level whose description best matches observable practice, not
   aspiration.
+- **Help me score this (Reality Check)**: expand the collapsed `<details>`
+  helper directly under any prompt to tick 3 observable baseline checks +
+  1 optimised check and get a deterministic suggested score (with an
+  optional **Copy discussion prompt** button that stays 100% offline and
+  excludes your org name, notes, and current score).
 - **Notes** (per question): free-text context for assessors and auditors.
   Rendered with `textContent` only — never interpreted as HTML.
-- **Audit evidence** (`<details>` drawer per question): the ENISA-derived
+- **Guidance & audit evidence** (`<details>` drawer per question):
+  plain-English good practice and common gaps, the ENISA-derived evidence
   checklist (2–5 items), the source line
   (“Source: ENISA Technical Implementation Guidance v1.0 (June 2025),
   section X.Y, CC BY 4.0”), and related **ISO/IEC 27001:2022** and

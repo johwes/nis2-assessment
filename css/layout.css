@@ -1472,6 +1472,58 @@ a:focus-visible {
   margin: 0;
 }
 
+.nis2-usage-guide {
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-left: 4px solid var(--nis2-accent);
+  border-radius: var(--nis2-radius);
+  box-shadow: var(--nis2-shadow);
+  margin: 0 0 var(--nis2-gap);
+}
+
+.nis2-usage-guide > summary {
+  color: var(--nis2-accent-dark);
+  cursor: pointer;
+  font-weight: 600;
+  list-style-position: inside;
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-usage-guide > summary:focus-visible {
+  outline: 2px solid var(--nis2-focus);
+  outline-offset: 2px;
+}
+
+.nis2-usage-guide[open] > summary {
+  border-bottom: 1px solid var(--nis2-border);
+}
+
+.nis2-usage-guide-body {
+  font-size: 0.94rem;
+  padding: var(--nis2-gap);
+}
+
+.nis2-usage-tip {
+  background: var(--nis2-tab-bg);
+  border-radius: var(--nis2-radius);
+  margin: 0 0 var(--nis2-gap-sm);
+  padding: var(--nis2-gap-sm) var(--nis2-gap);
+}
+
+.nis2-usage-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nis2-usage-steps li {
+  margin: 0.55rem 0;
+}
+
+.nis2-usage-steps li:last-child {
+  margin-bottom: 0;
+}
+
 #nis2-load-sample:hover,
 #nis2-export:hover,
 #nis2-report-download:hover {
