@@ -353,7 +353,7 @@ describe("NIS-046 badges and filter in Tab 3", () => {
     assert.ok(host.textContent.includes("verified mappings only"), "view must re-render verified-only");
   });
 
-  it("shipped catalogue labels all-proposed data and the filter empties it with an explanation", () => {
+  it("shipped catalogue labels verified data and the filter keeps verified gaps visible", () => {
     const NIS2 = loadTab();
     const bank = loadJson("data/nis2-assessment.json");
     const catalogue = loadJson("data/redhat-solutions.json");
@@ -374,7 +374,7 @@ describe("NIS-046 badges and filter in Tab 3", () => {
       metadata: {}, sourceName: "current session",
       doc,
     });
-    assert.ok(host.textContent.includes("Proposed"), "shipped all-proposed data must show Proposed badges");
+    assert.ok(host.textContent.includes("Verified"), "shipped verified data must show Verified badges");
 
     const doc2 = makeDoc();
     const host2 = makeHost(doc2, "redhat-root");
@@ -383,7 +383,7 @@ describe("NIS-046 badges and filter in Tab 3", () => {
       metadata: {}, sourceName: "current session",
       hideUnverified: true, doc: doc2,
     });
-    assert.deepEqual(plain(model.gaps), [], "all-proposed data filters to zero verified gaps");
+    assert.equal(plain(model.gaps).length, 4, "verified gaps must remain visible when Hide unverified is enabled");
     assert.ok(host2.textContent.includes("verified mappings only"));
   });
 

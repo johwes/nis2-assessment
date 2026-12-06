@@ -1,15 +1,15 @@
 {
   "registryVersion": "1.0.0",
   "reviewCadence": "quarterly",
-  "lastReviewed": "2026-12-05",
-  "nextReviewDue": "2027-03-05",
+  "lastReviewed": "2026-12-06",
+  "nextReviewDue": "2027-03-06",
   "catalogVersion": "1.2.0",
   "entries": [
     {
       "solutionId": "rh-lightwell",
       "productName": "Red Hat Lightwell",
       "lastChecked": "2026-12-06",
-      "status": "proposed",
+      "status": "verified",
       "claimsSummary": "Lightwell Network repository tiers: Validated (rebuilt upstream-parity OSS packages with SLSA L3 provenance and SBOMs for governed intake), Remediated (exact-version backported fixes starting with Java), and Predisclosure; plus Lightwell Clearinghouse (custom requests and disclosure coordination) and VEX/CSAF advisories.",
       "notes": "Validated, Remediated and Predisclosure tiers, SLSA L3 provenance, SBOMs and VEX/CSAF confirmed via redhat.com/en/lightwell and Lightwell Network docs. Remediated/Predisclosure backport packages carry Lightwell version suffixes (internal packaging detail, not needed in UI copy). Does not replace vulnerability scanning or app testing; benefits apply to dependencies routed through Lightwell.",
       "sources": [
@@ -31,7 +31,7 @@
       "solutionId": "rh-trusted-libraries",
       "productName": "Red Hat Trusted Libraries",
       "lastChecked": "2026-12-06",
-      "status": "proposed",
+      "status": "verified",
       "claimsSummary": "Curated, continuously tested Python dependencies (GA); SLSA L3 builds; SBOMs. Overlaps with Red Hat Lightwell for dependency supply chain.",
       "notes": "Owner confirmed Python-only and GA (2026-12-06); overlaps with Lightwell. SLSA L3 confirmed for Trusted Libraries and Lightwell (NIS-040 guardrail).",
       "sources": [
@@ -47,7 +47,7 @@
       "solutionId": "rh-hardened-images",
       "productName": "Red Hat Hardened Images",
       "lastChecked": "2026-12-06",
-      "status": "proposed",
+      "status": "verified",
       "claimsSummary": "Minimal near-zero-CVE container images with signed SBOMs and provenance (Project Hummingbird); GA.",
       "notes": "Owner confirmed GA (2026-12-06). Keep Hummingbird named as the upstream/engineering initiative; re-check catalog scope quarterly.",
       "sources": [
@@ -62,14 +62,14 @@
     {
       "solutionId": "rh-tssc",
       "productName": "Red Hat Trusted Software Supply Chain",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Profile Analyzer (SBOM/VEX/CVE), Artifact Signer (Sigstore keyless signing), Application Pipeline, Developer Hub golden paths.",
       "notes": "Old name RHTAP is renamed/repackaged; use Trusted Application Pipeline and mention Advanced Developer Suite packaging. RHTAP must never appear as a current name.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHTPA/RHTAS confirmed, RHTAP renamed) and section 2 (rh-tssc row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -78,14 +78,14 @@
     {
       "solutionId": "rh-quay",
       "productName": "Red Hat Quay",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Container registry with Clair vulnerability scanning and image signing.",
       "notes": "",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Quay with Clair confirmed) and section 2 (rh-quay row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -94,14 +94,14 @@
     {
       "solutionId": "rh-rhel",
       "productName": "Red Hat Enterprise Linux",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "SELinux, auditd, system-wide crypto policies with FIPS mode and RHEL 10 PQC (ML-KEM, ML-DSA), live patching, OpenSCAP, image mode (bootc), firewalld/nftables.",
       "notes": "Do not claim session recording (unverified). PQC wording is medium confidence; re-check every quarter.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHEL, image mode, PQC found) and section 2 (rh-rhel row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -111,7 +111,7 @@
       "solutionId": "rh-insights",
       "productName": "Red Hat Lightspeed (formerly Red Hat Insights)",
       "lastChecked": "2026-12-06",
-      "status": "proposed",
+      "status": "verified",
       "claimsSummary": "Vulnerability, compliance and advisor service; generates Ansible remediation playbooks.",
       "notes": "Red Hat Insights was officially rebranded to Red Hat Lightspeed (https://www.redhat.com/en/lightspeed). Stable catalogue ID rh-insights is retained for backwards compatibility.",
       "sources": [
@@ -126,14 +126,14 @@
     {
       "solutionId": "rh-satellite",
       "productName": "Red Hat Satellite",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Patch and content lifecycle management with inventory of managed hosts.",
       "notes": "",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Satellite confirmed) and section 2 (rh-satellite row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -142,14 +142,14 @@
     {
       "solutionId": "rh-openshift",
       "productName": "Red Hat OpenShift",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "RBAC, OVN-Kubernetes NetworkPolicy, Compliance Operator (CIS/NIST/BSI/ANSSI-aligned), Logging with SIEM forwarding, Virtualization, OADP backup, etcd encryption, GitOps.",
       "notes": "Never claim a dedicated NIS2 Compliance Operator profile (unconfirmed). State aligned profiles only.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (OpenShift and Compliance Operator confirmed, no NIS2 profile) and section 2 (rh-openshift row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -158,14 +158,14 @@
     {
       "solutionId": "rh-acs",
       "productName": "Red Hat Advanced Cluster Security for Kubernetes",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Image and configuration checks, admission control, runtime response, flow visualisation and policy generation, vulnerability data.",
       "notes": "",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (RHACS confirmed) and section 2 (rh-acs row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -174,14 +174,14 @@
     {
       "solutionId": "rh-aap",
       "productName": "Red Hat Ansible Automation Platform",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Declarative automation with drift enforcement, RBAC with audit trail, Event-Driven Ansible containment, DR failover, backup/restore orchestration, rolling patching, scheduled audits.",
       "notes": "Event-Driven Ansible is part of the platform, not a standalone product.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (AAP and EDA confirmed) and section 2 (rh-aap row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -190,14 +190,14 @@
     {
       "solutionId": "rh-idm",
       "productName": "Red Hat Enterprise Linux Identity Management",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "FreeIPA-based central identity: Kerberos, HBAC, centrally managed sudo rules, integrated CA, provisioning/de-provisioning.",
       "notes": "Full privileged-access vaults are ecosystem tooling, not IdM.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (IdM confirmed) and section 2 (rh-idm row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -206,14 +206,14 @@
     {
       "solutionId": "rh-keycloak",
       "productName": "Red Hat build of Keycloak",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Central SSO with OIDC and SAML federation and multi-factor authentication (OTP, WebAuthn).",
       "notes": "",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Keycloak confirmed) and section 2 (rh-keycloak row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }
@@ -222,14 +222,14 @@
     {
       "solutionId": "rh-coco",
       "productName": "Red Hat OpenShift Confidential Containers",
-      "lastChecked": "2026-12-05",
-      "status": "proposed",
+      "lastChecked": "2026-12-06",
+      "status": "verified",
       "claimsSummary": "Sandboxed containers with Confidential Containers and Trustee for data-in-use protection; does not replace physical controls.",
       "notes": "Always keep the physical-controls boundary sentence.",
       "sources": [
         {
           "reference": "RESEARCH_REDHAT_MAPPING.md section 1 (Confidential Containers/Trustee found) and section 2 (rh-coco row)",
-          "checkedOn": "2026-12-05",
+          "checkedOn": "2026-12-06",
           "sourceUrl": null,
           "note": "Primary redhat.com product page URL to be filled by hand by the owner (NIS-083); never invent a URL."
         }

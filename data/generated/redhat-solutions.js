@@ -30,7 +30,7 @@
       ],
       "docsUrl": "https://www.redhat.com/en/lightwell",
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-trusted-libraries": {
       "name": "Red Hat Trusted Libraries",
@@ -51,7 +51,7 @@
         "Software composition analysis tooling"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-hardened-images": {
       "name": "Red Hat Hardened Images",
@@ -71,7 +71,7 @@
         "Container registries hosting hardened images"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-tssc": {
       "name": "Red Hat Trusted Software Supply Chain",
@@ -93,7 +93,7 @@
         "Vulnerability scanners consuming SBOM and VEX output"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-quay": {
       "name": "Red Hat Quay",
@@ -113,7 +113,7 @@
         "External scanners consuming registry content"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-rhel": {
       "name": "Red Hat Enterprise Linux",
@@ -139,7 +139,7 @@
         "Ticketing systems tracking patch work"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-insights": {
       "name": "Red Hat Lightspeed (formerly Red Hat Insights)",
@@ -162,7 +162,7 @@
       ],
       "docsUrl": "https://www.redhat.com/en/lightspeed",
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-satellite": {
       "name": "Red Hat Satellite",
@@ -183,7 +183,7 @@
         "Ticketing systems tracking patch work"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-openshift": {
       "name": "Red Hat OpenShift",
@@ -211,7 +211,7 @@
         "Third-party backup targets for off-cluster copies"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-acs": {
       "name": "Red Hat Advanced Cluster Security for Kubernetes",
@@ -235,7 +235,7 @@
         "Ticketing systems tracking response work"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-aap": {
       "name": "Red Hat Ansible Automation Platform",
@@ -261,7 +261,7 @@
         "Ticketing systems tracking automation work"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-idm": {
       "name": "Red Hat Enterprise Linux Identity Management",
@@ -287,7 +287,7 @@
         "HR systems feeding joiner-mover-leaver events"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-keycloak": {
       "name": "Red Hat build of Keycloak",
@@ -308,7 +308,7 @@
         "Existing identity providers used for federation"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     },
     "rh-coco": {
       "name": "Red Hat OpenShift Confidential Containers",
@@ -327,7 +327,7 @@
         "External key management for workload keys"
       ],
       "lifecycle": "ga",
-      "status": "proposed"
+      "status": "verified"
     }
   },
   "questionMappings": [
@@ -337,7 +337,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the policy, its approval, communication and annual review are owned by leadership. No product can adopt the policy.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "1-2-roles-responsibilities",
@@ -345,7 +345,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: roles, responsibilities, reporting lines and segregation of duties are organisational decisions. No product can assign accountability.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "2-1-risk-framework",
@@ -353,7 +353,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the risk framework, assessments and treatment plan are a management method. Vulnerability and exposure data from scanning tools are inputs only.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "2-2-compliance-monitoring",
@@ -366,7 +366,7 @@
       ],
       "howItHelps": "Red Hat Lightspeed (formerly Red Hat Insights), the OpenShift Compliance Operator, Advanced Cluster Security and RHEL OpenSCAP provide continuous technical compliance scanning and reports. Scope, acceptance of findings and remediation ownership remain organisational, and the non-Red Hat estate needs other tooling.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "2-3-independent-review",
@@ -374,7 +374,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: an independent party must perform the review and follow up on findings. No product can provide independence.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-1-incident-policy",
@@ -382,7 +382,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the incident handling policy, roles, communication and testing schedule are organisational. Tooling supports execution but cannot write the policy.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-2-monitoring-logging",
@@ -394,7 +394,7 @@
       ],
       "howItHelps": "RHEL auditd, OpenShift Logging with audit logs and Advanced Cluster Security produce and forward logs for correlation. A third-party SIEM with defined retention and review processes is still required.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-3-event-reporting",
@@ -402,7 +402,7 @@
       "solutionIds": [],
       "howItHelps": "Needs partner or third-party tooling: reporting channels, timelines and triage run on SIEM and ticketing platforms. Personnel reporting is process, not product.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-4-event-classification",
@@ -410,7 +410,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: assessment criteria and the decision to declare an incident are organisational judgments. Tooling provides event data only.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-5-incident-response",
@@ -421,7 +421,7 @@
       ],
       "howItHelps": "Ansible Automation Platform with Event-Driven Ansible automates containment and recovery steps, and Advanced Cluster Security supports runtime response. The response process, roles and evidence handling remain organisational.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "3-6-post-incident-review",
@@ -429,7 +429,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: root-cause analysis, lessons learned and follow-up actions are a management process. No product can conduct the review.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "4-1-continuity-recovery-plan",
@@ -437,7 +437,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: continuity plans, impact analysis, recovery objectives and exercises are organisational. Highly available platforms and automated failover support execution (see backup and redundancy) but do not write the plan.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "4-2-backup-redundancy",
@@ -448,7 +448,7 @@
       ],
       "howItHelps": "OpenShift OADP backs up and restores OpenShift workloads, and Ansible Automation Platform orchestrates backup, restore and disaster-recovery failover. Many customers also need third-party backup for virtual machines and databases, and restore testing remains organisational.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "4-3-crisis-management",
@@ -456,7 +456,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: crisis roles, communication and exercises are organisational. No product can manage a crisis.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "5-1-supply-chain-policy",
@@ -468,7 +468,7 @@
       ],
       "howItHelps": "The supplier policy and contract terms are organisational, but the guide's free and open-source question is where supported stewardship helps: Lightwell Network's Validated repository shifts OSS consumption from ad-hoc public registry downloads to governed intake with signed build provenance and SBOMs (plus Clearinghouse for custom requests), alongside Trusted Libraries and Trusted Software Supply Chain evidence.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "5-2-supplier-registry",
@@ -476,7 +476,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the register of direct suppliers, contacts and supplied products is a procurement record. Component inventories such as SBOMs can feed it but do not replace it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-1-secure-acquisition",
@@ -484,7 +484,7 @@
       "solutionIds": [],
       "howItHelps": "Needs ecosystem procurement process: security requirements and acceptance checks for acquired products are organisational criteria. Prefer hardened, signed sources that ship SBOMs; this applies across vendors and does not single out one product.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-2-secure-development",
@@ -497,7 +497,7 @@
       ],
       "howItHelps": "Trusted Software Supply Chain provides secure pipelines with Developer Hub golden paths, Application Pipeline, Profile Analyzer SBOM and VEX analysis, and Artifact Signer keyless signing with provenance. Quay stores, signs and scans images with Clair, Red Hat Hardened Images supply minimal near-zero-CVE base container images with signed SBOMs, and Lightwell closes the third-party library provenance gap via its Validated repository (rebuilt upstream-parity packages with signed provenance and SBOMs) and Remediated repository (exact-version backports with VEX/CSAF advisories).",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-3-configuration-management",
@@ -510,7 +510,7 @@
       ],
       "howItHelps": "Ansible Automation Platform enforces declarative configuration with drift detection, RHEL image mode supplies immutable hardened images, Satellite manages content lifecycles, and OpenShift GitOps declares cluster state. Baselines, hardening and change records are generated by these controls.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-4-change-maintenance",
@@ -521,7 +521,7 @@
       ],
       "howItHelps": "Ansible Automation Platform provides role-based change execution with an audit trail, and OpenShift GitOps enforces reviewed, reversible changes. The approval process and testing discipline remain organisational.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-5-security-testing",
@@ -529,7 +529,7 @@
       "solutionIds": [],
       "howItHelps": "Needs partner or third-party tooling: the question explicitly requires penetration testing alongside scanning, which demands independent testers and dedicated testing tooling. Automated image and configuration scanning are inputs only (see vulnerability handling).",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-6-patch-management",
@@ -543,7 +543,7 @@
       ],
       "howItHelps": "Red Hat Lightspeed (formerly Insights) prioritises vulnerabilities and generates Ansible remediation playbooks, Satellite and Ansible Automation Platform orchestrate rolling patching with logs and rollback, RHEL live patching covers the kernel, and Lightwell covers application libraries via Validated upstream-parity upgrades and Remediated exact-version security backports. Prioritisation policy and maintenance windows remain organisational.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-7-network-security",
@@ -554,7 +554,7 @@
       ],
       "howItHelps": "OpenShift OVN-Kubernetes NetworkPolicy controls cluster traffic and RHEL firewalld with nftables controls host traffic, with monitoring from platform logs. Perimeter firewalls and protection of data in transit beyond the cluster need ecosystem network controls.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-8-network-segmentation",
@@ -565,7 +565,7 @@
       ],
       "howItHelps": "OpenShift NetworkPolicy with multi-network support segments critical zones, and Advanced Cluster Security visualises flows and generates policies. Zone design and access approvals remain organisational.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-9-malware-protection",
@@ -578,7 +578,7 @@
       ],
       "howItHelps": "Advanced Cluster Security admission control blocks unsigned or violating workloads with runtime detection, Trusted Software Supply Chain verifies signatures and provenance, Lightwell Validated packages mitigate upstream registry or build tampering at intake time by rebuilding covered OSS libraries from source with verifiable digests, and RHEL SELinux with fapolicyd enforces allow-listing on hosts. Endpoint detection and response for workstations is ecosystem tooling.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "6-10-vulnerability-disclosure",
@@ -591,7 +591,7 @@
       ],
       "howItHelps": "Red Hat Lightspeed (formerly Insights), Advanced Cluster Security and Trusted Software Supply Chain with VEX detect, triage and track vulnerabilities, and Lightwell supplies SBOMs, VEX/CSAF advisories and Predisclosure/Remediated library fixes. Intake, coordinated disclosure policy and remediation ownership remain organisational.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "7-1-effectiveness-policy",
@@ -599,7 +599,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the policy for assessing effectiveness, its ownership and review cadence are organisational. Measurement tooling supports it but cannot set objectives.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "7-2-effectiveness-measurement",
@@ -611,7 +611,7 @@
       ],
       "howItHelps": "Red Hat Lightspeed (formerly Insights), the OpenShift Compliance Operator and scheduled Ansible Automation Platform audits generate effectiveness evidence with reports. Metrics, targets, management reporting and decisions remain organisational.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "7-3-effectiveness-review",
@@ -619,7 +619,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: periodic review and update of the assessment policy and procedures are owned by management. Tooling provides fresh evidence inputs only.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "8-1-awareness-hygiene",
@@ -627,7 +627,7 @@
       "solutionIds": [],
       "howItHelps": "Needs ecosystem and people effort: awareness raising is training, not product. Basic technical hygiene such as timely updates and secure baselines applies across the full estate with ecosystem tooling.",
       "confidence": "low",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "8-2-security-training",
@@ -635,7 +635,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: role-based training content, frequency and records are a people process. No product can train personnel.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "9-1-cryptography-policy",
@@ -643,7 +643,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the cryptography policy and its approval are organisational. Technical enforcement of algorithms, key lengths and protocols is covered under cryptographic requirements.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "9-2-crypto-requirements",
@@ -655,7 +655,7 @@
       ],
       "howItHelps": "RHEL enforces system-wide crypto policies with FIPS mode and post-quantum algorithms in RHEL 10, Identity Management operates the integrated certificate authority with key lifecycle, and OpenShift manages etcd encryption and certificate rotation. External hardware security modules and key management remain ecosystem.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "9-3-crypto-review",
@@ -663,7 +663,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: scheduling the review, tracking state-of-the-art changes and accepting residual risk are organisational. Current configuration evidence comes from the implemented cryptographic controls.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "10-1-hr-security",
@@ -671,7 +671,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: screening at hiring and ongoing personnel responsibilities are HR processes. No product can own them.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "10-2-background-verification",
@@ -679,7 +679,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: verification of background and qualifications proportionate to role risk is an HR process. No product can perform it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "10-3-termination-procedures",
@@ -687,7 +687,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: termination and change-of-employment procedures with access revocation and asset return are HR-owned. Identity de-provisioning executes the decision but does not make it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "10-4-disciplinary-process",
@@ -695,7 +695,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the disciplinary process for violations of security policies is organisational. No product can conduct it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-1-access-policy",
@@ -703,7 +703,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: the access control policy, least-privilege principles and review cadence are organisational. Technical enforcement is covered under access rights and authentication.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-2-access-rights",
@@ -716,7 +716,7 @@
       ],
       "howItHelps": "Identity Management centralises identities, groups and de-provisioning, Keycloak federates applications over OIDC and SAML, OpenShift enforces cluster RBAC, and Ansible Automation Platform enforces automation RBAC. Reviews and ownership remain organisational.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-3-privileged-accounts",
@@ -728,7 +728,7 @@
       ],
       "howItHelps": "Identity Management HBAC and centrally managed sudo rules with RHEL hosts control privileged Linux access, and Ansible Automation Platform gates privileged automation with an audit trail. A full privileged-access vault is ecosystem tooling.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-4-admin-systems",
@@ -736,7 +736,7 @@
       "solutionIds": [],
       "howItHelps": "Needs partner or ecosystem endpoint tooling: dedicated administration workstations and jump hosts require device hardening, vaulting and session controls beyond server platforms. Identity and access reviews for these systems follow the access rights process.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-5-identification",
@@ -747,7 +747,7 @@
       ],
       "howItHelps": "Identity Management provides unique central identities with account inventory, and Keycloak federates them to applications. Naming, ownership and review remain organisational.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-6-authentication",
@@ -758,7 +758,7 @@
       ],
       "howItHelps": "Identity Management enforces Kerberos authentication with password and lockout policy on Linux, and Keycloak enforces credential and federation policy for applications. Secure storage and rotation discipline remain organisational.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "11-7-mfa",
@@ -769,7 +769,7 @@
       ],
       "howItHelps": "Keycloak provides multi-factor authentication with one-time passwords and WebAuthn for applications, and Identity Management provides one-time passwords and smart-card authentication for Linux. Rollout, enrolment and fallback procedures remain organisational, and integration with an existing identity provider is common.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "12-1-asset-classification",
@@ -777,7 +777,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: classification, ownership and handling labels are organisational decisions. No product can classify on behalf of the owner.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "12-2-asset-handling",
@@ -785,7 +785,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: handling of assets in line with classification, including media and information transfer, is an organisational procedure. No product can own it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "12-3-removable-media",
@@ -793,7 +793,7 @@
       "solutionIds": [],
       "howItHelps": "Needs ecosystem endpoint tooling: authorisation workflow and encryption for removable media depend on device controls across the estate. Policy and user handling remain organisational.",
       "confidence": "low",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "12-4-asset-inventory",
@@ -806,7 +806,7 @@
       ],
       "howItHelps": "Satellite, Red Hat Lightspeed (formerly Insights) and Ansible Automation Platform inventory managed hosts and software, and Trusted Software Supply Chain SBOMs inventory application components. Coverage is the connected Red Hat estate; a full configuration database and unmanaged assets need ecosystem tooling.",
       "confidence": "medium",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "12-5-asset-return",
@@ -814,7 +814,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: deposit, return or deletion of assets on termination of employment is an HR-owned procedure. Inventory tooling records the outcome but does not own the process.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "13-1-supporting-utilities",
@@ -822,7 +822,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: protection of power, cooling and connectivity against failure is a facilities matter. Data-in-use protection for workloads does not replace it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "13-2-physical-threats",
@@ -830,7 +830,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: protection against fire, flood and physical damage is a facilities matter. No software product can close it.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     },
     {
       "questionId": "13-3-perimeter-access",
@@ -838,7 +838,7 @@
       "solutionIds": [],
       "howItHelps": "Governance responsibility: perimeter and physical access controls with entry logging and visitor supervision are facilities matters. No software product can close them.",
       "confidence": "high",
-      "status": "proposed"
+      "status": "verified"
     }
   ]
 }

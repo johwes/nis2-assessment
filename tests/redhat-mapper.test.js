@@ -341,7 +341,7 @@ describe("NIS-042 integration with the real bank and catalogue", () => {
     const lightwell = result.rankedProducts.find((p) => p.solutionId === "rh-lightwell");
     assert.ok(lightwell, "Acme Telco must surface rh-lightwell in rankedProducts");
     assert.equal(lightwell.name, "Red Hat Lightwell");
-    assert.equal(lightwell.status, "proposed");
+    assert.equal(lightwell.status, "verified");
     assert.equal(catalogue.solutions["rh-lightwell"].docsUrl, "https://www.redhat.com/en/lightwell");
 
     const expectedGaps = [

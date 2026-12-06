@@ -77,10 +77,10 @@ describe("NIS-041 coverage honesty (SPEC 1.3a, RESEARCH section 3)", () => {
     }
   });
 
-  it("every mapping stays proposed until owner review (NIS-083)", () => {
+  it("every mapping is verified after owner review (NIS-083)", () => {
     const catalogue = loadJson("data/redhat-solutions.json");
     for (const mapping of catalogue.questionMappings) {
-      assert.equal(mapping.status, "proposed", `${mapping.questionId}: status must be proposed until owner review`);
+      assert.equal(mapping.status, "verified", `${mapping.questionId}: status must be verified after owner review`);
     }
   });
 

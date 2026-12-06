@@ -1,6 +1,6 @@
 {
   "name": "nis2-maturity-survey",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "NIS2 Maturity Survey & Red Hat Gap-Mapper (100% client-side static web application)",
   "license": "Apache-2.0",
   "scripts": {

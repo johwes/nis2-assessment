@@ -11,12 +11,13 @@ Machine-readable record: `data/redhat-claims.json` (schema:
 
 - `registryVersion`: `1.0.0`.
 - `reviewCadence`: `quarterly`.
-- `lastReviewed`: `2026-12-05`.
-- `nextReviewDue`: `2027-03-05` (lastReviewed + 3 months).
+- `lastReviewed`: `2026-12-06`.
+- `nextReviewDue`: `2027-03-06` (lastReviewed + 3 months).
 - `catalogVersion`: `1.2.0` (the `data/redhat-solutions.json` version checked).
 - `entries`: one per NIS-040 solution (14). Each entry carries
   `solutionId`, `productName`, `lastChecked` (date), `status`
-  (`proposed`), a `claimsSummary` (no new claims, only a summary of the
+  (`verified` after NIS-083 sign-off; new unreviewed additions start as
+  `proposed`), a `claimsSummary` (no new claims, only a summary of the
   catalogue capabilities/evidence), and at least one `sources[]` item with
   `reference` (for example `RESEARCH_REDHAT_MAPPING.md §1`), `checkedOn`
   (date) and `sourceUrl`.
@@ -80,23 +81,23 @@ Machine-readable record: `data/redhat-claims.json` (schema:
 - [ ] **Dates and status:** bump `lastReviewed` / `nextReviewDue` /
   `lastChecked` / `checkedOn`; keep `proposed` until NIS-083 sign-off.
 
-## Current snapshot (2026-12-05)
+## Current snapshot (2026-12-06 — NIS-083 signed off)
 
 | Solution | Checked | Status | Source |
 |---|---|---|---|
-| Red Hat Lightwell (`rh-lightwell`) | 2026-12-06 | proposed | RESEARCH §1 + §2; `redhat.com/en/lightwell` & `docs.redhat.com/en/documentation/lightwell_network/` |
-| Red Hat Trusted Libraries (`rh-trusted-libraries`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Hardened Images (`rh-hardened-images`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Trusted Software Supply Chain (`rh-tssc`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Quay (`rh-quay`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Enterprise Linux (`rh-rhel`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Lightspeed (formerly Red Hat Insights) (`rh-insights`) | 2026-12-06 | proposed | RESEARCH §1 + §2; `redhat.com/en/lightspeed` |
-| Red Hat Satellite (`rh-satellite`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat OpenShift (`rh-openshift`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Advanced Cluster Security for Kubernetes (`rh-acs`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Ansible Automation Platform (`rh-aap`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat Enterprise Linux Identity Management (`rh-idm`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat build of Keycloak (`rh-keycloak`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
-| Red Hat OpenShift Confidential Containers (`rh-coco`) | 2026-12-05 | proposed | RESEARCH §1 + §2; vendor URL pending owner |
+| Red Hat Lightwell (`rh-lightwell`) | 2026-12-06 | verified | RESEARCH §1 + §2; `redhat.com/en/lightwell` & `docs.redhat.com/en/documentation/lightwell_network/` |
+| Red Hat Trusted Libraries (`rh-trusted-libraries`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Hardened Images (`rh-hardened-images`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Trusted Software Supply Chain (`rh-tssc`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Quay (`rh-quay`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Enterprise Linux (`rh-rhel`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Lightspeed (formerly Red Hat Insights) (`rh-insights`) | 2026-12-06 | verified | RESEARCH §1 + §2; `redhat.com/en/lightspeed` |
+| Red Hat Satellite (`rh-satellite`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat OpenShift (`rh-openshift`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Advanced Cluster Security for Kubernetes (`rh-acs`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Ansible Automation Platform (`rh-aap`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat Enterprise Linux Identity Management (`rh-idm`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat build of Keycloak (`rh-keycloak`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
+| Red Hat OpenShift Confidential Containers (`rh-coco`) | 2026-12-06 | verified | RESEARCH §1 + §2; owner signed off (NIS-083) |
 
-Next review due: **2027-03-05**.
+Next review due: **2027-03-06**.

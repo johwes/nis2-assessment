@@ -50,7 +50,7 @@ describe("NIS-047 claims registry shape (acceptance: date + source per claim)", 
     assert.equal(registry.catalogVersion, catalogue.catalogVersion);
   });
 
-  it("holds one proposed entry per catalogue solution", () => {
+  it("holds one verified entry per catalogue solution (NIS-083 signed off)", () => {
     const registry = loadJson("data/redhat-claims.json");
     const catalogue = loadJson("data/redhat-solutions.json");
     const catalogueIds = Object.keys(catalogue.solutions).sort();
@@ -58,7 +58,7 @@ describe("NIS-047 claims registry shape (acceptance: date + source per claim)", 
     const registryIds = registry.entries.map((e) => e.solutionId).sort();
     assert.deepEqual(registryIds, catalogueIds, "registry must cover every catalogue solution exactly once");
     for (const entry of registry.entries) {
-      assert.equal(entry.status, "proposed", `${entry.solutionId}: status must be proposed until owner review (NIS-083)`);
+      assert.equal(entry.status, "verified", `${entry.solutionId}: status must be verified after owner sign-off (NIS-083)`);
       assert.ok(isCalendarDate(entry.lastChecked), `${entry.solutionId}: lastChecked must be YYYY-MM-DD`);
       assert.ok(
         typeof entry.claimsSummary === "string" && entry.claimsSummary.trim().length >= 10,
@@ -129,8 +129,8 @@ describe("NIS-047 re-validation checklist (acceptance: renaming checklist docume
   it("ships docs/redhat-claims-review.md with process, dates and checklist", () => {
     const doc = readText("docs/redhat-claims-review.md");
     assert.ok(doc.includes("quarterly"), "doc must state the quarterly cadence");
-    assert.ok(doc.includes("2026-12-05"), "doc must record the review date");
-    assert.ok(doc.includes("2027-03-05"), "doc must record the next due date");
+    assert.ok(doc.includes("2026-12-06"), "doc must record the review date");
+    assert.ok(doc.includes("2027-03-06"), "doc must record the next due date");
     assert.ok(doc.includes("RHTAP"), "doc must document the RHTAP renaming example");
     assert.ok(doc.includes("Trusted Application Pipeline"), "doc must give the current name");
     assert.ok(doc.includes("Insights"), "doc must cover Insights vs Lightspeed");

@@ -16,22 +16,26 @@ All notable changes to this project. Versioning follows semver:
 
 ## [Unreleased]
 
-### Added (NIS-084)
+## [1.0.0] — 2026-12-06 (Release 1.0)
 
-- `docs/user-guide.md`: end-user guide (Tabs 1–3, scoring, export /
-  import / baseline / share link, sample, reports, accessibility, legal
-  notices, troubleshooting).
-- `docs/content-maintenance.md`: SA guide — add a question and a mapping
-  from the docs alone (field rules, neutrality check, regenerate +
-  validate + commit flow, pre-push checklist, worked example).
-- `docs/schema-reference.md`: field reference for all four schemas
-  (assessment, export, solutions, claims), generated bundles, and the
-  version lookup table.
-- `CHANGELOG.md` (this file) and `tests/docs.test.js` covering the
-  acceptance criterion “an SA can add a question and a mapping from the
-  docs alone”.
+First production release following human SME and Red Hat owner sign-off (`NIS-083`) and full Release 1.0 acceptance verification (`NIS-085`).
 
-## [0.1.0] — 2026-12-05 (pre-1.0; Release 1.0 waits on NIS-083 + NIS-085)
+### Added
+
+- **53-question ENISA NIS2 maturity bank (`1.4.0`)**: 13 chapters aligned to ENISA Technical Implementation Guidance v1.0 (June 2025) with concrete 0–4 rubrics, plain-English guidance (including EU CRA vs. community OSS due-diligence notes), audit evidence, ISO/IEC 27001:2022 + NIST CSF 2.0 `standardRefs`, and 212 Reality Check litmus checks (`NIS-017`, `NIS-092a`, `NIS-092b`).
+- **Role-based team profiles & multi-team merge (`1.3.0` export contract)**: 6 team profiles, multi-instance scoring, "Don't know / Needs follow-up" tracking, weakest-link (`min`) and `mean` merge, dynamic-axis radar + bar-chart fallback, and scoped Markdown/PDF reports (`NIS-090`, `NIS-091`).
+- **Red Hat Gap-Mapper & verified solution catalogue (`1.2.0`)**: 14 owner-verified Red Hat solutions (including Red Hat Lightspeed formerly Insights, Red Hat Lightwell Validated/Remediated/Predisclosure tiers, Red Hat Hardened Images GA, and Red Hat Trusted Libraries Python GA) and 53 control mappings maintaining >60% honest non-Red-Hat (`out_of_scope` / `ecosystem_only`) coverage (`NIS-083`).
+- **Offline, privacy-preserving runtime**: strict CSP (`default-src 'self'`), zero runtime network calls, `file://` local execution, `textContent`-only rendering, WCAG 2.2 AA accessibility, GitHub Pages workflow, and non-root OpenShift `Containerfile`.
+- **Documentation (`NIS-084`)**: `docs/user-guide.md`, `docs/content-maintenance.md`, `docs/schema-reference.md`, and `CHANGELOG.md`.
+
+### Data contracts
+
+- `data/nis2-assessment.json`: `schemaVersion: "1.4.0"`
+- `schemas/export.schema.json`: `exportVersion: "1.3.0"`
+- `data/redhat-solutions.json`: `catalogVersion: "1.2.0"` (all 14 solutions & 53 mappings `status: "verified"`)
+- `data/redhat-claims.json`: `registryVersion: "1.0.0"` (all 14 entries `status: "verified"`, next quarterly review `2027-03-06`)
+
+## [0.1.0] — 2026-12-05 (pre-1.0)
 
 Pre-1.0 snapshot. Data contracts at the versions below; code ships the
 full survey, mapper, reports and offline/Pages/Containerfile support.

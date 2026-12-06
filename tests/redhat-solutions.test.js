@@ -67,7 +67,7 @@ describe("NIS-040 catalogue shape (RESEARCH section 2, SPEC 3.3)", () => {
         }
       }
       assert.ok(["ga", "preview", "emerging"].includes(entry.lifecycle), `${id}: bad lifecycle`);
-      assert.equal(entry.status, "proposed", `${id}: status must be proposed until owner review (NIS-083)`);
+      assert.equal(entry.status, "verified", `${id}: status must be verified after owner sign-off (NIS-083)`);
       if (entry.docsUrl !== undefined) {
         assert.match(entry.docsUrl, /^https:\/\//, `${id}: docsUrl must be https`);
       }
