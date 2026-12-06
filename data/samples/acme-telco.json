@@ -1,242 +1,584 @@
 {
-  "assessmentSchemaVersion": "1.2.0",
+  "exportVersion": "1.3.0",
+  "assessmentSchemaVersion": "1.3.0",
+  "exportedAt": "2026-12-06T12:00:00.000Z",
+  "metadata": {
+    "organization": "Acme Telco",
+    "entityClassification": "essential",
+    "targetBaseline": 3
+  },
+  "responses": {
+    "2-2-compliance-monitoring": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring. [CISO, GRC, HR & Facilities] Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+    },
+    "3-2-monitoring-logging": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete. [Core Network & Perimeter Team] Core Ericsson/Nokia network alarms and carrier perimeter firewalls stream reliably to the SIEM."
+    },
+    "3-5-incident-response": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+    },
+    "4-2-backup-redundancy": {
+      "score": 3,
+      "notes": "[Linux & Container Platform Team] Geo-redundant core network nodes and off-site backups exist for billing and subscriber databases; automated restore testing for DIY Kubernetes workloads is partial. [Core Network & Perimeter Team] Geo-redundant core telecom links and automated nightly firewall/router config backups."
+    },
+    "5-1-supply-chain-policy": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship. [OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review. [CISO, GRC, HR & Facilities] Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
+    },
+    "6-3-configuration-management": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks. [Core Network & Perimeter Team] Ericsson and Nokia core network baselines are tightly controlled under vendor-certified templates."
+    },
+    "6-4-change-maintenance": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [OSS/BSS Billing App Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [Core Network & Perimeter Team] Core network changes follow strict CAB windows with tested rollback procedures."
+    },
+    "6-6-patch-management": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA. [OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes. [Core Network & Perimeter Team] Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
+    },
+    "6-8-network-segmentation": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Core telecom planes are segmented from corporate IT, but OSS/BSS container namespaces share flat pod networking without runtime network policy enforcement. [Core Network & Perimeter Team] Core telecom RAN/transport planes are strictly isolated from corporate IT."
+    },
+    "6-9-malware-protection": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+    },
+    "6-10-vulnerability-disclosure": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS. [OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies."
+    },
+    "9-2-crypto-requirements": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals. [OSS/BSS Billing App Team] Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices."
+    },
+    "11-3-privileged-accounts": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance. [Identity & Access Management Team] Shared root accounts and static SSH authorized_keys files remain common on Linux fleets."
+    },
+    "11-4-admin-systems": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Kubernetes APIs and Linux servers are administered directly from general corporate laptops. [Core Network & Perimeter Team] Dedicated hardened bastion hosts protect Ericsson and Nokia OAM interfaces. [Identity & Access Management Team] Dedicated bastion hosts protect Ericsson and Nokia OAM interfaces, while OSS/BSS admins often manage Linux and Kubernetes clusters from general corporate laptops."
+    },
+    "12-4-asset-inventory": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets. [Core Network & Perimeter Team] Core network appliances and telecom circuits are tracked accurately in the CMDB."
+    },
+    "6-1-secure-acquisition": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting. [CISO, GRC, HR & Facilities] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+    },
+    "6-2-secure-development": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] No signed builds, no build-time SBOMs, and community base container images pulled without provenance."
+    },
+    "6-5-security-testing": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD."
+    },
+    "11-6-authentication": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys. [Identity & Access Management Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+    },
+    "11-7-mfa": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles. [Identity & Access Management Team] MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
+    },
+    "6-7-network-security": {
+      "score": 3,
+      "notes": "[Core Network & Perimeter Team] Carrier-grade perimeter firewalls and encrypted Ericsson/Nokia core transport links."
+    },
+    "10-3-termination-procedures": {
+      "score": 2,
+      "notes": "[Identity & Access Management Team] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers. [CISO, GRC, HR & Facilities] HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+    },
+    "11-1-access-policy": {
+      "score": 2,
+      "notes": "[Identity & Access Management Team] Least-privilege policy is documented, but enforcement across legacy OSS/BSS systems and community Linux hosts is uneven. [CISO, GRC, HR & Facilities] Least-privilege policy is documented, but enforcement across legacy OSS/BSS systems and community Linux hosts is uneven."
+    },
+    "11-2-access-rights": {
+      "score": 1,
+      "notes": "[Identity & Access Management Team] Provisioning and access reviews across Rocky Linux, OpenLDAP, and COTS billing apps are manual."
+    },
+    "11-5-identification": {
+      "score": 2,
+      "notes": "[Identity & Access Management Team] Unique identities exist in the corporate directory, but local Linux accounts and OSS/BSS service accounts lack a unified inventory."
+    },
+    "12-5-asset-return": {
+      "score": 2,
+      "notes": "[Identity & Access Management Team] Laptop and badge return is tracked by HR; decommissioning of virtual hosts and cloud/edge test assets is inconsistent. [CISO, GRC, HR & Facilities] Laptop and badge return is tracked by HR; decommissioning of virtual hosts and cloud/edge test assets is inconsistent."
+    },
+    "1-1-policy-security": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Board-approved information security policy aligned with national telecom regulations; updated annually, though open-source platform standards are still informal."
+    },
+    "1-2-roles-responsibilities": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community Rocky Linux and in-house OSS/BSS teams is fragmented."
+    },
+    "2-1-risk-framework": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Enterprise risk register covers telecom availability and vendor risks, but software and open-source infrastructure risks are assessed only once a year."
+    },
+    "2-3-independent-review": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] External telecom regulator audits occur periodically, supplemented by ad-hoc third-party reviews of billing and CRM."
+    },
+    "3-1-incident-policy": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Incident management policy exists with 24/7 NOC escalation and regulatory notification timelines, though cyber-specific runbooks need broader coverage."
+    },
+    "3-3-event-reporting": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Staff can report incidents via the NOC/IT service desk, but automated alerting from container workloads and Linux audit trails is noisy and partial."
+    },
+    "3-4-event-classification": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Severity tiers are well defined for network outages; cyber-incident triage criteria for NIS2 significant-incident reporting are still being aligned."
+    },
+    "3-6-post-incident-review": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Post-mortems are routine for major network outages, less consistent for security incidents in OSS/BSS."
+    },
+    "4-1-continuity-recovery-plan": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Telco continuity plans with strict RTO/RPO cover core RAN, transport, and voice/data services; OSS/BSS recovery procedures are documented."
+    },
+    "4-3-crisis-management": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Crisis team handles physical and network outages regularly, but multi-day cyber/ransomware tabletop exercises have not yet been run."
+    },
+    "5-2-supplier-registry": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Direct supplier registry is well maintained for Ericsson, Nokia, transit carriers, and COTS vendors with named security contacts."
+    },
+    "7-1-effectiveness-policy": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Security governance committee reviews KPIs semi-annually, mostly focused on network uptime and audit findings."
+    },
+    "7-2-effectiveness-measurement": {
+      "score": 1,
+      "notes": "[CISO, GRC, HR & Facilities] No continuous automated posture measurement for OS hardening, patch compliance, or container security across the community Linux and Kubernetes estate."
+    },
+    "7-3-effectiveness-review": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Annual review of security policies is triggered by telecom compliance calendars, with limited technical telemetry input."
+    },
+    "8-1-awareness-hygiene": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Annual phishing simulations and cyber hygiene briefings run for all employees."
+    },
+    "8-2-security-training": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] General security training is tracked, but role-based secure Linux, Kubernetes, and secure-coding training for OSS/BSS engineers is informal."
+    },
+    "9-1-cryptography-policy": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] High-level cryptography standard exists for subscriber data and telecom signalling, though server-level defaults are not uniformly enforced."
+    },
+    "10-1-hr-security": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Standard telecom onboarding clauses and NDAs cover staff and contractors."
+    },
+    "10-2-background-verification": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Background checks performed for core network engineers; less consistent for temporary OSS/BSS developers."
+    },
+    "10-4-disciplinary-process": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Documented HR disciplinary procedure exists for security policy breaches."
+    },
+    "12-1-asset-classification": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Core network and subscriber data are classified, while internal OSS/BSS datasets and build artifacts lack consistent labels."
+    },
+    "12-2-asset-handling": {
+      "score": 2,
+      "notes": "[CISO, GRC, HR & Facilities] Handling procedures exist for subscriber records and vendor appliances; less formal for server backups and developer test dumps."
+    },
+    "13-1-supporting-utilities": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Core telecom exchanges and data centres have N+1 power, dual-feed generators, precision cooling, and redundant fibre paths."
+    },
+    "13-2-physical-threats": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Fire suppression, environmental sensors, and tamper alarms are deployed across core facilities and major aggregation sites."
+    },
+    "13-3-perimeter-access": {
+      "score": 3,
+      "notes": "[CISO, GRC, HR & Facilities] Badge-controlled perimeters, visitor escorts, CCTV, and logged cabinet access protect core network rooms."
+    }
+  },
   "computed": {
     "domainScores": {
       "ch1-security-policy": 2.5,
-      "ch10-hr-security": 2,
-      "ch11-access-control": 1.5714285714285714,
-      "ch12-asset-management": 1.8,
-      "ch13-physical-security": 3,
       "ch2-risk-management": 1.6666666666666667,
       "ch3-incident-handling": 1.8333333333333333,
       "ch4-business-continuity": 2.6666666666666665,
       "ch5-supply-chain": 2,
-      "ch6-secure-lifecycle": 1.4,
+      "ch6-secure-lifecycle": 1.5,
       "ch7-effectiveness-assessment": 1.6666666666666667,
       "ch8-hygiene-training": 2,
-      "ch9-cryptography": 1.6666666666666667
+      "ch9-cryptography": 2,
+      "ch10-hr-security": 2,
+      "ch11-access-control": 1.4285714285714286,
+      "ch12-asset-management": 1.75,
+      "ch13-physical-security": 3
     },
-    "overall": 1.9824175824175825
+    "overall": 2.000915750915751
   },
-  "exportVersion": "1.2.0",
-  "exportedAt": "2026-12-05T12:00:00.000Z",
-  "metadata": {
-    "entityClassification": "essential",
-    "organization": "Acme Telco",
-    "targetBaseline": 3
-  },
-  "responses": {
-    "1-1-policy-security": {
-      "notes": "Board-approved information security policy aligned with national telecom regulations; updated annually, though open-source platform standards are still informal.",
-      "score": 3
+  "profileInstances": [
+    {
+      "instanceId": "platform-ops-linux-k8s",
+      "profileId": "platform-ops",
+      "name": "Linux & Container Platform Team",
+      "responses": {
+        "2-2-compliance-monitoring": {
+          "score": 1,
+          "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+        },
+        "3-2-monitoring-logging": {
+          "score": 2,
+          "notes": "Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete."
+        },
+        "3-5-incident-response": {
+          "score": 1,
+          "notes": "Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+        },
+        "4-2-backup-redundancy": {
+          "score": 3,
+          "notes": "Geo-redundant core network nodes and off-site backups exist for billing and subscriber databases; automated restore testing for DIY Kubernetes workloads is partial."
+        },
+        "5-1-supply-chain-policy": {
+          "score": 1,
+          "notes": "Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship."
+        },
+        "6-3-configuration-management": {
+          "score": 1,
+          "notes": "Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks."
+        },
+        "6-4-change-maintenance": {
+          "score": 1,
+          "notes": "Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+        },
+        "6-6-patch-management": {
+          "score": 1,
+          "notes": "Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA."
+        },
+        "6-8-network-segmentation": {
+          "score": 2,
+          "notes": "Core telecom planes are segmented from corporate IT, but OSS/BSS container namespaces share flat pod networking without runtime network policy enforcement."
+        },
+        "6-9-malware-protection": {
+          "score": 1,
+          "notes": "Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1,
+          "notes": "Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS."
+        },
+        "9-2-crypto-requirements": {
+          "score": 2,
+          "notes": "Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals."
+        },
+        "11-3-privileged-accounts": {
+          "score": 1,
+          "notes": "Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance."
+        },
+        "11-4-admin-systems": {
+          "score": 1,
+          "notes": "Kubernetes APIs and Linux servers are administered directly from general corporate laptops."
+        },
+        "12-3-removable-media": {
+          "score": null,
+          "notes": "Owner: Field Ops — confirm whether remote edge Linux hosts disable USB ports.",
+          "unknown": true
+        },
+        "12-4-asset-inventory": {
+          "score": 1,
+          "notes": "Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets."
+        }
+      },
+      "updatedAt": "2026-12-06T09:00:00.000Z"
     },
-    "1-2-roles-responsibilities": {
-      "notes": "Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community Rocky Linux and in-house OSS/BSS teams is fragmented.",
-      "score": 2
+    {
+      "instanceId": "app-devsecops-billing",
+      "profileId": "app-devsecops",
+      "name": "OSS/BSS Billing App Team",
+      "responses": {
+        "5-1-supply-chain-policy": {
+          "score": 1,
+          "notes": "In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review."
+        },
+        "6-1-secure-acquisition": {
+          "score": 2,
+          "notes": "Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+        },
+        "6-2-secure-development": {
+          "score": 1,
+          "notes": "No signed builds, no build-time SBOMs, and community base container images pulled without provenance."
+        },
+        "6-4-change-maintenance": {
+          "score": 1,
+          "notes": "Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+        },
+        "6-5-security-testing": {
+          "score": 2,
+          "notes": "Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD."
+        },
+        "6-6-patch-management": {
+          "score": 1,
+          "notes": "Application library CVEs wait for quarterly feature releases; no backported security fixes."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1,
+          "notes": "No automated CVE/VEX triage for Java and Python dependencies."
+        },
+        "9-2-crypto-requirements": {
+          "score": null,
+          "notes": "Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices.",
+          "unknown": true
+        },
+        "11-6-authentication": {
+          "score": 2,
+          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+        },
+        "11-7-mfa": {
+          "score": 1,
+          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+        }
+      },
+      "updatedAt": "2026-12-06T09:30:00.000Z"
     },
-    "10-1-hr-security": {
-      "notes": "Standard telecom onboarding clauses and NDAs cover staff and contractors.",
-      "score": 2
+    {
+      "instanceId": "network-infra-core",
+      "profileId": "network-infra",
+      "name": "Core Network & Perimeter Team",
+      "responses": {
+        "3-2-monitoring-logging": {
+          "score": 3,
+          "notes": "Core Ericsson/Nokia network alarms and carrier perimeter firewalls stream reliably to the SIEM."
+        },
+        "4-2-backup-redundancy": {
+          "score": 3,
+          "notes": "Geo-redundant core telecom links and automated nightly firewall/router config backups."
+        },
+        "6-3-configuration-management": {
+          "score": 3,
+          "notes": "Ericsson and Nokia core network baselines are tightly controlled under vendor-certified templates."
+        },
+        "6-4-change-maintenance": {
+          "score": 3,
+          "notes": "Core network changes follow strict CAB windows with tested rollback procedures."
+        },
+        "6-6-patch-management": {
+          "score": 3,
+          "notes": "Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
+        },
+        "6-7-network-security": {
+          "score": 3,
+          "notes": "Carrier-grade perimeter firewalls and encrypted Ericsson/Nokia core transport links."
+        },
+        "6-8-network-segmentation": {
+          "score": 3,
+          "notes": "Core telecom RAN/transport planes are strictly isolated from corporate IT."
+        },
+        "11-4-admin-systems": {
+          "score": 3,
+          "notes": "Dedicated hardened bastion hosts protect Ericsson and Nokia OAM interfaces."
+        },
+        "12-4-asset-inventory": {
+          "score": 3,
+          "notes": "Core network appliances and telecom circuits are tracked accurately in the CMDB."
+        }
+      },
+      "updatedAt": "2026-12-06T10:00:00.000Z"
     },
-    "10-2-background-verification": {
-      "notes": "Background checks performed for core network engineers; less consistent for temporary OSS/BSS developers.",
-      "score": 2
+    {
+      "instanceId": "iam-security-corp",
+      "profileId": "iam-security",
+      "name": "Identity & Access Management Team",
+      "responses": {
+        "10-3-termination-procedures": {
+          "score": 2,
+          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+        },
+        "11-1-access-policy": {
+          "score": 2,
+          "notes": "Least-privilege policy is documented, but enforcement across legacy OSS/BSS systems and community Linux hosts is uneven."
+        },
+        "11-2-access-rights": {
+          "score": 1,
+          "notes": "Provisioning and access reviews across Rocky Linux, OpenLDAP, and COTS billing apps are manual."
+        },
+        "11-3-privileged-accounts": {
+          "score": 1,
+          "notes": "Shared root accounts and static SSH authorized_keys files remain common on Linux fleets."
+        },
+        "11-4-admin-systems": {
+          "score": 2,
+          "notes": "Dedicated bastion hosts protect Ericsson and Nokia OAM interfaces, while OSS/BSS admins often manage Linux and Kubernetes clusters from general corporate laptops."
+        },
+        "11-5-identification": {
+          "score": 2,
+          "notes": "Unique identities exist in the corporate directory, but local Linux accounts and OSS/BSS service accounts lack a unified inventory."
+        },
+        "11-6-authentication": {
+          "score": 2,
+          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+        },
+        "11-7-mfa": {
+          "score": 1,
+          "notes": "MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
+        },
+        "12-5-asset-return": {
+          "score": 2,
+          "notes": "Laptop and badge return is tracked by HR; decommissioning of virtual hosts and cloud/edge test assets is inconsistent."
+        }
+      },
+      "updatedAt": "2026-12-06T10:30:00.000Z"
     },
-    "10-3-termination-procedures": {
-      "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers.",
-      "score": 2
-    },
-    "10-4-disciplinary-process": {
-      "notes": "Documented HR disciplinary procedure exists for security policy breaches.",
-      "score": 2
-    },
-    "11-1-access-policy": {
-      "notes": "Least-privilege policy is documented, but enforcement across legacy OSS/BSS systems and community Linux hosts is uneven.",
-      "score": 2
-    },
-    "11-2-access-rights": {
-      "notes": "Account provisioning and periodic access reviews across Rocky Linux servers, OpenLDAP, and COTS billing apps are manual; stale accounts recur in audits.",
-      "score": 1
-    },
-    "11-3-privileged-accounts": {
-      "notes": "Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance.",
-      "score": 1
-    },
-    "11-4-admin-systems": {
-      "notes": "Dedicated bastion hosts protect Ericsson and Nokia OAM interfaces, while OSS/BSS admins often manage Linux and Kubernetes clusters from general corporate laptops.",
-      "score": 2
-    },
-    "11-5-identification": {
-      "notes": "Unique identities exist in the corporate directory, but local Linux accounts and OSS/BSS service accounts lack a unified inventory.",
-      "score": 2
-    },
-    "11-6-authentication": {
-      "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys.",
-      "score": 2
-    },
-    "11-7-mfa": {
-      "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles.",
-      "score": 1
-    },
-    "12-1-asset-classification": {
-      "notes": "Core network and subscriber data are classified, while internal OSS/BSS datasets and build artifacts lack consistent labels.",
-      "score": 2
-    },
-    "12-2-asset-handling": {
-      "notes": "Handling procedures exist for subscriber records and vendor appliances; less formal for server backups and developer test dumps.",
-      "score": 2
-    },
-    "12-3-removable-media": {
-      "notes": "USB media is restricted on office endpoints, but field engineers still use encrypted USB drives for remote base-station maintenance.",
-      "score": 2
-    },
-    "12-4-asset-inventory": {
-      "notes": "Ericsson/Nokia hardware inventory is accurate in the CMDB, but Rocky Linux VMs, DIY Kubernetes nodes, and open-source software components are tracked in spreadsheets.",
-      "score": 1
-    },
-    "12-5-asset-return": {
-      "notes": "Laptop and badge return is tracked by HR; decommissioning of virtual hosts and cloud/edge test assets is inconsistent.",
-      "score": 2
-    },
-    "13-1-supporting-utilities": {
-      "notes": "Core telecom exchanges and data centres have N+1 power, dual-feed generators, precision cooling, and redundant fibre paths.",
-      "score": 3
-    },
-    "13-2-physical-threats": {
-      "notes": "Fire suppression, environmental sensors, and tamper alarms are deployed across core facilities and major aggregation sites.",
-      "score": 3
-    },
-    "13-3-perimeter-access": {
-      "notes": "Badge-controlled perimeters, visitor escorts, CCTV, and logged cabinet access protect core network rooms.",
-      "score": 3
-    },
-    "2-1-risk-framework": {
-      "notes": "Enterprise risk register covers telecom availability and vendor risks, but software and open-source infrastructure risks are assessed only once a year.",
-      "score": 2
-    },
-    "2-2-compliance-monitoring": {
-      "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring.",
-      "score": 1
-    },
-    "2-3-independent-review": {
-      "notes": "External telecom regulator audits occur periodically, supplemented by ad-hoc third-party reviews of billing and CRM.",
-      "score": 2
-    },
-    "3-1-incident-policy": {
-      "notes": "Incident management policy exists with 24/7 NOC escalation and regulatory notification timelines, though cyber-specific runbooks need broader coverage.",
-      "score": 2
-    },
-    "3-2-monitoring-logging": {
-      "notes": "Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete.",
-      "score": 2
-    },
-    "3-3-event-reporting": {
-      "notes": "Staff can report incidents via the NOC/IT service desk, but automated alerting from container workloads and Linux audit trails is noisy and partial.",
-      "score": 2
-    },
-    "3-4-event-classification": {
-      "notes": "Severity tiers are well defined for network outages; cyber-incident triage criteria for NIS2 significant-incident reporting are still being aligned.",
-      "score": 2
-    },
-    "3-5-incident-response": {
-      "notes": "Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks.",
-      "score": 1
-    },
-    "3-6-post-incident-review": {
-      "notes": "Post-mortems are routine for major network outages, less consistent for security incidents in OSS/BSS.",
-      "score": 2
-    },
-    "4-1-continuity-recovery-plan": {
-      "notes": "Telco continuity plans with strict RTO/RPO cover core RAN, transport, and voice/data services; OSS/BSS recovery procedures are documented.",
-      "score": 3
-    },
-    "4-2-backup-redundancy": {
-      "notes": "Geo-redundant core network nodes and off-site backups exist for billing and subscriber databases; automated restore testing for DIY Kubernetes workloads is partial.",
-      "score": 3
-    },
-    "4-3-crisis-management": {
-      "notes": "Crisis team handles physical and network outages regularly, but multi-day cyber/ransomware tabletop exercises have not yet been run.",
-      "score": 2
-    },
-    "5-1-supply-chain-policy": {
-      "notes": "Strong contractual SLAs with Ericsson and Nokia, but no formal governance, provenance verification, or SBOM controls for community Rocky Linux packages and upstream OSS libraries.",
-      "score": 1
-    },
-    "5-2-supplier-registry": {
-      "notes": "Direct supplier registry is well maintained for Ericsson, Nokia, transit carriers, and COTS vendors with named security contacts.",
-      "score": 3
-    },
-    "6-1-secure-acquisition": {
-      "notes": "Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting.",
-      "score": 2
-    },
-    "6-10-vulnerability-disclosure": {
-      "notes": "Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS.",
-      "score": 1
-    },
-    "6-2-secure-development": {
-      "notes": "In-house OSS/BSS apps pull unvetted upstream libraries and community container images with no signed builds, SBOM generation, or hardened internal registry.",
-      "score": 1
-    },
-    "6-3-configuration-management": {
-      "notes": "Rocky Linux fleet and DIY Kubernetes nodes suffer configuration drift; managed via ad-hoc shell scripts and community configuration-management playbooks without central enforcement.",
-      "score": 1
-    },
-    "6-4-change-maintenance": {
-      "notes": "Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback.",
-      "score": 1
-    },
-    "6-5-security-testing": {
-      "notes": "Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD.",
-      "score": 2
-    },
-    "6-6-patch-management": {
-      "notes": "Community-supported Rocky Linux patching suffers from upstream rebuild lag, manual maintenance windows, and no SLA-backed CVE remediation across hundreds of servers.",
-      "score": 1
-    },
-    "6-7-network-security": {
-      "notes": "Carrier-grade perimeter firewalls and Ericsson/Nokia core transport encryption are solid, while east-west traffic controls across DIY Kubernetes clusters are minimal.",
-      "score": 2
-    },
-    "6-8-network-segmentation": {
-      "notes": "Core telecom planes are segmented from corporate IT, but OSS/BSS container namespaces share flat pod networking without runtime network policy enforcement.",
-      "score": 2
-    },
-    "6-9-malware-protection": {
-      "notes": "Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement.",
-      "score": 1
-    },
-    "7-1-effectiveness-policy": {
-      "notes": "Security governance committee reviews KPIs semi-annually, mostly focused on network uptime and audit findings.",
-      "score": 2
-    },
-    "7-2-effectiveness-measurement": {
-      "notes": "No continuous automated posture measurement for OS hardening, patch compliance, or container security across the community Linux and Kubernetes estate.",
-      "score": 1
-    },
-    "7-3-effectiveness-review": {
-      "notes": "Annual review of security policies is triggered by telecom compliance calendars, with limited technical telemetry input.",
-      "score": 2
-    },
-    "8-1-awareness-hygiene": {
-      "notes": "Annual phishing simulations and cyber hygiene briefings run for all employees.",
-      "score": 2
-    },
-    "8-2-security-training": {
-      "notes": "General security training is tracked, but role-based secure Linux, Kubernetes, and secure-coding training for OSS/BSS engineers is informal.",
-      "score": 2
-    },
-    "9-1-cryptography-policy": {
-      "notes": "High-level cryptography standard exists for subscriber data and telecom signalling, though server-level defaults are not uniformly enforced.",
-      "score": 2
-    },
-    "9-2-crypto-requirements": {
-      "notes": "Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals.",
-      "score": 2
-    },
-    "9-3-crypto-review": {
-      "notes": "No scheduled cryptographic inventory or state-of-the-art review across legacy OSS/BSS services and self-signed internal certificates.",
-      "score": 1
+    {
+      "instanceId": "grc-hr-facilities-hq",
+      "profileId": "grc-hr-facilities",
+      "name": "CISO, GRC, HR & Facilities",
+      "responses": {
+        "1-1-policy-security": {
+          "score": 3,
+          "notes": "Board-approved information security policy aligned with national telecom regulations; updated annually, though open-source platform standards are still informal."
+        },
+        "1-2-roles-responsibilities": {
+          "score": 2,
+          "notes": "Clear ownership for Ericsson/Nokia core network domains, but security accountability across the community Rocky Linux and in-house OSS/BSS teams is fragmented."
+        },
+        "2-1-risk-framework": {
+          "score": 2,
+          "notes": "Enterprise risk register covers telecom availability and vendor risks, but software and open-source infrastructure risks are assessed only once a year."
+        },
+        "2-2-compliance-monitoring": {
+          "score": 1,
+          "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+        },
+        "2-3-independent-review": {
+          "score": 2,
+          "notes": "External telecom regulator audits occur periodically, supplemented by ad-hoc third-party reviews of billing and CRM."
+        },
+        "3-1-incident-policy": {
+          "score": 2,
+          "notes": "Incident management policy exists with 24/7 NOC escalation and regulatory notification timelines, though cyber-specific runbooks need broader coverage."
+        },
+        "3-3-event-reporting": {
+          "score": 2,
+          "notes": "Staff can report incidents via the NOC/IT service desk, but automated alerting from container workloads and Linux audit trails is noisy and partial."
+        },
+        "3-4-event-classification": {
+          "score": 2,
+          "notes": "Severity tiers are well defined for network outages; cyber-incident triage criteria for NIS2 significant-incident reporting are still being aligned."
+        },
+        "3-6-post-incident-review": {
+          "score": 2,
+          "notes": "Post-mortems are routine for major network outages, less consistent for security incidents in OSS/BSS."
+        },
+        "4-1-continuity-recovery-plan": {
+          "score": 3,
+          "notes": "Telco continuity plans with strict RTO/RPO cover core RAN, transport, and voice/data services; OSS/BSS recovery procedures are documented."
+        },
+        "4-3-crisis-management": {
+          "score": 2,
+          "notes": "Crisis team handles physical and network outages regularly, but multi-day cyber/ransomware tabletop exercises have not yet been run."
+        },
+        "5-1-supply-chain-policy": {
+          "score": 2,
+          "notes": "Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
+        },
+        "5-2-supplier-registry": {
+          "score": 3,
+          "notes": "Direct supplier registry is well maintained for Ericsson, Nokia, transit carriers, and COTS vendors with named security contacts."
+        },
+        "6-1-secure-acquisition": {
+          "score": 2,
+          "notes": "Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+        },
+        "7-1-effectiveness-policy": {
+          "score": 2,
+          "notes": "Security governance committee reviews KPIs semi-annually, mostly focused on network uptime and audit findings."
+        },
+        "7-2-effectiveness-measurement": {
+          "score": 1,
+          "notes": "No continuous automated posture measurement for OS hardening, patch compliance, or container security across the community Linux and Kubernetes estate."
+        },
+        "7-3-effectiveness-review": {
+          "score": 2,
+          "notes": "Annual review of security policies is triggered by telecom compliance calendars, with limited technical telemetry input."
+        },
+        "8-1-awareness-hygiene": {
+          "score": 2,
+          "notes": "Annual phishing simulations and cyber hygiene briefings run for all employees."
+        },
+        "8-2-security-training": {
+          "score": 2,
+          "notes": "General security training is tracked, but role-based secure Linux, Kubernetes, and secure-coding training for OSS/BSS engineers is informal."
+        },
+        "9-1-cryptography-policy": {
+          "score": 2,
+          "notes": "High-level cryptography standard exists for subscriber data and telecom signalling, though server-level defaults are not uniformly enforced."
+        },
+        "9-3-crypto-review": {
+          "score": null,
+          "notes": "Owner: Enterprise Architecture — confirm whether a legacy OSS/BSS cryptographic inventory exists.",
+          "unknown": true
+        },
+        "10-1-hr-security": {
+          "score": 2,
+          "notes": "Standard telecom onboarding clauses and NDAs cover staff and contractors."
+        },
+        "10-2-background-verification": {
+          "score": 2,
+          "notes": "Background checks performed for core network engineers; less consistent for temporary OSS/BSS developers."
+        },
+        "10-3-termination-procedures": {
+          "score": 2,
+          "notes": "HR notifies IT on leavers, but manual revocation often misses local accounts and SSH keys on Rocky Linux servers."
+        },
+        "10-4-disciplinary-process": {
+          "score": 2,
+          "notes": "Documented HR disciplinary procedure exists for security policy breaches."
+        },
+        "11-1-access-policy": {
+          "score": 2,
+          "notes": "Least-privilege policy is documented, but enforcement across legacy OSS/BSS systems and community Linux hosts is uneven."
+        },
+        "12-1-asset-classification": {
+          "score": 2,
+          "notes": "Core network and subscriber data are classified, while internal OSS/BSS datasets and build artifacts lack consistent labels."
+        },
+        "12-2-asset-handling": {
+          "score": 2,
+          "notes": "Handling procedures exist for subscriber records and vendor appliances; less formal for server backups and developer test dumps."
+        },
+        "12-5-asset-return": {
+          "score": 2,
+          "notes": "Laptop and badge return is tracked by HR; decommissioning of virtual hosts and cloud/edge test assets is inconsistent."
+        },
+        "13-1-supporting-utilities": {
+          "score": 3,
+          "notes": "Core telecom exchanges and data centres have N+1 power, dual-feed generators, precision cooling, and redundant fibre paths."
+        },
+        "13-2-physical-threats": {
+          "score": 3,
+          "notes": "Fire suppression, environmental sensors, and tamper alarms are deployed across core facilities and major aggregation sites."
+        },
+        "13-3-perimeter-access": {
+          "score": 3,
+          "notes": "Badge-controlled perimeters, visitor escorts, CCTV, and logged cabinet access protect core network rooms."
+        }
+      },
+      "updatedAt": "2026-12-06T11:00:00.000Z"
     }
-  }
+  ],
+  "mergeStrategy": "weakest-link"
 }

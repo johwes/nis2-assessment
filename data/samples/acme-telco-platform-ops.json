@@ -1,0 +1,166 @@
+{
+  "exportVersion": "1.3.0",
+  "assessmentSchemaVersion": "1.3.0",
+  "exportedAt": "2026-12-06T09:00:00.000Z",
+  "metadata": {
+    "organization": "Acme Telco",
+    "entityClassification": "essential",
+    "targetBaseline": 3
+  },
+  "responses": {
+    "2-2-compliance-monitoring": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+    },
+    "3-2-monitoring-logging": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete."
+    },
+    "3-5-incident-response": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+    },
+    "4-2-backup-redundancy": {
+      "score": 3,
+      "notes": "[Linux & Container Platform Team] Geo-redundant core network nodes and off-site backups exist for billing and subscriber databases; automated restore testing for DIY Kubernetes workloads is partial."
+    },
+    "5-1-supply-chain-policy": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship."
+    },
+    "6-3-configuration-management": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks."
+    },
+    "6-4-change-maintenance": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+    },
+    "6-6-patch-management": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA."
+    },
+    "6-8-network-segmentation": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Core telecom planes are segmented from corporate IT, but OSS/BSS container namespaces share flat pod networking without runtime network policy enforcement."
+    },
+    "6-9-malware-protection": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+    },
+    "6-10-vulnerability-disclosure": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS."
+    },
+    "9-2-crypto-requirements": {
+      "score": 2,
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals."
+    },
+    "11-3-privileged-accounts": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance."
+    },
+    "11-4-admin-systems": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Kubernetes APIs and Linux servers are administered directly from general corporate laptops."
+    },
+    "12-4-asset-inventory": {
+      "score": 1,
+      "notes": "[Linux & Container Platform Team] Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets."
+    }
+  },
+  "computed": {
+    "domainScores": {
+      "ch1-security-policy": null,
+      "ch2-risk-management": 1,
+      "ch3-incident-handling": 1.5,
+      "ch4-business-continuity": 3,
+      "ch5-supply-chain": 1,
+      "ch6-secure-lifecycle": 1.1666666666666667,
+      "ch7-effectiveness-assessment": null,
+      "ch8-hygiene-training": null,
+      "ch9-cryptography": 2,
+      "ch10-hr-security": null,
+      "ch11-access-control": 1,
+      "ch12-asset-management": 1,
+      "ch13-physical-security": null
+    },
+    "overall": 1.4583333333333335
+  },
+  "profileInstances": [
+    {
+      "instanceId": "platform-ops-linux-k8s",
+      "profileId": "platform-ops",
+      "name": "Linux & Container Platform Team",
+      "responses": {
+        "2-2-compliance-monitoring": {
+          "score": 1,
+          "notes": "Compliance checks against hardening baselines on Rocky Linux and DIY Kubernetes are manual point-in-time audits rather than continuous monitoring."
+        },
+        "3-2-monitoring-logging": {
+          "score": 2,
+          "notes": "Core network alarms and COTS logs feed the SIEM, but log collection and tamper-resistant retention from Rocky Linux hosts and DIY Kubernetes pods are incomplete."
+        },
+        "3-5-incident-response": {
+          "score": 1,
+          "notes": "Containment and recovery on Rocky Linux and DIY Kubernetes rely on manual SSH intervention and ad-hoc shell scripts rather than automated playbooks."
+        },
+        "4-2-backup-redundancy": {
+          "score": 3,
+          "notes": "Geo-redundant core network nodes and off-site backups exist for billing and subscriber databases; automated restore testing for DIY Kubernetes workloads is partial."
+        },
+        "5-1-supply-chain-policy": {
+          "score": 1,
+          "notes": "Community-supported Rocky Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship."
+        },
+        "6-3-configuration-management": {
+          "score": 1,
+          "notes": "Rocky Linux fleet and DIY Kubernetes nodes suffer drift; managed via ad-hoc shell scripts and community playbooks."
+        },
+        "6-4-change-maintenance": {
+          "score": 1,
+          "notes": "Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+        },
+        "6-6-patch-management": {
+          "score": 1,
+          "notes": "Rocky Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA."
+        },
+        "6-8-network-segmentation": {
+          "score": 2,
+          "notes": "Core telecom planes are segmented from corporate IT, but OSS/BSS container namespaces share flat pod networking without runtime network policy enforcement."
+        },
+        "6-9-malware-protection": {
+          "score": 1,
+          "notes": "Endpoint protection is deployed on corporate workstations, but Rocky Linux servers and container runtimes lack runtime threat detection and image integrity enforcement."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1,
+          "notes": "Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for Rocky Linux and in-house OSS/BSS."
+        },
+        "9-2-crypto-requirements": {
+          "score": 2,
+          "notes": "Ericsson/Nokia links enforce strong TLS/IPsec, but Rocky Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals."
+        },
+        "11-3-privileged-accounts": {
+          "score": 1,
+          "notes": "Shared root access, static SSH keys, and ad-hoc sudoers files are still used across Rocky Linux fleets with no centralized privileged session governance."
+        },
+        "11-4-admin-systems": {
+          "score": 1,
+          "notes": "Kubernetes APIs and Linux servers are administered directly from general corporate laptops."
+        },
+        "12-3-removable-media": {
+          "score": null,
+          "notes": "Owner: Field Ops — confirm whether remote edge Linux hosts disable USB ports.",
+          "unknown": true
+        },
+        "12-4-asset-inventory": {
+          "score": 1,
+          "notes": "Rocky Linux VMs, DIY Kubernetes nodes, and OS packages are tracked in spreadsheets."
+        }
+      },
+      "updatedAt": "2026-12-06T09:00:00.000Z"
+    }
+  ],
+  "mergeStrategy": "weakest-link"
+}

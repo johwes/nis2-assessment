@@ -1,0 +1,118 @@
+{
+  "exportVersion": "1.3.0",
+  "assessmentSchemaVersion": "1.3.0",
+  "exportedAt": "2026-12-06T09:30:00.000Z",
+  "metadata": {
+    "organization": "Acme Telco",
+    "entityClassification": "essential",
+    "targetBaseline": 3
+  },
+  "responses": {
+    "5-1-supply-chain-policy": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review."
+    },
+    "6-1-secure-acquisition": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+    },
+    "6-2-secure-development": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] No signed builds, no build-time SBOMs, and community base container images pulled without provenance."
+    },
+    "6-4-change-maintenance": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+    },
+    "6-5-security-testing": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD."
+    },
+    "6-6-patch-management": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes."
+    },
+    "6-10-vulnerability-disclosure": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies."
+    },
+    "11-6-authentication": {
+      "score": 2,
+      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+    },
+    "11-7-mfa": {
+      "score": 1,
+      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+    }
+  },
+  "computed": {
+    "domainScores": {
+      "ch1-security-policy": null,
+      "ch2-risk-management": null,
+      "ch3-incident-handling": null,
+      "ch4-business-continuity": null,
+      "ch5-supply-chain": 1,
+      "ch6-secure-lifecycle": 1.3333333333333333,
+      "ch7-effectiveness-assessment": null,
+      "ch8-hygiene-training": null,
+      "ch9-cryptography": null,
+      "ch10-hr-security": null,
+      "ch11-access-control": 1.5,
+      "ch12-asset-management": null,
+      "ch13-physical-security": null
+    },
+    "overall": 1.2777777777777777
+  },
+  "profileInstances": [
+    {
+      "instanceId": "app-devsecops-billing",
+      "profileId": "app-devsecops",
+      "name": "OSS/BSS Billing App Team",
+      "responses": {
+        "5-1-supply-chain-policy": {
+          "score": 1,
+          "notes": "In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review."
+        },
+        "6-1-secure-acquisition": {
+          "score": 2,
+          "notes": "Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+        },
+        "6-2-secure-development": {
+          "score": 1,
+          "notes": "No signed builds, no build-time SBOMs, and community base container images pulled without provenance."
+        },
+        "6-4-change-maintenance": {
+          "score": 1,
+          "notes": "Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback."
+        },
+        "6-5-security-testing": {
+          "score": 2,
+          "notes": "Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD."
+        },
+        "6-6-patch-management": {
+          "score": 1,
+          "notes": "Application library CVEs wait for quarterly feature releases; no backported security fixes."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1,
+          "notes": "No automated CVE/VEX triage for Java and Python dependencies."
+        },
+        "9-2-crypto-requirements": {
+          "score": null,
+          "notes": "Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices.",
+          "unknown": true
+        },
+        "11-6-authentication": {
+          "score": 2,
+          "notes": "Central SSO covers COTS portals, whereas many Rocky Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+        },
+        "11-7-mfa": {
+          "score": 1,
+          "notes": "MFA is enforced on corporate VPN and email, but missing on direct SSH to Rocky Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles."
+        }
+      },
+      "updatedAt": "2026-12-06T09:30:00.000Z"
+    }
+  ],
+  "mergeStrategy": "weakest-link"
+}

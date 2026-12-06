@@ -150,8 +150,10 @@ describe("NIS-070 sample data (FR-C1: realistic mid-maturity)", () => {
   it("data/samples/sample-assessment.json exists and matches the export contract", () => {
     assert.ok(fs.existsSync(path.join(ROOT, "data/samples/sample-assessment.json")));
     const sample = loadJson("data/samples/sample-assessment.json");
-    assert.equal(sample.exportVersion, "1.2.0");
-    assert.equal(sample.assessmentSchemaVersion, "1.2.0");
+    assert.equal(sample.exportVersion, "1.3.0");
+    assert.equal(sample.assessmentSchemaVersion, "1.3.0");
+    assert.ok(Array.isArray(sample.profileInstances) && sample.profileInstances.length >= 4, "sample should include multi-team profileInstances");
+    assert.equal(sample.mergeStrategy, "weakest-link");
     assert.ok(Date.parse(sample.exportedAt), "exportedAt must parse as a date");
     assert.ok(sample.metadata.organization.length > 0);
     assert.ok(["essential", "important"].includes(sample.metadata.entityClassification));
@@ -453,6 +455,10 @@ describe("NIS-070 wiring (button lives in Tab 1, works from file://)", () => {
     const schema = loadJson("schemas/export.schema.json");
     const acme = loadJson("data/samples/acme-telco.json");
     assert.deepEqual(validate(acme, schema), []);
+    assert.equal(acme.exportVersion, "1.3.0");
+    assert.ok(Array.isArray(acme.profileInstances) && acme.profileInstances.length >= 4, "acme-telco should include multi-team profileInstances");
+    assert.deepEqual(validate(loadJson("data/samples/acme-telco-app-team.json"), schema), []);
+    assert.deepEqual(validate(loadJson("data/samples/acme-telco-platform-ops.json"), schema), []);
     const raw = read("data/samples/acme-telco.json");
     for (const term of ["Red Hat", "RedHat", "OpenShift", "Ansible", "RHEL", "Quay", "Keycloak"]) {
       assert.ok(!raw.includes(term), `acme-telco sample must not contain: ${term}`);

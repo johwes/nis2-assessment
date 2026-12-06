@@ -3,148 +3,29 @@
 (function (root) {
   "use strict";
   root.NIS2_SAMPLE_ASSESSMENT = {
-  "assessmentSchemaVersion": "1.2.0",
-  "computed": {
-    "domainScores": {
-      "ch1-security-policy": 2,
-      "ch10-personnel-security": 1.75,
-      "ch11-access-control": 2.142857142857143,
-      "ch12-asset-management": 1.75,
-      "ch13-physical-security": 2,
-      "ch2-risk-management": 1.3333333333333333,
-      "ch3-incident-handling": 1.6666666666666667,
-      "ch4-business-continuity": 2.3333333333333335,
-      "ch5-supply-chain": 1.5,
-      "ch6-secure-lifecycle": 2.2,
-      "ch7-effectiveness-assessment": 1.3333333333333333,
-      "ch8-hygiene-training": 2,
-      "ch9-cryptography": 2
-    },
-    "overall": 1.846822846822847
-  },
-  "exportVersion": "1.2.0",
+  "exportVersion": "1.3.0",
+  "assessmentSchemaVersion": "1.3.0",
   "exportedAt": "2026-11-15T10:00:00.000Z",
   "metadata": {
-    "entityClassification": "essential",
     "organization": "Example Manufacturing AB",
+    "entityClassification": "essential",
     "targetBaseline": 3
   },
   "responses": {
-    "1-1-policy-security": {
-      "score": 2
-    },
-    "1-2-roles-responsibilities": {
-      "score": 2
-    },
-    "10-1-hr-security": {
-      "score": 2
-    },
-    "10-2-background-verification": {
-      "score": 2
-    },
-    "10-3-termination-procedures": {
-      "score": 2
-    },
-    "10-4-disciplinary-process": {
-      "score": 1
-    },
-    "11-1-access-policy": {
-      "score": 2
-    },
-    "11-2-access-rights": {
-      "score": 2
-    },
-    "11-3-privileged-accounts": {
-      "score": 2
-    },
-    "11-4-admin-systems": {
-      "score": 1
-    },
-    "11-5-identification": {
-      "score": 3
-    },
-    "11-6-authentication": {
-      "score": 3
-    },
-    "11-7-mfa": {
-      "score": 2
-    },
-    "12-1-asset-classification": {
-      "score": 2
-    },
-    "12-2-asset-handling": {
-      "score": 2
-    },
-    "12-3-removable-media": {
-      "na": true,
-      "naJustification": "Removable media is prohibited by policy; no in-scope use to assess.",
-      "score": null
-    },
-    "12-4-asset-inventory": {
-      "score": 2
-    },
-    "12-5-asset-return": {
-      "score": 1
-    },
-    "13-1-supporting-utilities": {
-      "score": 2
-    },
-    "13-2-physical-threats": {
-      "score": 2
-    },
-    "13-3-perimeter-access": {
-      "score": 2
-    },
-    "2-1-risk-framework": {
-      "score": 2
-    },
     "2-2-compliance-monitoring": {
       "score": 1
     },
-    "2-3-independent-review": {
-      "score": 1
-    },
-    "3-1-incident-policy": {
-      "score": 2
-    },
     "3-2-monitoring-logging": {
-      "notes": "SIEM covers the office network; OT log collection is in progress.",
-      "score": 2
-    },
-    "3-3-event-reporting": {
-      "score": 1
-    },
-    "3-4-event-classification": {
-      "score": 2
+      "score": 2,
+      "notes": "[IT & Plant Infrastructure Team] SIEM covers the office network; OT log collection is in progress. [Corporate & Plant Network Team] SIEM covers the office network; OT log collection is in progress."
     },
     "3-5-incident-response": {
-      "score": 2
-    },
-    "3-6-post-incident-review": {
-      "score": 1
-    },
-    "4-1-continuity-recovery-plan": {
       "score": 2
     },
     "4-2-backup-redundancy": {
       "score": 3
     },
-    "4-3-crisis-management": {
-      "score": 2
-    },
     "5-1-supply-chain-policy": {
-      "score": 1
-    },
-    "5-2-supplier-registry": {
-      "score": 2
-    },
-    "6-1-secure-acquisition": {
-      "score": 2
-    },
-    "6-10-vulnerability-disclosure": {
-      "score": 1
-    },
-    "6-2-secure-development": {
       "score": 1
     },
     "6-3-configuration-management": {
@@ -153,21 +34,104 @@
     "6-4-change-maintenance": {
       "score": 2
     },
-    "6-5-security-testing": {
-      "score": 2
-    },
     "6-6-patch-management": {
-      "notes": "Monthly patch window for IT; OT systems lag by one cycle.",
-      "score": 3
-    },
-    "6-7-network-security": {
-      "score": 3
+      "score": 2,
+      "notes": "[IT & Plant Infrastructure Team] OT plant servers lag one cycle behind monthly IT patch windows. [Manufacturing Apps & ERP Team] Corporate ERP and IT systems follow monthly patch windows. [Corporate & Plant Network Team] Monthly patch window for IT; OT systems lag by one cycle."
     },
     "6-8-network-segmentation": {
-      "score": 2
+      "score": 2,
+      "notes": "[Corporate & Plant Network Team] Corporate IT is separated from plant floors, but some legacy OT VLANs share broad rules."
     },
     "6-9-malware-protection": {
       "score": 3
+    },
+    "6-10-vulnerability-disclosure": {
+      "score": 1
+    },
+    "9-2-crypto-requirements": {
+      "score": 3
+    },
+    "11-3-privileged-accounts": {
+      "score": 2
+    },
+    "11-4-admin-systems": {
+      "score": 1
+    },
+    "12-3-removable-media": {
+      "score": null,
+      "na": true,
+      "naJustification": "Removable media is prohibited by policy; no in-scope use to assess."
+    },
+    "12-4-asset-inventory": {
+      "score": 2
+    },
+    "6-1-secure-acquisition": {
+      "score": 2
+    },
+    "6-2-secure-development": {
+      "score": 1,
+      "notes": "[Manufacturing Apps & ERP Team] Internal shop-floor portals lack automated dependency scanning and SBOM generation."
+    },
+    "6-5-security-testing": {
+      "score": 2
+    },
+    "11-6-authentication": {
+      "score": 3
+    },
+    "11-7-mfa": {
+      "score": 2
+    },
+    "6-7-network-security": {
+      "score": 3,
+      "notes": "[Corporate & Plant Network Team] Perimeter firewalls and VPN links are managed and reviewed semi-annually."
+    },
+    "10-3-termination-procedures": {
+      "score": 2
+    },
+    "11-1-access-policy": {
+      "score": 2
+    },
+    "11-2-access-rights": {
+      "score": 2
+    },
+    "11-5-identification": {
+      "score": 3
+    },
+    "12-5-asset-return": {
+      "score": 1
+    },
+    "1-1-policy-security": {
+      "score": 2
+    },
+    "1-2-roles-responsibilities": {
+      "score": 2
+    },
+    "2-1-risk-framework": {
+      "score": 2
+    },
+    "2-3-independent-review": {
+      "score": 1
+    },
+    "3-1-incident-policy": {
+      "score": 2
+    },
+    "3-3-event-reporting": {
+      "score": 1
+    },
+    "3-4-event-classification": {
+      "score": 2
+    },
+    "3-6-post-incident-review": {
+      "score": 1
+    },
+    "4-1-continuity-recovery-plan": {
+      "score": 2
+    },
+    "4-3-crisis-management": {
+      "score": 2
+    },
+    "5-2-supplier-registry": {
+      "score": 2
     },
     "7-1-effectiveness-policy": {
       "score": 1
@@ -187,13 +151,333 @@
     "9-1-cryptography-policy": {
       "score": 2
     },
-    "9-2-crypto-requirements": {
-      "score": 3
-    },
     "9-3-crypto-review": {
       "score": 1
+    },
+    "10-1-hr-security": {
+      "score": 2
+    },
+    "10-2-background-verification": {
+      "score": 2
+    },
+    "10-4-disciplinary-process": {
+      "score": 1
+    },
+    "12-1-asset-classification": {
+      "score": 2
+    },
+    "12-2-asset-handling": {
+      "score": 2
+    },
+    "13-1-supporting-utilities": {
+      "score": 2
+    },
+    "13-2-physical-threats": {
+      "score": 2
+    },
+    "13-3-perimeter-access": {
+      "score": 2
     }
-  }
+  },
+  "computed": {
+    "domainScores": {
+      "ch1-security-policy": 2,
+      "ch2-risk-management": 1.3333333333333333,
+      "ch3-incident-handling": 1.6666666666666667,
+      "ch4-business-continuity": 2.3333333333333335,
+      "ch5-supply-chain": 1.5,
+      "ch6-secure-lifecycle": 2.1,
+      "ch7-effectiveness-assessment": 1.3333333333333333,
+      "ch8-hygiene-training": 2,
+      "ch9-cryptography": 2,
+      "ch10-hr-security": 1.75,
+      "ch11-access-control": 2.142857142857143,
+      "ch12-asset-management": 1.75,
+      "ch13-physical-security": 2
+    },
+    "overall": 1.839194139194139
+  },
+  "profileInstances": [
+    {
+      "instanceId": "platform-ops-it-ot",
+      "profileId": "platform-ops",
+      "name": "IT & Plant Infrastructure Team",
+      "responses": {
+        "2-2-compliance-monitoring": {
+          "score": 1
+        },
+        "3-2-monitoring-logging": {
+          "score": 2,
+          "notes": "SIEM covers the office network; OT log collection is in progress."
+        },
+        "3-5-incident-response": {
+          "score": 2
+        },
+        "4-2-backup-redundancy": {
+          "score": 3
+        },
+        "5-1-supply-chain-policy": {
+          "score": 1
+        },
+        "6-3-configuration-management": {
+          "score": 3
+        },
+        "6-4-change-maintenance": {
+          "score": 2
+        },
+        "6-6-patch-management": {
+          "score": 2,
+          "notes": "OT plant servers lag one cycle behind monthly IT patch windows."
+        },
+        "6-8-network-segmentation": {
+          "score": 2
+        },
+        "6-9-malware-protection": {
+          "score": 3
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1
+        },
+        "9-2-crypto-requirements": {
+          "score": 3
+        },
+        "11-3-privileged-accounts": {
+          "score": 2
+        },
+        "11-4-admin-systems": {
+          "score": 1
+        },
+        "12-3-removable-media": {
+          "score": null,
+          "na": true,
+          "naJustification": "Removable media is prohibited by policy; no in-scope use to assess."
+        },
+        "12-4-asset-inventory": {
+          "score": 2
+        }
+      },
+      "updatedAt": "2026-11-15T09:00:00.000Z"
+    },
+    {
+      "instanceId": "app-devsecops-erp",
+      "profileId": "app-devsecops",
+      "name": "Manufacturing Apps & ERP Team",
+      "responses": {
+        "5-1-supply-chain-policy": {
+          "score": 1
+        },
+        "6-1-secure-acquisition": {
+          "score": 2
+        },
+        "6-2-secure-development": {
+          "score": 1,
+          "notes": "Internal shop-floor portals lack automated dependency scanning and SBOM generation."
+        },
+        "6-4-change-maintenance": {
+          "score": 2
+        },
+        "6-5-security-testing": {
+          "score": 2
+        },
+        "6-6-patch-management": {
+          "score": 3,
+          "notes": "Corporate ERP and IT systems follow monthly patch windows."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 1
+        },
+        "9-2-crypto-requirements": {
+          "score": 3
+        },
+        "11-6-authentication": {
+          "score": 3
+        },
+        "11-7-mfa": {
+          "score": 2
+        }
+      },
+      "updatedAt": "2026-11-15T09:20:00.000Z"
+    },
+    {
+      "instanceId": "network-infra-plant",
+      "profileId": "network-infra",
+      "name": "Corporate & Plant Network Team",
+      "responses": {
+        "3-2-monitoring-logging": {
+          "score": 2,
+          "notes": "SIEM covers the office network; OT log collection is in progress."
+        },
+        "4-2-backup-redundancy": {
+          "score": 3
+        },
+        "6-3-configuration-management": {
+          "score": 3
+        },
+        "6-4-change-maintenance": {
+          "score": 2
+        },
+        "6-6-patch-management": {
+          "score": 3,
+          "notes": "Monthly patch window for IT; OT systems lag by one cycle."
+        },
+        "6-7-network-security": {
+          "score": 3,
+          "notes": "Perimeter firewalls and VPN links are managed and reviewed semi-annually."
+        },
+        "6-8-network-segmentation": {
+          "score": 2,
+          "notes": "Corporate IT is separated from plant floors, but some legacy OT VLANs share broad rules."
+        },
+        "11-4-admin-systems": {
+          "score": 1
+        },
+        "12-4-asset-inventory": {
+          "score": 2
+        }
+      },
+      "updatedAt": "2026-11-15T09:40:00.000Z"
+    },
+    {
+      "instanceId": "iam-security-corp",
+      "profileId": "iam-security",
+      "name": "Identity & Access Team",
+      "responses": {
+        "10-3-termination-procedures": {
+          "score": 2
+        },
+        "11-1-access-policy": {
+          "score": 2
+        },
+        "11-2-access-rights": {
+          "score": 2
+        },
+        "11-3-privileged-accounts": {
+          "score": 2
+        },
+        "11-4-admin-systems": {
+          "score": 1
+        },
+        "11-5-identification": {
+          "score": 3
+        },
+        "11-6-authentication": {
+          "score": 3
+        },
+        "11-7-mfa": {
+          "score": 2
+        },
+        "12-5-asset-return": {
+          "score": 1
+        }
+      },
+      "updatedAt": "2026-11-15T09:50:00.000Z"
+    },
+    {
+      "instanceId": "grc-hr-facilities-hq",
+      "profileId": "grc-hr-facilities",
+      "name": "CISO, GRC, HR & Facilities",
+      "responses": {
+        "1-1-policy-security": {
+          "score": 2
+        },
+        "1-2-roles-responsibilities": {
+          "score": 2
+        },
+        "2-1-risk-framework": {
+          "score": 2
+        },
+        "2-2-compliance-monitoring": {
+          "score": 1
+        },
+        "2-3-independent-review": {
+          "score": 1
+        },
+        "3-1-incident-policy": {
+          "score": 2
+        },
+        "3-3-event-reporting": {
+          "score": 1
+        },
+        "3-4-event-classification": {
+          "score": 2
+        },
+        "3-6-post-incident-review": {
+          "score": 1
+        },
+        "4-1-continuity-recovery-plan": {
+          "score": 2
+        },
+        "4-3-crisis-management": {
+          "score": 2
+        },
+        "5-1-supply-chain-policy": {
+          "score": 1
+        },
+        "5-2-supplier-registry": {
+          "score": 2
+        },
+        "6-1-secure-acquisition": {
+          "score": 2
+        },
+        "7-1-effectiveness-policy": {
+          "score": 1
+        },
+        "7-2-effectiveness-measurement": {
+          "score": 1
+        },
+        "7-3-effectiveness-review": {
+          "score": 2
+        },
+        "8-1-awareness-hygiene": {
+          "score": 2
+        },
+        "8-2-security-training": {
+          "score": 2
+        },
+        "9-1-cryptography-policy": {
+          "score": 2
+        },
+        "9-3-crypto-review": {
+          "score": 1
+        },
+        "10-1-hr-security": {
+          "score": 2
+        },
+        "10-2-background-verification": {
+          "score": 2
+        },
+        "10-3-termination-procedures": {
+          "score": 2
+        },
+        "10-4-disciplinary-process": {
+          "score": 1
+        },
+        "11-1-access-policy": {
+          "score": 2
+        },
+        "12-1-asset-classification": {
+          "score": 2
+        },
+        "12-2-asset-handling": {
+          "score": 2
+        },
+        "12-5-asset-return": {
+          "score": 1
+        },
+        "13-1-supporting-utilities": {
+          "score": 2
+        },
+        "13-2-physical-threats": {
+          "score": 2
+        },
+        "13-3-perimeter-access": {
+          "score": 2
+        }
+      },
+      "updatedAt": "2026-11-15T10:00:00.000Z"
+    }
+  ],
+  "mergeStrategy": "weakest-link"
 }
 ;
 })(typeof window !== "undefined" ? window : globalThis);
