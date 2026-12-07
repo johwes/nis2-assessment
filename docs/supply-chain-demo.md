@@ -1,0 +1,151 @@
+# Supply-Chain Visibility Demo (NIS2 Chapters 5.1, 6.2 & 12.4)
+
+This walkthrough uses this repository's own container image (`quay.io/jwesterl/nis2-assessment:latest`) as a live, hands-on teaching example of **software supply-chain visibility** under NIS2 (ENISA Sections `5.1`, `6.2`, and `12.4`) and the EU Cyber Resilience Act (CRA).
+
+## The Core Lesson ("Meal vs. Ingredients")
+
+Even when you:
+1. Build on a **trusted, vendor-supported base image** (`registry.access.redhat.com/ubi9/httpd-24:latest` — signed RPMs built by Red Hat), **and**
+2. Attach a **build-time SBOM and SLSA provenance** to your own container build (via GitHub Actions / Buildx), **and**
+3. Get a **green vulnerability scan** (`0 CVEs`),
+
+you can *still* have **blind spots** in what is actually running in production:
+- **Container provenance only covers *your* assembly** — it proves how GitHub Actions built the container image, *not* how third-party open-source libraries dropped inside it were built or who patches them.
+- **Standard SCA scanners only see declared manifests** (`package-lock.json`, `pom.xml`, `requirements.txt`) or OS RPM databases — any **vendored or copied open-source file** (like `vendor/chart.umd.min.js` in this app!) is completely invisible to `trivy fs` and `trivy image` unless tracked explicitly in an SBOM.
+
+---
+
+## Step 1 — Inspect the Container Image (OS Layer vs. App Layer)
+
+### 1a. Scan the container with Trivy
+```bash
+trivy image quay.io/jwesterl/nis2-assessment:latest
+```
+**What it does:** Pulls the image manifest/layers from Quay.io and scans the OS package database (RPM) and any language package manifests it recognises.  
+**What to point out:** Trivy identifies the **Red Hat Enterprise Linux 9 (UBI)** OS layer cleanly — and does **not** list `vendor/chart.umd.min.js` at all.
+
+### 1b. Generate a CycloneDX SBOM and group components by supplier
+```bash
+trivy image --format cyclonedx -q quay.io/jwesterl/nis2-assessment:latest \
+  | jq '.components | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})'
+```
+**What it does:** Generates a CycloneDX SBOM from the container image on the fly and counts components grouped by type and supplier.  
+**What to point out:** The OS RPMs have a clear supplier (`Red Hat, Inc.`), while non-RPM application files have no OS-level supplier metadata.
+
+### 1c. Contrast Red Hat-owned RPMs vs. vendored upstream JS inside the container
+```bash
+# Every OS package in the base image carries a Red Hat vendor signature
+podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
+  -qa --qf '%{VENDOR}\n' | sort | uniq -c
+
+# Contrast with our vendored upstream library (not owned by any RPM / vendor)
+podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
+  -qf /var/www/html/vendor/chart.umd.min.js
+```
+**What it does:** Queries the RPM database inside the container. The first command shows 100% of OS packages come from `Red Hat, Inc.`; the second returns `file /var/www/html/vendor/chart.umd.min.js is not owned by any package`.  
+**What to point out:** The moment you layer upstream libraries on top of a trusted base image, those files sit outside the OS vendor's RPM trust boundary.
+
+---
+
+## Step 2 — Inspect the Attached Buildx SBOM & SLSA Provenance (Podman + Skopeo)
+
+Our GitHub Actions workflow (`.github/workflows/container.yml`) builds multi-arch images (`amd64` + `arm64`) with `sbom: true` and `provenance: true`.
+
+### 2a. List the OCI index (images + attestation manifests)
+```bash
+podman manifest inspect quay.io/jwesterl/nis2-assessment:latest \
+  | jq '.manifests[] | {digest, arch: .platform.architecture, type: .annotations["vnd.docker.reference.type"], forImage: .annotations["vnd.docker.reference.digest"]}'
+```
+**What it does:** Shows the four entries in the OCI image index: two runnable container images (`amd64`, `arm64`) and two `attestation-manifest` entries (one per architecture, linked via `forImage`).
+
+### 2b. Pull and read the `amd64` SLSA provenance & SPDX SBOM
+```bash
+# Grab the first attestation manifest digest (amd64)
+ATT_DIGEST=$(skopeo inspect --raw docker://quay.io/jwesterl/nis2-assessment:latest \
+  | jq -r '.manifests[] | select(.annotations["vnd.docker.reference.type"]=="attestation-manifest") | .digest' \
+  | head -n 1)
+
+# Copy just the small attestation manifest to a local OCI directory
+rm -rf /tmp/nis2-att
+skopeo copy docker://quay.io/jwesterl/nis2-assessment@${ATT_DIGEST} oci:/tmp/nis2-att
+
+# Print the SLSA build provenance (GitHub Actions builder + UBI 9 base digest)
+SLSA=$(jq -r '.layers[] | select(.annotations["in-toto.io/predicate-type"] | contains("slsa")) | .digest' \
+  /tmp/nis2-att/blobs/sha256/${ATT_DIGEST#sha256:})
+jq '.predicate | {builder: .runDetails.builder.id, baseImages: .buildDefinition.resolvedDependencies}' \
+  /tmp/nis2-att/blobs/sha256/${SLSA#sha256:}
+
+# Print the SPDX SBOM summary grouped by supplier
+SBOM=$(jq -r '.layers[] | select(.annotations["in-toto.io/predicate-type"] | contains("spdx")) | .digest' \
+  /tmp/nis2-att/blobs/sha256/${ATT_DIGEST#sha256:})
+jq '.predicate.packages | group_by(.supplier // .originator // "NO_SUPPLIER") | map({supplier: (.[0].supplier // .[0].originator // "NO_SUPPLIER"), count: length})' \
+  /tmp/nis2-att/blobs/sha256/${SBOM#sha256:}
+```
+**What it does:** Downloads only the attestation manifest and extracts the in-toto SLSA provenance and SPDX SBOM JSON blobs.  
+**What to point out:** SLSA provenance here proves *our* CI pipeline built the image on top of `ubi9/httpd-24@sha256:...`. Under the SLSA specification, build levels describe a specific artifact and **do not transfer** to upstream dependencies pulled into it.
+
+---
+
+## Step 3 — Expose the Blind Spot on Upstream & Vendored Libraries
+
+### 3a. Scan the repo's manifest with Trivy (and Snyk)
+```bash
+# Default scan hides devDependencies (returns 0 packages — and misses vendor/chart.umd.min.js!)
+trivy fs --scanners vuln,license .
+
+# Include devDependencies to see the 3 Playwright npm packages pulled from registry.npmjs.org
+trivy fs --include-dev-deps --scanners vuln,license .
+
+# Snyk equivalent (prints full upstream dependency tree)
+snyk test --dev --print-deps
+snyk container test quay.io/jwesterl/nis2-assessment:latest --file=Containerfile
+```
+**What it does:** Scans `package-lock.json` for vulnerabilities and licences.  
+**What to point out:**
+1. Our app has only 3 dev-only npm packages (`playwright*`, Apache-2.0, 0 CVEs) — in a typical Node.js, Java, or Python app, this step prints hundreds of transitive libraries pulled straight from public registries (`npmjs.org`, Maven Central, PyPI) with no vendor SLA or build provenance.
+2. **Crucially**, `vendor/chart.umd.min.js` (Chart.js 4.6.2 — the *only* third-party library actually shipping to users' browsers!) is **completely invisible** to `trivy fs` because it is a vendored file rather than a manifest entry.
+
+### 3b. Verify the vendored file's integrity (SHA-256)
+```bash
+echo "3f288f4f26882c26b58931fb586a9b4f30370b5de38d69dc005b0bd05b08e113  vendor/chart.umd.min.js" | sha256sum -c -
+```
+**What it does:** Verifies that `vendor/chart.umd.min.js` still matches the pinned SHA-256 recorded in `vendor/README.md`.
+
+### 3c. Scan the vendored library via a CycloneDX SBOM (`trivy sbom`)
+```bash
+cat <<'EOF' > /tmp/vendor-sbom.cdx.json
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "chart.js",
+      "version": "4.6.2",
+      "purl": "pkg:npm/chart.js@4.6.2",
+      "hashes": [{ "alg": "SHA-256", "content": "3f288f4f26882c26b58931fb586a9b4f30370b5de38d69dc005b0bd05b08e113" }]
+    }
+  ]
+}
+EOF
+
+trivy sbom /tmp/vendor-sbom.cdx.json
+```
+**What it does:** Feeds Trivy a minimal CycloneDX 1.5 SBOM with the library's Package URL (`pkg:npm/chart.js@4.6.2`) and SHA-256 digest so Trivy can check it against its vulnerability database.  
+*(Tip for live demos: temporarily change `"4.6.2"` to `"2.9.3"` in `/tmp/vendor-sbom.cdx.json` and re-run `trivy sbom` to show Trivy flagging CVEs immediately once the component is visible in an SBOM.)*
+
+### 3d. Fingerprint loose/vendored JS files directly (optional)
+```bash
+npx retire --path vendor/
+```
+**What it does:** Fingerprints standalone/minified JavaScript files by filename, hash, and content patterns when no package manifest or SBOM exists.
+
+---
+
+## Step 4 — Base-Image Traceability Talking Point (Commercial vs. Community Rebuilds)
+
+In NIS2 `5.1` and `6.1` workshops, teams often ask how choosing a **vendor-supported base image** (such as UBI / RHEL) compares to a **rolling upstream stream** (such as CentOS Stream) or a **downstream community rebuild**:
+- **Rolling upstream streams** sit *before* enterprise releases — good for development/testing, but without multi-year minor-version freezes or commercial SLAs.
+- **Downstream community rebuilds** rebuild published source RPMs after an upstream release; even if they publish SBOMs, there is an inherent **traceability and remediation gap** between the upstream security-embargo patch / git commit and the downstream rebuilt source RPM, and no legally accountable EU CRA manufacturer stands behind a free community build.
+- **Production takeaway:** Keep production containers on a supported, verifiable base image (`Containerfile` stays on `ubi9/httpd-24`), **and** close the application-layer gap by routing third-party libraries through governed sources that ship signed SBOMs, VEX/CSAF advisories, and SLSA Level 3 build provenance automatically.
