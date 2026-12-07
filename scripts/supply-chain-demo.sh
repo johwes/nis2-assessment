@@ -133,9 +133,10 @@ skopeo inspect "docker://${IMAGE}" | jq '{
 
 explain "• Vendor, Component, BuildHost, and VCSRef trace the image back to its
   supplier, build farm, and exact source commit.
-• On a vendor-supported image (e.g. Red Hat UBI 9), these fields are populated.
-• On a downstream community rebuild or ad-hoc image, they are often null or
-  point only to a rebuild pipeline—not the upstream security-fix commit."
+• On a vendor-supported image (e.g. Red Hat UBI 9), these fields are populated;
+  on ad-hoc or downstream builds, they are often null or miss upstream commits.
+• NIS2 audit tie-in (ENISA 6.2 & 12.4): gives auditors verifiable traceability
+  from a running container digest back to its supplier and exact source commit."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -159,9 +160,9 @@ fi
 explain "• Look for entries with type: \"attestation-manifest\".
 • When present (as on quay.io/jwesterl/nis2-assessment:latest), CI attached an
   in-toto SPDX SBOM and SLSA build provenance for each architecture.
-• Key NIS2 6.2 boundary: an attestation on your app image proves how YOUR CI
-  assembled the container—under SLSA, provenance does NOT automatically transfer
-  to third-party libraries or base layers pulled into the build."
+• NIS2 audit tie-in (ENISA 6.2 & 6.9): serves as build-provenance and SBOM
+  evidence that your CI pipeline assembled this artifact without tampering—while
+  remembering SLSA provenance does NOT automatically cover upstream libraries."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -186,10 +187,11 @@ explain "• Counts every OS-level RPM inside the container by its declared VEND
 • Any '(none)' entries shown above are typically 'gpg-pubkey-*' pseudo-packages
   — RPM stores imported GPG public signing keys inside its own database without
   a Vendor tag (they are the keys used to verify packages, not unsigned software).
-• On UBI 9 / RHEL, 100% of actual OS software packages report 'Red Hat, Inc.'
-  (signed RPMs backed by a commercial support lifecycle and CVE SLA).
-• On a community rebuild, you will see a community vendor string—no commercial
-  SLA and no legally accountable EU CRA manufacturer."
+• On UBI 9 / RHEL, 100% of actual OS software packages report 'Red Hat, Inc.';
+  on a community rebuild, you will see a community vendor with no commercial SLA.
+• NIS2 audit tie-in (ENISA 5.1 & 6.1): evidences whether your OS layer comes
+  from a contractually supported supplier (or flags community stacks that need a
+  documented risk assessment and support/patch plan)."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -240,7 +242,9 @@ explain "• Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (C
   so scanners (Trivy, Clair, RHACS) match exact Red Hat CSAF/VEX advisories on
   backported CVE fixes—eliminating version-number false positives.
 • Images without embedded CPE manifests force scanners to fall back to generic
-  heuristics or lagging downstream errata feeds."
+  heuristics or lagging downstream errata feeds.
+• NIS2 audit tie-in (ENISA 6.6 & 6.10): accurate CPE + VEX/CSAF matching turns
+  noisy vulnerability scans into reliable, auditable CVE triage and SLA records."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -255,9 +259,10 @@ if podman run --rm --entrypoint test "${IMAGE}" -f /var/www/html/vendor/chart.um
   explain "• /var/www/html/vendor/chart.umd.min.js (Chart.js 4.6.2) is NOT owned by any RPM!
 • Even on a 100% Red Hat-signed UBI 9 base, any third-party JS/Java/Python
   library copied or pulled from public upstream sits outside the OS trust boundary.
-• Manifest-only scanners ('trivy fs .') miss vendored files completely unless
-  you record them in an SBOM (CycloneDX/SPDX with PURL + SHA-256) or consume
-  them from a governed dependency repository."
+• NIS2 audit tie-in (ENISA 6.2, 6.10 & 12.4): manifest-only scanners ('trivy fs .')
+  miss vendored files completely. Recording them in a CycloneDX SBOM (PURL +
+  SHA-256) or consuming libraries from a governed repo gives auditors the complete
+  software inventory needed to answer 'are we affected by this CVE?' in hours."
 else
   echo ""
   echo "  (This image does not contain /var/www/html/vendor/chart.umd.min.js — skipping app-layer check.)"
