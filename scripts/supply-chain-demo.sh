@@ -172,13 +172,22 @@ show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qa --qf '%{VENDOR}\n' | sor
 
 if RPM_VENDORS=$(podman run --rm --entrypoint rpm "${IMAGE}" -qa --qf '%{VENDOR}\n' 2>/dev/null); then
   echo "${RPM_VENDORS}" | sort | uniq -c | indent
+  if echo "${RPM_VENDORS}" | grep -q "(none)"; then
+    echo ""
+    printf '  %sInspecting the (none) entries (imported GPG signing keys):%s\n' "${C_DIM}" "${C_RESET}"
+    podman run --rm --entrypoint rpm "${IMAGE}" -qa --qf '%{NAME}-%{VERSION} | %{SUMMARY} | %{VENDOR}\n' 2>/dev/null \
+      | grep '(none)' | indent || true
+  fi
 else
   echo "  (rpm is not installed in this image — e.g. Debian/Alpine/distroless base.)"
 fi
 
 explain "• Counts every OS-level RPM inside the container by its declared VENDOR.
-• On UBI 9 / RHEL, 100% of OS packages report 'Red Hat, Inc.' (signed RPMs
-  backed by a commercial support lifecycle and CVE SLA).
+• Any '(none)' entries shown above are typically 'gpg-pubkey-*' pseudo-packages
+  — RPM stores imported GPG public signing keys inside its own database without
+  a Vendor tag (they are the keys used to verify packages, not unsigned software).
+• On UBI 9 / RHEL, 100% of actual OS software packages report 'Red Hat, Inc.'
+  (signed RPMs backed by a commercial support lifecycle and CVE SLA).
 • On a community rebuild, you will see a community vendor string—no commercial
   SLA and no legally accountable EU CRA manufacturer."
 step_pause
