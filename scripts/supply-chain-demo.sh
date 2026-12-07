@@ -205,8 +205,9 @@ else
   echo "  (rpm is not installed in this image — e.g. Debian/Alpine/distroless base.)"
 fi
 
-explain "• So what: If all OS software rows say 'Red Hat, Inc.', your OS patch SLA has
-  a single accountable owner; if not, NIS2 5.1 expects a risk assessment.
+explain "• So what: If all OS software rows point to a commercially supported OS vendor
+  (e.g. 'Red Hat, Inc.'), your OS patch SLA has a single accountable owner; if
+  it's a community build, NIS2 5.1 expects a documented risk assessment and plan.
 • Counts every OS-level RPM inside the container by its declared VENDOR.
 • Any '(none)' entries shown above are typically 'gpg-pubkey-*' pseudo-packages
   — RPM stores imported GPG public signing keys inside its own database without
