@@ -222,13 +222,13 @@ step_pause
 # ---------------------------------------------------------------------------
 # STEP 4: Deep-dive on a single security-critical package (openssl-libs)
 # ---------------------------------------------------------------------------
-banner "STEP 4 of 6 — Package Origin, Signature & Patch Authors (openssl-libs)"
+banner "STEP 4 of 6 — Package Origin, Signature & Maintainers (openssl-libs)"
 show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qi openssl-libs | grep -E 'Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature'"
 
 if OPENSSL_INFO=$(podman run --rm --entrypoint rpm "${IMAGE}" -qi openssl-libs 2>/dev/null); then
   echo "${OPENSSL_INFO}" | grep -E "Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature" | indent
   echo ""
-  printf '  %sRecent patch history (who actually authored the CVE fixes):%s\n' "${C_DIM}" "${C_RESET}"
+  printf '  %sRecent RPM changelog (who packaged & backported the updates):%s\n' "${C_DIM}" "${C_RESET}"
   show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -q --changelog openssl-libs | head -n 15"
   podman run --rm --entrypoint rpm "${IMAGE}" -q --changelog openssl-libs 2>/dev/null | head -n 15 | indent || true
 else
@@ -236,16 +236,17 @@ else
 fi
 
 explain "• So what: Check whether the vendor signing your security packages is the same
-  entity writing the CVE fixes—or a middleman waiting on upstream source.
+  entity maintaining and backporting the updates—or a downstream rebuilder.
 • Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) against
-  WHO AUTHORED THE FIXES in the changelog above:
+  WHO MAINTAINED/BACKPORTED THE PACKAGE in the changelog above:
 • On Red Hat UBI/RHEL: the builder (Red Hat, Inc. via its Brew/Konflux build
-  system, shown in Build Host above) and the patch authors in the changelog are
-  the same legal entity—authoring fixes directly (including embargoed CVEs)
-  with commercial SLAs and CSAF/VEX feeds.
+  system, shown in Build Host above) and the package maintainers in the changelog
+  are the same legal entity—integrating and backporting upstream fixes (including
+  under CVE embargo) with commercial SLAs and CSAF/VEX feeds.
 • On a downstream community rebuild: Vendor/Build Host/Signature belong to the
-  community rebuild farm, while the changelog still shows upstream/Red Hat
-  engineers who actually wrote the fixes—revealing a fourth-party dependency.
+  community rebuild farm, while the changelog still shows the upstream OS
+  maintainers who packaged and backported the fixes—revealing an extra
+  downstream hop (fourth-party dependency) with no commercial SLA.
 • Why this matters for NIS2 (Article 21(2)(d) — ENISA 5.1 & 6.6):
   - Supply chain (5.1): NIS2 requires you to understand your direct supplier's
     security practices and fourth-party dependencies—and for community OSS
