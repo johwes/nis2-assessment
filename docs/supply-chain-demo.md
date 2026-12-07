@@ -2,6 +2,8 @@
 
 This walkthrough uses this repository's own container image (`quay.io/jwesterl/nis2-assessment:latest`) as a live, hands-on teaching example of **software supply-chain visibility** under NIS2 (ENISA Sections `5.1`, `6.2`, and `12.4`) and the EU Cyber Resilience Act (CRA).
 
+> **Automated narrated script:** Run `./scripts/supply-chain-demo.sh` (or `./scripts/supply-chain-demo.sh --pause <image-ref>` for workshop mode) to execute these checks automatically with built-in explanations — and pass any other base image URL to compare traceability side-by-side.
+
 ## The Core Lesson ("Meal vs. Ingredients")
 
 Even when you:
