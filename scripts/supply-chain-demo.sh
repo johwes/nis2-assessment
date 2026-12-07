@@ -195,24 +195,33 @@ step_pause
 # ---------------------------------------------------------------------------
 # STEP 4: Deep-dive on a single security-critical package (openssl-libs)
 # ---------------------------------------------------------------------------
-banner "STEP 4 of 6 — Package-Level Origin & Signature (rpm -qi openssl-libs)"
+banner "STEP 4 of 6 — Package Origin, Signature & Patch Authors (openssl-libs)"
 show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qi openssl-libs | grep -E 'Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature'"
 
 if OPENSSL_INFO=$(podman run --rm --entrypoint rpm "${IMAGE}" -qi openssl-libs 2>/dev/null); then
   echo "${OPENSSL_INFO}" | grep -E "Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature" | indent
+  echo ""
+  printf '  %sRecent patch history (who actually authored the CVE fixes):%s\n' "${C_DIM}" "${C_RESET}"
+  show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -q --changelog openssl-libs | head -n 15"
+  podman run --rm --entrypoint rpm "${IMAGE}" -q --changelog openssl-libs 2>/dev/null | head -n 15 | indent || true
 else
   echo "  (openssl-libs RPM not found in this image.)"
 fi
 
-explain "• Every RPM lists a Source RPM (the .src.rpm produced during the build).
-  The traceability difference is WHO built it, WHERE, and FROM WHAT SOURCE:
-• On Red Hat UBI/RHEL: Vendor 'Red Hat, Inc.', Build Host (e.g. konflux.redhat.com),
-  and Red Hat's GPG Signature show Red Hat built this binary directly from its
-  maintained source tree & security patches, backed by Red Hat RHSAs and CSAF/VEX.
-• On a downstream community rebuild: you will see a similar Source RPM name, but
-  a different Vendor, Build Host, and Signature—because the community farm rebuilt
-  published sources after upstream release, without authoring the fix or providing
-  a direct provenance chain back to the original embargoed security commit."
+explain "• Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) against
+  WHO AUTHORED THE FIXES in the changelog above:
+• On Red Hat UBI/RHEL: the builder (Red Hat, Inc. on konflux.redhat.com) and
+  the patch authors in the changelog are the same legal entity—authoring fixes
+  directly (including embargoed CVEs) with commercial SLAs and CSAF/VEX feeds.
+• On a downstream community rebuild: Vendor/Build Host/Signature belong to the
+  community rebuild farm, while the changelog still shows upstream/Red Hat
+  engineers who actually wrote the fixes—revealing a fourth-party dependency.
+• Why this matters for NIS2 (Article 21(2)(d) — ENISA 5.1 & 6.6):
+  - Supply chain (5.1): NIS2 requires you to understand your direct supplier's
+    security practices and fourth-party dependencies—and for community OSS
+    without a vendor SLA, to document an explicit risk assessment and patch plan.
+  - Patching (6.6): A downstream rebuild can only patch after upstream publishes
+    source, affecting your patch SLA predictability when critical CVEs drop."
 step_pause
 
 # ---------------------------------------------------------------------------
