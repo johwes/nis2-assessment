@@ -5,7 +5,7 @@
 #   ./scripts/supply-chain-demo.sh                                          # defaults to quay.io/jwesterl/nis2-assessment:latest (public Quay repo)
 #   ./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494  # frozen workshop snapshot (guaranteed OpenSSL CVE + CSAF VEX)
 #   ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest
-#   ./scripts/supply-chain-demo.sh <any-community-base-image>
+#   ./scripts/supply-chain-demo.sh <any-community-el9-base-image>           # compare like-for-like major version (EL 9 vs UBI 9); watch Docker Hub rate limits in workshops
 #   ./scripts/supply-chain-demo.sh --no-pause <image>                       # run straight through without waiting
 #
 # Note: This script is the condensed 6-step live walkthrough. For the extended
@@ -132,11 +132,11 @@ skopeo inspect "docker://${IMAGE}" | jq '{
   Created,
   AppSource: .Labels["org.opencontainers.image.source"],
   AppRevision: .Labels["org.opencontainers.image.revision"],
-  BaseVendor: .Labels.vendor,
-  BaseName: .Labels.name,
-  BaseRelease: .Labels.release,
+  BaseVendor: (.Labels.vendor // .Labels["org.opencontainers.image.vendor"]),
+  BaseName: (.Labels.name // .Labels["org.opencontainers.image.title"]),
+  BaseRelease: (.Labels.release // .Labels["org.opencontainers.image.version"]),
   BaseVCSRef: .Labels["vcs-ref"],
-  BaseCatalogURL: .Labels.url
+  BaseCatalogURL: (.Labels.url // .Labels["org.opencontainers.image.url"])
 }' | indent
 
 explain "• So what: These labels tell you which repo commit and OS base this running
@@ -178,8 +178,10 @@ fi
 explain "• So what: Attestations are the receipt from your build system proving this
   container was built by CI (not someone's laptop) alongside a package list.
 • Look for entries with type: \"attestation-manifest\".
-• When present (as on quay.io/jwesterl/nis2-assessment:latest), CI attached an
-  in-toto SPDX SBOM and SLSA build provenance for each architecture.
+• When present, check what is actually inside: quay.io/jwesterl/nis2-assessment
+  attaches BOTH an in-toto SPDX SBOM and SLSA build provenance per arch; many
+  public base images attach an SBOM only (no SLSA provenance), which is itself
+  an important supply-chain contrast.
 • NIS2 audit tie-in (ENISA 6.2 & 6.9): serves as build-provenance and SBOM
   evidence that a known CI pipeline built this container layer (proving build
   origin—not absence of vulnerabilities or upstream library provenance)."
@@ -324,8 +326,9 @@ step_pause
 # ---------------------------------------------------------------------------
 # STEP 6: Application-layer blind spot (vendored JS & Trivy)
 # ---------------------------------------------------------------------------
-banner "STEP 6 of 6 — App-Layer Blind Spot (Vendored OSS & Scanner Visibility)"
+banner "STEP 6 of 6 — App-Layer Blind Spot (6a: Vendored File, 6b: SBOM Summary)"
 
+printf '  %s6a. Checking for vendored app-layer library (skips on bare OS base images):%s\n' "${C_DIM}" "${C_RESET}"
 HAS_VENDOR_JS=false
 if podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c 'test -f /var/www/html/vendor/chart.umd.min.js' 2>/dev/null; then
   HAS_VENDOR_JS=true
@@ -343,9 +346,11 @@ if podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c 'test -f /var/www/html
   software inventory needed to answer 'are we affected by this CVE?' in hours."
 else
   echo ""
-  echo "  (This image does not contain /var/www/html/vendor/chart.umd.min.js — skipping app-layer check.)"
+  echo "  (No /var/www/html/vendor/chart.umd.min.js in this image — expected on bare OS base images.)"
 fi
 
+echo ""
+printf '  %s6b. CycloneDX SBOM supplier grouping (runs on any image when trivy is installed):%s\n' "${C_DIM}" "${C_RESET}"
 if command -v trivy >/dev/null 2>&1; then
   show_cmd "trivy image --quiet --format cyclonedx ${IMAGE} | jq (component count by type & supplier)"
   trivy image --quiet --format cyclonedx "${IMAGE}" \
