@@ -44,7 +44,7 @@ podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
 podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
   -qf /var/www/html/vendor/chart.umd.min.js
 ```
-**What it does:** Queries the RPM database inside the container. The first command shows 100% of OS packages come from `Red Hat, Inc.`; the second returns `file /var/www/html/vendor/chart.umd.min.js is not owned by any package`.  
+**What it does:** Queries the RPM database inside the container. The first command shows 100% of OS software packages come from `Red Hat, Inc.` (any `2 (none)` entries are `gpg-pubkey-*` pseudo-packages storing Red Hat's imported GPG public signing keys); the second returns `file /var/www/html/vendor/chart.umd.min.js is not owned by any package`.  
 **What to point out:** The moment you layer upstream libraries on top of a trusted base image, those files sit outside the OS vendor's RPM trust boundary.
 
 ### 1d. Optional: Fetch a live Red Hat CSAF 2.0 VEX document & pass `--vex` to Trivy
@@ -72,10 +72,10 @@ Our GitHub Actions workflow (`.github/workflows/container.yml`) builds multi-arc
 
 ### 2a. List the OCI index (images + attestation manifests)
 ```bash
-podman manifest inspect quay.io/jwesterl/nis2-assessment:latest \
+skopeo inspect --raw docker://quay.io/jwesterl/nis2-assessment:latest \
   | jq '.manifests[] | {digest, arch: .platform.architecture, type: .annotations["vnd.docker.reference.type"], forImage: .annotations["vnd.docker.reference.digest"]}'
 ```
-**What it does:** Shows the four entries in the OCI image index: two runnable container images (`amd64`, `arm64`) and two `attestation-manifest` entries (one per architecture, linked via `forImage`).
+**What it does:** Queries the remote OCI image index directly (no local pull required) and shows the four entries: two runnable container images (`amd64`, `arm64`) and two `attestation-manifest` entries (one per architecture, linked via `forImage`).
 
 ### 2b. Pull and read the `amd64` SLSA provenance & SPDX SBOM
 ```bash

@@ -20,7 +20,7 @@ from GitHub Pages and from any static server.
 
 ### Option A — double-click `index.html` (`file://`)
 
-1. Clone the repository: `git clone <your-fork-url> && cd nis2` (or
+1. Clone the repository: `git clone <your-fork-url> && cd nis2-assessment` (or
    download and unzip it).
 2. Double-click `index.html`, or open it with
    `File > Open File` in Chromium, Firefox, WebKit/Safari or Edge.
@@ -87,12 +87,20 @@ required. Keep the directory structure intact so the relative
 `data/generated/*.js` and `vendor/chart.umd.min.js` references keep
 resolving.
 
-### Container image (OpenShift)
+### Container image (Quay.io & OpenShift)
 
 A `Containerfile` based on `registry.access.redhat.com/ubi9/httpd-24`
 serves the same static files on port 8080 as the non-root user
 (UID 1001), so it runs under OpenShift's restricted SCC with no extra
-privileges. Build and run from the repository root:
+privileges. Pre-built multi-arch images (`linux/amd64`, `linux/arm64`)
+with attached SPDX SBOM and SLSA provenance attestations are published
+by `.github/workflows/container.yml` to Quay.io:
+
+```sh
+podman run --rm -p 8080:8080 quay.io/jwesterl/nis2-assessment:latest
+```
+
+Or build locally from the repository root:
 
 ```sh
 podman build -f Containerfile -t nis2-maturity:latest .
@@ -103,11 +111,40 @@ then open `http://localhost:8080/`. Full OpenShift notes — including a
 `Deployment` + `Service` + `Route` example with edge TLS — live in
 [`docs/openshift.md`](docs/openshift.md).
 
+## Supply-chain visibility demo (NIS2 5.1, 6.2 & 12.4)
+
+This repository's own container image doubles as a live, hands-on
+workshop demo of software supply-chain visibility — from OCI labels and
+SLSA/SBOM attestations down to RPM signatures, `openssl-libs` patch
+authorship, embedded CPE/buildinfo metadata (with optional live Red Hat
+CSAF 2.0 VEX lookup), and the vendored-library blind spot (`vendor/chart.umd.min.js`)
+solved with a CycloneDX SBOM:
+
+```sh
+# Condensed 6-step interactive walkthrough (pauses between steps; pass --no-pause to run straight through)
+./scripts/supply-chain-demo.sh
+
+# Frozen workshop snapshot guaranteed to contain CVE-2026-107494 for live VEX demos
+./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494
+
+# Compare side-by-side against any other base image
+./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest
+```
+
+See [`docs/supply-chain-demo.md`](docs/supply-chain-demo.md) for the
+extended hands-on lab (SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom`,
+`retire`, and a 10-minute express presenter guide).
+
 ## Docs
 
 - [`docs/user-guide.md`](docs/user-guide.md) — end-user guide (Tabs 1–3,
-  scoring, export/import/baseline/share, sample, reports, accessibility,
-  legal notices, troubleshooting).
+  multi-team instances, scoring, export/import/baseline/share, sample,
+  reports, accessibility, legal notices, troubleshooting).
+- [`docs/supply-chain-demo.md`](docs/supply-chain-demo.md) — extended
+  hands-on supply-chain visibility lab (SBOM, SLSA, VEX, vendored JS
+  blind spot) paired with `scripts/supply-chain-demo.sh`.
+- [`docs/openshift.md`](docs/openshift.md) — OpenShift deployment guide
+  (`Deployment`, `Service`, edge-TLS `Route`, restricted SCC).
 - [`docs/content-maintenance.md`](docs/content-maintenance.md) — SA guide:
   add a question and a mapping from the docs alone (field rules,
   neutrality, regenerate + validate + commit, checklist, worked example).
@@ -140,6 +177,8 @@ out of sync with the JSON sources.
 | `npm run lint` | Runtime-hygiene checks (SPEC 2.5, NFR-1) |
 | `npm run validate` | Validate `data/*.json` against `schemas/*.schema.json` |
 | `npm run check:sync` | Fail if `data/generated/*.js` is out of sync with `data/*.json` |
+| `npm run test:e2e` | Playwright end-to-end tests (`file://` and static server) |
+| `npm run gate` | Full release gate (`lint`, `validate`, `test`, `build:data`, sync check, `test:e2e`) |
 
 CI (`.github/workflows/ci.yml`) runs `lint`, `validate`, `build:data`,
 the `check:sync` + `git diff --exit-code data/generated` sync check and
