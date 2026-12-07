@@ -442,7 +442,7 @@
     }
     var marks = Array.isArray(ticks) ? ticks : [];
     var lines = [];
-    lines.push("Act as an experienced NIS2 assessor with practical IT, DevOps, and cybersecurity expertise. Help me evaluate my organisation's maturity for the NIS2 question below (adapted from the ENISA Technical Implementation Guidance for EU 2024/2690).");
+    lines.push("Act as an experienced NIS2 assessor with practical cybersecurity, IT/DevOps, operational, and governance expertise. Help me evaluate my organisation's maturity for the NIS2 question below (adapted from the ENISA Technical Implementation Guidance for EU 2024/2690).");
     lines.push("");
     lines.push("Question " + (question.enisaRef ? String(question.enisaRef) : "") + ": " + String(question.prompt || ""));
     lines.push("");
