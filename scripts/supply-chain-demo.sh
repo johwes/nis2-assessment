@@ -301,7 +301,7 @@ if [ "$PAUSE" = true ] && command -v trivy >/dev/null 2>&1 && command -v curl >/
           csaf_version: .document.csaf_version,
           severity: .document.aggregate_severity.text,
           title: .vulnerabilities[0].title,
-          rhel9_affected: ([.vulnerabilities[0].product_status.known_affected[]? | select(contains("9"))] | .[0:3]),
+          rhel9_affected: ([.vulnerabilities[0].product_status.known_affected[]? | select(contains("red_hat_enterprise_linux_9"))] | .[0:3]),
           rhel9_fixed_or_not_affected_count: (([.vulnerabilities[0].product_status.fixed[]?, .vulnerabilities[0].product_status.known_not_affected[]?]) | length)
         }' "${VEX_TMP}" | indent
         explain "• You just pulled Red Hat's live, machine-readable CSAF 2.0 VEX document
