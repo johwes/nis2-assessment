@@ -141,7 +141,9 @@ skopeo inspect "docker://${IMAGE}" | jq '{
 
 explain "• Two layers of labels live on the image:
     - AppSource + AppRevision (from CI): your app's git repo and exact commit
-      (inspect directly at <AppSource>/commit/<AppRevision>).
+      (inspect directly at <AppSource>/commit/<AppRevision>). Note: on the
+      default image, github.com/johwes/… pushes to quay.io/jwesterl/… (different
+      GitHub vs. Quay handles for the same repo owner, verifiable in Step 2).
     - BaseVendor / BaseName / BaseVCSRef (inherited from the base image):
       BaseVCSRef is the OS vendor's internal container dist-git commit—not your
       app repo. Look up BaseName + BaseRelease at BaseCatalogURL.
@@ -242,22 +244,36 @@ explain "• Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) ag
 step_pause
 
 # ---------------------------------------------------------------------------
-# STEP 5: Embedded CPE / content-manifest metadata (/root/buildinfo)
+# STEP 5: Embedded CPE / content-manifest metadata (/usr/share/buildinfo & /root/buildinfo)
 # ---------------------------------------------------------------------------
-banner "STEP 5 of 6 — Embedded Security & CPE Metadata (/root/buildinfo/)"
-show_cmd "podman run --rm --user 0 --entrypoint ls ${IMAGE} -la /root/buildinfo/"
+banner "STEP 5 of 6 — Embedded Security & CPE Metadata (buildinfo)"
+show_cmd "podman run --rm --user 0 --entrypoint sh ${IMAGE} -c 'ls -la /usr/share/buildinfo/ /root/buildinfo/ 2>/dev/null'"
 
-if BUILDINFO=$(podman run --rm --user 0 --entrypoint ls "${IMAGE}" -la /root/buildinfo/ 2>/dev/null); then
+if BUILDINFO=$(podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c '
+  found=0
+  if [ -d /usr/share/buildinfo ]; then
+    echo "=== /usr/share/buildinfo/ (canonical path) ==="
+    ls -la /usr/share/buildinfo/
+    found=1
+  fi
+  if [ -d /root/buildinfo ]; then
+    echo "=== /root/buildinfo/ (legacy path) ==="
+    ls -la /root/buildinfo/
+    found=1
+  fi
+  [ "$found" -eq 1 ]
+' 2>/dev/null); then
   echo "${BUILDINFO}" | indent
 else
-  echo "  (/root/buildinfo/ does not exist in this image.)"
+  echo "  (Neither /usr/share/buildinfo/ nor /root/buildinfo/ exists in this image.)"
 fi
 
 explain "• Note: --user 0 is used for read-only inspection because the image runs as
-  non-root UID 1001, which cannot list /root/.
-• Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (CPE IDs)
-  so scanners (Trivy, Clair, RHACS) match exact Red Hat CSAF/VEX advisories on
-  backported CVE fixes—greatly reducing version-number false positives.
+  non-root UID 1001, which cannot list the legacy /root/buildinfo/ directory.
+• Red Hat UBI/RHEL images embed content-set / CPE metadata (/usr/share/buildinfo/
+  content-sets.json as the canonical path, plus legacy /root/buildinfo/) so
+  Red Hat-aware scanners (Trivy, Clair, RHACS) match exact CSAF/VEX advisories
+  on backported CVE fixes—greatly reducing version-number false positives.
 • Images without embedded CPE manifests force scanners to fall back to generic
   heuristics or lagging downstream errata feeds.
 • NIS2 audit tie-in (ENISA 6.6 & 6.10): accurate CPE + VEX/CSAF matching turns
@@ -290,6 +306,11 @@ if command -v trivy >/dev/null 2>&1; then
   trivy image --quiet --format cyclonedx "${IMAGE}" \
     | jq '.components | sort_by([.type, (.supplier.name // "NO_SUPPLIER")]) | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})' \
     | indent
+  explain "• Notice that the CycloneDX SBOM counts the OS RPMs (Red Hat, Inc. + 2
+  gpg-pubkey entries) with ZERO chart.js / vendored JS libraries.
+• Also note: if you run a raw 'trivy image' CVE scan without Red Hat CSAF/VEX
+  filtering, version-only matching will over-report backported RHEL fixes—which
+  is exactly why Step 5's CPE + VEX metadata matters in practice."
 else
   echo ""
   echo "  (Optional: install 'trivy' to also see a live CycloneDX SBOM component summary.)"

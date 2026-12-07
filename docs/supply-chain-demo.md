@@ -9,7 +9,7 @@ This walkthrough uses this repository's own container image (`quay.io/jwesterl/n
 Even when you:
 1. Build on a **trusted, vendor-supported base image** (`registry.access.redhat.com/ubi9/httpd-24:latest` — signed RPMs built by Red Hat), **and**
 2. Attach a **build-time SBOM and SLSA provenance** to your own container build (via GitHub Actions / Buildx), **and**
-3. Get a **green vulnerability scan** (`0 CVEs`),
+3. Have **no actionable HIGH/CRITICAL CVEs** once Red Hat CSAF/VEX filtering is applied,
 
 you can *still* have **blind spots** in what is actually running in production:
 - **Container provenance only covers *your* assembly** — it proves how GitHub Actions built the container image, *not* how third-party open-source libraries dropped inside it were built or who patches them.
@@ -24,7 +24,7 @@ you can *still* have **blind spots** in what is actually running in production:
 trivy image quay.io/jwesterl/nis2-assessment:latest
 ```
 **What it does:** Pulls the image manifest/layers from Quay.io and scans the OS package database (RPM) and any language package manifests it recognises.  
-**What to point out:** Trivy identifies the **Red Hat Enterprise Linux 9 (UBI)** OS layer cleanly — and does **not** list `vendor/chart.umd.min.js` at all.
+**What to point out:** Trivy identifies the **Red Hat Enterprise Linux 9 (UBI)** OS layer cleanly — and does **not** list `vendor/chart.umd.min.js` at all. *(Note: a raw `trivy image` scan without Red Hat CSAF/VEX filtering will report noisy LOW/MEDIUM/HIGH version-matched findings on RHEL packages whose fixes are backported; apply Red Hat VEX/CSAF via `--vex` or a Red Hat-aware scanner such as Clair/RHACS using `/usr/share/buildinfo/content-sets.json` to filter out unaffected backports.)*
 
 ### 1b. Generate a CycloneDX SBOM and group components by supplier
 ```bash
