@@ -139,7 +139,9 @@ skopeo inspect "docker://${IMAGE}" | jq '{
   BaseCatalogURL: .Labels.url
 }' | indent
 
-explain "• Two layers of labels live on the image:
+explain "• So what: These labels tell you which repo commit and OS base this running
+  container claims to come from—your starting point for an asset inventory.
+• Two layers of labels live on the image:
     - AppSource + AppRevision (from CI): your app's git repo and exact commit
       (inspect directly at <AppSource>/commit/<AppRevision>). Note: on the
       default image, github.com/johwes/… pushes to quay.io/jwesterl/… (different
@@ -173,7 +175,9 @@ else
   echo "  (Single-arch manifest — no OCI multi-arch index / attestation-manifest entries found.)"
 fi
 
-explain "• Look for entries with type: \"attestation-manifest\".
+explain "• So what: Attestations are the receipt from your build system proving this
+  container was built by CI (not someone's laptop) alongside a package list.
+• Look for entries with type: \"attestation-manifest\".
 • When present (as on quay.io/jwesterl/nis2-assessment:latest), CI attached an
   in-toto SPDX SBOM and SLSA build provenance for each architecture.
 • NIS2 audit tie-in (ENISA 6.2 & 6.9): serves as build-provenance and SBOM
@@ -199,7 +203,9 @@ else
   echo "  (rpm is not installed in this image — e.g. Debian/Alpine/distroless base.)"
 fi
 
-explain "• Counts every OS-level RPM inside the container by its declared VENDOR.
+explain "• So what: If all OS software rows say 'Red Hat, Inc.', your OS patch SLA has
+  a single accountable owner; if not, NIS2 5.1 expects a risk assessment.
+• Counts every OS-level RPM inside the container by its declared VENDOR.
 • Any '(none)' entries shown above are typically 'gpg-pubkey-*' pseudo-packages
   — RPM stores imported GPG public signing keys inside its own database without
   a Vendor tag (they are the keys used to verify packages, not unsigned software).
@@ -226,7 +232,9 @@ else
   echo "  (openssl-libs RPM not found in this image.)"
 fi
 
-explain "• Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) against
+explain "• So what: Check whether the vendor signing your security packages is the same
+  entity writing the CVE fixes—or a middleman waiting on upstream source.
+• Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) against
   WHO AUTHORED THE FIXES in the changelog above:
 • On Red Hat UBI/RHEL: the builder (Red Hat, Inc. via its Brew/Konflux build
   system, shown in Build Host above) and the patch authors in the changelog are
@@ -256,7 +264,9 @@ else
   echo "  (Neither /usr/share/buildinfo/ nor /root/buildinfo/ exists in this image.)"
 fi
 
-explain "• Note: --user 0 is used for read-only inspection because the image runs as
+explain "• So what: Without embedded product IDs (CPEs), vulnerability scanners guess
+  from version numbers and flood teams with false alarms on backported fixes.
+• Note: --user 0 is used for read-only inspection because the image runs as
   non-root UID 1001, which cannot list the legacy /root/buildinfo/ directory.
 • Red Hat UBI/RHEL images embed content-set / CPE metadata (/usr/share/buildinfo/
   content-sets.json as the canonical path, plus legacy /root/buildinfo/) so
@@ -273,11 +283,15 @@ step_pause
 # ---------------------------------------------------------------------------
 banner "STEP 6 of 6 — App-Layer Blind Spot (Vendored OSS & Scanner Visibility)"
 
+HAS_VENDOR_JS=false
 if podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c 'test -f /var/www/html/vendor/chart.umd.min.js' 2>/dev/null; then
+  HAS_VENDOR_JS=true
   show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qf /var/www/html/vendor/chart.umd.min.js"
   (podman run --rm --entrypoint rpm "${IMAGE}" -qf /var/www/html/vendor/chart.umd.min.js 2>&1 || true) | indent
 
-  explain "• /var/www/html/vendor/chart.umd.min.js (Chart.js 4.6.2) is NOT owned by any RPM!
+  explain "• So what: Even on a fully supported OS base, any third-party library copied
+  into your app sits outside the OS vendor's trust boundary and scanner radar.
+• /var/www/html/vendor/chart.umd.min.js (Chart.js 4.6.2) is NOT owned by any RPM!
 • Even on a 100% Red Hat-signed UBI 9 base, any third-party JS/Java/Python
   library copied or pulled from public upstream sits outside the OS trust boundary.
 • NIS2 audit tie-in (ENISA 6.2, 6.10 & 12.4): manifest-only scanners ('trivy fs .')
@@ -299,6 +313,32 @@ if command -v trivy >/dev/null 2>&1; then
 • Also note: if you run a raw 'trivy image' CVE scan without Red Hat CSAF/VEX
   filtering, version-only matching will over-report backported RHEL fixes—which
   is exactly why Step 5's CPE + VEX metadata matters in practice."
+
+  if [ "${HAS_VENDOR_JS}" = true ]; then
+    VENDOR_SBOM=$(mktemp /tmp/vendor-sbom.XXXXXX.cdx.json)
+    cat <<'EOF' > "${VENDOR_SBOM}"
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "chart.js",
+      "version": "4.6.2",
+      "purl": "pkg:npm/chart.js@4.6.2",
+      "hashes": [{ "alg": "SHA-256", "content": "3f288f4f26882c26b58931fb586a9b4f30370b5de38d69dc005b0bd05b08e113" }]
+    }
+  ]
+}
+EOF
+    show_cmd "trivy sbom ${VENDOR_SBOM}   # closing the blind spot with a CycloneDX SBOM"
+    (trivy sbom "${VENDOR_SBOM}" 2>&1 || true) | indent
+    rm -f "${VENDOR_SBOM}"
+    explain "• Payoff: Once Chart.js 4.6.2 is declared in a CycloneDX SBOM (with its
+  PURL and SHA-256), Trivy immediately sees and scans it—closing the blind spot
+  for NIS2 asset inventory (12.4) and vulnerability management (6.10)."
+  fi
 else
   echo ""
   echo "  (Optional: install 'trivy' to also see a live CycloneDX SBOM component summary.)"

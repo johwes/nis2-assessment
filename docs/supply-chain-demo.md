@@ -2,7 +2,7 @@
 
 This walkthrough uses this repository's own container image (`quay.io/jwesterl/nis2-assessment:latest`) as a live, hands-on teaching example of **software supply-chain visibility** under NIS2 (ENISA Sections `5.1`, `6.2`, and `12.4`) and the EU Cyber Resilience Act (CRA).
 
-> **Condensed live walkthrough script:** Run `./scripts/supply-chain-demo.sh` (pauses interactively by default; pass `--no-pause` to run straight through, or pass any other image URL / `@sha256:<digest>` to compare side-by-side) for a 6-step live terminal walkthrough. This document is the **extended hands-on lab** covering SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom` for vendored JS, and `retire`.
+> **Condensed live walkthrough script:** Run `./scripts/supply-chain-demo.sh` (pauses interactively by default; pass `--no-pause` to run straight through, or pass any other image URL / `@sha256:<digest>` to compare side-by-side) for a 6-step live terminal walkthrough. *(Short on time? For a 10-minute express version, focus on **Steps 3, 4, and 6**.)* This document is the **extended hands-on lab** covering SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom` for vendored JS, and `retire`.
 
 ## The Core Lesson ("Meal vs. Ingredients")
 
