@@ -204,12 +204,15 @@ else
   echo "  (openssl-libs RPM not found in this image.)"
 fi
 
-explain "• Signature: proves who cryptographically signed the binary RPM (not who
-  authored the security fix).
-• Build Host & Packager: identifies the build farm that compiled the RPM.
-• Source RPM: on a downstream community rebuild, this points to a re-ingested
-  SRPM—creating a traceability gap between the upstream embargoed security fix
-  (git commit / RHSA) and the downstream rebuilt binary."
+explain "• Every RPM lists a Source RPM (the .src.rpm produced during the build).
+  The traceability difference is WHO built it, WHERE, and FROM WHAT SOURCE:
+• On Red Hat UBI/RHEL: Vendor 'Red Hat, Inc.', Build Host (e.g. konflux.redhat.com),
+  and Red Hat's GPG Signature show Red Hat built this binary directly from its
+  maintained source tree & security patches, backed by Red Hat RHSAs and CSAF/VEX.
+• On a downstream community rebuild: you will see a similar Source RPM name, but
+  a different Vendor, Build Host, and Signature—because the community farm rebuilt
+  published sources after upstream release, without authoring the fix or providing
+  a direct provenance chain back to the original embargoed security commit."
 step_pause
 
 # ---------------------------------------------------------------------------
