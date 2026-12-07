@@ -1,21 +1,29 @@
 #!/usr/bin/env bash
-# Interactive / narrated supply-chain traceability demo for NIS2 (ENISA 5.1, 6.2, 12.4).
+# Interactive, narrated supply-chain traceability demo for NIS2 (ENISA 5.1, 6.2, 12.4).
 #
 # Usage:
 #   ./scripts/supply-chain-demo.sh                                          # defaults to quay.io/jwesterl/nis2-assessment:latest
 #   ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest
 #   ./scripts/supply-chain-demo.sh <any-community-base-image>
-#   ./scripts/supply-chain-demo.sh --pause <image>                          # pause for Enter between steps (workshop mode)
+#   ./scripts/supply-chain-demo.sh --no-pause <image>                       # run straight through without waiting
 #
 # Requires: podman, skopeo, jq (optional: trivy).
 
 set -euo pipefail
 
-PAUSE=false
+# Pause interactively by default when attached to a terminal
+if [ -t 0 ] && [ -t 1 ]; then
+  PAUSE=true
+else
+  PAUSE=false
+fi
 IMAGE=""
 
 for arg in "$@"; do
   case "$arg" in
+    --no-pause|-y)
+      PAUSE=false
+      ;;
     --pause|-p)
       PAUSE=true
       ;;
@@ -39,39 +47,79 @@ for bin in podman skopeo jq; do
   fi
 done
 
+# ANSI styling (disabled automatically when piped or when NO_COLOR is set)
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  C_RESET=$'\033[0m'
+  C_BOLD=$'\033[1m'
+  C_DIM=$'\033[2m'
+  C_CYAN=$'\033[1;36m'
+  C_YELLOW=$'\033[1;33m'
+  C_GREEN=$'\033[1;32m'
+  C_BLUE=$'\033[0;34m'
+else
+  C_RESET=""
+  C_BOLD=""
+  C_DIM=""
+  C_CYAN=""
+  C_YELLOW=""
+  C_GREEN=""
+  C_BLUE=""
+fi
+
+hr() {
+  printf '%s────────────────────────────────────────────────────────────────────────────────%s\n' "${C_DIM}" "${C_RESET}"
+}
+
 banner() {
   echo ""
-  echo "================================================================================"
-  echo "  $1"
-  echo "================================================================================"
+  printf '%s┌──────────────────────────────────────────────────────────────────────────────┐%s\n' "${C_CYAN}" "${C_RESET}"
+  printf '%s│%s %-76s %s│%s\n' "${C_CYAN}" "${C_BOLD}" "$1" "${C_CYAN}" "${C_RESET}"
+  printf '%s└──────────────────────────────────────────────────────────────────────────────┘%s\n' "${C_CYAN}" "${C_RESET}"
+}
+
+show_cmd() {
+  echo ""
+  printf '%sCommand:%s %s%s%s\n' "${C_DIM}" "${C_RESET}" "${C_BLUE}" "$1" "${C_RESET}"
+  hr
+}
+
+indent() {
+  sed 's/^/  /'
 }
 
 explain() {
   echo ""
-  echo ">>> WHAT YOU ARE SEEING:"
+  printf '%s▶ What you are seeing:%s\n' "${C_YELLOW}" "${C_RESET}"
   while IFS= read -r line; do
-    echo "    $line"
+    if [ -n "$line" ]; then
+      printf '  %s\n' "$line"
+    else
+      echo ""
+    fi
   done <<< "$1"
 }
 
 step_pause() {
   if [ "$PAUSE" = true ]; then
     echo ""
-    read -r -p "Press [Enter] for next step..."
+    printf '%s[Press any key to continue, or Ctrl+C to quit]%s ' "${C_GREEN}" "${C_RESET}"
+    read -rsn1 _
+    echo ""
   fi
 }
 
-banner "NIS2 Supply-Chain Traceability Walkthrough"
-echo "Target image: ${IMAGE}"
-echo "Tip: Re-run this script with a different base image URL to compare traceability side-by-side."
+banner "NIS2 Supply-Chain Traceability Walkthrough (ENISA 5.1, 6.2 & 12.4)"
+echo ""
+printf '  %sTarget image:%s %s%s%s\n' "${C_BOLD}" "${C_RESET}" "${C_GREEN}" "${IMAGE}" "${C_RESET}"
+echo "  This walkthrough inspects 6 layers of supply-chain evidence on the image."
+echo "  Re-run with any other image URL to compare traceability side-by-side."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 1: Image-level OCI labels & build metadata
 # ---------------------------------------------------------------------------
-banner "STEP 1: Image-Level Traceability Labels (skopeo inspect)"
-echo "+ skopeo inspect docker://${IMAGE} | jq '{Digest, Created, Vendor, Component, BuildHost, VCSRef, URL}'"
-echo ""
+banner "STEP 1 of 6 — Image-Level Traceability Labels (skopeo inspect)"
+show_cmd "skopeo inspect docker://${IMAGE} | jq '{Digest, Created, Vendor, Component, BuildHost, VCSRef, URL}'"
 
 skopeo inspect "docker://${IMAGE}" | jq '{
   Digest,
@@ -81,19 +129,20 @@ skopeo inspect "docker://${IMAGE}" | jq '{
   BuildHost: .Labels["com.redhat.build-host"],
   VCSRef: .Labels["vcs-ref"],
   URL: .Labels.url
-}'
+}' | indent
 
-explain "Look at Vendor, Component, BuildHost, and VCSRef:
-- On a vendor-supported image (e.g. Red Hat UBI 9), these labels link the binary image back to a named supplier, build host, and exact git commit (vcs-ref).
-- On a downstream community rebuild or ad-hoc image, these fields are often null or point only to a downstream rebuild pipeline—not the upstream security-fix commit."
+explain "• Vendor, Component, BuildHost, and VCSRef trace the image back to its
+  supplier, build farm, and exact source commit.
+• On a vendor-supported image (e.g. Red Hat UBI 9), these fields are populated.
+• On a downstream community rebuild or ad-hoc image, they are often null or
+  point only to a rebuild pipeline—not the upstream security-fix commit."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 2: Multi-arch OCI index & attached SBOM / SLSA attestations
 # ---------------------------------------------------------------------------
-banner "STEP 2: OCI Manifest Index & Attached Attestations (podman manifest inspect)"
-echo "+ podman manifest inspect ${IMAGE} | jq '.manifests[] | ...'"
-echo ""
+banner "STEP 2 of 6 — OCI Manifest Index & Attestations (podman manifest inspect)"
+show_cmd "podman manifest inspect ${IMAGE} | jq '.manifests[] | {digest, arch, type, forImage}'"
 
 MANIFEST_OUT=$(podman manifest inspect "${IMAGE}" 2>/dev/null || true)
 if echo "${MANIFEST_OUT}" | jq -e '.manifests' >/dev/null 2>&1; then
@@ -102,99 +151,113 @@ if echo "${MANIFEST_OUT}" | jq -e '.manifests' >/dev/null 2>&1; then
     arch: .platform.architecture,
     type: .annotations["vnd.docker.reference.type"],
     forImage: .annotations["vnd.docker.reference.digest"]
-  }'
+  }' | indent
 else
-  echo "(Single-arch manifest — no OCI multi-arch index / attestation-manifest entries found.)"
+  echo "  (Single-arch manifest — no OCI multi-arch index / attestation-manifest entries found.)"
 fi
 
-explain "Look for entries with type: \"attestation-manifest\":
-- When present (as on quay.io/jwesterl/nis2-assessment:latest), the build pipeline attached an in-toto SPDX SBOM and SLSA build provenance alongside each architecture image.
-- IMPORTANT NIS2 6.2 BOUNDARY: An attestation on your app image proves how YOUR CI assembled the container. Under SLSA, provenance does NOT automatically transfer to third-party libraries or base layers pulled into the build."
+explain "• Look for entries with type: \"attestation-manifest\".
+• When present (as on quay.io/jwesterl/nis2-assessment:latest), CI attached an
+  in-toto SPDX SBOM and SLSA build provenance for each architecture.
+• Key NIS2 6.2 boundary: an attestation on your app image proves how YOUR CI
+  assembled the container—under SLSA, provenance does NOT automatically transfer
+  to third-party libraries or base layers pulled into the build."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 3: OS package vendor breakdown inside the container
 # ---------------------------------------------------------------------------
-banner "STEP 3: OS Package Vendor Breakdown (rpm -qa)"
-echo "+ podman run --rm --entrypoint rpm ${IMAGE} -qa --qf '%{VENDOR}\n' | sort | uniq -c"
-echo ""
+banner "STEP 3 of 6 — OS Package Vendor Breakdown (rpm -qa)"
+show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qa --qf '%{VENDOR}\n' | sort | uniq -c"
 
-if podman run --rm --entrypoint rpm "${IMAGE}" -qa --qf '%{VENDOR}\n' 2>/dev/null | sort | uniq -c; then
-  true
+if RPM_VENDORS=$(podman run --rm --entrypoint rpm "${IMAGE}" -qa --qf '%{VENDOR}\n' 2>/dev/null); then
+  echo "${RPM_VENDORS}" | sort | uniq -c | indent
 else
-  echo "(rpm is not installed in this image — e.g. Debian/Alpine/distroless base.)"
+  echo "  (rpm is not installed in this image — e.g. Debian/Alpine/distroless base.)"
 fi
 
-explain "This counts every OS-level RPM inside the container by its declared VENDOR:
-- On UBI 9 / RHEL, 100% of OS packages report 'Red Hat, Inc.' (signed RPMs with a commercial lifecycle and CVE SLA).
-- On a community rebuild, you will see a community vendor string—meaning no commercial vendor SLA and no legally accountable EU CRA manufacturer."
+explain "• Counts every OS-level RPM inside the container by its declared VENDOR.
+• On UBI 9 / RHEL, 100% of OS packages report 'Red Hat, Inc.' (signed RPMs
+  backed by a commercial support lifecycle and CVE SLA).
+• On a community rebuild, you will see a community vendor string—no commercial
+  SLA and no legally accountable EU CRA manufacturer."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 4: Deep-dive on a single security-critical package (openssl-libs)
 # ---------------------------------------------------------------------------
-banner "STEP 4: Package-Level Origin & Signature (rpm -qi openssl-libs)"
-echo "+ podman run --rm --entrypoint rpm ${IMAGE} -qi openssl-libs | grep -E 'Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature'"
-echo ""
+banner "STEP 4 of 6 — Package-Level Origin & Signature (rpm -qi openssl-libs)"
+show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qi openssl-libs | grep -E 'Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature'"
 
-if podman run --rm --entrypoint rpm "${IMAGE}" -qi openssl-libs 2>/dev/null \
-  | grep -E "Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature"; then
-  true
+if OPENSSL_INFO=$(podman run --rm --entrypoint rpm "${IMAGE}" -qi openssl-libs 2>/dev/null); then
+  echo "${OPENSSL_INFO}" | grep -E "Name|Version|Release|Vendor|Packager|Build Host|Source RPM|Signature" | indent
 else
-  echo "(openssl-libs RPM not found in this image.)"
+  echo "  (openssl-libs RPM not found in this image.)"
 fi
 
-explain "Inspect these exact fields:
-- Signature: Proves who cryptographically signed the binary RPM (not who wrote the patch).
-- Build Host & Packager: Shows which build farm compiled the package.
-- Source RPM: Shows the exact SRPM name. On a downstream community rebuild, Source RPM points to a re-ingested/rebuilt SRPM—creating a traceability gap between the upstream embargoed security fix (git commit / RHSA) and the downstream rebuilt binary."
+explain "• Signature: proves who cryptographically signed the binary RPM (not who
+  authored the security fix).
+• Build Host & Packager: identifies the build farm that compiled the RPM.
+• Source RPM: on a downstream community rebuild, this points to a re-ingested
+  SRPM—creating a traceability gap between the upstream embargoed security fix
+  (git commit / RHSA) and the downstream rebuilt binary."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 5: Embedded CPE / content-manifest metadata (/root/buildinfo)
 # ---------------------------------------------------------------------------
-banner "STEP 5: Embedded Security & CPE Metadata (/root/buildinfo/)"
-echo "+ podman run --rm --entrypoint ls ${IMAGE} -la /root/buildinfo/"
-echo ""
+banner "STEP 5 of 6 — Embedded Security & CPE Metadata (/root/buildinfo/)"
+show_cmd "podman run --rm --entrypoint ls ${IMAGE} -la /root/buildinfo/"
 
-if podman run --rm --entrypoint ls "${IMAGE}" -la /root/buildinfo/ 2>/dev/null; then
-  true
+if BUILDINFO=$(podman run --rm --entrypoint ls "${IMAGE}" -la /root/buildinfo/ 2>/dev/null); then
+  echo "${BUILDINFO}" | indent
 else
-  echo "(/root/buildinfo/ does not exist in this image.)"
+  echo "  (/root/buildinfo/ does not exist in this image.)"
 fi
 
-explain "Why /root/buildinfo/ matters for vulnerability scanning (NIS2 6.6 & 6.10):
-- Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (CPE identifiers) so scanners (Trivy, Clair, RHACS) match exact Red Hat CSAF/VEX advisories on backported CVE fixes—avoiding false positives.
-- Images without embedded CPE manifests force scanners to rely on generic version heuristics or lagging downstream errata feeds."
+explain "• Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (CPE IDs)
+  so scanners (Trivy, Clair, RHACS) match exact Red Hat CSAF/VEX advisories on
+  backported CVE fixes—eliminating version-number false positives.
+• Images without embedded CPE manifests force scanners to fall back to generic
+  heuristics or lagging downstream errata feeds."
 step_pause
 
 # ---------------------------------------------------------------------------
 # STEP 6: Application-layer blind spot (vendored JS & Trivy)
 # ---------------------------------------------------------------------------
-banner "STEP 6: Application-Layer Blind Spot (Vendored OSS & Scanner Visibility)"
+banner "STEP 6 of 6 — App-Layer Blind Spot (Vendored OSS & Scanner Visibility)"
 
 if podman run --rm --entrypoint test "${IMAGE}" -f /var/www/html/vendor/chart.umd.min.js 2>/dev/null; then
-  echo "+ podman run --rm --entrypoint rpm ${IMAGE} -qf /var/www/html/vendor/chart.umd.min.js"
-  echo ""
-  podman run --rm --entrypoint rpm "${IMAGE}" -qf /var/www/html/vendor/chart.umd.min.js || true
-  explain "Notice that /var/www/html/vendor/chart.umd.min.js (Chart.js 4.6.2) is NOT owned by any RPM!
-- Even on a 100% Red Hat-signed UBI 9 base image, any third-party JS/Java/Python library you copy or pull from public upstream sits outside the OS vendor's trust boundary.
-- Standard manifest scanners (like 'trivy fs .') miss vendored files completely unless you record them in an SBOM (CycloneDX/SPDX with PURL + SHA-256) or route dependencies through a governed repository."
+  show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qf /var/www/html/vendor/chart.umd.min.js"
+  (podman run --rm --entrypoint rpm "${IMAGE}" -qf /var/www/html/vendor/chart.umd.min.js 2>&1 || true) | indent
+
+  explain "• /var/www/html/vendor/chart.umd.min.js (Chart.js 4.6.2) is NOT owned by any RPM!
+• Even on a 100% Red Hat-signed UBI 9 base, any third-party JS/Java/Python
+  library copied or pulled from public upstream sits outside the OS trust boundary.
+• Manifest-only scanners ('trivy fs .') miss vendored files completely unless
+  you record them in an SBOM (CycloneDX/SPDX with PURL + SHA-256) or consume
+  them from a governed dependency repository."
 else
-  echo "(This image does not contain /var/www/html/vendor/chart.umd.min.js — skipping app-layer check.)"
+  echo ""
+  echo "  (This image does not contain /var/www/html/vendor/chart.umd.min.js — skipping app-layer check.)"
 fi
 
 if command -v trivy >/dev/null 2>&1; then
-  echo ""
-  echo "+ trivy image --quiet --format cyclonedx ${IMAGE} | jq (component count by type & supplier)"
+  show_cmd "trivy image --quiet --format cyclonedx ${IMAGE} | jq (component count by type & supplier)"
   trivy image --quiet --format cyclonedx "${IMAGE}" \
-    | jq '.components | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})'
+    | jq '.components | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})' \
+    | indent
 else
   echo ""
-  echo "(Optional: install 'trivy' to also see a live CycloneDX SBOM component summary here.)"
+  echo "  (Optional: install 'trivy' to also see a live CycloneDX SBOM component summary.)"
 fi
 
-banner "Demo Complete"
-echo "To compare against another base image, run:"
-echo "  ./scripts/supply-chain-demo.sh <other-image-ref>"
-echo "For the full walkthrough including 'trivy sbom' on vendored libraries, see docs/supply-chain-demo.md."
+banner "Walkthrough Complete"
+echo ""
+echo "  Compare side-by-side against another base image:"
+echo "    ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest"
+echo "    ./scripts/supply-chain-demo.sh <other-image-ref>"
+echo ""
+echo "  Full documentation & 'trivy sbom' vendored-library commands:"
+echo "    docs/supply-chain-demo.md"
+echo ""
