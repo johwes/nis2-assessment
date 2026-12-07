@@ -119,24 +119,32 @@ step_pause
 # STEP 1: Image-level OCI labels & build metadata
 # ---------------------------------------------------------------------------
 banner "STEP 1 of 6 — Image-Level Traceability Labels (skopeo inspect)"
-show_cmd "skopeo inspect docker://${IMAGE} | jq '{Digest, Created, Vendor, Component, BuildHost, VCSRef, URL}'"
+show_cmd "skopeo inspect docker://${IMAGE} | jq '{Digest, Created, AppSource, AppRevision, BaseVendor, BaseName, BaseRelease, BaseVCSRef, BaseCatalogURL}'"
 
 skopeo inspect "docker://${IMAGE}" | jq '{
   Digest,
   Created,
-  Vendor: .Labels.vendor,
-  Component: .Labels["com.redhat.component"],
-  BuildHost: .Labels["com.redhat.build-host"],
-  VCSRef: .Labels["vcs-ref"],
-  URL: .Labels.url
+  AppSource: .Labels["org.opencontainers.image.source"],
+  AppRevision: .Labels["org.opencontainers.image.revision"],
+  BaseVendor: .Labels.vendor,
+  BaseName: .Labels.name,
+  BaseRelease: .Labels.release,
+  BaseVCSRef: .Labels["vcs-ref"],
+  BaseCatalogURL: .Labels.url
 }' | indent
 
-explain "• Vendor, Component, BuildHost, and VCSRef trace the image back to its
-  supplier, build farm, and exact source commit.
-• On a vendor-supported image (e.g. Red Hat UBI 9), these fields are populated;
-  on ad-hoc or downstream builds, they are often null or miss upstream commits.
-• NIS2 audit tie-in (ENISA 6.2 & 12.4): gives auditors verifiable traceability
-  from a running container digest back to its supplier and exact source commit."
+explain "• Two layers of labels live on the image:
+    - AppSource + AppRevision (from CI): your app's git repo and exact commit
+      (inspect directly at <AppSource>/commit/<AppRevision>).
+    - BaseVendor / BaseName / BaseVCSRef (inherited from the base image):
+      BaseVCSRef is the OS vendor's internal container dist-git commit—not your
+      app repo. Look up BaseName + BaseRelease at BaseCatalogURL.
+• How to validate: OCI labels are SELF-DECLARED metadata (anyone can write
+  arbitrary LABELs in a Containerfile). They tell you where to look, not proof.
+  Validate the app layer via Step 2's SLSA provenance/signatures, and the base
+  image via the vendor's image signature + signed RPMs (Steps 3–5).
+• NIS2 audit tie-in (ENISA 6.2 & 12.4): provides software asset inventory
+  metadata linking a running digest to its app commit and base image."
 step_pause
 
 # ---------------------------------------------------------------------------
