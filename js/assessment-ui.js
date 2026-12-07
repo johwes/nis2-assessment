@@ -442,7 +442,7 @@
     }
     var marks = Array.isArray(ticks) ? ticks : [];
     var lines = [];
-    lines.push("NIS2 Reality Check \u2014 discussion prompt (offline draft, nothing is sent)");
+    lines.push("NIS2 Maturity Self-Assessment \u2014 Reality Check");
     lines.push("");
     lines.push("Question " + (question.enisaRef ? String(question.enisaRef) : "") + ": " + String(question.prompt || ""));
     lines.push("");
@@ -468,12 +468,27 @@
     lines.push("");
     lines.push("Reality Check (my ticks \u2014 Yes = met, otherwise No/Unsure):");
     var all = sc.baseline.concat(sc.optimised);
+    var baseYes = 0;
+    var optYes = 0;
     for (var i = 0; i < all.length; i++) {
       var yes = marks[i] === true;
+      if (yes) {
+        if (i < sc.baseline.length) {
+          baseYes++;
+        } else {
+          optYes++;
+        }
+      }
       lines.push("[" + (yes ? "Yes" : "No/Unsure") + "] " + all[i]);
     }
     lines.push("");
-    lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then tell me which maturity level (0\u20134) best fits and what concrete gap separates me from Level 3.");
+    if (baseYes < sc.baseline.length) {
+      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then tell me which maturity level (0\u20134) best fits and what concrete gap separates me from Level 3.");
+    } else if (optYes < sc.optimised.length) {
+      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then confirm whether Level 3 fits and what concrete gap separates me from Level 4.");
+    } else {
+      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors) to stress-test whether Level 4 genuinely fits or if there are any blind spots.");
+    }
     return lines.join("\n");
   }
 
