@@ -442,11 +442,11 @@
     }
     var marks = Array.isArray(ticks) ? ticks : [];
     var lines = [];
-    lines.push("NIS2 Maturity Self-Assessment \u2014 Reality Check");
+    lines.push("Act as an experienced NIS2 assessor with practical IT, DevOps, and cybersecurity expertise. Help me evaluate my organisation's maturity for the NIS2 question below (adapted from the ENISA Technical Implementation Guidance for EU 2024/2690).");
     lines.push("");
     lines.push("Question " + (question.enisaRef ? String(question.enisaRef) : "") + ": " + String(question.prompt || ""));
     lines.push("");
-    lines.push("Maturity levels:");
+    lines.push("Maturity rubric (0\u20134):");
     var levelNames = ["Non-Existent", "Initial", "Developing", "Defined", "Optimised"];
     try {
       var globalBank = root.NIS2_ASSESSMENT;
@@ -466,7 +466,7 @@
       lines.push("Level " + level + " \u2013 " + levelNames[level] + (rubric ? ": " + rubric : ""));
     }
     lines.push("");
-    lines.push("Reality Check (my ticks \u2014 Yes = met, otherwise No/Unsure):");
+    lines.push("My Reality Check (Yes = met today, No/Unsure = not met or uncertain):");
     var all = sc.baseline.concat(sc.optimised);
     var baseYes = 0;
     var optYes = 0;
@@ -482,12 +482,16 @@
       lines.push("[" + (yes ? "Yes" : "No/Unsure") + "] " + all[i]);
     }
     lines.push("");
+    lines.push("Instructions:");
     if (baseYes < sc.baseline.length) {
-      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then tell me which maturity level (0\u20134) best fits and what concrete gap separates me from Level 3.");
+      lines.push("1. Ask me 2\u20133 short, practical questions about my environment to clarify the No/Unsure areas (stay vendor-neutral and do not assume specific products).");
+      lines.push("2. After I answer, tell me which maturity level (0\u20134) best fits, explain why in plain language, and list the concrete evidence or gap separating me from Level 3.");
     } else if (optYes < sc.optimised.length) {
-      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors), then confirm whether Level 3 fits and what concrete gap separates me from Level 4.");
+      lines.push("1. Ask me 2\u20133 short, practical questions about my environment to verify my baseline controls and clarify the Level 4 check (stay vendor-neutral and do not assume specific products).");
+      lines.push("2. After I answer, confirm whether Level 3 fits, explain why in plain language, and list the concrete evidence or gap separating me from Level 4.");
     } else {
-      lines.push("Ask me 2\u20133 short, practical questions about my environment (without assuming specific vendors) to stress-test whether Level 4 genuinely fits or if there are any blind spots.");
+      lines.push("1. Ask me 2\u20133 short, practical questions about my environment to stress-test my answers (stay vendor-neutral and do not assume specific products).");
+      lines.push("2. After I answer, confirm whether Level 4 genuinely fits and flag any audit blind spots or evidence an assessor would ask to see.");
     }
     return lines.join("\n");
   }
