@@ -1,0 +1,97 @@
+name: Build and Push Container to Quay.io
+
+# Builds Containerfile (ubi9/httpd-24, non-root UID 1001, OpenShift
+# restricted-SCC compatible) and pushes multi-arch images to
+# quay.io/jwesterl/nis2-assessment with SBOM + SLSA provenance attestations.
+# Requires GitHub Actions repository secrets QUAY_USERNAME and QUAY_PASSWORD.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: quay.io
+  IMAGE_NAME: jwesterl/nis2-assessment
+
+jobs:
+  test:
+    name: lint, validate and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dev dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint and neutrality check
+        run: npm run lint
+
+      - name: Validate data against JSON Schemas
+        run: npm run validate
+
+      - name: Check generated data bundles are in sync
+        run: |
+          npm run build:data
+          npm run check:sync
+          git diff --exit-code -- data/generated
+
+      - name: Unit, schema and data tests
+        run: npm test
+
+  build-and-push:
+    name: build and push to quay.io
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (multi-arch)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Quay.io
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+
+      - name: Extract image tags and OCI labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+
+      - name: Build and push multi-arch container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Containerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: true
+          sbom: true
