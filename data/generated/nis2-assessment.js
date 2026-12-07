@@ -347,7 +347,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Do you use a documented risk methodology with management-approved likelihood/impact scales and risk tolerance covering IT, cloud, OT, and key suppliers?",
+              "Do you use a documented risk methodology with management-approved likelihood/impact scales and risk tolerance covering IT, cloud, OT (where applicable), and key suppliers?",
               "Does your latest risk register link every high/medium risk to a named owner, target due date, and signed management acceptance for any residual risk?",
               "Has the risk assessment been updated within the last 12 months and after any major architecture or threat change (if applicable)?"
             ],
@@ -1344,7 +1344,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Do you enforce least-privilege filtering and strong encryption in transit across perimeter, internal/API, hybrid-cloud, remote, and OT/edge links?",
+              "Do you enforce least-privilege filtering and strong encryption in transit across perimeter, internal/API, hybrid-cloud, remote, and OT/edge links (where applicable)?",
               "Are network architecture diagrams current and firewall/routing rules periodically reviewed to remove stale or overly permissive entries?",
               "Is network traffic actively monitored for anomalies and unauthorised flows?"
             ],
@@ -1392,8 +1392,8 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Are critical production, OT/industrial, administration, corporate IT, and guest networks isolated into distinct zones with default-deny inter-zone rules?",
-              "Do container/cloud workloads enforce network policies to block lateral movement, and does IT-to-OT traffic pass only through monitored DMZ/proxy points?",
+              "Are critical production, OT/industrial (where applicable), administration, corporate IT, and guest networks isolated into distinct zones with default-deny inter-zone rules?",
+              "Do container/cloud workloads enforce network policies to block lateral movement, and does IT-to-OT traffic pass only through monitored DMZ/proxy points (where applicable)?",
               "Can you show a dated inter-zone access review verifying stale rules were removed?"
             ],
             "optimised": [
@@ -2132,7 +2132,7 @@
           ],
           "selfCheck": {
             "baseline": [
-              "Does a management-approved access control policy enforce least privilege, need-to-know, and segregation of duties across corporate IT, servers, cloud, containers, OT, and third parties?",
+              "Does a management-approved access control policy define least privilege, need-to-know, and segregation of duties across corporate IT, servers, cloud, containers, OT (where applicable), and third parties?",
               "Does it define account types, approval authority, session timeouts, and review cadence?",
               "Can you show a dated policy review record with approver sign-off?"
             ],

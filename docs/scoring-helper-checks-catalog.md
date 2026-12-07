@@ -1,6 +1,6 @@
 # Reality Check Litmus Catalog — All 53 Questions (Draft for Review)
 
-> **Status:** Draft research catalog accompanying [docs/scoring-helper-prototype-spec.md](scoring-helper-prototype-spec.md).  
+> **Status:** Historical pre-implementation research catalog accompanying [docs/scoring-helper-prototype-spec.md](scoring-helper-prototype-spec.md). The live, authoritative source of truth for all 212 checks is [content-src/self-checks.js](../content-src/self-checks.js).  
 > **Method & prior art:** Grounded in ENISA Technical Implementation Guidance v1.0 (June 2025, Reg. EU 2024/2690, CC BY 4.0), which remains the **sole source of record**. Diagnostic phrasing is patterned on **UK NCSC CAF v4.0 Indicators of Good Practice (IGPs)** (*"evidence, not intentions; test how controls operate under pressure"*) and **CISA CPG 2.0** (pattern inspiration only — UK/US guidance is not NIS2 law). All 212 checks are vendor-neutral and aligned with each question's Level 3 (ENISA baseline) and Level 4 (Optimised) rubrics.
 
 Each question carries **3 Baseline (Level 3)** checks (`B1`–`B3`) and **1 Optimised (Level 4)** check (`O1`).  
