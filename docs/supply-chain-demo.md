@@ -48,7 +48,7 @@ podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
 **What to point out:** The moment you layer upstream libraries on top of a trusted base image, those files sit outside the OS vendor's RPM trust boundary.
 
 ### 1d. Optional: Fetch a live Red Hat CSAF 2.0 VEX document & pass `--vex` to Trivy
-*(Requires internet access to `security.access.redhat.com`; we intentionally do not commit cached third-party VEX files to git.)*
+*(Requires internet access to `security.access.redhat.com`; we intentionally do not commit cached third-party VEX files to git. For a repeatable workshop snapshot guaranteed to contain `CVE-2026-107494` on `openssl-libs`, use `quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494` while `:latest` stays patched.)*
 ```bash
 # Pick the first HIGH/CRITICAL CVE reported by Trivy and fetch Red Hat's live CSAF 2.0 VEX JSON
 CVE=$(trivy image --quiet --severity HIGH,CRITICAL --format json quay.io/jwesterl/nis2-assessment:latest \

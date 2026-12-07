@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/supply-chain-demo.sh                                          # defaults to quay.io/jwesterl/nis2-assessment:latest (public Quay repo)
-#   ./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment@sha256:<digest>  # pin a digest for repeatable workshops
+#   ./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494  # frozen workshop snapshot (guaranteed OpenSSL CVE + CSAF VEX)
 #   ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest
 #   ./scripts/supply-chain-demo.sh <any-community-base-image>
 #   ./scripts/supply-chain-demo.sh --no-pause <image>                       # run straight through without waiting
@@ -313,7 +313,8 @@ if [ "$PAUSE" = true ] && command -v trivy >/dev/null 2>&1 && command -v curl >/
         echo "  (Could not fetch ${VEX_URL} — offline or no Red Hat CSAF VEX published for this CVE.)"
       fi
     else
-      echo "  (No HIGH/CRITICAL CVEs reported by Trivy for this image — nothing to look up.)"
+      echo "  (No HIGH/CRITICAL CVEs reported by Trivy for this image — re-run with"
+      echo "   quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494 for a frozen VEX demo.)"
     fi
     rm -f "${VEX_TMP}"
   fi
@@ -388,7 +389,8 @@ fi
 
 banner "Walkthrough Complete"
 echo ""
-echo "  Compare side-by-side against another base image:"
+echo "  Compare side-by-side (or use the frozen CVE/VEX workshop snapshot):"
+echo "    ./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment:demo-cve-2026-107494"
 echo "    ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest"
 echo "    ./scripts/supply-chain-demo.sh <other-image-ref>"
 echo ""
