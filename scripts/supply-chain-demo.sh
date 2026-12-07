@@ -251,8 +251,9 @@ explain "• So what: Check whether the vendor signing your security packages is
   - Supply chain (5.1): NIS2 requires you to understand your direct supplier's
     security practices and fourth-party dependencies—and for community OSS
     without a vendor SLA, to document an explicit risk assessment and patch plan.
-  - Patching (6.6): A downstream rebuild can only patch after upstream publishes
-    source, affecting your patch SLA predictability when critical CVEs drop."
+  - Patching (6.6): To stay compatible with upstream, a downstream rebuild
+    typically waits for upstream source/packages to be published rather than
+    maintaining independent backports—affecting patch SLA predictability."
 step_pause
 
 # ---------------------------------------------------------------------------
