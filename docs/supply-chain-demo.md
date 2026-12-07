@@ -9,7 +9,7 @@ This walkthrough uses this repository's own container image (`quay.io/jwesterl/n
 Even when you:
 1. Build on a **trusted, vendor-supported base image** (`registry.access.redhat.com/ubi9/httpd-24:latest` — signed RPMs built by Red Hat), **and**
 2. Attach a **build-time SBOM and SLSA provenance** to your own container build (via GitHub Actions / Buildx), **and**
-3. Have **no actionable HIGH/CRITICAL CVEs** once Red Hat CSAF/VEX filtering is applied,
+3. Pass a **VEX/CSAF-filtered vulnerability gate** in CI (no actionable HIGH/CRITICAL CVEs reported by your scanner),
 
 you can *still* have **blind spots** in what is actually running in production:
 - **Container provenance only covers *your* assembly** — it proves how GitHub Actions built the container image, *not* how third-party open-source libraries dropped inside it were built or who patches them.

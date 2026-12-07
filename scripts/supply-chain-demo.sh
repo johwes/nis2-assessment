@@ -249,20 +249,8 @@ step_pause
 banner "STEP 5 of 6 — Embedded Security & CPE Metadata (buildinfo)"
 show_cmd "podman run --rm --user 0 --entrypoint sh ${IMAGE} -c 'ls -la /usr/share/buildinfo/ /root/buildinfo/ 2>/dev/null'"
 
-if BUILDINFO=$(podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c '
-  found=0
-  if [ -d /usr/share/buildinfo ]; then
-    echo "=== /usr/share/buildinfo/ (canonical path) ==="
-    ls -la /usr/share/buildinfo/
-    found=1
-  fi
-  if [ -d /root/buildinfo ]; then
-    echo "=== /root/buildinfo/ (legacy path) ==="
-    ls -la /root/buildinfo/
-    found=1
-  fi
-  [ "$found" -eq 1 ]
-' 2>/dev/null); then
+BUILDINFO=$(podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c 'ls -la /usr/share/buildinfo/ /root/buildinfo/ 2>/dev/null' || true)
+if [ -n "${BUILDINFO}" ]; then
   echo "${BUILDINFO}" | indent
 else
   echo "  (Neither /usr/share/buildinfo/ nor /root/buildinfo/ exists in this image.)"
