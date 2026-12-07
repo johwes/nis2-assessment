@@ -2,7 +2,7 @@
 
 This walkthrough uses this repository's own container image (`quay.io/jwesterl/nis2-assessment:latest`) as a live, hands-on teaching example of **software supply-chain visibility** under NIS2 (ENISA Sections `5.1`, `6.2`, and `12.4`) and the EU Cyber Resilience Act (CRA).
 
-> **Automated narrated script:** Run `./scripts/supply-chain-demo.sh` (or `./scripts/supply-chain-demo.sh --pause <image-ref>` for workshop mode) to execute these checks automatically with built-in explanations — and pass any other base image URL to compare traceability side-by-side.
+> **Condensed live walkthrough script:** Run `./scripts/supply-chain-demo.sh` (pauses interactively by default; pass `--no-pause` to run straight through, or pass any other image URL / `@sha256:<digest>` to compare side-by-side) for a 6-step live terminal walkthrough. This document is the **extended hands-on lab** covering SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom` for vendored JS, and `retire`.
 
 ## The Core Lesson ("Meal vs. Ingredients")
 
@@ -29,7 +29,7 @@ trivy image quay.io/jwesterl/nis2-assessment:latest
 ### 1b. Generate a CycloneDX SBOM and group components by supplier
 ```bash
 trivy image --format cyclonedx -q quay.io/jwesterl/nis2-assessment:latest \
-  | jq '.components | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})'
+  | jq '.components | sort_by([.type, (.supplier.name // "NO_SUPPLIER")]) | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})'
 ```
 **What it does:** Generates a CycloneDX SBOM from the container image on the fly and counts components grouped by type and supplier.  
 **What to point out:** The OS RPMs have a clear supplier (`Red Hat, Inc.`), while non-RPM application files have no OS-level supplier metadata.

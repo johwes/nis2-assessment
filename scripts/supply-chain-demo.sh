@@ -2,10 +2,15 @@
 # Interactive, narrated supply-chain traceability demo for NIS2 (ENISA 5.1, 6.2, 12.4).
 #
 # Usage:
-#   ./scripts/supply-chain-demo.sh                                          # defaults to quay.io/jwesterl/nis2-assessment:latest
+#   ./scripts/supply-chain-demo.sh                                          # defaults to quay.io/jwesterl/nis2-assessment:latest (public Quay repo)
+#   ./scripts/supply-chain-demo.sh quay.io/jwesterl/nis2-assessment@sha256:<digest>  # pin a digest for repeatable workshops
 #   ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest
 #   ./scripts/supply-chain-demo.sh <any-community-base-image>
 #   ./scripts/supply-chain-demo.sh --no-pause <image>                       # run straight through without waiting
+#
+# Note: This script is the condensed 6-step live walkthrough. For the extended
+# hands-on lab (extracting SLSA/SPDX blobs, trivy fs, trivy sbom, retire), see
+# docs/supply-chain-demo.md.
 #
 # Requires: podman, skopeo, jq (optional: trivy).
 
@@ -28,7 +33,7 @@ for arg in "$@"; do
       PAUSE=true
       ;;
     --help|-h)
-      sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -103,7 +108,7 @@ step_pause() {
   if [ "$PAUSE" = true ]; then
     echo ""
     printf '%s[Press any key to continue, or Ctrl+C to quit]%s ' "${C_GREEN}" "${C_RESET}"
-    read -rsn1 _
+    read -rsn1 REPLY || true
     echo ""
   fi
 }
@@ -111,8 +116,9 @@ step_pause() {
 banner "NIS2 Supply-Chain Traceability Walkthrough (ENISA 5.1, 6.2 & 12.4)"
 echo ""
 printf '  %sTarget image:%s %s%s%s\n' "${C_BOLD}" "${C_RESET}" "${C_GREEN}" "${IMAGE}" "${C_RESET}"
-echo "  This walkthrough inspects 6 layers of supply-chain evidence on the image."
-echo "  Re-run with any other image URL to compare traceability side-by-side."
+echo "  Condensed 6-step live walkthrough of supply-chain evidence on the image."
+echo "  (See docs/supply-chain-demo.md for the extended SBOM/SLSA extraction lab.)"
+echo "  Re-run with any other image URL or @sha256:<digest> to compare side-by-side."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -150,10 +156,10 @@ step_pause
 # ---------------------------------------------------------------------------
 # STEP 2: Multi-arch OCI index & attached SBOM / SLSA attestations
 # ---------------------------------------------------------------------------
-banner "STEP 2 of 6 — OCI Manifest Index & Attestations (podman manifest inspect)"
-show_cmd "podman manifest inspect ${IMAGE} | jq '.manifests[] | {digest, arch, type, forImage}'"
+banner "STEP 2 of 6 — OCI Manifest Index & Attestations (skopeo inspect --raw)"
+show_cmd "skopeo inspect --raw docker://${IMAGE} | jq '.manifests[] | {digest, arch, type, forImage}'"
 
-MANIFEST_OUT=$(podman manifest inspect "${IMAGE}" 2>/dev/null || true)
+MANIFEST_OUT=$(skopeo inspect --raw "docker://${IMAGE}" 2>/dev/null || true)
 if echo "${MANIFEST_OUT}" | jq -e '.manifests' >/dev/null 2>&1; then
   echo "${MANIFEST_OUT}" | jq '.manifests[] | {
     digest,
@@ -169,8 +175,8 @@ explain "• Look for entries with type: \"attestation-manifest\".
 • When present (as on quay.io/jwesterl/nis2-assessment:latest), CI attached an
   in-toto SPDX SBOM and SLSA build provenance for each architecture.
 • NIS2 audit tie-in (ENISA 6.2 & 6.9): serves as build-provenance and SBOM
-  evidence that your CI pipeline assembled this artifact without tampering—while
-  remembering SLSA provenance does NOT automatically cover upstream libraries."
+  evidence that a known CI pipeline built this container layer (proving build
+  origin—not absence of vulnerabilities or upstream library provenance)."
 step_pause
 
 # ---------------------------------------------------------------------------
@@ -220,9 +226,10 @@ fi
 
 explain "• Compare WHO BUILT/SIGNED the RPM (Vendor, Build Host, Signature) against
   WHO AUTHORED THE FIXES in the changelog above:
-• On Red Hat UBI/RHEL: the builder (Red Hat, Inc. on konflux.redhat.com) and
-  the patch authors in the changelog are the same legal entity—authoring fixes
-  directly (including embargoed CVEs) with commercial SLAs and CSAF/VEX feeds.
+• On Red Hat UBI/RHEL: the builder (Red Hat, Inc. via its Brew/Konflux build
+  system, shown in Build Host above) and the patch authors in the changelog are
+  the same legal entity—authoring fixes directly (including embargoed CVEs)
+  with commercial SLAs and CSAF/VEX feeds.
 • On a downstream community rebuild: Vendor/Build Host/Signature belong to the
   community rebuild farm, while the changelog still shows upstream/Red Hat
   engineers who actually wrote the fixes—revealing a fourth-party dependency.
@@ -238,17 +245,19 @@ step_pause
 # STEP 5: Embedded CPE / content-manifest metadata (/root/buildinfo)
 # ---------------------------------------------------------------------------
 banner "STEP 5 of 6 — Embedded Security & CPE Metadata (/root/buildinfo/)"
-show_cmd "podman run --rm --entrypoint ls ${IMAGE} -la /root/buildinfo/"
+show_cmd "podman run --rm --user 0 --entrypoint ls ${IMAGE} -la /root/buildinfo/"
 
-if BUILDINFO=$(podman run --rm --entrypoint ls "${IMAGE}" -la /root/buildinfo/ 2>/dev/null); then
+if BUILDINFO=$(podman run --rm --user 0 --entrypoint ls "${IMAGE}" -la /root/buildinfo/ 2>/dev/null); then
   echo "${BUILDINFO}" | indent
 else
   echo "  (/root/buildinfo/ does not exist in this image.)"
 fi
 
-explain "• Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (CPE IDs)
+explain "• Note: --user 0 is used for read-only inspection because the image runs as
+  non-root UID 1001, which cannot list /root/.
+• Red Hat UBI/RHEL images embed /root/buildinfo/content_manifests/ (CPE IDs)
   so scanners (Trivy, Clair, RHACS) match exact Red Hat CSAF/VEX advisories on
-  backported CVE fixes—eliminating version-number false positives.
+  backported CVE fixes—greatly reducing version-number false positives.
 • Images without embedded CPE manifests force scanners to fall back to generic
   heuristics or lagging downstream errata feeds.
 • NIS2 audit tie-in (ENISA 6.6 & 6.10): accurate CPE + VEX/CSAF matching turns
@@ -260,7 +269,7 @@ step_pause
 # ---------------------------------------------------------------------------
 banner "STEP 6 of 6 — App-Layer Blind Spot (Vendored OSS & Scanner Visibility)"
 
-if podman run --rm --entrypoint test "${IMAGE}" -f /var/www/html/vendor/chart.umd.min.js 2>/dev/null; then
+if podman run --rm --user 0 --entrypoint sh "${IMAGE}" -c 'test -f /var/www/html/vendor/chart.umd.min.js' 2>/dev/null; then
   show_cmd "podman run --rm --entrypoint rpm ${IMAGE} -qf /var/www/html/vendor/chart.umd.min.js"
   (podman run --rm --entrypoint rpm "${IMAGE}" -qf /var/www/html/vendor/chart.umd.min.js 2>&1 || true) | indent
 
@@ -279,7 +288,7 @@ fi
 if command -v trivy >/dev/null 2>&1; then
   show_cmd "trivy image --quiet --format cyclonedx ${IMAGE} | jq (component count by type & supplier)"
   trivy image --quiet --format cyclonedx "${IMAGE}" \
-    | jq '.components | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})' \
+    | jq '.components | sort_by([.type, (.supplier.name // "NO_SUPPLIER")]) | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})' \
     | indent
 else
   echo ""
@@ -292,6 +301,6 @@ echo "  Compare side-by-side against another base image:"
 echo "    ./scripts/supply-chain-demo.sh registry.access.redhat.com/ubi9/httpd-24:latest"
 echo "    ./scripts/supply-chain-demo.sh <other-image-ref>"
 echo ""
-echo "  Full documentation & 'trivy sbom' vendored-library commands:"
+echo "  Extended hands-on lab (SLSA/SPDX blob extraction, trivy fs, trivy sbom, retire):"
 echo "    docs/supply-chain-demo.md"
 echo ""
