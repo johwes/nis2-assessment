@@ -357,8 +357,8 @@ if command -v trivy >/dev/null 2>&1; then
   trivy image --quiet --format cyclonedx "${IMAGE}" \
     | jq '.components | sort_by([.type, (.supplier.name // "NO_SUPPLIER")]) | group_by([.type, (.supplier.name // "NO_SUPPLIER")]) | map({type: .[0].type, supplier: (.[0].supplier.name // "NO_SUPPLIER"), count: length})' \
     | indent
-  explain "• Notice that the CycloneDX SBOM counts the OS RPMs (Red Hat, Inc. + 2
-  gpg-pubkey entries) with ZERO chart.js / vendored JS libraries.
+  explain "• Notice that the CycloneDX SBOM counts the OS RPMs by vendor (plus any
+  gpg-pubkey NO_SUPPLIER entries) with ZERO vendored JS libraries.
 • Also note: if you run a raw 'trivy image' CVE scan without Red Hat CSAF/VEX
   filtering, version-only matching will over-report backported RHEL fixes—which
   is exactly why Step 5's CPE + VEX metadata matters in practice."
