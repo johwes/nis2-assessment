@@ -47,6 +47,23 @@ podman run --rm --entrypoint rpm quay.io/jwesterl/nis2-assessment:latest \
 **What it does:** Queries the RPM database inside the container. The first command shows 100% of OS packages come from `Red Hat, Inc.`; the second returns `file /var/www/html/vendor/chart.umd.min.js is not owned by any package`.  
 **What to point out:** The moment you layer upstream libraries on top of a trusted base image, those files sit outside the OS vendor's RPM trust boundary.
 
+### 1d. Optional: Fetch a live Red Hat CSAF 2.0 VEX document & pass `--vex` to Trivy
+*(Requires internet access to `security.access.redhat.com`; we intentionally do not commit cached third-party VEX files to git.)*
+```bash
+# Pick the first HIGH/CRITICAL CVE reported by Trivy and fetch Red Hat's live CSAF 2.0 VEX JSON
+CVE=$(trivy image --quiet --severity HIGH,CRITICAL --format json quay.io/jwesterl/nis2-assessment:latest \
+  | jq -r '[.Results[]?.Vulnerabilities[]?.VulnerabilityID | select(startswith("CVE-"))] | first')
+YEAR=$(echo "$CVE" | cut -d'-' -f2)
+curl -fsSL "https://security.access.redhat.com/data/csaf/v2/vex/${YEAR}/${CVE,,}.json" -o /tmp/rh-vex.json
+
+# Inspect Red Hat's authoritative CSAF VEX status (known_affected / fixed / known_not_affected)
+jq '{cve: .vulnerabilities[0].cve, category: .document.category, severity: .document.aggregate_severity.text, title: .vulnerabilities[0].title}' /tmp/rh-vex.json
+
+# Pass a CSAF or OpenVEX document to Trivy so not_affected findings are suppressed with an audit trail
+trivy image --severity HIGH,CRITICAL --show-suppressed --vex /tmp/rh-vex.json quay.io/jwesterl/nis2-assessment:latest
+```
+**What it does:** Pulls Red Hat's live machine-readable CSAF 2.0 VEX document for a CVE on demand and demonstrates how Trivy (`--vex`), Clair, and RHACS consume VEX statements for auditable vulnerability triage (ENISA `6.10`).
+
 ---
 
 ## Step 2 — Inspect the Attached Buildx SBOM & SLSA Provenance (Podman + Skopeo)

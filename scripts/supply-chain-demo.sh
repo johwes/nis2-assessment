@@ -276,6 +276,48 @@ explain "• So what: Without embedded product IDs (CPEs), vulnerability scanner
   heuristics or lagging downstream errata feeds.
 • NIS2 audit tie-in (ENISA 6.6 & 6.10): accurate CPE + VEX/CSAF matching turns
   noisy vulnerability scans into reliable, auditable CVE triage and SLA records."
+
+if [ "$PAUSE" = true ] && command -v trivy >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
+  echo ""
+  printf '%s[Optional — requires internet access to security.access.redhat.com]%s\n' "${C_DIM}" "${C_RESET}"
+  printf '%sFetch a live Red Hat CSAF 2.0 VEX document for a CVE found in this image? [y/N]:%s ' "${C_GREEN}" "${C_RESET}"
+  read -rsn1 VEX_ANS || VEX_ANS=""
+  echo ""
+  if [ "${VEX_ANS}" = "y" ] || [ "${VEX_ANS}" = "Y" ]; then
+    show_cmd "trivy image --quiet --severity HIGH,CRITICAL --format json ${IMAGE} | jq (pick first CVE) + curl Red Hat CSAF VEX"
+    VEX_TMP=$(mktemp /tmp/rh-vex.XXXXXX.json)
+    FIRST_CVE=$(trivy image --quiet --severity HIGH,CRITICAL --format json "${IMAGE}" 2>/dev/null \
+      | jq -r '[.Results[]?.Vulnerabilities[]?.VulnerabilityID | select(startswith("CVE-"))] | first // empty')
+    if [ -n "${FIRST_CVE}" ]; then
+      CVE_YEAR=$(echo "${FIRST_CVE}" | cut -d'-' -f2)
+      CVE_LOWER=$(echo "${FIRST_CVE}" | tr '[:upper:]' '[:lower:]')
+      VEX_URL="https://security.access.redhat.com/data/csaf/v2/vex/${CVE_YEAR}/${CVE_LOWER}.json"
+      printf '  Selected CVE from Trivy scan: %s%s%s\n' "${C_BOLD}" "${FIRST_CVE}" "${C_RESET}"
+      printf '  Fetching: %s\n' "${VEX_URL}"
+      if curl -fsSL "${VEX_URL}" -o "${VEX_TMP}" 2>/dev/null; then
+        jq '{
+          cve: .vulnerabilities[0].cve,
+          category: .document.category,
+          csaf_version: .document.csaf_version,
+          severity: .document.aggregate_severity.text,
+          title: .vulnerabilities[0].title,
+          rhel9_affected: ([.vulnerabilities[0].product_status.known_affected[]? | select(contains("9"))] | .[0:3]),
+          rhel9_fixed_or_not_affected_count: (([.vulnerabilities[0].product_status.fixed[]?, .vulnerabilities[0].product_status.known_not_affected[]?]) | length)
+        }' "${VEX_TMP}" | indent
+        explain "• You just pulled Red Hat's live, machine-readable CSAF 2.0 VEX document
+  for ${FIRST_CVE} directly from security.access.redhat.com.
+• Scanners like Trivy ('trivy image --vex <file> --show-suppressed'), Clair,
+  and RHACS consume CSAF/OpenVEX documents to separate genuinely affected
+  packages from 'not_affected' ones with an auditable justification (ENISA 6.10)."
+      else
+        echo "  (Could not fetch ${VEX_URL} — offline or no Red Hat CSAF VEX published for this CVE.)"
+      fi
+    else
+      echo "  (No HIGH/CRITICAL CVEs reported by Trivy for this image — nothing to look up.)"
+    fi
+    rm -f "${VEX_TMP}"
+  fi
+fi
 step_pause
 
 # ---------------------------------------------------------------------------
