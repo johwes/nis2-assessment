@@ -130,6 +130,25 @@ describe("Tab 4: Interactive Reference Architecture Studio (js/ref-arch.js)", ()
     const railTitle = findAll(host, (n) => n.className === "nis2-ra-rail-title")[0];
     assert.match(railTitle.textContent, /TPA/);
 
+    // Toggle Artifact Passport mode -> renders concrete nis2-assessment passport stamp in place
+    const passportBtn = findAll(host, (n) => n.className && n.className.includes("nis2-ra-mode-btn") && n.textContent === "Artifact Passport")[0];
+    assert.ok(passportBtn, "Blueprint 1 should expose Artifact Passport toggle");
+    passportBtn.click();
+    const passportCard = findAll(host, (n) => n.className === "nis2-ra-passport")[0];
+    assert.ok(passportCard, "Artifact Passport card should render in Inspector Rail");
+    assert.match(collectText(passportCard), /nis2-assessment:latest/);
+
+    // Foundation node uses FOUNDATION pill instead of sequential step number
+    assert.match(collectText(nodes[6]), /FOUNDATION/);
+
+    // Cross-blueprint jump link switches directly to platform-ops
+    const jumpOps = findAll(host, (n) => n.getAttribute && n.getAttribute("data-jump-blueprint") === "platform-ops")[0];
+    assert.ok(jumpOps, "Cross-blueprint jump link to platform-ops should exist");
+    jumpOps.click();
+    const opsNodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
+    assert.equal(opsNodes.length, 6);
+    assert.equal(opsNodes[0].getAttribute("data-stage-id"), "satellite");
+
     // Switch blueprint to IAM (index 2)
     const iamBtn = findAll(host, (n) => n.getAttribute && n.getAttribute("data-blueprint-id") === "iam")[0];
     iamBtn.click();

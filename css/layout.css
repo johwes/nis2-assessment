@@ -2545,3 +2545,140 @@ body.nis2-ra-standalone .nis2-ra-workspace {
   font-size: 0.8rem;
   color: #6d8492;
 }
+
+/* View mode toggle (Architecture Tour | Artifact Passport) */
+.nis2-ra-mode-group {
+  display: inline-flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #2c4250;
+  margin-right: 0.35rem;
+}
+
+.nis2-ra-mode-btn {
+  border: none;
+  border-radius: 0;
+  background: #0e161d;
+  color: #9db0bd;
+}
+
+.nis2-ra-mode-btn + .nis2-ra-mode-btn {
+  border-left: 1px solid #2c4250;
+}
+
+.nis2-ra-mode-btn[aria-pressed="true"] {
+  background: rgba(79, 209, 224, 0.2);
+  color: #ffffff;
+}
+
+/* Artifact Passport highlight card in Inspector Rail */
+.nis2-ra-passport {
+  background: rgba(79, 209, 224, 0.08);
+  border: 1px solid #4fd1e0;
+  border-radius: 6px;
+  padding: 0.65rem 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.nis2-ra-passport-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4fd1e0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.nis2-ra-passport-field {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #f8fafc;
+}
+
+.nis2-ra-passport-val {
+  margin: 0;
+  font-size: 0.8rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: #e2edf3;
+  word-break: break-word;
+}
+
+.nis2-ra-passport-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #9db0bd;
+}
+
+.nis2-ra-passport-dl {
+  margin: 0.25rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.nis2-ra-passport-dl dt {
+  font-weight: 700;
+  color: #4fd1e0;
+}
+
+.nis2-ra-passport-dl dd {
+  margin: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: #e2edf3;
+  word-break: break-word;
+}
+
+/* Foundation layer subtle visual distinction */
+.nis2-ra-foundation .nis2-ra-node-rect {
+  fill: #0d1620;
+  stroke-dasharray: 6 3;
+}
+
+.nis2-ra-foundation.is-active .nis2-ra-node-rect {
+  stroke-dasharray: none;
+}
+
+/* Cross-blueprint jump strip */
+.nis2-ra-cross {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.15rem;
+  border-top: 1px solid #1d2b34;
+  padding-top: 0.75rem;
+  font-size: 0.82rem;
+  color: #9db0bd;
+}
+
+.nis2-ra-cross-lbl {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.74rem;
+  color: #6d8492;
+}
+
+.nis2-ra-cross-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nis2-ra-cross-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid #2c4250;
+  background: #101922;
+  color: #4fd1e0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nis2-ra-cross-btn:hover {
+  border-color: #4fd1e0;
+  color: #ffffff;
+}

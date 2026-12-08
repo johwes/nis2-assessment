@@ -15,7 +15,12 @@
       title: "Trusted Software Supply Chain & GitOps Delivery",
       subtitle: "From governed OSS intake and Git governance through a signed pipeline to declarative production.",
       overviewNote:
-        "Select any node on the blueprint (or press Play / Next) to inspect how each stage enforces NIS2 controls and produces verifiable audit evidence. Flow colours distinguish Artifact/Image delivery (cyan), Git/Governance control loops (violet), and SBOM/VEX/Audit telemetry (emerald).",
+        "Select any node on the blueprint (or press Play / Next) to inspect how each stage enforces NIS2 controls and produces verifiable audit evidence. Switch to 'Artifact Passport' mode to follow one concrete container image (nis2-assessment:latest) across every stage.",
+      relatedBlueprints: [
+        { id: "platform-ops", prefix: "Runs on", label: "2. Linux & Platform Ops \u2192" },
+        { id: "iam", prefix: "Governed by", label: "3. Identity & Access (IAM) \u2192" }
+      ],
+      passportName: "quay.io/jwesterl/nis2-assessment:latest",
       nodes: [
         {
           id: "lightwell",
@@ -26,6 +31,11 @@
           stack: "Red Hat Lightwell · Trusted Libraries",
           tagline: "Trusted source of truth for 3rd-party open-source libraries",
           narration: "Stage 1: Developers pull vetted 3rd-party libraries from Lightwell / Trusted Libraries instead of blind public registries.",
+          passportStamp: {
+            field: "3rd-Party Dependencies",
+            value: "pkg:npm/chart.js@4.6.2 (SHA-256 3f288f4f...) via governed repo / CycloneDX SBOM",
+            note: "Replaces blind public npm/PyPI pulls with vetted, SLSA L3-backed library intake."
+          },
           whatHappens:
             "Instead of pulling unvetted packages directly from public npm, PyPI, or Maven registries, application dependencies are consumed from governed repositories built from source with SLSA Level 3 provenance, SBOMs, and VEX/CSAF advisories.",
           governanceNote:
@@ -56,6 +66,11 @@
           stack: "Branch Protection · PR Reviews · Signed Commits",
           tagline: "Governance, segregation of duties, and immutable audit trail",
           narration: "Stage 2: Git enforces branch protection, mandatory peer review, and signed commits for code and GitOps manifests.",
+          passportStamp: {
+            field: "Source Commit & Approval",
+            value: "github.com/johwes/nis2-assessment @ verified PR merge (branch-protected main)",
+            note: "Recorded as org.opencontainers.image.source + org.opencontainers.image.revision."
+          },
           whatHappens:
             "Application code, Containerfiles, CI definitions, and Kubernetes/OpenShift GitOps manifests live in Git. Branch protection blocks direct pushes to main, enforces mandatory peer review, requires passing CI checks, and records every approval with an immutable commit SHA.",
           governanceNote:
@@ -86,6 +101,11 @@
           stack: "RHHI / UBI · Red Hat Quay · Clair",
           tagline: "Signed OS base layers, embedded CPE metadata, and immutable registry",
           narration: "Stage 3: Apps build on signed Red Hat Hardened Images / UBI stored in Quay with immutable digests and Clair scanning.",
+          passportStamp: {
+            field: "Base Image & CPE Metadata",
+            value: "ubi9/httpd-24@sha256:f101418a... (231 Red Hat-signed RPMs + /usr/share/buildinfo/content-sets.json)",
+            note: "Stored in Red Hat Quay with immutable digest and Clair CVE scanning."
+          },
           whatHappens:
             "Applications build on commercially supported, Red Hat-signed container base images (Red Hat Hardened Images or UBI) carrying embedded CPE/content-set metadata (/usr/share/buildinfo/content-sets.json). Images live in Red Hat Quay with immutable digests, RBAC, and Clair scanning.",
           governanceNote:
@@ -117,6 +137,11 @@
           stack: "Advanced Dev Suite · RHTAS · Conforma",
           tagline: "Automated build, security tests, cryptographic signing, and policy gates",
           narration: "Stage 4: Advanced Developer Suite builds, tests, generates SBOM/SLSA, signs via RHTAS, and enforces Conforma policy gates.",
+          passportStamp: {
+            field: "Build Provenance & Signature",
+            value: "in-toto SLSA v1 provenance + SPDX SBOM + RHTAS Cosign signature (Rekor log) -> Conforma PASS",
+            note: "Promotion blocked automatically if signature, SBOM, or policy gate fails."
+          },
           whatHappens:
             "Red Hat Advanced Developer Suite / Developer Hub (formerly RHTAP) provides golden-path CI templates that build the container, run SAST/SCA/secret scans, generate SPDX/CycloneDX SBOMs and SLSA provenance, sign artifacts with RHTAS (Sigstore + Rekor), and evaluate Conforma policy gates before promotion.",
           governanceNote:
@@ -147,6 +172,11 @@
           stack: "Red Hat Trusted Profile Analyzer",
           tagline: "Continuous OS + app dependency inventory and VEX triage",
           narration: "Stage 5: TPA ingests every build's SBOM and correlates it continuously against Red Hat CSAF 2.0 and upstream VEX.",
+          passportStamp: {
+            field: "SBOM & VEX Triage Record",
+            value: "231 OS RPMs + chart.js@4.6.2 indexed in TPA · Red Hat CSAF 2.0 VEX correlated continuously",
+            note: "Answers 'are we affected by CVE-X?' across all services in minutes."
+          },
           whatHappens:
             "Every build publishes its CycloneDX/SPDX SBOM (covering both OS RPMs and application/vendored libraries) into Red Hat Trusted Profile Analyzer (TPA), which continuously correlates them against Red Hat CSAF 2.0 and upstream VEX advisories.",
           governanceNote:
@@ -175,6 +205,11 @@
           stack: "OpenShift GitOps · OpenShift · RHACS",
           tagline: "Declarative deployment, admission enforcement, and runtime protection",
           narration: "Stage 6: OpenShift GitOps reconciles approved Git state into OpenShift while RHACS enforces signatures and runtime security.",
+          passportStamp: {
+            field: "Admission & Runtime State",
+            value: "Argo CD synced from Git -> RHACS signature verified -> running non-root UID 1001",
+            note: "Manual cluster drift blocked; rollback is a reviewed git revert."
+          },
           whatHappens:
             "OpenShift GitOps (Argo CD) continuously reconciles production clusters to match approved Git state — eliminating manual drift and making rollback a repeatable, auditable git revert through the same reviewed path. OpenShift + RHACS enforce admission signature policies, network segmentation, restricted SCCs, and runtime threat detection.",
           governanceNote:
@@ -201,12 +236,18 @@
         {
           id: "openshift-foundation",
           step: 7,
+          isFoundation: true,
           x: 24, y: 406, w: 714, h: 72,
           hue: "runtime",
           shortTitle: "Open Hybrid Cloud Platform (Dev · Test · Prod)",
           stack: "Red Hat OpenShift · Immutable RHCOS · On-Prem, Cloud & Edge",
           tagline: "Consistent runtime security, environment isolation, and cloud portability",
-          narration: "Stage 7: Red Hat OpenShift underpins Dev, Test, and Prod consistently across on-prem, cloud, and edge with built-in hardening.",
+          narration: "Foundation Layer: Red Hat OpenShift underpins Dev, Test, and Prod consistently across on-prem, cloud, and edge with built-in hardening.",
+          passportStamp: {
+            field: "Platform Environment",
+            value: "OpenShift (Dev -> Test -> Prod) on immutable RHCOS · restricted-v2 SCC · NetworkPolicy",
+            note: "Same signed digest promotes across isolated environments with no cloud lock-in."
+          },
           whatHappens:
             "Red Hat OpenShift provides a single, consistent enterprise Kubernetes foundation across Dev, Test, and Prod — on-premises, in public clouds, or at the edge. Workloads promote cleanly across isolated environments running on immutable Red Hat Enterprise Linux CoreOS (RHCOS) with FIPS cryptography, restricted-v2 non-root SCCs, automated rolling updates, and Compliance Operator checks.",
           governanceNote:
@@ -249,6 +290,10 @@
       subtitle: "Governed RHEL content, automated drift-free patching, compliance telemetry, and backup/DR.",
       overviewNote:
         "Illustrative reference architecture for Linux, VM, and OpenShift platform teams: shows how governed OS content, Ansible automation, RHEL hardening, Lightspeed telemetry, and OADP backup/DR work together under NIS2.",
+      relatedBlueprints: [
+        { id: "devsecops", prefix: "Hosts apps from", label: "1. App & DevSecOps \u2192" },
+        { id: "iam", prefix: "Governed by", label: "3. Identity & Access (IAM) \u2192" }
+      ],
       nodes: [
         {
           id: "satellite",
@@ -397,12 +442,13 @@
         {
           id: "ops-openshift-foundation",
           step: 6,
+          isFoundation: true,
           x: 24, y: 386, w: 714, h: 72,
           hue: "runtime",
           shortTitle: "Open Hybrid Cloud Platform (Containers & VMs)",
           stack: "Red Hat OpenShift · OpenShift Virtualization · Service Mesh · Sandboxed Containers",
           tagline: "Unified runtime for VMs and containers across on-prem, cloud, and edge",
-          narration: "Stage 6: Red Hat OpenShift & OpenShift Virtualization underpin both containers and VMs under one RBAC, NetworkPolicy, OADP, and audit plane.",
+          narration: "Foundation Layer: Red Hat OpenShift & OpenShift Virtualization underpin both containers and VMs under one RBAC, NetworkPolicy, OADP, and audit plane.",
           whatHappens:
             "Red Hat OpenShift and OpenShift Virtualization run both containers and RHEL/Windows VMs on a single, consistent enterprise platform across on-prem, public cloud, and edge — sharing unified RBAC, NetworkPolicy micro-segmentation, Service Mesh mTLS, SPIFFE/SPIRE workload identity, Sandboxed Containers (Kata), Compliance Operator, and OADP backup.",
           governanceNote:
@@ -443,6 +489,10 @@
       subtitle: "Centralised SSO/MFA, Linux host RBAC, workload identity, and full access auditability.",
       overviewNote:
         "Illustrative reference architecture for Identity & Access Management (IAM) teams: shows how HR joiner/mover/leaver feeds, Red Hat Build of Keycloak, Red Hat IdM, and OpenShift RBAC enforce least privilege and MFA under NIS2 Chapters 4 and 11.",
+      relatedBlueprints: [
+        { id: "devsecops", prefix: "Secures", label: "1. App & DevSecOps \u2192" },
+        { id: "platform-ops", prefix: "Governs", label: "2. Linux & Platform Ops \u2192" }
+      ],
       nodes: [
         {
           id: "hr-dir",
@@ -604,6 +654,8 @@
   var activeBlueprintIndex = 0;
   // -1 means "All" overview; 0..N-1 selects a specific stage node.
   var activeStageIndex = 0;
+  // "tour" (default architecture view) or "passport" (follow-one-artifact trace on Blueprint 1)
+  var activeViewMode = "tour";
   var playTimer = null;
   var mountedHost = null;
   var mountedDoc = null;
@@ -653,24 +705,68 @@
     return BLUEPRINTS[activeBlueprintIndex] || BLUEPRINTS[0];
   }
 
+  function numberedStageCount(bp) {
+    var count = 0;
+    for (var i = 0; i < bp.nodes.length; i++) {
+      if (!bp.nodes[i].isFoundation) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function renderPassportCard(doc, bp, stage) {
+    var box = el(doc, "div", "nis2-ra-passport");
+    box.appendChild(el(doc, "p", "nis2-ra-passport-kicker", "Artifact Passport \u00B7 " + bp.passportName));
+    if (stage && stage.passportStamp) {
+      box.appendChild(el(doc, "h4", "nis2-ra-passport-field", "Stamped here: " + stage.passportStamp.field));
+      box.appendChild(el(doc, "p", "nis2-ra-passport-val", stage.passportStamp.value));
+      box.appendChild(el(doc, "p", "nis2-ra-passport-note", stage.passportStamp.note));
+    } else {
+      var dl = el(doc, "dl", "nis2-ra-passport-dl");
+      for (var i = 0; i < bp.nodes.length; i++) {
+        if (bp.nodes[i].passportStamp) {
+          dl.appendChild(el(doc, "dt", "", bp.nodes[i].passportStamp.field));
+          dl.appendChild(el(doc, "dd", "", bp.nodes[i].passportStamp.value));
+        }
+      }
+      box.appendChild(dl);
+    }
+    return box;
+  }
+
   function updateInspector(doc, rail, bp) {
     clearNode(rail);
+    var isPassport = activeViewMode === "passport" && Boolean(bp.passportName);
+
     if (activeStageIndex < 0 || activeStageIndex >= bp.nodes.length) {
       rail.appendChild(el(doc, "p", "nis2-ra-rail-kicker", bp.label + " · Overview"));
       rail.appendChild(el(doc, "h3", "nis2-ra-rail-title", bp.title));
-      rail.appendChild(el(doc, "p", "nis2-ra-rail-body", bp.overviewNote));
-      var ul = el(doc, "ul", "nis2-ra-rail-list");
-      for (var i = 0; i < bp.nodes.length; i++) {
-        ul.appendChild(el(doc, "li", "", bp.nodes[i].step + ". " + bp.nodes[i].shortTitle + " (" + bp.nodes[i].stack + ")"));
+      if (isPassport) {
+        rail.appendChild(renderPassportCard(doc, bp, null));
+      } else {
+        rail.appendChild(el(doc, "p", "nis2-ra-rail-body", bp.overviewNote));
+        var ul = el(doc, "ul", "nis2-ra-rail-list");
+        for (var i = 0; i < bp.nodes.length; i++) {
+          var prefix = bp.nodes[i].isFoundation ? "Foundation: " : (bp.nodes[i].step + ". ");
+          ul.appendChild(el(doc, "li", "", prefix + bp.nodes[i].shortTitle + " (" + bp.nodes[i].stack + ")"));
+        }
+        rail.appendChild(ul);
       }
-      rail.appendChild(ul);
       return;
     }
 
     var stage = bp.nodes[activeStageIndex];
-    rail.appendChild(el(doc, "p", "nis2-ra-rail-kicker", "Stage " + stage.step + " of " + bp.nodes.length + " · " + stage.stack));
+    var stageLabel = stage.isFoundation
+      ? "Foundation Layer"
+      : ("Stage " + stage.step + " of " + numberedStageCount(bp));
+    rail.appendChild(el(doc, "p", "nis2-ra-rail-kicker", stageLabel + " · " + stage.stack));
     rail.appendChild(el(doc, "h3", "nis2-ra-rail-title", stage.shortTitle));
     rail.appendChild(el(doc, "p", "nis2-ra-rail-tagline", stage.tagline));
+
+    if (isPassport) {
+      rail.appendChild(renderPassportCard(doc, bp, stage));
+    }
 
     var secWhat = el(doc, "div", "nis2-ra-rail-sec");
     secWhat.appendChild(el(doc, "h4", "", "What happens here"));
@@ -756,6 +852,20 @@
     head.appendChild(titleBox);
 
     var controls = el(doc, "div", "nis2-ra-controls");
+    var btnModeTour = null;
+    var btnModePassport = null;
+    if (bp.passportName) {
+      var modeGroup = el(doc, "div", "nis2-ra-mode-group");
+      modeGroup.setAttribute("role", "group");
+      modeGroup.setAttribute("aria-label", "View mode");
+      btnModeTour = el(doc, "button", "nis2-ra-ctrl-btn nis2-ra-mode-btn", "Architecture Tour");
+      btnModeTour.setAttribute("type", "button");
+      btnModePassport = el(doc, "button", "nis2-ra-ctrl-btn nis2-ra-mode-btn", "Artifact Passport");
+      btnModePassport.setAttribute("type", "button");
+      modeGroup.appendChild(btnModeTour);
+      modeGroup.appendChild(btnModePassport);
+      controls.appendChild(modeGroup);
+    }
     var btnPrev = el(doc, "button", "nis2-ra-ctrl-btn", "\u25C0 Prev");
     btnPrev.setAttribute("type", "button");
     var btnPlay = el(doc, "button", "nis2-ra-ctrl-btn nis2-ra-play-btn", "\u25B6 Play");
@@ -768,7 +878,7 @@
     head.appendChild(controls);
     sheet.appendChild(head);
 
-    // Phase chips row (All | 1..N)
+    // Phase chips row (All | 1..N | Foundation)
     var chipRow = el(doc, "div", "nis2-ra-phase-row");
     var chipButtons = [];
 
@@ -779,7 +889,10 @@
     chipButtons.push({ index: -1, btn: btnAll });
 
     for (var s = 0; s < bp.nodes.length; s++) {
-      var cb = el(doc, "button", "nis2-ra-phase-chip", bp.nodes[s].step + ". " + bp.nodes[s].shortTitle);
+      var chipLabel = bp.nodes[s].isFoundation
+        ? ("Foundation: " + bp.nodes[s].shortTitle)
+        : (bp.nodes[s].step + ". " + bp.nodes[s].shortTitle);
+      var cb = el(doc, "button", "nis2-ra-phase-chip", chipLabel);
       cb.setAttribute("type", "button");
       cb.setAttribute("data-stage-index", String(s));
       chipRow.appendChild(cb);
@@ -861,26 +974,39 @@
     for (var ni = 0; ni < bp.nodes.length; ni++) {
       var nd = bp.nodes[ni];
       var ng = svgEl(doc, "g", {
-        "class": "nis2-ra-svg-node nis2-ra-hue-" + nd.hue,
+        "class": "nis2-ra-svg-node nis2-ra-hue-" + nd.hue + (nd.isFoundation ? " nis2-ra-foundation" : ""),
         "role": "button",
         "tabindex": "0",
         "data-stage-id": nd.id,
-        "aria-label": "Stage " + nd.step + ": " + nd.shortTitle + " (" + nd.stack + ")"
+        "aria-label": (nd.isFoundation ? "Foundation Layer: " : ("Stage " + nd.step + ": ")) + nd.shortTitle + " (" + nd.stack + ")"
       });
       ng.appendChild(svgEl(doc, "rect", {
         x: nd.x, y: nd.y, width: nd.w, height: nd.h, rx: 8, ry: 8, "class": "nis2-ra-node-rect"
       }));
-      // Step badge circle
-      ng.appendChild(svgEl(doc, "circle", {
-        cx: nd.x + 20, cy: nd.y + 22, r: 11, "class": "nis2-ra-node-badge"
-      }));
-      ng.appendChild(svgEl(doc, "text", {
-        x: nd.x + 20, y: nd.y + 26, "text-anchor": "middle", "class": "nis2-ra-node-num"
-      }, String(nd.step)));
-      // Title
-      ng.appendChild(svgEl(doc, "text", {
-        x: nd.x + 38, y: nd.y + 26, "class": "nis2-ra-svg-title"
-      }, nd.shortTitle));
+      if (nd.isFoundation) {
+        // Foundation pill badge instead of sequential step number
+        ng.appendChild(svgEl(doc, "rect", {
+          x: nd.x + 12, y: nd.y + 11, width: 84, height: 20, rx: 10, ry: 10, "class": "nis2-ra-node-badge"
+        }));
+        ng.appendChild(svgEl(doc, "text", {
+          x: nd.x + 54, y: nd.y + 24, "text-anchor": "middle", "class": "nis2-ra-node-num"
+        }, "FOUNDATION"));
+        ng.appendChild(svgEl(doc, "text", {
+          x: nd.x + 106, y: nd.y + 26, "class": "nis2-ra-svg-title"
+        }, nd.shortTitle));
+      } else {
+        // Step badge circle
+        ng.appendChild(svgEl(doc, "circle", {
+          cx: nd.x + 20, cy: nd.y + 22, r: 11, "class": "nis2-ra-node-badge"
+        }));
+        ng.appendChild(svgEl(doc, "text", {
+          x: nd.x + 20, y: nd.y + 26, "text-anchor": "middle", "class": "nis2-ra-node-num"
+        }, String(nd.step)));
+        // Title
+        ng.appendChild(svgEl(doc, "text", {
+          x: nd.x + 38, y: nd.y + 26, "class": "nis2-ra-svg-title"
+        }, nd.shortTitle));
+      }
       // Stack subtitle (only truncate on narrow boxes, keep full text on wide foundation bars)
       var maxStackLen = nd.w > 400 ? 96 : 32;
       var stackText = nd.stack.length > maxStackLen ? nd.stack.slice(0, maxStackLen - 1) + "\u2026" : nd.stack;
@@ -935,6 +1061,36 @@
     workspace.appendChild(rail);
 
     sheet.appendChild(workspace);
+
+    // One-line cross-blueprint link strip tying the 3 views together
+    if (Array.isArray(bp.relatedBlueprints) && bp.relatedBlueprints.length > 0) {
+      var cross = el(doc, "div", "nis2-ra-cross");
+      cross.appendChild(el(doc, "span", "nis2-ra-cross-lbl", "Connected blueprints:"));
+      for (var rbi = 0; rbi < bp.relatedBlueprints.length; rbi++) {
+        (function (rel) {
+          var item = el(doc, "span", "nis2-ra-cross-item");
+          item.appendChild(doc.createTextNode(rel.prefix + " "));
+          var linkBtn = el(doc, "button", "nis2-ra-cross-btn", rel.label);
+          linkBtn.setAttribute("type", "button");
+          linkBtn.setAttribute("data-jump-blueprint", rel.id);
+          linkBtn.addEventListener("click", function () {
+            for (var bi = 0; bi < BLUEPRINTS.length; bi++) {
+              if (BLUEPRINTS[bi].id === rel.id) {
+                stopPlay();
+                activeBlueprintIndex = bi;
+                activeStageIndex = 0;
+                buildStudio(doc, host);
+                break;
+              }
+            }
+          });
+          item.appendChild(linkBtn);
+          cross.appendChild(item);
+        })(bp.relatedBlueprints[rbi]);
+      }
+      sheet.appendChild(cross);
+    }
+
     host.appendChild(sheet);
 
     host.appendChild(el(doc, "p", "nis2-ra-footnote",
@@ -954,11 +1110,17 @@
         chipButtons[c].btn.setAttribute("aria-pressed", isSel ? "true" : "false");
       }
 
+      // Update view mode toggle (if present on this blueprint)
+      if (btnModeTour && btnModePassport) {
+        btnModeTour.setAttribute("aria-pressed", activeViewMode === "tour" ? "true" : "false");
+        btnModePassport.setAttribute("aria-pressed", activeViewMode === "passport" ? "true" : "false");
+      }
+
       // Update SVG nodes
       for (var n = 0; n < nodeEls.length; n++) {
         var isAct = activeNode && nodeEls[n].index === activeStageIndex;
         var isDim = activeNode && !isAct;
-        var cls = "nis2-ra-svg-node nis2-ra-hue-" + nodeEls[n].node.hue;
+        var cls = "nis2-ra-svg-node nis2-ra-hue-" + nodeEls[n].node.hue + (nodeEls[n].node.isFoundation ? " nis2-ra-foundation" : "");
         if (isAct) {
           cls += " is-active";
         } else if (isDim) {
@@ -982,6 +1144,17 @@
     }
 
     // Wire events
+    if (btnModeTour && btnModePassport) {
+      btnModeTour.addEventListener("click", function () {
+        activeViewMode = "tour";
+        syncActiveState();
+      });
+      btnModePassport.addEventListener("click", function () {
+        activeViewMode = "passport";
+        syncActiveState();
+      });
+    }
+
     for (var cbIdx = 0; cbIdx < chipButtons.length; cbIdx++) {
       (function (item) {
         item.btn.addEventListener("click", function () {

@@ -70,6 +70,7 @@
   .nis2-ra-controls,
   .nis2-ra-phase-row,
   .nis2-ra-canvas-wrap,
+  .nis2-ra-cross,
   .nis2-ev-controls,
   .nis2-ev-preview-bar {
     display: none !important;
