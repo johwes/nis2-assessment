@@ -313,29 +313,28 @@
           step: 3,
           x: 280, y: 136, w: 210, h: 106,
           hue: "build",
-          shortTitle: "Hardened OS & Platform",
-          stack: "RHEL (SELinux · FIPS · OpenSCAP) · OpenShift",
-          tagline: "Mandatory access control, validated cryptography, and immutable builds",
-          narration: "Stage 3: RHEL (and Image Mode) + OpenShift enforce SELinux, FIPS crypto-policies, OpenSCAP baselines, and NetworkPolicies.",
+          shortTitle: "Hardened RHEL Fleet",
+          stack: "RHEL · SELinux · FIPS · OpenSCAP · Image Mode",
+          tagline: "Mandatory access control, validated cryptography, and immutable OS builds",
+          narration: "Stage 3: RHEL (including Image Mode / bootc) enforces SELinux, FIPS crypto-policies, and OpenSCAP hardening baselines.",
           whatHappens:
-            "Production workloads run on RHEL (including Image Mode / bootc for immutable OS delivery) and OpenShift, enforcing SELinux mandatory access control, system-wide FIPS 140-3 crypto-policies, OpenSCAP hardening profiles (CIS, ANSSI BP-028), and east-west NetworkPolicies.",
+            "Linux workloads (bare metal, VMs, or OpenShift Virtualization guests) run on Red Hat Enterprise Linux — including Image Mode (bootc) for immutable OS delivery — enforcing SELinux mandatory access control, system-wide FIPS 140-3 crypto-policies, and OpenSCAP baselines (CIS, ANSSI BP-028).",
           governanceNote:
-            "Provides verifiable, built-in OS and cluster hardening rather than relying on manual checklists across snowflake servers.",
+            "Provides verifiable, built-in OS hardening rather than relying on manual checklists across snowflake servers.",
           capabilities: [
-            "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS mode).",
-            "OpenSCAP / Compliance Operator automated scanning against CIS, ANSSI, and E8 baselines.",
-            "OpenShift east-west NetworkPolicy micro-segmentation, Service Mesh mTLS, and restricted-v2 SCCs.",
-            "OpenShift Virtualization (running VMs and containers under one RBAC, NetworkPolicy, GitOps, and audit-log plane) plus Sandboxed Containers (Kata) and workload identity (SPIFFE/SPIRE) where higher isolation is required."
+            "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS 140-3 mode).",
+            "OpenSCAP automated scanning and remediation against CIS, ANSSI BP-028, and Essential 8 baselines.",
+            "RHEL Image Mode (bootc) delivering immutable, container-native OS images with atomic rollback."
           ],
           enisaControls: [
-            { ref: "6.3", qId: "6-3-configuration-management", label: "Hardened System Baselines" },
-            { ref: "6.8", qId: "6-8-network-segmentation", label: "East-West Micro-Segmentation" },
+            { ref: "6.3", qId: "6-3-configuration-management", label: "Hardened OS Baselines" },
+            { ref: "6.7", qId: "6-7-network-security", label: "Host Firewall & Network Security" },
             { ref: "9.1", qId: "9-1-cryptography-policy", label: "Validated Cryptography & TLS" }
           ],
           auditEvidence: [
-            "OpenSCAP / Compliance Operator ARF scan reports proving CIS/ANSSI baseline posture.",
+            "OpenSCAP ARF scan reports proving CIS/ANSSI baseline posture.",
             "System-wide crypto-policy and FIPS verification output.",
-            "SELinux status and OpenShift NetworkPolicy manifests."
+            "SELinux enforcing status and immutable bootc image digest history."
           ]
         },
         {
@@ -375,13 +374,13 @@
           shortTitle: "Backup, DR & Continuity",
           stack: "OpenShift OADP · Multi-Cluster DR",
           tagline: "Encrypted, tested backups and repeatable disaster recovery",
-          narration: "Stage 5: OADP and automated DR runbooks back up stateful workloads and verify restore RTO/RPO regularly.",
+          narration: "Stage 5: OADP and automated DR runbooks back up stateful workloads and VMs and verify restore RTO/RPO regularly.",
           whatHappens:
-            "OpenShift API for Data Protection (OADP) schedules encrypted backups of cluster state and persistent volumes to isolated object storage, paired with automated Ansible/GitOps DR runbooks tested on a regular cadence.",
+            "OpenShift API for Data Protection (OADP) schedules encrypted backups of cluster state, VMs, and persistent volumes to isolated object storage, paired with automated Ansible/GitOps DR runbooks tested on a regular cadence.",
           governanceNote:
             "NIS2 auditors specifically check whether backups are immutable/isolated AND whether restore drills actually prove RTO/RPO targets.",
           capabilities: [
-            "OADP scheduled application and persistent-volume backups to off-cluster/immutable storage.",
+            "OADP scheduled application, VM, and persistent-volume backups to off-cluster/immutable storage.",
             "GitOps + AAP repeatable cluster rebuild and failover orchestration.",
             "Documented, periodic restore tests validating recovery time (RTO) and point (RPO)."
           ],
@@ -394,6 +393,37 @@
             "Timestamped restore-drill reports proving measured RTO/RPO.",
             "Failover runbooks stored in Git."
           ]
+        },
+        {
+          id: "ops-openshift-foundation",
+          step: 6,
+          x: 24, y: 386, w: 714, h: 72,
+          hue: "runtime",
+          shortTitle: "Open Hybrid Cloud Platform (Containers & VMs)",
+          stack: "Red Hat OpenShift · OpenShift Virtualization · Service Mesh · Sandboxed Containers",
+          tagline: "Unified runtime for VMs and containers across on-prem, cloud, and edge",
+          narration: "Stage 6: Red Hat OpenShift & OpenShift Virtualization underpin both containers and VMs under one RBAC, NetworkPolicy, OADP, and audit plane.",
+          whatHappens:
+            "Red Hat OpenShift and OpenShift Virtualization run both containers and RHEL/Windows VMs on a single, consistent enterprise platform across on-prem, public cloud, and edge — sharing unified RBAC, NetworkPolicy micro-segmentation, Service Mesh mTLS, SPIFFE/SPIRE workload identity, Sandboxed Containers (Kata), Compliance Operator, and OADP backup.",
+          governanceNote:
+            "Consolidates legacy VM estates and modern containers onto one auditable, portable platform — reducing operational sprawl and single-cloud lock-in (ENISA 5.1).",
+          capabilities: [
+            "OpenShift Virtualization running VMs and containers under one RBAC, NetworkPolicy, GitOps, and audit-log plane.",
+            "Immutable RHCOS nodes, Compliance Operator, FIPS 140-3 crypto mode, and automated rolling platform upgrades.",
+            "Service Mesh mTLS, Zero Trust Workload Identity (SPIFFE/SPIRE), and Sandboxed Containers (Kata) for high-isolation workloads."
+          ],
+          enisaControls: [
+            { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Cloud Portability & Avoiding Lock-In" },
+            { ref: "6.3", qId: "6-3-configuration-management", label: "Immutable RHCOS & Compliance Operator" },
+            { ref: "6.8", qId: "6-8-network-segmentation", label: "East-West Micro-Segmentation" },
+            { ref: "9.1", qId: "9-1-cryptography-policy", label: "FIPS Mode & Service Mesh mTLS" },
+            { ref: "11.1", qId: "11-1-access-policy", label: "Unified RBAC & Restricted-v2 SCCs" }
+          ],
+          auditEvidence: [
+            "OpenShift Compliance Operator scan results and immutable RHCOS upgrade history.",
+            "Unified RBAC, NetworkPolicy, and Service Mesh mTLS configuration exports across VMs and containers.",
+            "FIPS verification and multi-environment isolation records."
+          ]
         }
       ],
       edges: [
@@ -401,7 +431,9 @@
         { from: "aap-git", to: "rhel-fleet", kind: "governance", label: "Playbooks", d: "M 224 278 C 254 278, 250 208, 280 208" },
         { from: "rhel-fleet", to: "lightspeed", kind: "telemetry", label: "Telemetry", d: "M 490 170 C 518 170, 514 88, 542 88" },
         { from: "rhel-fleet", to: "backup-dr", kind: "artifact", label: "Backups", d: "M 490 212 C 518 212, 514 290, 542 290" },
-        { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 12 L 10 12 L 10 278 L 24 278" }
+        { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 12 L 10 12 L 10 278 L 24 278" },
+        { from: "rhel-fleet", to: "ops-openshift-foundation", kind: "artifact", label: "VMs & Containers", d: "M 385 242 L 385 386" },
+        { from: "backup-dr", to: "ops-openshift-foundation", kind: "telemetry", label: "OADP Snapshots", d: "M 640 338 L 640 386" }
       ]
     },
     {
