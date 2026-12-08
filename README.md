@@ -115,10 +115,10 @@ then open `http://localhost:8080/`. Full OpenShift notes — including a
 
 This repository's own container image doubles as a live, hands-on
 workshop demo of software supply-chain visibility — from OCI labels and
-SLSA/SBOM attestations down to RPM signatures, `openssl-libs` patch
-authorship, embedded CPE/buildinfo metadata (with optional live Red Hat
-CSAF 2.0 VEX lookup), and the vendored-library blind spot (`vendor/chart.umd.min.js`)
-solved with a CycloneDX SBOM:
+SLSA/SBOM attestations down to RPM signatures, `openssl-libs` package
+maintenance/backporting, embedded CPE/buildinfo metadata (with optional live
+Red Hat CSAF 2.0 VEX lookup), and the vendored-library blind spot
+(`vendor/chart.umd.min.js`) solved with a CycloneDX SBOM:
 
 ```sh
 # Condensed 6-step interactive walkthrough (pauses between steps; pass --no-pause to run straight through)
@@ -133,7 +133,27 @@ solved with a CycloneDX SBOM:
 
 See [`docs/supply-chain-demo.md`](docs/supply-chain-demo.md) for the
 extended hands-on lab (SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom`,
-`retire`, and a 10-minute express presenter guide).
+`retire`, national authority references, and a 10-minute express presenter guide).
+
+## Automated compliance evidence PoC (OpenSSF Gemara / OSCAL)
+
+To demonstrate bridging ENISA technical controls (`5.1`, `6.2`, `6.6`, `6.10`,
+`12.4`) from self-assessment to automated machine evidence, [`compliance-poc/`](compliance-poc/README.md)
+includes OpenSSF Gemara Layer 1/2 YAML catalogs (`enisa-nis2-guidance.yaml`,
+`container-controls.yaml`), a CycloneDX app SBOM (`vendor-sbom.cdx.json`),
+and a lightweight evaluator script:
+
+```sh
+./compliance-poc/evaluate.sh quay.io/jwesterl/nis2-assessment:latest \
+  --app-sbom compliance-poc/vendor-sbom.cdx.json \
+  --json /tmp/evidence.json --markdown /tmp/evidence.md
+```
+
+Open **Tab 2 (Maturity Overview) → Automated Technical Evidence (Gemara / OSCAL PoC)**
+to import either `evaluate.sh` JSON or standard **NIST OSCAL 1.1.2
+`assessment-results`** JSON (e.g. from ComplyTime / `complyctl`) — or click
+the built-in samples to preview the Chart.js status breakdown, control table,
+and copyable Markdown/JSON reports offline.
 
 ## Docs
 
@@ -143,6 +163,8 @@ extended hands-on lab (SLSA/SPDX blob extraction, `trivy fs`, `trivy sbom`,
 - [`docs/supply-chain-demo.md`](docs/supply-chain-demo.md) — extended
   hands-on supply-chain visibility lab (SBOM, SLSA, VEX, vendored JS
   blind spot) paired with `scripts/supply-chain-demo.sh`.
+- [`compliance-poc/README.md`](compliance-poc/README.md) — OpenSSF Gemara
+  L1/L2 catalogs, `evaluate.sh`, and ComplyTime / NIST OSCAL evidence PoC.
 - [`docs/openshift.md`](docs/openshift.md) — OpenShift deployment guide
   (`Deployment`, `Service`, edge-TLS `Route`, restricted SCC).
 - [`docs/content-maintenance.md`](docs/content-maintenance.md) — SA guide:
