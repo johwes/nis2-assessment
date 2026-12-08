@@ -197,6 +197,38 @@
             "RHACS admission-controller logs verifying only signed, policy-compliant images were admitted.",
             "RHACS runtime alerts, OpenShift RBAC/SCC policies, and NetworkPolicy exports."
           ]
+        },
+        {
+          id: "openshift-foundation",
+          step: 7,
+          x: 24, y: 406, w: 714, h: 72,
+          hue: "runtime",
+          shortTitle: "Open Hybrid Cloud Platform (Dev · Test · Prod)",
+          stack: "Red Hat OpenShift · Immutable RHCOS · On-Prem, Cloud & Edge",
+          tagline: "Consistent runtime security, environment isolation, and cloud portability",
+          narration: "Stage 7: Red Hat OpenShift underpins Dev, Test, and Prod consistently across on-prem, cloud, and edge with built-in hardening.",
+          whatHappens:
+            "Red Hat OpenShift provides a single, consistent enterprise Kubernetes foundation across Dev, Test, and Prod — on-premises, in public clouds, or at the edge. Workloads promote cleanly across isolated environments running on immutable Red Hat Enterprise Linux CoreOS (RHCOS) with FIPS cryptography, restricted-v2 non-root SCCs, automated rolling updates, and Compliance Operator checks.",
+          governanceNote:
+            "Ensures Dev, Test, and Prod share identical, auditable security primitives while supporting NIS2 5.1 supplier diversification and limiting single-cloud lock-in.",
+          capabilities: [
+            "Strict Dev / Test / Prod separation via dedicated clusters or namespaces with NetworkPolicy and RBAC.",
+            "Immutable Red Hat Enterprise Linux CoreOS (RHCOS) nodes with automated, over-the-air rolling upgrades.",
+            "OpenShift Compliance Operator, FIPS 140-3 crypto mode, and consistent deployment across on-prem, cloud, and edge."
+          ],
+          enisaControls: [
+            { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Cloud Portability & Avoiding Lock-In" },
+            { ref: "6.3", qId: "6-3-configuration-management", label: "Immutable RHCOS & Hardened Config" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Automated Platform Rolling Updates" },
+            { ref: "6.8", qId: "6-8-network-segmentation", label: "Dev / Test / Prod Isolation" },
+            { ref: "9.1", qId: "9-1-cryptography-policy", label: "FIPS Mode & Platform TLS" },
+            { ref: "11.1", qId: "11-1-access-policy", label: "Cluster RBAC & Restricted-v2 SCCs" }
+          ],
+          auditEvidence: [
+            "OpenShift Compliance Operator scan results and immutable RHCOS cluster-version history.",
+            "Environment-isolation configuration (separate Dev/Test/Prod clusters or namespaces, NetworkPolicies, RBAC).",
+            "FIPS mode verification and automated platform upgrade audit trail."
+          ]
         }
       ],
       edges: [
@@ -205,7 +237,8 @@
         { from: "base-registry", to: "pipeline", kind: "artifact", label: "Signed base", d: "M 224 323 C 254 323, 250 220, 280 220" },
         { from: "pipeline", to: "tpa", kind: "telemetry", label: "SBOM + VEX", d: "M 490 172 C 518 172, 514 88, 542 88" },
         { from: "pipeline", to: "runtime", kind: "artifact", label: "Signed image", d: "M 490 218 C 518 218, 514 292, 542 292" },
-        { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 224 216 L 246 216 L 246 398 L 640 398 L 640 350" }
+        { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 224 216 L 246 216 L 246 382 L 606 382 L 606 350" },
+        { from: "runtime", to: "openshift-foundation", kind: "artifact", label: "Dev -> Test -> Prod", d: "M 656 350 L 656 406" }
       ]
     },
     {
@@ -730,9 +763,16 @@
 
     // Left pane: SVG canvas + line key legend
     var canvasWrap = el(doc, "div", "nis2-ra-canvas-wrap");
+    var maxY = 400;
+    for (var yi = 0; yi < bp.nodes.length; yi++) {
+      var bottomY = bp.nodes[yi].y + bp.nodes[yi].h + 18;
+      if (bottomY > maxY) {
+        maxY = bottomY;
+      }
+    }
     var svg = svgEl(doc, "svg", {
       "class": "nis2-ra-svg",
-      "viewBox": "0 0 760 420",
+      "viewBox": "0 0 760 " + maxY,
       "role": "img",
       "aria-label": bp.title + " interactive architecture diagram"
     });
@@ -807,19 +847,20 @@
       ng.appendChild(svgEl(doc, "text", {
         x: nd.x + 38, y: nd.y + 26, "class": "nis2-ra-svg-title"
       }, nd.shortTitle));
-      // Stack subtitle (truncated cleanly if long)
-      var stackText = nd.stack.length > 32 ? nd.stack.slice(0, 31) + "\u2026" : nd.stack;
+      // Stack subtitle (only truncate on narrow boxes, keep full text on wide foundation bars)
+      var maxStackLen = nd.w > 400 ? 96 : 32;
+      var stackText = nd.stack.length > maxStackLen ? nd.stack.slice(0, maxStackLen - 1) + "\u2026" : nd.stack;
       ng.appendChild(svgEl(doc, "text", {
-        x: nd.x + 14, y: nd.y + 50, "class": "nis2-ra-svg-stack"
+        x: nd.x + 14, y: nd.y + 46, "class": "nis2-ra-svg-stack"
       }, stackText));
-      // ENISA refs line (wraps cleanly onto 2 lines inside the node box when > 4 refs)
+      // ENISA refs line (wraps cleanly onto 2 lines inside narrow boxes when > 4 refs)
       var refs = [];
       for (var ri = 0; ri < nd.enisaControls.length; ri++) {
         refs.push(nd.enisaControls[ri].ref);
       }
-      if (refs.length <= 4) {
+      if (refs.length <= 4 || nd.w > 400) {
         ng.appendChild(svgEl(doc, "text", {
-          x: nd.x + 14, y: nd.y + nd.h - 14, "class": "nis2-ra-svg-refs"
+          x: nd.x + 14, y: nd.y + nd.h - 11, "class": "nis2-ra-svg-refs"
         }, "ENISA " + refs.join(", ")));
       } else {
         var line1 = "ENISA " + refs.slice(0, 4).join(", ");

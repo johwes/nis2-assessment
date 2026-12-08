@@ -113,7 +113,7 @@ describe("Tab 4: Interactive Reference Architecture Studio (js/ref-arch.js)", ()
     // Keep reference to the SVG element to verify in-place updates (not torn down on Next click)
     const svgBefore = findAll(host, (n) => n.tagName === "SVG")[0];
     const nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
-    assert.equal(nodes.length, 6);
+    assert.equal(nodes.length, 7);
     assert.equal(nodes[0].getAttribute("aria-pressed"), "true");
 
     // Click Next -> advances in place to Stage 2 (Git)
