@@ -206,8 +206,9 @@ else
 fi
 
 explain "• So what: If all OS software rows point to a commercially supported OS vendor
-  (e.g. 'Red Hat, Inc.'), your OS patch SLA has a single accountable owner; if
-  it's a community build, NIS2 5.1 expects a documented risk assessment and plan.
+  (e.g. 'Red Hat, Inc.'), your OS security lifecycle and support SLA have a
+  single accountable owner; if it's a community build, NIS2 5.1 expects a
+  documented risk assessment and fallback plan.
 • Counts every OS-level RPM inside the container by its declared VENDOR.
 • Any '(none)' entries shown above are typically 'gpg-pubkey-*' pseudo-packages
   — RPM stores imported GPG public signing keys inside its own database without
@@ -242,18 +243,21 @@ explain "• So what: Check whether the vendor signing your security packages is
 • On Red Hat UBI/RHEL: the builder (Red Hat, Inc. via its Brew/Konflux build
   system, shown in Build Host above) and the package maintainers in the changelog
   are the same legal entity—integrating and backporting upstream fixes (including
-  under CVE embargo) with commercial SLAs and CSAF/VEX feeds.
+  under CVE embargo) backed by commercial support SLAs, a 10-year security
+  lifecycle, and native CSAF 2.0 VEX feeds.
 • On a downstream community rebuild: Vendor/Build Host/Signature belong to the
   community rebuild farm, while the changelog still shows the upstream OS
-  maintainers who packaged and backported the fixes—revealing an extra
-  downstream hop (fourth-party dependency) with no commercial SLA.
+  maintainers who packaged and backported the fixes—normal OSS history, but it
+  makes an extra downstream hop (single-upstream dependency) visible to GRC.
 • Why this matters for NIS2 (Article 21(2)(d) — ENISA 5.1 & 6.6):
-  - Supply chain (5.1): NIS2 requires you to understand your direct supplier's
-    security practices and fourth-party dependencies—and for community OSS
-    without a vendor SLA, to document an explicit risk assessment and patch plan.
+  - Supply chain (5.1, pp. 66 & 72): NIS2 does not ban community OSS, but free
+    community projects are not contractual suppliers—so the customer owns the
+    risk assessment, CVE triage, and fallback plan. Even with paid third-party
+    support on a rebuild, ask for: (1) embargo-to-patch clock, (2) CSAF/VEX +
+    CPE sample, and (3) lifecycle/EOL and support SLA terms.
   - Patching (6.6): To stay compatible with upstream, a downstream rebuild
     typically waits for upstream source/packages to be published rather than
-    maintaining independent backports—affecting patch SLA predictability."
+    maintaining independent backports—affecting urgent CVE turnaround."
 step_pause
 
 # ---------------------------------------------------------------------------

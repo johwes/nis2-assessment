@@ -164,10 +164,11 @@ npx retire --path vendor/
 
 ## Step 4 — Base-Image Traceability Talking Point (Commercial vs. Community Rebuilds)
 
-In NIS2 `5.1` and `6.1` workshops, teams often ask how choosing a **vendor-supported base image** (such as UBI / RHEL) compares to a **rolling upstream stream** (such as CentOS Stream) or a **downstream community rebuild**:
-- **Rolling upstream streams** sit *before* enterprise releases — good for development/testing, but without multi-year minor-version freezes or commercial SLAs.
-- **Downstream community rebuilds** rebuild published source RPMs after an upstream release; even if they publish SBOMs, there is an inherent **traceability and remediation gap** between the upstream security-embargo patch / git commit and the downstream rebuilt source RPM, and no legally accountable EU CRA manufacturer stands behind a free community build.
-- **Production takeaway:** Keep production containers on a supported, verifiable base image (`Containerfile` stays on `ubi9/httpd-24`), **and** close the application-layer gap by routing third-party libraries through governed sources that ship signed SBOMs, VEX/CSAF advisories, and SLSA Level 3 build provenance automatically.
+In NIS2 `5.1` and `6.1` workshops, teams often ask how choosing a **vendor-supported base image** (such as UBI / RHEL) compares to a **rolling upstream stream** (such as CentOS Stream), a **free downstream community rebuild**, or a **commercially supported rebuild**:
+- **Rolling upstream streams** sit *before* enterprise releases — good for development/testing, but without multi-year minor-version freezes or commercial support SLAs.
+- **Free downstream community rebuilds** are *not* banned by NIS2, but under **ENISA v1.0 §5.1 (pp. 66 & 72)** a free community project without a contract is not a direct supplier and cannot be bound to compliance obligations — shifting the full burden of documented risk assessment, CVE monitoring/triage (without embedded CPE manifests), and patch-lag fallback planning onto the customer. Nor does a free community project carry EU CRA manufacturer CE marking (Recital 18 / Art. 24).
+- **Commercially supported downstream rebuilds** operate on a *rebuild-and-own* model: they establish a contractual supplier relationship (and under EU CRA must independently own their PSIRT, 24h/72h reporting, SBOM/VEX, FIPS validations, and CE marking). Before treating a commercial rebuild as interchangeable with RHEL in a NIS2 `5.1` supplier file, ask three objective due-diligence questions: **(1) embargo-to-patch clock** on critical CVEs, **(2) machine-readable CSAF/VEX + embedded CPE sample**, and **(3) lifecycle/EOL and support SLA terms**.
+- **Production takeaway:** Keep production containers on a supported, verifiable base image (`Containerfile` stays on `ubi9/httpd-24`, backed by Red Hat's support SLA, 10-year security lifecycle, direct embargoed CVE response, and native CPE + CSAF 2.0 VEX), **and** close the application-layer gap by routing third-party libraries through governed sources that ship signed SBOMs, VEX/CSAF advisories, and SLSA Level 3 build provenance automatically.
 
 ---
 
