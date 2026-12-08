@@ -64,7 +64,11 @@
   .nis2-redhat-upload-host,
   .nis2-redhat-filter,
   .nis2-playbook-controls,
-  .nis2-playbook-host button {
+  .nis2-playbook-host button,
+  .nis2-ra-tour-bar,
+  .nis2-ra-flow,
+  .nis2-ev-controls,
+  .nis2-ev-preview-bar {
     display: none !important;
   }
 

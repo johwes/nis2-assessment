@@ -19,7 +19,7 @@
         "Directly addresses the #1 blind spot in modern app delivery: how open-source dependencies enter applications when a developer edits package.json, requirements.txt, or pom.xml.",
       capabilities: [
         "Red Hat Lightwell Validated, Remediated, and Predisclosure repository tiers for governed third-party OSS intake.",
-        "Red Hat Trusted Libraries (Python GA) providing hardened, vetted library builds with provenance.",
+        "Red Hat Trusted Libraries (Python) providing hardened, vetted library builds with provenance.",
         "Automated SBOM, VEX/CSAF, and SLSA Level 3 provenance emitted at intake so downstream scanners and Conforma can verify origin."
       ],
       enisaControls: [
@@ -96,14 +96,14 @@
       step: 4,
       column: "build",
       shortTitle: "Trusted Application Pipeline",
-      stack: "RHTAP / Developer Hub · RHTAS · Conforma",
+      stack: "Advanced Developer Suite (Developer Hub) · RHTAS · Conforma",
       tagline: "Automated build, security tests, cryptographic signing, and policy gates",
       whatHappens:
-        "Red Hat Developer Hub / Trusted Application Pipeline (RHTAP) provides golden-path CI templates that build the container image, run SAST/SCA/secret scans, generate SPDX/CycloneDX SBOMs and SLSA build provenance, sign artifacts with Red Hat Trusted Artifact Signer (RHTAS / Sigstore + Rekor), and evaluate Conforma policy-as-code gates before promotion.",
+        "Red Hat Advanced Developer Suite / Developer Hub (formerly RHTAP) provides golden-path CI templates that build the container image, run SAST/SCA/secret scans, generate SPDX/CycloneDX SBOMs and SLSA build provenance, sign artifacts with Red Hat Trusted Artifact Signer (RHTAS / Sigstore + Rekor), and evaluate Conforma policy-as-code gates before promotion.",
       governanceNote:
         "Turns written security policies into automated, non-bypassable CI gates: unsigned images, missing SBOMs, unapproved dependency sources, or failed security tests are blocked automatically before reaching production.",
       capabilities: [
-        "Golden-path software templates in Red Hat Developer Hub / RHTAP embedding security checks by default.",
+        "Golden-path software templates in Red Hat Developer Hub / Advanced Developer Suite (formerly RHTAP) embedding security checks by default.",
         "Red Hat Trusted Artifact Signer (RHTAS) keyless Sigstore/Cosign signing backed by Fulcio CA and Rekor transparency log.",
         "Conforma policy-as-code verification of signatures, SBOMs, SLSA provenance, and test results at promotion time."
       ],
@@ -153,7 +153,7 @@
       stack: "OpenShift GitOps · OpenShift · RHACS",
       tagline: "Declarative deployment, admission enforcement, and runtime protection",
       whatHappens:
-        "OpenShift GitOps (Argo CD) continuously reconciles production clusters to match the approved Git state — eliminating manual cluster drift and enabling instant auditable rollback. At admission and runtime, OpenShift + Red Hat Advanced Cluster Security (RHACS) verify image signatures/policies, enforce network segmentation and restricted SCCs, and detect anomalous runtime behaviour.",
+        "OpenShift GitOps (Argo CD) continuously reconciles production clusters to match the approved Git state — eliminating manual cluster drift and making rollback a repeatable, auditable git revert through the same reviewed path. At admission and runtime, OpenShift + Red Hat Advanced Cluster Security (RHACS) verify image signatures/policies, enforce network segmentation and restricted SCCs, and detect anomalous runtime behaviour.",
       governanceNote:
         "Closes the loop back to Git: nobody SSHs into production or applies ad-hoc kubectl edits. Desired state is reviewed in Git, verified at admission, enforced at runtime, and continuously monitored.",
       capabilities: [
@@ -233,14 +233,16 @@
 
   function stageGapStats(stage, ctx) {
     if (!ctx || !ctx.hasAnswers || !ctx.responses) {
-      return { gaps: 0, met: 0, total: stage.enisaControls.length };
+      return { gaps: 0, met: 0, answered: 0, total: stage.enisaControls.length };
     }
     var gaps = 0;
     var met = 0;
+    var answered = 0;
     for (var i = 0; i < stage.enisaControls.length; i++) {
       var qId = stage.enisaControls[i].qId;
       var resp = ctx.responses[qId];
       if (resp && typeof resp.score === "number" && !resp.na) {
+        answered++;
         if (resp.score < ctx.target) {
           gaps++;
         } else {
@@ -248,7 +250,7 @@
         }
       }
     }
-    return { gaps: gaps, met: met, total: stage.enisaControls.length };
+    return { gaps: gaps, met: met, answered: answered, total: stage.enisaControls.length };
   }
 
   function buildNodeButton(doc, stage, index, ctx) {
@@ -285,8 +287,10 @@
       refsRow.appendChild(
         el(doc, "span", "nis2-ra-gap-chip", stats.gaps + (stats.gaps === 1 ? " gap" : " gaps"))
       );
-    } else if (ctx.hasAnswers && stats.met > 0) {
+    } else if (ctx.hasAnswers && stats.answered === stats.total && stats.total > 0) {
       refsRow.appendChild(el(doc, "span", "nis2-ra-met-chip", "On target"));
+    } else if (ctx.hasAnswers && stats.answered > 0) {
+      refsRow.appendChild(el(doc, "span", "nis2-ra-ref-chip", stats.answered + "/" + stats.total + " answered"));
     }
     btn.appendChild(refsRow);
 
@@ -384,9 +388,9 @@
     var ctx = readLiveGapContext();
     var activeStage = STAGES[activeStageIndex] || STAGES[0];
 
-    // Intro + disclaimer
+    // Intro + disclaimer + bridge to Tab 3
     host.appendChild(el(doc, "p", "nis2-ra-intro",
-      "An illustrative \"what good looks like\" end-to-end software supply-chain and GitOps reference architecture. Click any stage on the map — or step through the guided tour — to see how governed OSS intake, Git governance, hardened base images, a Trusted Application Pipeline, SBOM/VEX management, and GitOps production address NIS2 controls and produce audit evidence."));
+      "An illustrative \"what good looks like\" end-to-end software supply-chain and GitOps reference architecture. Click any stage on the map — or step through the guided tour — to see how governed OSS intake, Git governance, hardened base images, a Trusted Application Pipeline, SBOM/VEX management, and GitOps production address NIS2 controls and produce audit evidence. See Tab 3 (How Red Hat Can Help) for your personalised scored gap-to-solution mapping."));
 
     // Guided tour controls bar
     var tourBar = el(doc, "div", "nis2-ra-tour-bar");
@@ -473,7 +477,7 @@
 
     // Independence & illustrative notice
     host.appendChild(el(doc, "p", "nis2-ra-footnote",
-      "Illustrative reference architecture only — not an official Red Hat or ENISA endorsement. Product capabilities reflect verified entries in data/redhat-solutions.json. Organisational, HR, and physical controls remain outside this technical pipeline."));
+      "Illustrative reference architecture only — not an official Red Hat or ENISA endorsement. Product capabilities reflect verified entries in data/redhat-solutions.json. Broader infrastructure areas (identity/SSO, fleet OS management, backup/DR) are covered in Tab 3; organisational, HR, and physical controls remain outside this technical pipeline."));
   }
 
   function mount(host, doc) {
