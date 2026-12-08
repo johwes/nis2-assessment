@@ -214,7 +214,8 @@
           capabilities: [
             "Strict Dev / Test / Prod separation via dedicated clusters or namespaces with NetworkPolicy and RBAC.",
             "Immutable Red Hat Enterprise Linux CoreOS (RHCOS) nodes with automated, over-the-air rolling upgrades.",
-            "OpenShift Compliance Operator, FIPS 140-3 crypto mode, and consistent deployment across on-prem, cloud, and edge."
+            "OpenShift Compliance Operator, FIPS 140-3 crypto mode, and consistent deployment across on-prem, cloud, and edge.",
+            "Unified platform primitives for both containers and VMs (OpenShift Virtualization), plus Service Mesh mTLS, Zero Trust Workload Identity (SPIFFE/SPIRE), and Sandboxed Containers (Kata) for high-isolation workloads."
           ],
           enisaControls: [
             { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Cloud Portability & Avoiding Lock-In" },
@@ -323,7 +324,8 @@
           capabilities: [
             "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS mode).",
             "OpenSCAP / Compliance Operator automated scanning against CIS, ANSSI, and E8 baselines.",
-            "OpenShift east-west NetworkPolicy micro-segmentation and restricted SCCs."
+            "OpenShift east-west NetworkPolicy micro-segmentation, Service Mesh mTLS, and restricted-v2 SCCs.",
+            "OpenShift Virtualization (running VMs and containers under one RBAC, NetworkPolicy, GitOps, and audit-log plane) plus Sandboxed Containers (Kata) and workload identity (SPIFFE/SPIRE) where higher isolation is required."
           ],
           enisaControls: [
             { ref: "6.3", qId: "6-3-configuration-management", label: "Hardened System Baselines" },
