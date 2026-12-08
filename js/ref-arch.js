@@ -198,62 +198,7 @@
     }
   }
 
-  // Read live survey responses and target level from NIS2.app (read-only).
-  function readLiveGapContext() {
-    var responses = null;
-    var target = 3;
-    try {
-      if (NIS2.app) {
-        if (NIS2.app.currentResponses && typeof NIS2.app.currentResponses === "object") {
-          responses = NIS2.app.currentResponses;
-        }
-        if (typeof NIS2.app.currentTargetValue === "function") {
-          var t = NIS2.app.currentTargetValue();
-          if (typeof t === "number" && !isNaN(t)) {
-            target = t;
-          }
-        }
-      }
-    } catch (err) {
-      responses = null;
-    }
-    var answeredCount = 0;
-    if (responses) {
-      for (var k in responses) {
-        if (Object.prototype.hasOwnProperty.call(responses, k)) {
-          var r = responses[k];
-          if (r && typeof r.score === "number" && !r.na) {
-            answeredCount++;
-          }
-        }
-      }
-    }
-    return { responses: responses, target: target, hasAnswers: answeredCount > 0 };
-  }
-
-  function stageGapStats(stage, ctx) {
-    if (!ctx || !ctx.hasAnswers || !ctx.responses) {
-      return { gaps: 0, met: 0, answered: 0, total: stage.enisaControls.length };
-    }
-    var gaps = 0;
-    var met = 0;
-    var answered = 0;
-    for (var i = 0; i < stage.enisaControls.length; i++) {
-      var qId = stage.enisaControls[i].qId;
-      var resp = ctx.responses[qId];
-      if (resp && typeof resp.score === "number" && !resp.na) {
-        answered++;
-        if (resp.score < ctx.target) {
-          gaps++;
-        } else {
-          met++;
-        }
-      }
-    }
-    return { gaps: gaps, met: met, answered: answered, total: stage.enisaControls.length };
-  }
-
-  function buildNodeButton(doc, stage, index, ctx) {
+  function buildNodeButton(doc, stage, index) {
     var isActive = index === activeStageIndex;
     var isVisited = index < activeStageIndex;
     var cls = "nis2-ra-node";
@@ -281,17 +226,6 @@
       refList.push(stage.enisaControls[i].ref);
     }
     refsRow.appendChild(el(doc, "span", "nis2-ra-ref-chip", "ENISA " + refList.join(" · ")));
-
-    var stats = stageGapStats(stage, ctx);
-    if (ctx.hasAnswers && stats.gaps > 0) {
-      refsRow.appendChild(
-        el(doc, "span", "nis2-ra-gap-chip", stats.gaps + (stats.gaps === 1 ? " gap" : " gaps"))
-      );
-    } else if (ctx.hasAnswers && stats.answered === stats.total && stats.total > 0) {
-      refsRow.appendChild(el(doc, "span", "nis2-ra-met-chip", "On target"));
-    } else if (ctx.hasAnswers && stats.answered > 0) {
-      refsRow.appendChild(el(doc, "span", "nis2-ra-ref-chip", stats.answered + "/" + stats.total + " answered"));
-    }
     btn.appendChild(refsRow);
 
     btn.addEventListener("click", function () {
@@ -302,7 +236,7 @@
     return btn;
   }
 
-  function renderDetailCard(doc, stage, ctx) {
+  function renderDetailCard(doc, stage) {
     var card = el(doc, "article", "nis2-ra-detail");
     card.setAttribute("aria-live", "polite");
 
@@ -328,7 +262,7 @@
 
     card.appendChild(summaryGrid);
 
-    // NIS2 Controls in Effect
+    // NIS2 Controls in Effect (static reference mapping)
     var controlsSection = el(doc, "div", "nis2-ra-controls-sec");
     controlsSection.appendChild(el(doc, "h4", "", "NIS2 Controls in Effect (ENISA v1.0)"));
     var ctrlGrid = el(doc, "div", "nis2-ra-ctrl-grid");
@@ -337,17 +271,6 @@
       var pill = el(doc, "div", "nis2-ra-ctrl-card");
       var top = el(doc, "div", "nis2-ra-ctrl-top");
       top.appendChild(el(doc, "strong", "", "ENISA " + c.ref));
-
-      if (ctx.hasAnswers && ctx.responses && ctx.responses[c.qId]) {
-        var r = ctx.responses[c.qId];
-        if (typeof r.score === "number" && !r.na) {
-          if (r.score < ctx.target) {
-            top.appendChild(el(doc, "span", "nis2-ra-ctrl-gap", "Your score: L" + r.score + " (target L" + ctx.target + ")"));
-          } else {
-            top.appendChild(el(doc, "span", "nis2-ra-ctrl-ok", "Your score: L" + r.score + " (met)"));
-          }
-        }
-      }
       pill.appendChild(top);
       pill.appendChild(el(doc, "span", "nis2-ra-ctrl-label", c.label));
       ctrlGrid.appendChild(pill);
@@ -385,12 +308,11 @@
       return;
     }
     clearNode(host);
-    var ctx = readLiveGapContext();
     var activeStage = STAGES[activeStageIndex] || STAGES[0];
 
-    // Intro + disclaimer + bridge to Tab 3
+    // Intro + explicit standalone scope note
     host.appendChild(el(doc, "p", "nis2-ra-intro",
-      "An illustrative \"what good looks like\" end-to-end software supply-chain and GitOps reference architecture. Click any stage on the map — or step through the guided tour — to see how governed OSS intake, Git governance, hardened base images, a Trusted Application Pipeline, SBOM/VEX management, and GitOps production address NIS2 controls and produce audit evidence. See Tab 3 (How Red Hat Can Help) for your personalised scored gap-to-solution mapping."));
+      "Illustrative example only — not tailored to your survey answers (use Tabs 2 and 3 for your scored gaps and personalised Red Hat mapping). Click any stage on the map or step through the guided tour to see how governed OSS intake, Git governance, hardened base images, a Trusted Application Pipeline, SBOM/VEX management, and GitOps production address NIS2 controls and produce audit evidence."));
 
     // Guided tour controls bar
     var tourBar = el(doc, "div", "nis2-ra-tour-bar");
@@ -419,14 +341,6 @@
     tourBar.appendChild(btnPrev);
     tourBar.appendChild(stepIndicator);
     tourBar.appendChild(btnNext);
-
-    if (ctx.hasAnswers) {
-      tourBar.appendChild(el(doc, "span", "nis2-ra-live-note",
-        "Live survey connected: red badges highlight stages addressing your Tab 1 gaps (below Level " + ctx.target + ")."));
-    } else {
-      tourBar.appendChild(el(doc, "span", "nis2-ra-live-note",
-        "Tip: Answer Tab 1 (or load the Acme Telco sample) to highlight your survey gaps on this map."));
-    }
     host.appendChild(tourBar);
 
     // Visual 3-column interactive flow diagram
@@ -439,7 +353,7 @@
     colInputs.appendChild(el(doc, "div", "nis2-ra-col-label", "1. Trusted Inputs & Governance"));
     for (var i = 0; i < STAGES.length; i++) {
       if (STAGES[i].column === "inputs") {
-        colInputs.appendChild(buildNodeButton(doc, STAGES[i], i, ctx));
+        colInputs.appendChild(buildNodeButton(doc, STAGES[i], i));
       }
     }
     flow.appendChild(colInputs);
@@ -452,7 +366,7 @@
     colBuild.appendChild(el(doc, "div", "nis2-ra-col-label", "2. Build, Sign & Policy Gate"));
     for (var j = 0; j < STAGES.length; j++) {
       if (STAGES[j].column === "build") {
-        colBuild.appendChild(buildNodeButton(doc, STAGES[j], j, ctx));
+        colBuild.appendChild(buildNodeButton(doc, STAGES[j], j));
       }
     }
     flow.appendChild(colBuild);
@@ -465,7 +379,7 @@
     colVerify.appendChild(el(doc, "div", "nis2-ra-col-label", "3. Continuous Visibility & Runtime"));
     for (var k = 0; k < STAGES.length; k++) {
       if (STAGES[k].column === "verify") {
-        colVerify.appendChild(buildNodeButton(doc, STAGES[k], k, ctx));
+        colVerify.appendChild(buildNodeButton(doc, STAGES[k], k));
       }
     }
     flow.appendChild(colVerify);
@@ -473,7 +387,7 @@
     host.appendChild(flow);
 
     // Active Stage Detail Card
-    host.appendChild(renderDetailCard(doc, activeStage, ctx));
+    host.appendChild(renderDetailCard(doc, activeStage));
 
     // Independence & illustrative notice
     host.appendChild(el(doc, "p", "nis2-ra-footnote",
@@ -516,7 +430,6 @@
     mount: mount,
     refresh: refresh,
     setStage: setStage,
-    stageGapStats: stageGapStats,
     init: init
   };
 

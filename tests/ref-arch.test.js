@@ -41,38 +41,7 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
     }
   });
 
-  it("computes live gap stats accurately against survey responses", () => {
-    const lightwell = NIS2.refArch.STAGES[0];
-    const stats = NIS2.refArch.stageGapStats(lightwell, {
-      hasAnswers: true,
-      target: 3,
-      responses: {
-        "5-1-supply-chain-policy": { score: 1 },
-        "6-1-secure-acquisition": { score: 3 },
-        "6-6-patch-management": { score: 2 },
-        "6-9-malware-protection": { score: 4 },
-      },
-    });
-    assert.equal(stats.gaps, 2);
-    assert.equal(stats.met, 2);
-    assert.equal(stats.answered, 4);
-    assert.equal(stats.total, 4);
-
-    // Partial answers (1 of 4 met, 0 gaps) must report answered=1 (not falsely "On target").
-    const partial = NIS2.refArch.stageGapStats(lightwell, {
-      hasAnswers: true,
-      target: 3,
-      responses: {
-        "5-1-supply-chain-policy": { score: 3 },
-      },
-    });
-    assert.equal(partial.gaps, 0);
-    assert.equal(partial.met, 1);
-    assert.equal(partial.answered, 1);
-    assert.equal(partial.total, 4);
-  });
-
-  it("supports guided tour navigation and direct POI clicks via fake DOM", () => {
+  it("renders standalone without any score-dependent strings and supports guided tour + POI clicks", () => {
     function makeEl(tag) {
       const listeners = {};
       const attrs = {};
@@ -95,6 +64,11 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
       };
       return el;
     }
+    function collectText(node) {
+      let out = node.textContent || "";
+      for (const c of node.children || []) out += " " + collectText(c);
+      return out;
+    }
     const doc = {
       createElement: makeEl,
       createTextNode(t) { return { textContent: String(t), children: [] }; },
@@ -108,6 +82,12 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
 
     NIS2.refArch.setStage(0);
     NIS2.refArch.mount(host, doc);
+
+    // Must not render score-dependent strings (Tab 4 is standalone / illustrative only)
+    const rendered = collectText(host);
+    assert.doesNotMatch(rendered, /Your score:/i);
+    assert.doesNotMatch(rendered, /\bOn target\b/i);
+    assert.match(rendered, /not tailored to your survey answers/i);
 
     // Stage 1 is initially active
     let nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
