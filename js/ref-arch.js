@@ -214,8 +214,8 @@
           capabilities: [
             "Strict Dev / Test / Prod separation via dedicated clusters or namespaces with NetworkPolicy and RBAC.",
             "Immutable Red Hat Enterprise Linux CoreOS (RHCOS) nodes with automated, over-the-air rolling upgrades.",
-            "OpenShift Compliance Operator, FIPS 140-3 crypto mode, and consistent deployment across on-prem, cloud, and edge.",
-            "Unified platform primitives for both containers and VMs (OpenShift Virtualization), plus Service Mesh mTLS, Zero Trust Workload Identity (SPIFFE/SPIRE), and Sandboxed Containers (Kata) for high-isolation workloads."
+            "OpenShift Compliance Operator, FIPS mode (when provisioned from first boot), and consistent deployment across on-prem, cloud, and edge.",
+            "Unified platform primitives for both containers and VMs (OpenShift Virtualization), plus Service Mesh mTLS, Zero Trust Workload Identity / SPIFFE/SPIRE (optional integration), and Sandboxed Containers (Kata, optional) for high-isolation workloads."
           ],
           enisaControls: [
             { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Cloud Portability & Avoiding Lock-In" },
@@ -239,7 +239,7 @@
         { from: "pipeline", to: "tpa", kind: "telemetry", label: "SBOM + VEX", d: "M 490 172 C 518 172, 514 88, 542 88" },
         { from: "pipeline", to: "runtime", kind: "artifact", label: "Signed image", d: "M 490 218 C 518 218, 514 292, 542 292" },
         { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 224 216 L 246 216 L 246 382 L 606 382 L 606 350" },
-        { from: "runtime", to: "openshift-foundation", kind: "artifact", label: "Dev -> Test -> Prod", d: "M 656 350 L 656 406" }
+        { from: "openshift-foundation", to: "runtime", kind: "artifact", label: "Hosts Dev / Test / Prod", d: "M 656 406 L 656 350" }
       ]
     },
     {
@@ -318,12 +318,12 @@
           tagline: "Mandatory access control, validated cryptography, and immutable OS builds",
           narration: "Stage 3: RHEL (including Image Mode / bootc) enforces SELinux, FIPS crypto-policies, and OpenSCAP hardening baselines.",
           whatHappens:
-            "Linux workloads (bare metal, VMs, or OpenShift Virtualization guests) run on Red Hat Enterprise Linux — including Image Mode (bootc) for immutable OS delivery — enforcing SELinux mandatory access control, system-wide FIPS 140-3 crypto-policies, and OpenSCAP baselines (CIS, ANSSI BP-028).",
+            "Linux workloads (bare metal, VMs, or OpenShift Virtualization guests) run on Red Hat Enterprise Linux — including Image Mode (bootc) for immutable OS delivery — enforcing SELinux mandatory access control, system-wide FIPS crypto-policies (when provisioned in FIPS mode from first boot), and OpenSCAP baselines (CIS, ANSSI BP-028).",
           governanceNote:
             "Provides verifiable, built-in OS hardening rather than relying on manual checklists across snowflake servers.",
           capabilities: [
-            "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS 140-3 mode).",
-            "OpenSCAP automated scanning and remediation against CIS, ANSSI BP-028, and Essential 8 baselines.",
+            "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS mode when provisioned from first boot).",
+            "OpenSCAP automated scanning and remediation against CIS and ANSSI BP-028 baselines (supporting frameworks such as Essential Eight).",
             "RHEL Image Mode (bootc) delivering immutable, container-native OS images with atomic rollback."
           ],
           enisaControls: [
@@ -380,7 +380,7 @@
           governanceNote:
             "NIS2 auditors specifically check whether backups are immutable/isolated AND whether restore drills actually prove RTO/RPO targets.",
           capabilities: [
-            "OADP scheduled application, VM, and persistent-volume backups to off-cluster/immutable storage.",
+            "OADP scheduled application, VM, and persistent-volume backups to off-cluster WORM / Object Lock storage.",
             "GitOps + AAP repeatable cluster rebuild and failover orchestration.",
             "Documented, periodic restore tests validating recovery time (RTO) and point (RPO)."
           ],
@@ -409,8 +409,8 @@
             "Consolidates legacy VM estates and modern containers onto one auditable, portable platform — reducing operational sprawl and single-cloud lock-in (ENISA 5.1).",
           capabilities: [
             "OpenShift Virtualization running VMs and containers under one RBAC, NetworkPolicy, GitOps, and audit-log plane.",
-            "Immutable RHCOS nodes, Compliance Operator, FIPS 140-3 crypto mode, and automated rolling platform upgrades.",
-            "Service Mesh mTLS, Zero Trust Workload Identity (SPIFFE/SPIRE), and Sandboxed Containers (Kata) for high-isolation workloads."
+            "Immutable RHCOS nodes, Compliance Operator, FIPS mode (when provisioned from first boot), and automated rolling platform upgrades.",
+            "Service Mesh mTLS, Zero Trust Workload Identity / SPIFFE/SPIRE (optional integration), and Sandboxed Containers (Kata, optional) for high-isolation workloads."
           ],
           enisaControls: [
             { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Cloud Portability & Avoiding Lock-In" },
@@ -432,8 +432,8 @@
         { from: "rhel-fleet", to: "lightspeed", kind: "telemetry", label: "Telemetry", d: "M 490 170 C 518 170, 514 88, 542 88" },
         { from: "rhel-fleet", to: "backup-dr", kind: "artifact", label: "Backups", d: "M 490 212 C 518 212, 514 290, 542 290" },
         { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 12 L 10 12 L 10 278 L 24 278" },
-        { from: "rhel-fleet", to: "ops-openshift-foundation", kind: "artifact", label: "VMs & Containers", d: "M 385 242 L 385 386" },
-        { from: "backup-dr", to: "ops-openshift-foundation", kind: "telemetry", label: "OADP Snapshots", d: "M 640 338 L 640 386" }
+        { from: "ops-openshift-foundation", to: "rhel-fleet", kind: "artifact", label: "Hosts VMs & Containers", d: "M 385 386 L 385 242" },
+        { from: "ops-openshift-foundation", to: "backup-dr", kind: "telemetry", label: "OADP Snapshots", d: "M 640 386 L 640 338" }
       ]
     },
     {
