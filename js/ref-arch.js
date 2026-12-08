@@ -205,7 +205,7 @@
         { from: "base-registry", to: "pipeline", kind: "artifact", label: "Signed base", d: "M 224 323 C 254 323, 250 220, 280 220" },
         { from: "pipeline", to: "tpa", kind: "telemetry", label: "SBOM + VEX", d: "M 490 172 C 518 172, 514 88, 542 88" },
         { from: "pipeline", to: "runtime", kind: "artifact", label: "Signed image", d: "M 490 218 C 518 218, 514 292, 542 292" },
-        { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 124 238 L 124 398 L 640 398 L 640 350" }
+        { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 224 216 L 246 216 L 246 398 L 640 398 L 640 350" }
       ]
     },
     {
@@ -366,7 +366,7 @@
         { from: "aap-git", to: "rhel-fleet", kind: "governance", label: "Playbooks", d: "M 224 278 C 254 278, 250 208, 280 208" },
         { from: "rhel-fleet", to: "lightspeed", kind: "telemetry", label: "Telemetry", d: "M 490 170 C 518 170, 514 88, 542 88" },
         { from: "rhel-fleet", to: "backup-dr", kind: "artifact", label: "Backups", d: "M 490 212 C 518 212, 514 290, 542 290" },
-        { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 16 L 124 16 L 124 230" }
+        { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 12 L 10 12 L 10 278 L 24 278" }
       ]
     },
     {
@@ -812,14 +812,25 @@
       ng.appendChild(svgEl(doc, "text", {
         x: nd.x + 14, y: nd.y + 50, "class": "nis2-ra-svg-stack"
       }, stackText));
-      // ENISA refs line
+      // ENISA refs line (wraps cleanly onto 2 lines inside the node box when > 4 refs)
       var refs = [];
       for (var ri = 0; ri < nd.enisaControls.length; ri++) {
         refs.push(nd.enisaControls[ri].ref);
       }
-      ng.appendChild(svgEl(doc, "text", {
-        x: nd.x + 14, y: nd.y + nd.h - 14, "class": "nis2-ra-svg-refs"
-      }, "ENISA " + refs.join(" · ")));
+      if (refs.length <= 4) {
+        ng.appendChild(svgEl(doc, "text", {
+          x: nd.x + 14, y: nd.y + nd.h - 14, "class": "nis2-ra-svg-refs"
+        }, "ENISA " + refs.join(", ")));
+      } else {
+        var line1 = "ENISA " + refs.slice(0, 4).join(", ");
+        var line2 = refs.slice(4).join(", ");
+        var refsText = svgEl(doc, "text", {
+          x: nd.x + 14, y: nd.y + nd.h - 22, "class": "nis2-ra-svg-refs"
+        });
+        refsText.appendChild(svgEl(doc, "tspan", { x: nd.x + 14, dy: "0" }, line1));
+        refsText.appendChild(svgEl(doc, "tspan", { x: nd.x + 14, dy: "13" }, line2));
+        ng.appendChild(refsText);
+      }
 
       nodesGroup.appendChild(ng);
       nodeEls.push({ index: ni, node: nd, g: ng });
