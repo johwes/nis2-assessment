@@ -6,6 +6,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
 
@@ -99,18 +100,35 @@ describe("NIS-004 schema validation via scripts/schema-validate.js", () => {
 
 describe("NIS-004 generated sync check detects drift", () => {
   it("check-generated-sync fails when a generated file drifts, then passes after rebuild", () => {
-    const target = path.join(ROOT, "data/generated/nis2-assessment.js");
-    const original = fs.readFileSync(target, "utf8");
+    // Run in an isolated temp copy so parallel test files (e.g. scaffold.test.js)
+    // never race against a mutated data/generated/nis2-assessment.js.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nis2-sync-test-"));
     try {
+      fs.cpSync(path.join(ROOT, "data"), path.join(tmp, "data"), { recursive: true });
+      fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
+      fs.copyFileSync(path.join(ROOT, "scripts/build-data.js"), path.join(tmp, "scripts/build-data.js"));
+      fs.copyFileSync(path.join(ROOT, "scripts/check-generated-sync.js"), path.join(tmp, "scripts/check-generated-sync.js"));
+
+      const target = path.join(tmp, "data/generated/nis2-assessment.js");
+      const original = fs.readFileSync(target, "utf8");
       fs.writeFileSync(target, original + "\n// NIS-004 drift probe\n", "utf8");
-      const drifted = runScript("check-generated-sync.js");
+
+      const drifted = spawnSync(process.execPath, [path.join(tmp, "scripts/check-generated-sync.js")], {
+        cwd: tmp,
+        encoding: "utf8",
+      });
       assert.notEqual(drifted.status, 0, "check:sync must fail when generated files drift");
       assert.match(drifted.stderr || drifted.stdout, /out of sync/);
+
+      // check-generated-sync leaves the freshly rebuilt output in place, so a second run passes.
+      const clean = spawnSync(process.execPath, [path.join(tmp, "scripts/check-generated-sync.js")], {
+        cwd: tmp,
+        encoding: "utf8",
+      });
+      assert.equal(clean.status, 0, `check:sync must pass after rebuild: ${clean.stderr || clean.stdout}`);
     } finally {
-      fs.writeFileSync(target, original, "utf8");
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
-    const clean = runScript("check-generated-sync.js");
-    assert.equal(clean.status, 0, `check:sync must pass after restore: ${clean.stderr || clean.stdout}`);
   });
 });
 
