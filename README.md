@@ -175,6 +175,12 @@ and copyable Markdown/JSON reports offline.
   bundles and versions.
 - [`CHANGELOG.md`](CHANGELOG.md) — version history and policy.
 
+### Official references
+
+- **ENISA Technical Implementation Guidance on Commission Implementing Regulation (EU) 2024/2690, v1.0 (June 2025)** — authoritative source for all 13 chapters and 53 questions (CC BY 4.0): [enisa.europa.eu — NIS2 Technical Implementation Guidance](https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance) (bundled in this repo as `ENISA_Technical_implementation_guidance_on_cybersecurity_risk_management_measures_version_1.0.pdf`).
+- **Swedish Civil Contingencies Agency (MSB), *Digital Supply Chains Under Threat — 50 Recommendations to Strengthen Societal Security* (MSB1955, May 2022)** — supply-chain threat analysis and recommendations informing our supply-chain walkthrough: [rib.msb.se/filer/pdf/29988.pdf](https://rib.msb.se/filer/pdf/29988.pdf).
+- **Swedish National Cyber Security Centre (NCSC), *Cybersäkerhetskollen*** — national self-assessment supporting Sweden's *Cybersäkerhetslagen* (SFS 2025:1506): [ncsc.se — Om Cybersäkerhetskollen](https://www.ncsc.se/sv/radgivning-och-stod/arbeta-systematiskt-med-informationssakerhet-och-cybersakerhet/cybersakerhetskollen/om-cybersakerhetskollen/).
+
 ## Edit content
 
 - `data/nis2-assessment.json` — question bank (source of truth, edit this).
