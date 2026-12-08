@@ -22,7 +22,7 @@
         <a href="#assessment">Assessment</a>
         <a href="#overview">Overview</a>
         <a href="#redhat">How Red Hat Can Help</a>
-        <a href="#refarch">Reference Architecture</a>
+        <a href="reference-architecture.html">Reference Architecture &nearr;</a>
       </nav>
     </div>
   </header>
@@ -50,7 +50,6 @@
     <button type="button" role="tab" id="tab-assessment" aria-controls="assessment" aria-selected="true">1. Assessment</button>
     <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false" tabindex="-1">2. Maturity Overview</button>
     <button type="button" role="tab" id="tab-redhat" aria-controls="redhat" aria-selected="false" tabindex="-1">3. How Red Hat Can Help</button>
-    <button type="button" role="tab" id="tab-refarch" aria-controls="refarch" aria-selected="false" tabindex="-1">4. Reference Architecture</button>
   </div>
   <main id="main">
     <aside id="legal-disclaimer" class="nis2-disclaimer-banner" aria-label="Important disclaimer">
@@ -111,12 +110,9 @@
     </section>
     <section id="redhat" role="tabpanel" aria-labelledby="tab-redhat" tabindex="0" hidden>
       <h2>How Red Hat Can Help</h2>
+      <p class="nis2-ra-tab3-link">Want a full-screen walkthrough of how these capabilities connect end-to-end? Open the <a href="reference-architecture.html">Interactive Reference Architecture Studio &nearr;</a> (App &amp; DevSecOps, Linux &amp; Platform Ops, and IAM blueprints).</p>
       <div id="redhat-view-controls"></div>
       <div id="redhat-root"><p class="placeholder">Upload an exported maturity report here in a later release to see the ranked reference stack. Tab 3 works standalone and never changes Tabs 1-2.</p></div>
-    </section>
-    <section id="refarch" role="tabpanel" aria-labelledby="tab-refarch" tabindex="0" hidden>
-      <h2>Reference Architecture</h2>
-      <div id="ref-arch-root"></div>
     </section>
   </main>
   <footer class="site-footer">
@@ -141,7 +137,6 @@
   <script src="js/redhat-mapper.js"></script>
   <script src="js/report.js"></script>
   <script src="js/evidence-poc.js"></script>
-  <script src="js/ref-arch.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

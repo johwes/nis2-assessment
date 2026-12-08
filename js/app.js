@@ -5,7 +5,7 @@
 
   var NIS2 = root.NIS2 || (root.NIS2 = {});
 
-  var TAB_IDS = ["assessment", "overview", "redhat", "refarch"];
+  var TAB_IDS = ["assessment", "overview", "redhat"];
 
   function isValidTabId(id) {
     return TAB_IDS.indexOf(id) !== -1;
@@ -172,13 +172,6 @@
         } else {
           loc.hash = nextHash;
         }
-      }
-    }
-    if (panelId === "refarch" && NIS2.refArch && typeof NIS2.refArch.refresh === "function") {
-      try {
-        NIS2.refArch.refresh();
-      } catch (errRefArch) {
-        // Non-fatal in headless test shells.
       }
     }
     return true;

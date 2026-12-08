@@ -27,6 +27,7 @@ LABEL org.opencontainers.image.title="NIS2 Maturity Survey" \
 # Copy only the static site (same set the Pages workflow stages into dist/).
 # httpd-24 serves /var/www/html/ on port 8080 by default.
 COPY index.html /var/www/html/index.html
+COPY reference-architecture.html /var/www/html/reference-architecture.html
 COPY css/ /var/www/html/css/
 COPY js/ /var/www/html/js/
 COPY data/ /var/www/html/data/

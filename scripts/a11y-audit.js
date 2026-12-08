@@ -137,10 +137,10 @@ function checkIndexHtml(html) {
     critical.push("index.html: tablist must have an accessible name via aria-label (WCAG 4.1.2)");
   }
   const tabCount = (text.match(/role\s*=\s*["']tab["']/g) || []).length;
-  if (tabCount !== 4) {
-    critical.push(`index.html: expected exactly 4 role=tab elements, found ${tabCount} (SPEC tab contract)`);
+  if (tabCount !== 3) {
+    critical.push(`index.html: expected exactly 3 role=tab elements, found ${tabCount} (SPEC tab contract)`);
   }
-  for (const pair of [["tab-assessment", "assessment"], ["tab-overview", "overview"], ["tab-redhat", "redhat"], ["tab-refarch", "refarch"]]) {
+  for (const pair of [["tab-assessment", "assessment"], ["tab-overview", "overview"], ["tab-redhat", "redhat"]]) {
     if (!text.includes(`aria-controls="${pair[1]}"`)) {
       critical.push(`index.html: tab ${pair[0]} must set aria-controls="${pair[1]}" (WCAG 4.1.2)`);
     }

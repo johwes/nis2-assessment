@@ -2434,3 +2434,114 @@ select:focus-visible {
     transition: none;
   }
 }
+
+/* Standalone full-screen layout for reference-architecture.html */
+body.nis2-ra-standalone {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: #070a0d;
+  color: #e2edf3;
+}
+
+.nis2-ra-topbar {
+  background: #0b1116;
+  border-bottom: 1px solid #1d2b34;
+  padding: 0.7rem 1.5rem;
+}
+
+.nis2-ra-topbar-inner {
+  max-width: 1580px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nis2-ra-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nis2-ra-topbar-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.nis2-ra-topbar-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(79, 209, 224, 0.15);
+  border: 1px solid #4fd1e0;
+  color: #4fd1e0;
+}
+
+.nis2-ra-topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.nis2-ra-back-link {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #2c4250;
+  background: #101922;
+}
+
+.nis2-ra-back-link:hover {
+  border-color: #4fd1e0;
+  color: #ffffff;
+}
+
+.nis2-ra-main {
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 1.15rem 1.5rem 2rem;
+}
+
+body.nis2-ra-standalone .nis2-ra-intro,
+body.nis2-ra-standalone .nis2-ra-footnote {
+  color: #9db0bd;
+}
+
+body.nis2-ra-standalone .nis2-ra-bp-btn {
+  background: #101922;
+  border-color: #2c4250;
+  color: #cbd5e1;
+}
+
+body.nis2-ra-standalone .nis2-ra-bp-btn[aria-pressed="true"] {
+  background: #0f4c81;
+  border-color: #4fd1e0;
+  color: #ffffff;
+}
+
+body.nis2-ra-standalone .nis2-ra-workspace {
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+}
+
+@media (max-width: 1024px) {
+  body.nis2-ra-standalone .nis2-ra-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nis2-ra-standalone-footer {
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem 1.5rem;
+  border-top: 1px solid #1d2b34;
+  font-size: 0.8rem;
+  color: #6d8492;
+}

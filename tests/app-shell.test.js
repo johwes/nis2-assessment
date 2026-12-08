@@ -73,17 +73,11 @@ function makeFakeShell() {
       tabIndex: -1,
       attrs: { role: "tab", "aria-controls": "redhat", "aria-selected": "false" },
     }),
-    "tab-refarch": makeFakeElement("tab-refarch", {
-      tagName: "BUTTON",
-      tabIndex: -1,
-      attrs: { role: "tab", "aria-controls": "refarch", "aria-selected": "false" },
-    }),
   };
   const panels = {
     assessment: makeFakeElement("assessment", { tagName: "SECTION", attrs: {} }),
     overview: makeFakeElement("overview", { tagName: "SECTION", attrs: { hidden: "" } }),
     redhat: makeFakeElement("redhat", { tagName: "SECTION", attrs: { hidden: "" } }),
-    refarch: makeFakeElement("refarch", { tagName: "SECTION", attrs: { hidden: "" } }),
   };
   // Footer nodes for populateFooter().
   const footer = {
@@ -149,12 +143,12 @@ function fire(el, type, event) {
 }
 
 describe("NIS-012 tab structure (index.html)", () => {
-  it("has a tablist with exactly 4 tabs", () => {
+  it("has a tablist with exactly 3 tabs", () => {
     const html = read("index.html");
     assert.ok(html.includes('role="tablist"'), "needs a tablist container");
     const tabCount = (html.match(/role="tab"/g) || []).length;
-    assert.equal(tabCount, 4, `expected 4 tabs, found ${tabCount}`);
-    for (const id of ["tab-assessment", "tab-overview", "tab-redhat", "tab-refarch"]) {
+    assert.equal(tabCount, 3, `expected 3 tabs, found ${tabCount}`);
+    for (const id of ["tab-assessment", "tab-overview", "tab-redhat"]) {
       assert.ok(html.includes(`id="${id}"`), `missing tab: ${id}`);
     }
   });
@@ -165,7 +159,6 @@ describe("NIS-012 tab structure (index.html)", () => {
       ["tab-assessment", "assessment"],
       ["tab-overview", "overview"],
       ["tab-redhat", "redhat"],
-      ["tab-refarch", "refarch"],
     ]) {
       assert.ok(html.includes(`aria-controls="${panel}"`), `${tab} must control ${panel}`);
       assert.ok(html.includes(`id="${panel}"`), `missing panel: ${panel}`);
@@ -284,14 +277,13 @@ describe("NIS-012 tab controller (js/app.js)", () => {
     ]) {
       assert.ok(app[name] !== undefined, `NIS2.app must expose ${name}`);
     }
-    assert.deepEqual(Array.from(app.TAB_IDS), ["assessment", "overview", "redhat", "refarch"]);
+    assert.deepEqual(Array.from(app.TAB_IDS), ["assessment", "overview", "redhat"]);
   });
 
   it("normalises hashes and rejects unknown ones", () => {
     const app = loadAppWithShell(makeFakeShell());
     assert.equal(app.normalizeHash("#overview"), "overview");
     assert.equal(app.normalizeHash("redhat"), "redhat");
-    assert.equal(app.normalizeHash("#refarch"), "refarch");
     assert.equal(app.normalizeHash("#/assessment"), "assessment");
     assert.equal(app.normalizeHash("#Overview"), "overview");
     assert.equal(app.normalizeHash("#nope"), null);
@@ -303,9 +295,8 @@ describe("NIS-012 tab controller (js/app.js)", () => {
     const app = loadAppWithShell(makeFakeShell());
     assert.equal(app.nextTabId("assessment", 1), "overview");
     assert.equal(app.nextTabId("overview", 1), "redhat");
-    assert.equal(app.nextTabId("redhat", 1), "refarch");
-    assert.equal(app.nextTabId("refarch", 1), "assessment");
-    assert.equal(app.nextTabId("assessment", -1), "refarch");
+    assert.equal(app.nextTabId("redhat", 1), "assessment");
+    assert.equal(app.nextTabId("assessment", -1), "redhat");
     assert.equal(app.nextTabId("unknown", 1), "assessment");
   });
 
@@ -341,15 +332,15 @@ describe("NIS-012 tab controller (js/app.js)", () => {
     assert.equal(app.getActiveTabId(shell.doc), "assessment");
     // Wrap-around: left from the first tab lands on the last.
     assert.equal(app.onTabKeyDown(press("ArrowLeft", "tab-assessment"), shell.doc), true);
-    assert.equal(app.getActiveTabId(shell.doc), "refarch");
+    assert.equal(app.getActiveTabId(shell.doc), "redhat");
     // Home/End jump to the ends.
-    assert.equal(app.onTabKeyDown(press("Home", "tab-refarch"), shell.doc), true);
+    assert.equal(app.onTabKeyDown(press("Home", "tab-redhat"), shell.doc), true);
     assert.equal(app.getActiveTabId(shell.doc), "assessment");
     assert.equal(app.onTabKeyDown(press("End", "tab-assessment"), shell.doc), true);
-    assert.equal(app.getActiveTabId(shell.doc), "refarch");
+    assert.equal(app.getActiveTabId(shell.doc), "redhat");
     // Focus follows the newly active tab (automatic activation).
-    assert.equal(shell.tabs["tab-refarch"]._focused, true);
-    assert.equal(app.onTabKeyDown(press("Enter", "tab-refarch"), shell.doc), false);
+    assert.equal(shell.tabs["tab-redhat"]._focused, true);
+    assert.equal(app.onTabKeyDown(press("Enter", "tab-redhat"), shell.doc), false);
   });
 
   it("clicking a tab activates it", () => {
