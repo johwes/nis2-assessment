@@ -8,40 +8,56 @@ const path = require("node:path");
 const NIS2 = require("../js/ref-arch.js");
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
-  it("defines 6 ordered stages covering Lightwell, Git, Base/Quay, RHTAP/RHTAS/Conforma, TPA, and GitOps/OpenShift/RHACS", () => {
-    const stages = NIS2.refArch.STAGES;
-    assert.equal(stages.length, 6);
+describe("Tab 4: Interactive Reference Architecture Studio (js/ref-arch.js)", () => {
+  it("defines 3 team blueprints (devsecops, platform-ops, iam) with valid nodes and edges", () => {
+    const bps = NIS2.refArch.BLUEPRINTS;
+    assert.equal(bps.length, 3);
     assert.deepEqual(
-      stages.map((s) => s.id),
-      ["lightwell", "git-sot", "base-registry", "pipeline", "tpa", "runtime"]
+      bps.map((b) => b.id),
+      ["devsecops", "platform-ops", "iam"]
     );
-    stages.forEach((s, idx) => {
-      assert.equal(s.step, idx + 1);
-      assert.ok(s.whatHappens.length > 20);
-      assert.ok(s.governanceNote.length > 20);
-      assert.ok(s.capabilities.length >= 3);
-      assert.ok(s.auditEvidence.length >= 3);
-      assert.ok(s.enisaControls.length >= 2);
-    });
-  });
-
-  it("maps every stage's qId to a real question ID in data/nis2-assessment.json", () => {
-    const bank = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, "data/nis2-assessment.json"), "utf8")
-    );
-    const validIds = new Set(bank.domains.flatMap((d) => d.questions.map((q) => q.id)));
-    for (const stage of NIS2.refArch.STAGES) {
-      for (const ctrl of stage.enisaControls) {
-        assert.ok(
-          validIds.has(ctrl.qId),
-          `stage ${stage.id} references unknown question ID: ${ctrl.qId}`
-        );
+    for (const bp of bps) {
+      assert.ok(bp.nodes.length >= 5, `blueprint ${bp.id} needs >= 5 nodes`);
+      const nodeIds = new Set(bp.nodes.map((n) => n.id));
+      bp.nodes.forEach((n, idx) => {
+        assert.equal(n.step, idx + 1);
+        assert.ok(n.whatHappens.length > 20);
+        assert.ok(n.governanceNote.length > 20);
+        assert.ok(n.capabilities.length >= 3);
+        assert.ok(n.auditEvidence.length >= 3);
+        assert.ok(n.enisaControls.length >= 2);
+      });
+      for (const edge of bp.edges) {
+        assert.ok(nodeIds.has(edge.from), `${bp.id} edge from unknown node: ${edge.from}`);
+        assert.ok(nodeIds.has(edge.to), `${bp.id} edge to unknown node: ${edge.to}`);
       }
     }
   });
 
-  it("renders standalone without any score-dependent strings and supports guided tour + POI clicks", () => {
+  it("maps every node's qId across all 3 blueprints to a real question ID in data/nis2-assessment.json", () => {
+    const bank = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "data/nis2-assessment.json"), "utf8")
+    );
+    const byId = new Map(bank.domains.flatMap((d) => d.questions.map((q) => [q.id, q])));
+    for (const bp of NIS2.refArch.BLUEPRINTS) {
+      for (const node of bp.nodes) {
+        for (const ctrl of node.enisaControls) {
+          const q = byId.get(ctrl.qId);
+          assert.ok(
+            q,
+            `blueprint ${bp.id} node ${node.id} references unknown question ID: ${ctrl.qId}`
+          );
+          assert.equal(
+            q.enisaRef.replace(/^Annex\s+/, ""),
+            ctrl.ref,
+            `blueprint ${bp.id} node ${node.id} ref ${ctrl.ref} mismatches ${q.enisaRef} for ${ctrl.qId}`
+          );
+        }
+      }
+    }
+  });
+
+  it("updates SVG active state and Inspector Rail in place (no scroll-jumping rebuild) and switches blueprints", () => {
     function makeEl(tag) {
       const listeners = {};
       const attrs = {};
@@ -57,7 +73,10 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
           if (idx !== -1) this.children.splice(idx, 1);
           return c;
         },
-        setAttribute(k, v) { attrs[k] = String(v); },
+        setAttribute(k, v) {
+          attrs[k] = String(v);
+          if (k === "class") this.className = String(v);
+        },
         getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
         addEventListener(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
         click() { for (const fn of listeners.click || []) fn({}); },
@@ -71,6 +90,7 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
     }
     const doc = {
       createElement: makeEl,
+      createElementNS(_ns, tag) { return makeEl(tag); },
       createTextNode(t) { return { textContent: String(t), children: [] }; },
     };
     const host = makeEl("div");
@@ -80,34 +100,42 @@ describe("Tab 4: Interactive Reference Architecture (js/ref-arch.js)", () => {
       return out;
     }
 
+    NIS2.refArch.setBlueprint(0);
     NIS2.refArch.setStage(0);
     NIS2.refArch.mount(host, doc);
 
-    // Must not render score-dependent strings (Tab 4 is standalone / illustrative only)
+    // Standalone copy check (no score-dependent strings)
     const rendered = collectText(host);
     assert.doesNotMatch(rendered, /Your score:/i);
     assert.doesNotMatch(rendered, /\bOn target\b/i);
     assert.match(rendered, /not tailored to your survey answers/i);
 
-    // Stage 1 is initially active
-    let nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
+    // Keep reference to the SVG element to verify in-place updates (not torn down on Next click)
+    const svgBefore = findAll(host, (n) => n.tagName === "SVG")[0];
+    const nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
     assert.equal(nodes.length, 6);
     assert.equal(nodes[0].getAttribute("aria-pressed"), "true");
-    assert.equal(nodes[1].getAttribute("aria-pressed"), "false");
 
-    // Click Next Stage -> advances to Stage 2 (Git)
-    const nextBtn = findAll(host, (n) => n.className && n.className.includes("nis2-ra-tour-primary"))[0];
+    // Click Next -> advances in place to Stage 2 (Git)
+    const nextBtn = findAll(host, (n) => n.className && n.className.includes("nis2-ra-next-btn"))[0];
     nextBtn.click();
-    nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
+    const svgAfter = findAll(host, (n) => n.tagName === "SVG")[0];
+    assert.equal(svgBefore, svgAfter, "SVG must update in place without rebuilding the studio");
     assert.equal(nodes[1].getAttribute("aria-pressed"), "true");
     assert.equal(nodes[0].getAttribute("aria-pressed"), "false");
 
-    // Direct POI click on Stage 5 (TPA) -> jumps to Stage 5
+    // Direct SVG node click on Stage 5 (TPA)
     nodes[4].click();
-    nodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
     assert.equal(nodes[4].getAttribute("aria-pressed"), "true");
-    const title = findAll(host, (n) => n.className === "nis2-ra-detail-title")[0];
-    assert.match(title.textContent, /TPA/);
+    const railTitle = findAll(host, (n) => n.className === "nis2-ra-rail-title")[0];
+    assert.match(railTitle.textContent, /TPA/);
+
+    // Switch blueprint to IAM (index 2)
+    const iamBtn = findAll(host, (n) => n.getAttribute && n.getAttribute("data-blueprint-id") === "iam")[0];
+    iamBtn.click();
+    const iamNodes = findAll(host, (n) => n.getAttribute && n.getAttribute("data-stage-id"));
+    assert.equal(iamNodes.length, 5);
+    assert.equal(iamNodes[0].getAttribute("data-stage-id"), "hr-dir");
   });
 
   it("stays a classic script with no fetch, ES modules, or HTML-string sinks", () => {

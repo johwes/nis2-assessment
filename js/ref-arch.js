@@ -1,183 +1,543 @@
-/* ref-arch.js: Tab 4 — Interactive NIS2 Reference Architecture & Guided Tour. */
+/* ref-arch.js: Tab 4 — Interactive NIS2 Reference Architecture Studio (SVG Topology + Inspector Rail). */
 /* Classic script (SPEC 2.5): exposes window.NIS2.refArch, no fetch, no ES modules, textContent only. */
 (function (root) {
   "use strict";
 
   var NIS2 = root.NIS2 || (root.NIS2 = {});
+  var SVG_NS = "http://www.w3.org/2000/svg";
 
-  var STAGES = [
+  // Three standalone, illustrative "what good looks like" Red Hat reference architectures.
+  // Not tailored to Tab 1 survey answers (Tabs 2-3 handle scored gaps and personalised mapping).
+  var BLUEPRINTS = [
     {
-      id: "lightwell",
-      step: 1,
-      column: "inputs",
-      shortTitle: "Governed OSS Intake",
-      stack: "Red Hat Lightwell · Trusted Libraries",
-      tagline: "Trusted source of truth for 3rd-party open-source libraries",
-      whatHappens:
-        "Instead of developers pulling unvetted packages directly from public npm, PyPI, or Maven registries, application dependencies are consumed from governed, vetted repositories built from source with SLSA Level 3 provenance, SBOMs, and VEX/CSAF advisories.",
-      governanceNote:
-        "Directly addresses the #1 blind spot in modern app delivery: how open-source dependencies enter applications when a developer edits package.json, requirements.txt, or pom.xml.",
-      capabilities: [
-        "Red Hat Lightwell Validated, Remediated, and Predisclosure repository tiers for governed third-party OSS intake.",
-        "Red Hat Trusted Libraries (Python) providing hardened, vetted library builds with provenance.",
-        "Automated SBOM, VEX/CSAF, and SLSA Level 3 provenance emitted at intake so downstream scanners and Conforma can verify origin."
+      id: "devsecops",
+      label: "1. App & DevSecOps",
+      title: "Trusted Software Supply Chain & GitOps Delivery",
+      subtitle: "From governed OSS intake and Git governance through a signed pipeline to declarative production.",
+      overviewNote:
+        "Select any node on the blueprint (or press Play / Next) to inspect how each stage enforces NIS2 controls and produces verifiable audit evidence. Flow colours distinguish Artifact/Image delivery (cyan), Git/Governance control loops (violet), and SBOM/VEX/Audit telemetry (emerald).",
+      nodes: [
+        {
+          id: "lightwell",
+          step: 1,
+          x: 24, y: 24, w: 200, h: 86,
+          hue: "artifact",
+          shortTitle: "Governed OSS Intake",
+          stack: "Red Hat Lightwell · Trusted Libraries",
+          tagline: "Trusted source of truth for 3rd-party open-source libraries",
+          narration: "Stage 1: Developers pull vetted 3rd-party libraries from Lightwell / Trusted Libraries instead of blind public registries.",
+          whatHappens:
+            "Instead of pulling unvetted packages directly from public npm, PyPI, or Maven registries, application dependencies are consumed from governed repositories built from source with SLSA Level 3 provenance, SBOMs, and VEX/CSAF advisories.",
+          governanceNote:
+            "Closes the #1 blind spot in modern app delivery: how third-party open source enters apps when a developer edits package.json, requirements.txt, or pom.xml.",
+          capabilities: [
+            "Red Hat Lightwell Validated, Remediated, and Predisclosure repository tiers for governed OSS intake.",
+            "Red Hat Trusted Libraries (Python) providing hardened, vetted library builds with provenance.",
+            "Automated SBOM, VEX/CSAF, and SLSA Level 3 provenance emitted at intake."
+          ],
+          enisaControls: [
+            { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Supply Chain Policy & FOSS Vetting" },
+            { ref: "6.1", qId: "6-1-secure-acquisition", label: "Security in ICT Acquisition" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Patching & Backported Fixes" },
+            { ref: "6.9", qId: "6-9-malware-protection", label: "Malware & Supply-Chain Protection" }
+          ],
+          auditEvidence: [
+            "Approved repository policy restricting CI builds to governed Lightwell / Trusted Libraries sources.",
+            "Per-package SLSA Level 3 provenance, SBOMs, and VEX/CSAF remediation records.",
+            "Documented supplier SLA instead of unvetted community pulls."
+          ]
+        },
+        {
+          id: "git-sot",
+          step: 2,
+          x: 24, y: 152, w: 200, h: 86,
+          hue: "governance",
+          shortTitle: "Git (Source of Truth)",
+          stack: "Branch Protection · PR Reviews · Signed Commits",
+          tagline: "Governance, segregation of duties, and immutable audit trail",
+          narration: "Stage 2: Git enforces branch protection, mandatory peer review, and signed commits for code and GitOps manifests.",
+          whatHappens:
+            "Application code, Containerfiles, CI definitions, and Kubernetes/OpenShift GitOps manifests live in Git. Branch protection blocks direct pushes to main, enforces mandatory peer review, requires passing CI checks, and records every approval with an immutable commit SHA.",
+          governanceNote:
+            "Where technical execution meets NIS2 governance: every production change has a named author, an independent reviewer (segregation of duties), a timestamp, and a linked ticket.",
+          capabilities: [
+            "Branch protection rules preventing unreviewed merges or self-approved production changes.",
+            "Required pull-request peer reviews and automated status checks before merge.",
+            "Signed commits and immutable git history linking every deployed digest to an exact commit."
+          ],
+          enisaControls: [
+            { ref: "1.2", qId: "1-2-roles-responsibilities", label: "Accountability & Segregation of Duties" },
+            { ref: "6.2", qId: "6-2-secure-development", label: "Secure Development & Version Control" },
+            { ref: "6.4", qId: "6-4-change-maintenance", label: "Change Management & Approvals" },
+            { ref: "12.4", qId: "12-4-asset-inventory", label: "Declarative Configuration Baseline" }
+          ],
+          auditEvidence: [
+            "Branch-protection export proving mandatory peer review and status-check enforcement.",
+            "PR audit logs showing author, independent approver, timestamp, and CI check results.",
+            "OCI revision label (org.opencontainers.image.revision) traceable to the exact git commit."
+          ]
+        },
+        {
+          id: "base-registry",
+          step: 3,
+          x: 24, y: 280, w: 200, h: 86,
+          hue: "artifact",
+          shortTitle: "Base Images & Registry",
+          stack: "RHHI / UBI · Red Hat Quay · Clair",
+          tagline: "Signed OS base layers, embedded CPE metadata, and immutable registry",
+          narration: "Stage 3: Apps build on signed Red Hat Hardened Images / UBI stored in Quay with immutable digests and Clair scanning.",
+          whatHappens:
+            "Applications build on commercially supported, Red Hat-signed container base images (Red Hat Hardened Images or UBI) carrying embedded CPE/content-set metadata (/usr/share/buildinfo/content-sets.json). Images live in Red Hat Quay with immutable digests, RBAC, and Clair scanning.",
+          governanceNote:
+            "Eliminates fourth-party rebuild ambiguity: every OS RPM is signed by a single accountable supplier with commercial patch SLAs and authoritative CSAF 2.0 VEX feeds.",
+          capabilities: [
+            "Red Hat Hardened Images and UBI 9 with signed RPMs and embedded CPE manifests.",
+            "Red Hat Quay enterprise registry with immutable tags/digests, RBAC, geo-replication, and audit logs.",
+            "Integrated Clair scanning using Red Hat CPE + CSAF/VEX data to reduce false positives."
+          ],
+          enisaControls: [
+            { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Accountable OS Supplier & SLA" },
+            { ref: "6.2", qId: "6-2-secure-development", label: "Hardened Build Foundation" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Timely OS Security Updates" },
+            { ref: "6.10", qId: "6-10-vulnerability-disclosure", label: "Accurate CPE / VEX Scanning" },
+            { ref: "12.4", qId: "12-4-asset-inventory", label: "Central Image & Digest Inventory" }
+          ],
+          auditEvidence: [
+            "RPM vendor & GPG signature output plus embedded /usr/share/buildinfo/content-sets.json.",
+            "Quay immutable digest history, RBAC access logs, and Clair scan reports.",
+            "Red Hat CSAF 2.0 VEX advisories proving backported CVE triage status."
+          ]
+        },
+        {
+          id: "pipeline",
+          step: 4,
+          x: 280, y: 142, w: 210, h: 106,
+          hue: "build",
+          shortTitle: "Trusted App Pipeline",
+          stack: "Advanced Dev Suite · RHTAS · Conforma",
+          tagline: "Automated build, security tests, cryptographic signing, and policy gates",
+          narration: "Stage 4: Advanced Developer Suite builds, tests, generates SBOM/SLSA, signs via RHTAS, and enforces Conforma policy gates.",
+          whatHappens:
+            "Red Hat Advanced Developer Suite / Developer Hub (formerly RHTAP) provides golden-path CI templates that build the container, run SAST/SCA/secret scans, generate SPDX/CycloneDX SBOMs and SLSA provenance, sign artifacts with RHTAS (Sigstore + Rekor), and evaluate Conforma policy gates before promotion.",
+          governanceNote:
+            "Turns written security policies into non-bypassable CI gates: unsigned images, missing SBOMs, unapproved dependency sources, or failed tests are blocked automatically.",
+          capabilities: [
+            "Golden-path templates in Red Hat Developer Hub / Advanced Developer Suite (formerly RHTAP).",
+            "Red Hat Trusted Artifact Signer (RHTAS) keyless Sigstore/Cosign signing with Fulcio CA and Rekor log.",
+            "Conforma policy-as-code verification of signatures, SBOMs, SLSA provenance, and test results."
+          ],
+          enisaControls: [
+            { ref: "6.2", qId: "6-2-secure-development", label: "Secure CI/CD & Build Provenance" },
+            { ref: "6.4", qId: "6-4-change-maintenance", label: "Policy-Gated Promotion" },
+            { ref: "6.5", qId: "6-5-security-testing", label: "Automated Security Testing" },
+            { ref: "6.9", qId: "6-9-malware-protection", label: "Tamper-Evident Artifact Integrity" }
+          ],
+          auditEvidence: [
+            "Immutable SLSA provenance attestation linking builder identity, git commit, and base digest.",
+            "RHTAS cryptographic signatures and Rekor transparency-log entries per released digest.",
+            "Conforma policy evaluation reports showing pass/fail gate results prior to promotion."
+          ]
+        },
+        {
+          id: "tpa",
+          step: 5,
+          x: 542, y: 42, w: 196, h: 92,
+          hue: "telemetry",
+          shortTitle: "SBOM & VEX Hub (TPA)",
+          stack: "Red Hat Trusted Profile Analyzer",
+          tagline: "Continuous OS + app dependency inventory and VEX triage",
+          narration: "Stage 5: TPA ingests every build's SBOM and correlates it continuously against Red Hat CSAF 2.0 and upstream VEX.",
+          whatHappens:
+            "Every build publishes its CycloneDX/SPDX SBOM (covering both OS RPMs and application/vendored libraries) into Red Hat Trusted Profile Analyzer (TPA), which continuously correlates them against Red Hat CSAF 2.0 and upstream VEX advisories.",
+          governanceNote:
+            "Answers 'which production apps are actually affected by CVE-X?' in minutes and distinguishes genuine exposure from VEX-confirmed not_affected findings.",
+          capabilities: [
+            "Centralized ingestion and storage of CycloneDX and SPDX SBOMs across all applications.",
+            "Continuous correlation against Red Hat CSAF 2.0 and upstream VEX advisories.",
+            "Cross-application blast-radius queries by package PURL, CVE ID, or licence."
+          ],
+          enisaControls: [
+            { ref: "6.10", qId: "6-10-vulnerability-disclosure", label: "Vulnerability Triage & VEX" },
+            { ref: "12.4", qId: "12-4-asset-inventory", label: "Complete Software Asset Inventory" }
+          ],
+          auditEvidence: [
+            "Exportable CycloneDX/SPDX SBOM archive covering OS and application-layer libraries.",
+            "Timestamped VEX/CSAF triage records showing prioritisation and not_affected justifications.",
+            "Blast-radius reports demonstrating rapid CVE impact identification."
+          ]
+        },
+        {
+          id: "runtime",
+          step: 6,
+          x: 542, y: 248, w: 196, h: 102,
+          hue: "runtime",
+          shortTitle: "GitOps & Prod Runtime",
+          stack: "OpenShift GitOps · OpenShift · RHACS",
+          tagline: "Declarative deployment, admission enforcement, and runtime protection",
+          narration: "Stage 6: OpenShift GitOps reconciles approved Git state into OpenShift while RHACS enforces signatures and runtime security.",
+          whatHappens:
+            "OpenShift GitOps (Argo CD) continuously reconciles production clusters to match approved Git state — eliminating manual drift and making rollback a repeatable, auditable git revert through the same reviewed path. OpenShift + RHACS enforce admission signature policies, network segmentation, restricted SCCs, and runtime threat detection.",
+          governanceNote:
+            "Closes the loop back to Git: no ad-hoc production kubectl edits. Desired state is reviewed in Git, verified at admission, enforced at runtime, and continuously monitored.",
+          capabilities: [
+            "OpenShift GitOps (Argo CD) declarative reconciliation, drift detection, and full sync history.",
+            "OpenShift restricted-v2 SCC (non-root UID), RBAC, and NetworkPolicy micro-segmentation.",
+            "RHACS admission control (blocking unsigned/non-compliant images) and runtime threat detection."
+          ],
+          enisaControls: [
+            { ref: "3.2", qId: "3-2-monitoring-logging", label: "Runtime Monitoring & Logging" },
+            { ref: "6.4", qId: "6-4-change-maintenance", label: "Declarative GitOps Change Control" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Controlled Rolling Updates" },
+            { ref: "6.7", qId: "6-7-network-security", label: "Network Segmentation" },
+            { ref: "11.1", qId: "11-1-access-policy", label: "Least-Privilege Access & SCCs" },
+            { ref: "11.3", qId: "11-3-privileged-accounts", label: "Privileged Access Governance" }
+          ],
+          auditEvidence: [
+            "OpenShift GitOps sync history proving production matches reviewed Git commits.",
+            "RHACS admission-controller logs verifying only signed, policy-compliant images were admitted.",
+            "RHACS runtime alerts, OpenShift RBAC/SCC policies, and NetworkPolicy exports."
+          ]
+        }
       ],
-      enisaControls: [
-        { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Supply Chain Policy & FOSS Vetting" },
-        { ref: "6.1", qId: "6-1-secure-acquisition", label: "Security in ICT Acquisition" },
-        { ref: "6.6", qId: "6-6-patch-management", label: "Patching & Backported Fixes" },
-        { ref: "6.9", qId: "6-9-malware-protection", label: "Malware & Supply-Chain Protection" }
-      ],
-      auditEvidence: [
-        "Approved repository policy restricting CI builds to governed Lightwell / Trusted Libraries sources.",
-        "Per-package SLSA Level 3 build provenance, SBOMs, and VEX/CSAF remediation records.",
-        "Documented supplier SLA and vulnerability-handling posture instead of unvetted community pulls."
+      edges: [
+        { from: "lightwell", to: "pipeline", kind: "artifact", label: "Vetted libs", d: "M 224 67 C 254 67, 250 170, 280 170" },
+        { from: "git-sot", to: "pipeline", kind: "governance", label: "Reviewed PR", d: "M 224 195 L 280 195" },
+        { from: "base-registry", to: "pipeline", kind: "artifact", label: "Signed base", d: "M 224 323 C 254 323, 250 220, 280 220" },
+        { from: "pipeline", to: "tpa", kind: "telemetry", label: "SBOM + VEX", d: "M 490 172 C 518 172, 514 88, 542 88" },
+        { from: "pipeline", to: "runtime", kind: "artifact", label: "Signed image", d: "M 490 218 C 518 218, 514 292, 542 292" },
+        { from: "git-sot", to: "runtime", kind: "governance", label: "GitOps sync", d: "M 124 238 L 124 398 L 640 398 L 640 350" }
       ]
     },
     {
-      id: "git-sot",
-      step: 2,
-      column: "inputs",
-      shortTitle: "Git (Source of Truth)",
-      stack: "Git · Branch Protection · PR Reviews · Signed Commits",
-      tagline: "Governance, segregation of duties, and immutable audit trail",
-      whatHappens:
-        "Application code, Containerfiles, CI definitions, and Kubernetes/OpenShift GitOps manifests all live in Git. Branch protection blocks direct pushes to main, enforces mandatory peer review, requires passing CI checks, and records every approval with an immutable commit SHA.",
-      governanceNote:
-        "Git is where technical execution meets NIS2 governance: every production change has a named author, an independent reviewer (segregation of duties), a timestamp, and a linked ticket or rationale.",
-      capabilities: [
-        "Branch protection rules preventing unreviewed merges or self-approved production changes.",
-        "Required pull-request peer reviews and automated status checks before merge.",
-        "Signed commits and immutable git history linking every deployed container digest back to an exact commit."
+      id: "platform-ops",
+      label: "2. Linux & Platform Ops",
+      title: "Hardened Hybrid Cloud, Fleet Patching & Resilience",
+      subtitle: "Governed RHEL content, automated drift-free patching, compliance telemetry, and backup/DR.",
+      overviewNote:
+        "Illustrative reference architecture for Linux, VM, and OpenShift platform teams: shows how governed OS content, Ansible automation, RHEL hardening, Lightspeed telemetry, and OADP backup/DR work together under NIS2.",
+      nodes: [
+        {
+          id: "satellite",
+          step: 1,
+          x: 24, y: 42, w: 200, h: 92,
+          hue: "artifact",
+          shortTitle: "Content & Patch Source",
+          stack: "Red Hat Satellite · Content Views",
+          tagline: "Versioned, signed OS repositories and staged errata promotion",
+          narration: "Stage 1: Satellite mirrors signed Red Hat RPMs and CSAF errata into versioned dev/test/prod content views.",
+          whatHappens:
+            "Red Hat Satellite provides disconnected or curated mirrors of signed Red Hat Enterprise Linux repositories, freezing immutable content views that promote from Dev → Test → Prod after validation.",
+          governanceNote:
+            "Prevents ad-hoc internet updates in production and proves every host receives only signed, tested patches from an accountable commercial supplier.",
+          capabilities: [
+            "Versioned Content Views and Lifecycle Environments (Dev → Test → Prod) for controlled errata promotion.",
+            "Central host registration, subscription tracking, and lifecycle/EOL visibility across RHEL fleets.",
+            "Signed Red Hat RPM delivery with commercial patch SLAs and CSAF/VEX advisories."
+          ],
+          enisaControls: [
+            { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Accountable OS Supplier & SLA" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Staged Patch Lifecycle" },
+            { ref: "12.4", qId: "12-4-asset-inventory", label: "Host & Package Inventory" }
+          ],
+          auditEvidence: [
+            "Satellite Content View promotion logs showing Dev/Test approval before Prod.",
+            "Fleet errata compliance and RHEL lifecycle/EOL reports.",
+            "RPM GPG verification records across managed hosts."
+          ]
+        },
+        {
+          id: "aap-git",
+          step: 2,
+          x: 24, y: 230, w: 200, h: 96,
+          hue: "governance",
+          shortTitle: "Automation & IaC",
+          stack: "Git · Ansible Automation Platform",
+          tagline: "Peer-reviewed playbooks, automated patching, and zero-drift remediation",
+          narration: "Stage 2: Git-reviewed Ansible playbooks automate OS hardening, rolling patching, and firewall/config changes.",
+          whatHappens:
+            "Hardening baselines, patch playbooks, and network/firewall rules are stored in Git with PR approvals and executed by Red Hat Ansible Automation Platform (AAP) with RBAC, credential vaults, and full job logs.",
+          governanceNote:
+            "Eliminates manual SSH changes: every configuration or patch rollout is peer-reviewed, repeatable, logged, and auditable across thousands of hosts.",
+          capabilities: [
+            "Event-Driven Ansible and scheduled workflows for automated, risk-prioritised patching and remediation.",
+            "Role-based access control, approval gates, and immutable job audit logs in AAP.",
+            "RHEL System Roles for consistent firewalld, crypto-policies, logging, and SELinux enforcement."
+          ],
+          enisaControls: [
+            { ref: "6.4", qId: "6-4-change-maintenance", label: "Automated Change Control" },
+            { ref: "6.6", qId: "6-6-patch-management", label: "Automated Fleet Patching" },
+            { ref: "6.7", qId: "6-7-network-security", label: "Host Firewall & Segmentation" }
+          ],
+          auditEvidence: [
+            "Git PR history for hardening and patching playbooks.",
+            "AAP job execution logs showing who approved, what ran, and which hosts succeeded.",
+            "Automated compliance remediation runbooks and timestamps."
+          ]
+        },
+        {
+          id: "rhel-fleet",
+          step: 3,
+          x: 280, y: 136, w: 210, h: 106,
+          hue: "build",
+          shortTitle: "Hardened OS & Platform",
+          stack: "RHEL (SELinux · FIPS · OpenSCAP) · OpenShift",
+          tagline: "Mandatory access control, validated cryptography, and immutable builds",
+          narration: "Stage 3: RHEL (and Image Mode) + OpenShift enforce SELinux, FIPS crypto-policies, OpenSCAP baselines, and NetworkPolicies.",
+          whatHappens:
+            "Production workloads run on RHEL (including Image Mode / bootc for immutable OS delivery) and OpenShift, enforcing SELinux mandatory access control, system-wide FIPS 140-3 crypto-policies, OpenSCAP hardening profiles (CIS, ANSSI BP-028), and east-west NetworkPolicies.",
+          governanceNote:
+            "Provides verifiable, built-in OS and cluster hardening rather than relying on manual checklists across snowflake servers.",
+          capabilities: [
+            "SELinux enforcing mode and system-wide crypto-policies (TLS 1.2+/1.3, FIPS mode).",
+            "OpenSCAP / Compliance Operator automated scanning against CIS, ANSSI, and E8 baselines.",
+            "OpenShift east-west NetworkPolicy micro-segmentation and restricted SCCs."
+          ],
+          enisaControls: [
+            { ref: "6.3", qId: "6-3-configuration-management", label: "Hardened System Baselines" },
+            { ref: "6.8", qId: "6-8-network-segmentation", label: "East-West Micro-Segmentation" },
+            { ref: "9.1", qId: "9-1-cryptography-policy", label: "Validated Cryptography & TLS" }
+          ],
+          auditEvidence: [
+            "OpenSCAP / Compliance Operator ARF scan reports proving CIS/ANSSI baseline posture.",
+            "System-wide crypto-policy and FIPS verification output.",
+            "SELinux status and OpenShift NetworkPolicy manifests."
+          ]
+        },
+        {
+          id: "lightspeed",
+          step: 4,
+          x: 542, y: 42, w: 196, h: 92,
+          hue: "telemetry",
+          shortTitle: "Telemetry & CVE Triage",
+          stack: "Red Hat Lightspeed (Insights) · SIEM",
+          tagline: "Continuous CVE exposure, configuration drift, and audit log forwarding",
+          narration: "Stage 4: Red Hat Lightspeed continuously tracks fleet CVE exposure, compliance drift, and feeds remediation playbooks.",
+          whatHappens:
+            "Red Hat Lightspeed (formerly Red Hat Insights) continuously analyses registered RHEL fleets for CVE exposure, OpenSCAP compliance drift, and configuration risks, while centralized logging forwards OS and cluster audit logs to the organisation's SIEM.",
+          governanceNote:
+            "Turns point-in-time annual audits into continuous visibility across every server and cluster, with one-click Ansible remediation playbooks.",
+          capabilities: [
+            "Continuous CVE prioritisation and compliance-drift dashboards across hybrid RHEL estates.",
+            "Automated Ansible remediation playbook generation linked to AAP.",
+            "Centralised OpenShift Logging / RHEL auditd forwarding to external SIEM."
+          ],
+          enisaControls: [
+            { ref: "3.2", qId: "3-2-monitoring-logging", label: "Centralised Logging & Telemetry" },
+            { ref: "6.10", qId: "6-10-vulnerability-disclosure", label: "Continuous CVE Exposure Triage" },
+            { ref: "12.4", qId: "12-4-asset-inventory", label: "Live Fleet Inventory" }
+          ],
+          auditEvidence: [
+            "Lightspeed CVE exposure and OpenSCAP compliance trend exports.",
+            "SIEM log-ingestion proof and tamper-evident audit retention records.",
+            "Closed-loop remediation tickets linking detected drift to AAP runs."
+          ]
+        },
+        {
+          id: "backup-dr",
+          step: 5,
+          x: 542, y: 242, w: 196, h: 96,
+          hue: "runtime",
+          shortTitle: "Backup, DR & Continuity",
+          stack: "OpenShift OADP · Multi-Cluster DR",
+          tagline: "Encrypted, tested backups and repeatable disaster recovery",
+          narration: "Stage 5: OADP and automated DR runbooks back up stateful workloads and verify restore RTO/RPO regularly.",
+          whatHappens:
+            "OpenShift API for Data Protection (OADP) schedules encrypted backups of cluster state and persistent volumes to isolated object storage, paired with automated Ansible/GitOps DR runbooks tested on a regular cadence.",
+          governanceNote:
+            "NIS2 auditors specifically check whether backups are immutable/isolated AND whether restore drills actually prove RTO/RPO targets.",
+          capabilities: [
+            "OADP scheduled application and persistent-volume backups to off-cluster/immutable storage.",
+            "GitOps + AAP repeatable cluster rebuild and failover orchestration.",
+            "Documented, periodic restore tests validating recovery time (RTO) and point (RPO)."
+          ],
+          enisaControls: [
+            { ref: "4.1", qId: "4-1-continuity-recovery-plan", label: "Business Continuity & DR" },
+            { ref: "4.2", qId: "4-2-backup-redundancy", label: "Encrypted Backups & Restore Testing" }
+          ],
+          auditEvidence: [
+            "OADP backup schedules, encryption settings, and immutable storage policy.",
+            "Timestamped restore-drill reports proving measured RTO/RPO.",
+            "Failover runbooks stored in Git."
+          ]
+        }
       ],
-      enisaControls: [
-        { ref: "1.2", qId: "1-2-roles-responsibilities", label: "Accountability & Segregation of Duties" },
-        { ref: "6.2", qId: "6-2-secure-development", label: "Secure Development & Version Control" },
-        { ref: "6.4", qId: "6-4-change-maintenance", label: "Change Management & Approvals" },
-        { ref: "12.4", qId: "12-4-asset-inventory", label: "Declarative Configuration Baseline" }
-      ],
-      auditEvidence: [
-        "Branch-protection configuration export proving mandatory peer review and status-check enforcement.",
-        "Pull-request audit logs showing author, independent approver, timestamp, and CI check results.",
-        "OCI image revision label (org.opencontainers.image.revision) traceable to the exact signed git commit."
+      edges: [
+        { from: "satellite", to: "rhel-fleet", kind: "artifact", label: "Signed RPMs", d: "M 224 88 C 254 88, 250 172, 280 172" },
+        { from: "aap-git", to: "rhel-fleet", kind: "governance", label: "Playbooks", d: "M 224 278 C 254 278, 250 208, 280 208" },
+        { from: "rhel-fleet", to: "lightspeed", kind: "telemetry", label: "Telemetry", d: "M 490 170 C 518 170, 514 88, 542 88" },
+        { from: "rhel-fleet", to: "backup-dr", kind: "artifact", label: "Backups", d: "M 490 212 C 518 212, 514 290, 542 290" },
+        { from: "lightspeed", to: "aap-git", kind: "governance", label: "Remediation", d: "M 640 42 L 640 16 L 124 16 L 124 230" }
       ]
     },
     {
-      id: "base-registry",
-      step: 3,
-      column: "inputs",
-      shortTitle: "Base Images & Registry",
-      stack: "Red Hat Hardened Images / UBI · Red Hat Quay · Clair",
-      tagline: "Signed OS base layers, embedded CPE metadata, and immutable registry",
-      whatHappens:
-        "Applications build on commercially supported, Red Hat-signed container base images (Red Hat Hardened Images or UBI) carrying embedded CPE/content-set metadata (/usr/share/buildinfo/content-sets.json). Images are stored in Red Hat Quay with immutable digests, RBAC, and continuous Clair vulnerability scanning.",
-      governanceNote:
-        "Eliminates the fourth-party rebuild ambiguity of community clones: every OS RPM is signed by a single accountable supplier with commercial patch SLAs and authoritative CSAF 2.0 VEX feeds.",
-      capabilities: [
-        "Red Hat Hardened Images (minimal, hardened container bases) and UBI 9 with signed RPMs and embedded CPE manifests.",
-        "Red Hat Quay enterprise registry with immutable tags/digests, repository RBAC, geo-replication, and audit logs.",
-        "Integrated Clair vulnerability scanning using Red Hat CPE + CSAF/VEX data to reduce false positives on backported fixes."
+      id: "iam",
+      label: "3. Identity & Access (IAM)",
+      title: "Zero-Trust Identity, MFA & Least-Privilege Access",
+      subtitle: "Centralised SSO/MFA, Linux host RBAC, workload identity, and full access auditability.",
+      overviewNote:
+        "Illustrative reference architecture for Identity & Access Management (IAM) teams: shows how HR joiner/mover/leaver feeds, Red Hat Build of Keycloak, Red Hat IdM, and OpenShift RBAC enforce least privilege and MFA under NIS2 Chapters 4 and 11.",
+      nodes: [
+        {
+          id: "hr-dir",
+          step: 1,
+          x: 24, y: 140, w: 196, h: 98,
+          hue: "governance",
+          shortTitle: "HR / Enterprise Directory",
+          stack: "Joiner · Mover · Leaver Source",
+          tagline: "Authoritative identity lifecycle and timely offboarding",
+          narration: "Stage 1: HR / Enterprise Directory triggers automated onboarding, role changes, and immediate leaver revocation.",
+          whatHappens:
+            "The organisation's HR system and enterprise directory act as the authoritative source for employee and contractor identities, driving automated provisioning on hire, role updates on transfer, and immediate deprovisioning on exit.",
+          governanceNote:
+            "Orphaned accounts of former employees or contractors are one of the most common NIS2 audit findings under Chapters 4 and 11.",
+          capabilities: [
+            "Authoritative identity lifecycle tied to HR joiner/mover/leaver events.",
+            "Periodic access recertification reviews for privileged and application roles.",
+            "Automated federation into downstream SSO and Linux identity domains."
+          ],
+          enisaControls: [
+            { ref: "10.3", qId: "10-3-termination-procedures", label: "Offboarding & Access Revocation" },
+            { ref: "11.2", qId: "11-2-access-rights", label: "Identity & Access Rights Lifecycle" }
+          ],
+          auditEvidence: [
+            "Offboarding logs proving leaver accounts are disabled within target SLA.",
+            "Quarterly/annual access recertification sign-off records.",
+            "Directory sync audit trail."
+          ]
+        },
+        {
+          id: "keycloak",
+          step: 2,
+          x: 278, y: 42, w: 204, h: 96,
+          hue: "build",
+          shortTitle: "SSO & MFA Federation",
+          stack: "Red Hat Build of Keycloak",
+          tagline: "Centralised OIDC/SAML SSO with phishing-resistant MFA",
+          narration: "Stage 2: Red Hat Build of Keycloak enforces centralised SSO and MFA (WebAuthn / FIDO2 / TOTP) across apps and consoles.",
+          whatHappens:
+            "Red Hat Build of Keycloak acts as the central identity broker (OIDC / SAML 2.0), enforcing phishing-resistant MFA (WebAuthn/FIDO2, passkeys, or TOTP), short-lived tokens, and consistent session policies across web apps, Developer Hub, Quay, and OpenShift.",
+          governanceNote:
+            "Replaces scattered local passwords with a single auditable authentication plane supporting modern passwordless / MFA controls.",
+          capabilities: [
+            "Standards-based OIDC and SAML 2.0 federation across platforms and applications.",
+            "Built-in WebAuthn / FIDO2 hardware keys, passkeys, and TOTP multi-factor authentication.",
+            "Centralised session timeouts, brute-force protection, and login event auditing."
+          ],
+          enisaControls: [
+            { ref: "11.1", qId: "11-1-access-policy", label: "Centralised Access Control" },
+            { ref: "11.6", qId: "11-6-authentication", label: "Strong Authentication & Passphrases" },
+            { ref: "11.7", qId: "11-7-mfa", label: "Multi-Factor Authentication (MFA)" }
+          ],
+          auditEvidence: [
+            "Keycloak realm authentication flow exports proving mandatory MFA policies.",
+            "Central login, token-issuance, and failed-authentication event logs.",
+            "Single-click session revocation records for compromised or departed users."
+          ]
+        },
+        {
+          id: "idm",
+          step: 3,
+          x: 278, y: 236, w: 204, h: 96,
+          hue: "artifact",
+          shortTitle: "Linux Host Identity",
+          stack: "Red Hat Identity Management (IdM)",
+          tagline: "Centralised Kerberos, HBAC, sudo rules, and host certificates",
+          narration: "Stage 3: Red Hat IdM governs Linux host login, Host-Based Access Control (HBAC), centralised sudo, and PKI certs.",
+          whatHappens:
+            "Red Hat Identity Management (IdM) provides centralised Kerberos authentication, SSH key management, Host-Based Access Control (HBAC), centralised sudo policies, OTP/smart-card MFA, and automated X.509 certificate issuance across RHEL fleets.",
+          governanceNote:
+            "Eliminates shared root passwords and unmanaged local /etc/sudoers files across Linux servers.",
+          capabilities: [
+            "Centralised Host-Based Access Control (HBAC) restricting which admins can reach which servers.",
+            "Centralised sudo rules and OTP/smart-card MFA for privileged Linux administration.",
+            "Integrated Dogtag CA / certmonger automated host and service certificate lifecycle."
+          ],
+          enisaControls: [
+            { ref: "11.1", qId: "11-1-access-policy", label: "Least-Privilege Host Access" },
+            { ref: "11.3", qId: "11-3-privileged-accounts", label: "Privileged Admin Governance" },
+            { ref: "11.7", qId: "11-7-mfa", label: "MFA for Privileged Linux Access" }
+          ],
+          auditEvidence: [
+            "IdM HBAC and sudo policy exports proving least-privilege admin boundaries.",
+            "Kerberos/SSSD authentication and privilege-escalation audit logs.",
+            "Certificate inventory and automated renewal status."
+          ]
+        },
+        {
+          id: "ocp-rbac",
+          step: 4,
+          x: 540, y: 42, w: 198, h: 96,
+          hue: "runtime",
+          shortTitle: "Cluster & Workload RBAC",
+          stack: "OpenShift RBAC · SCCs · Service Accounts",
+          tagline: "Namespace isolation, non-root workloads, and short-lived tokens",
+          narration: "Stage 4: OpenShift maps federated groups to least-privilege RBAC roles and enforces non-root restricted SCCs.",
+          whatHappens:
+            "OpenShift maps federated Keycloak groups to namespace-scoped RBAC roles, restricts cluster-admin privileges, runs containers under restricted-v2 SCCs (non-root UID), and issues short-lived projected ServiceAccount tokens.",
+          governanceNote:
+            "Ensures neither human operators nor compromised pods have excessive blast radius across namespaces or clusters.",
+          capabilities: [
+            "Group-driven RBAC synced from Keycloak (no local kubeadmin in production).",
+            "Restricted-v2 Security Context Constraints enforcing non-root execution and dropped capabilities.",
+            "Short-lived, audience-bound ServiceAccount tokens for workload-to-workload auth."
+          ],
+          enisaControls: [
+            { ref: "11.1", qId: "11-1-access-policy", label: "Role-Based Access Control" },
+            { ref: "11.3", qId: "11-3-privileged-accounts", label: "Restricted Cluster-Admin Scope" }
+          ],
+          auditEvidence: [
+            "ClusterRoleBinding and RoleBinding exports showing group-based least privilege.",
+            "Proof that kubeadmin is removed and restricted-v2 SCC is enforced.",
+            "Kubernetes API audit logs attributing every action to a federated user."
+          ]
+        },
+        {
+          id: "iam-audit",
+          step: 5,
+          x: 540, y: 236, w: 198, h: 96,
+          hue: "telemetry",
+          shortTitle: "Central Access Audit",
+          stack: "SIEM · Session Recording · Alerts",
+          tagline: "End-to-end attribution for every login, sudo, and API call",
+          narration: "Stage 5: All SSO, IdM/sudo, and OpenShift API audit events stream to SIEM for anomaly detection and audit trails.",
+          whatHappens:
+            "Authentication events from Keycloak, sudo/SSH and terminal session recording (tlog) from RHEL/IdM, and Kubernetes API audit logs from OpenShift stream continuously to the organisation's SIEM for correlation and retention.",
+          governanceNote:
+            "Provides tamper-evident proof of who accessed what, when, and with which approval — essential for both NIS2 incident forensics and supervisory audits.",
+          capabilities: [
+            "RHEL terminal session recording (tlog) for privileged administrative sessions.",
+            "Unified forwarding of Keycloak, IdM/auditd, and OpenShift API audit logs to SIEM.",
+            "Alerting on anomalous privilege escalation, impossible travel, or failed MFA bursts."
+          ],
+          enisaControls: [
+            { ref: "3.2", qId: "3-2-monitoring-logging", label: "Access & Privileged Audit Logging" },
+            { ref: "11.3", qId: "11-3-privileged-accounts", label: "Privileged Session Accountability" }
+          ],
+          auditEvidence: [
+            "SIEM retention configuration and sample correlated login-to-action traces.",
+            "Privileged session recording samples and review procedures.",
+            "Alerting rules for unauthorized privilege-escalation attempts."
+          ]
+        }
       ],
-      enisaControls: [
-        { ref: "5.1", qId: "5-1-supply-chain-policy", label: "Accountable OS Supplier & SLA" },
-        { ref: "6.2", qId: "6-2-secure-development", label: "Hardened Build Foundation" },
-        { ref: "6.6", qId: "6-6-patch-management", label: "Timely OS Security Updates" },
-        { ref: "6.10", qId: "6-10-vulnerability-disclosure", label: "Accurate CPE / VEX Scanning" },
-        { ref: "12.4", qId: "12-4-asset-inventory", label: "Central Image & Digest Inventory" }
-      ],
-      auditEvidence: [
-        "RPM vendor & GPG signature verification output plus embedded /usr/share/buildinfo/content-sets.json.",
-        "Quay immutable image digest history, RBAC access logs, and Clair vulnerability scan reports.",
-        "Red Hat CSAF 2.0 VEX advisories proving backported CVE triage status."
-      ]
-    },
-    {
-      id: "pipeline",
-      step: 4,
-      column: "build",
-      shortTitle: "Trusted Application Pipeline",
-      stack: "Advanced Developer Suite (Developer Hub) · RHTAS · Conforma",
-      tagline: "Automated build, security tests, cryptographic signing, and policy gates",
-      whatHappens:
-        "Red Hat Advanced Developer Suite / Developer Hub (formerly RHTAP) provides golden-path CI templates that build the container image, run SAST/SCA/secret scans, generate SPDX/CycloneDX SBOMs and SLSA build provenance, sign artifacts with Red Hat Trusted Artifact Signer (RHTAS / Sigstore + Rekor), and evaluate Conforma policy-as-code gates before promotion.",
-      governanceNote:
-        "Turns written security policies into automated, non-bypassable CI gates: unsigned images, missing SBOMs, unapproved dependency sources, or failed security tests are blocked automatically before reaching production.",
-      capabilities: [
-        "Golden-path software templates in Red Hat Developer Hub / Advanced Developer Suite (formerly RHTAP) embedding security checks by default.",
-        "Red Hat Trusted Artifact Signer (RHTAS) keyless Sigstore/Cosign signing backed by Fulcio CA and Rekor transparency log.",
-        "Conforma policy-as-code verification of signatures, SBOMs, SLSA provenance, and test results at promotion time."
-      ],
-      enisaControls: [
-        { ref: "6.2", qId: "6-2-secure-development", label: "Secure CI/CD & Build Provenance" },
-        { ref: "6.4", qId: "6-4-change-maintenance", label: "Policy-Gated Promotion" },
-        { ref: "6.5", qId: "6-5-security-testing", label: "Automated Security Testing" },
-        { ref: "6.9", qId: "6-9-malware-protection", label: "Tamper-Evident Artifact Integrity" }
-      ],
-      auditEvidence: [
-        "Immutable SLSA build provenance attestation linking builder identity, git commit, and base image digest.",
-        "RHTAS cryptographic signatures and Rekor transparency-log entries for every released digest.",
-        "Conforma policy evaluation reports showing pass/fail gate results prior to promotion."
-      ]
-    },
-    {
-      id: "tpa",
-      step: 5,
-      column: "verify",
-      shortTitle: "SBOM & VEX Hub (TPA)",
-      stack: "Red Hat Trusted Profile Analyzer (TPA)",
-      tagline: "Continuous OS + application dependency inventory and VEX triage",
-      whatHappens:
-        "Every build publishes its CycloneDX/SPDX SBOM (covering both OS RPMs and application/vendored libraries) into Red Hat Trusted Profile Analyzer (TPA). TPA continuously correlates those SBOMs against Red Hat CSAF 2.0 and upstream VEX advisories.",
-      governanceNote:
-        "Closes the 'are we affected by this zero-day?' scramble: security and GRC teams can query every running service and transitive library in minutes and distinguish genuinely affected deployments from VEX-confirmed 'not_affected' ones.",
-      capabilities: [
-        "Centralized ingestion and storage of CycloneDX and SPDX SBOMs across all applications and base images.",
-        "Continuous correlation against Red Hat CSAF 2.0 and upstream VEX advisories for low-noise triage.",
-        "Cross-application blast-radius queries by package PURL, CVE ID, or licence."
-      ],
-      enisaControls: [
-        { ref: "6.10", qId: "6-10-vulnerability-disclosure", label: "Vulnerability Triage & VEX" },
-        { ref: "12.4", qId: "12-4-asset-inventory", label: "Complete Software Asset Inventory" }
-      ],
-      auditEvidence: [
-        "Exportable CycloneDX/SPDX SBOM archive covering OS packages and application-layer libraries.",
-        "Timestamped VEX/CSAF triage records showing why specific CVEs were prioritised or marked not_affected.",
-        "Blast-radius reports demonstrating rapid CVE impact identification across production workloads."
-      ]
-    },
-    {
-      id: "runtime",
-      step: 6,
-      column: "verify",
-      shortTitle: "GitOps & Production Runtime",
-      stack: "OpenShift GitOps · OpenShift · RHACS",
-      tagline: "Declarative deployment, admission enforcement, and runtime protection",
-      whatHappens:
-        "OpenShift GitOps (Argo CD) continuously reconciles production clusters to match the approved Git state — eliminating manual cluster drift and making rollback a repeatable, auditable git revert through the same reviewed path. At admission and runtime, OpenShift + Red Hat Advanced Cluster Security (RHACS) verify image signatures/policies, enforce network segmentation and restricted SCCs, and detect anomalous runtime behaviour.",
-      governanceNote:
-        "Closes the loop back to Git: nobody SSHs into production or applies ad-hoc kubectl edits. Desired state is reviewed in Git, verified at admission, enforced at runtime, and continuously monitored.",
-      capabilities: [
-        "OpenShift GitOps (Argo CD) declarative reconciliation, drift detection, and full deployment/rollback history.",
-        "OpenShift restricted SCC (non-root UID), RBAC, and NetworkPolicy micro-segmentation by default.",
-        "RHACS admission control (blocking unsigned/non-compliant images), compliance checks, and runtime threat detection."
-      ],
-      enisaControls: [
-        { ref: "3.2", qId: "3-2-monitoring-logging", label: "Runtime Monitoring & Logging" },
-        { ref: "6.4", qId: "6-4-change-maintenance", label: "Declarative GitOps Change Control" },
-        { ref: "6.6", qId: "6-6-patch-management", label: "Controlled Rolling Updates" },
-        { ref: "6.7", qId: "6-7-network-security", label: "Network Segmentation" },
-        { ref: "11.1", qId: "11-1-access-policy", label: "Least-Privilege Access & SCCs" },
-        { ref: "11.3", qId: "11-3-privileged-accounts", label: "Privileged Access Governance" }
-      ],
-      auditEvidence: [
-        "OpenShift GitOps sync history proving production matches reviewed Git commits with zero manual drift.",
-        "RHACS admission-controller logs verifying only signed, policy-compliant images were admitted.",
-        "RHACS runtime alerts, OpenShift RBAC/SCC policies, and network-segmentation policy exports."
+      edges: [
+        { from: "hr-dir", to: "keycloak", kind: "governance", label: "JML / OIDC", d: "M 220 175 C 250 175, 248 90, 278 90" },
+        { from: "hr-dir", to: "idm", kind: "governance", label: "Directory sync", d: "M 220 205 C 250 205, 248 284, 278 284" },
+        { from: "keycloak", to: "ocp-rbac", kind: "artifact", label: "OIDC + MFA", d: "M 482 90 L 540 90" },
+        { from: "idm", to: "iam-audit", kind: "telemetry", label: "sudo / tlog", d: "M 482 284 L 540 284" },
+        { from: "keycloak", to: "iam-audit", kind: "telemetry", label: "Auth events", d: "M 380 138 C 380 200, 490 250, 540 264" },
+        { from: "ocp-rbac", to: "iam-audit", kind: "telemetry", label: "API audit", d: "M 639 138 L 639 236" }
       ]
     }
   ];
 
+  // Backward-compatible flat reference to the default DevSecOps stages.
+  var STAGES = BLUEPRINTS[0].nodes;
+
+  var activeBlueprintIndex = 0;
+  // -1 means "All" overview; 0..N-1 selects a specific stage node.
   var activeStageIndex = 0;
+  var playTimer = null;
   var mountedHost = null;
   var mountedDoc = null;
 
@@ -192,226 +552,458 @@
     return node;
   }
 
+  function svgEl(doc, tag, attrs, text) {
+    var node = typeof doc.createElementNS === "function"
+      ? doc.createElementNS(SVG_NS, tag)
+      : doc.createElement(tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      }
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
   function clearNode(node) {
     while (node.firstChild) {
       node.removeChild(node.firstChild);
     }
   }
 
-  function buildNodeButton(doc, stage, index) {
-    var isActive = index === activeStageIndex;
-    var isVisited = index < activeStageIndex;
-    var cls = "nis2-ra-node";
-    if (isActive) {
-      cls += " is-active";
-    } else if (isVisited) {
-      cls += " is-visited";
+  function stopPlay() {
+    if (playTimer !== null) {
+      clearInterval(playTimer);
+      playTimer = null;
     }
-
-    var btn = el(doc, "button", cls, "");
-    btn.setAttribute("type", "button");
-    btn.setAttribute("data-stage-id", stage.id);
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-
-    var topRow = el(doc, "span", "nis2-ra-node-top");
-    topRow.appendChild(el(doc, "span", "nis2-ra-step-num", String(stage.step)));
-    topRow.appendChild(el(doc, "span", "nis2-ra-node-title", stage.shortTitle));
-    btn.appendChild(topRow);
-
-    btn.appendChild(el(doc, "span", "nis2-ra-node-stack", stage.stack));
-
-    var refsRow = el(doc, "span", "nis2-ra-node-refs");
-    var refList = [];
-    for (var i = 0; i < stage.enisaControls.length; i++) {
-      refList.push(stage.enisaControls[i].ref);
-    }
-    refsRow.appendChild(el(doc, "span", "nis2-ra-ref-chip", "ENISA " + refList.join(" · ")));
-    btn.appendChild(refsRow);
-
-    btn.addEventListener("click", function () {
-      activeStageIndex = index;
-      renderInto(doc, mountedHost);
-    });
-
-    return btn;
   }
 
-  function renderDetailCard(doc, stage) {
-    var card = el(doc, "article", "nis2-ra-detail");
-    card.setAttribute("aria-live", "polite");
-
-    var header = el(doc, "div", "nis2-ra-detail-head");
-    var titleWrap = el(doc, "div", "");
-    titleWrap.appendChild(el(doc, "p", "nis2-ra-detail-kicker", "Stage " + stage.step + " of " + STAGES.length + " · " + stage.stack));
-    titleWrap.appendChild(el(doc, "h3", "nis2-ra-detail-title", stage.shortTitle + " — " + stage.tagline));
-    header.appendChild(titleWrap);
-    card.appendChild(header);
-
-    // Plain-English explanation + governance callout
-    var summaryGrid = el(doc, "div", "nis2-ra-detail-grid");
-
-    var whatBox = el(doc, "div", "nis2-ra-box");
-    whatBox.appendChild(el(doc, "h4", "", "What happens at this stage"));
-    whatBox.appendChild(el(doc, "p", "", stage.whatHappens));
-    summaryGrid.appendChild(whatBox);
-
-    var govBox = el(doc, "div", "nis2-ra-box nis2-ra-box-gov");
-    govBox.appendChild(el(doc, "h4", "", "Governance & audit significance"));
-    govBox.appendChild(el(doc, "p", "", stage.governanceNote));
-    summaryGrid.appendChild(govBox);
-
-    card.appendChild(summaryGrid);
-
-    // NIS2 Controls in Effect (static reference mapping)
-    var controlsSection = el(doc, "div", "nis2-ra-controls-sec");
-    controlsSection.appendChild(el(doc, "h4", "", "NIS2 Controls in Effect (ENISA v1.0)"));
-    var ctrlGrid = el(doc, "div", "nis2-ra-ctrl-grid");
-    for (var i = 0; i < stage.enisaControls.length; i++) {
-      var c = stage.enisaControls[i];
-      var pill = el(doc, "div", "nis2-ra-ctrl-card");
-      var top = el(doc, "div", "nis2-ra-ctrl-top");
-      top.appendChild(el(doc, "strong", "", "ENISA " + c.ref));
-      pill.appendChild(top);
-      pill.appendChild(el(doc, "span", "nis2-ra-ctrl-label", c.label));
-      ctrlGrid.appendChild(pill);
-    }
-    controlsSection.appendChild(ctrlGrid);
-    card.appendChild(controlsSection);
-
-    // Bottom 2-column grid: Capabilities + Audit Evidence
-    var bottomGrid = el(doc, "div", "nis2-ra-detail-grid");
-
-    var capBox = el(doc, "div", "nis2-ra-box");
-    capBox.appendChild(el(doc, "h4", "", "Key Capabilities"));
-    var capUl = el(doc, "ul", "nis2-ra-list");
-    for (var ci = 0; ci < stage.capabilities.length; ci++) {
-      capUl.appendChild(el(doc, "li", "", stage.capabilities[ci]));
-    }
-    capBox.appendChild(capUl);
-    bottomGrid.appendChild(capBox);
-
-    var evBox = el(doc, "div", "nis2-ra-box");
-    evBox.appendChild(el(doc, "h4", "", "Audit Evidence You Can Hand an Assessor"));
-    var evUl = el(doc, "ul", "nis2-ra-list");
-    for (var ei = 0; ei < stage.auditEvidence.length; ei++) {
-      evUl.appendChild(el(doc, "li", "", stage.auditEvidence[ei]));
-    }
-    evBox.appendChild(evUl);
-    bottomGrid.appendChild(evBox);
-
-    card.appendChild(bottomGrid);
-    return card;
+  function currentBlueprint() {
+    return BLUEPRINTS[activeBlueprintIndex] || BLUEPRINTS[0];
   }
 
-  function renderInto(doc, host) {
+  function updateInspector(doc, rail, bp) {
+    clearNode(rail);
+    if (activeStageIndex < 0 || activeStageIndex >= bp.nodes.length) {
+      rail.appendChild(el(doc, "p", "nis2-ra-rail-kicker", bp.label + " · Overview"));
+      rail.appendChild(el(doc, "h3", "nis2-ra-rail-title", bp.title));
+      rail.appendChild(el(doc, "p", "nis2-ra-rail-body", bp.overviewNote));
+      var ul = el(doc, "ul", "nis2-ra-rail-list");
+      for (var i = 0; i < bp.nodes.length; i++) {
+        ul.appendChild(el(doc, "li", "", bp.nodes[i].step + ". " + bp.nodes[i].shortTitle + " (" + bp.nodes[i].stack + ")"));
+      }
+      rail.appendChild(ul);
+      return;
+    }
+
+    var stage = bp.nodes[activeStageIndex];
+    rail.appendChild(el(doc, "p", "nis2-ra-rail-kicker", "Stage " + stage.step + " of " + bp.nodes.length + " · " + stage.stack));
+    rail.appendChild(el(doc, "h3", "nis2-ra-rail-title", stage.shortTitle));
+    rail.appendChild(el(doc, "p", "nis2-ra-rail-tagline", stage.tagline));
+
+    var secWhat = el(doc, "div", "nis2-ra-rail-sec");
+    secWhat.appendChild(el(doc, "h4", "", "What happens here"));
+    secWhat.appendChild(el(doc, "p", "", stage.whatHappens));
+    rail.appendChild(secWhat);
+
+    var secGov = el(doc, "div", "nis2-ra-rail-sec nis2-ra-rail-gov");
+    secGov.appendChild(el(doc, "h4", "", "Governance & audit significance"));
+    secGov.appendChild(el(doc, "p", "", stage.governanceNote));
+    rail.appendChild(secGov);
+
+    var secCtrl = el(doc, "div", "nis2-ra-rail-sec");
+    secCtrl.appendChild(el(doc, "h4", "", "NIS2 Controls in Effect (ENISA v1.0)"));
+    var chips = el(doc, "div", "nis2-ra-rail-chips");
+    for (var ci = 0; ci < stage.enisaControls.length; ci++) {
+      var c = stage.enisaControls[ci];
+      var chip = el(doc, "div", "nis2-ra-rail-chip");
+      chip.appendChild(el(doc, "strong", "", "ENISA " + c.ref));
+      chip.appendChild(doc.createTextNode(" — " + c.label));
+      chips.appendChild(chip);
+    }
+    secCtrl.appendChild(chips);
+    rail.appendChild(secCtrl);
+
+    var secCap = el(doc, "div", "nis2-ra-rail-sec");
+    secCap.appendChild(el(doc, "h4", "", "Key Capabilities"));
+    var capUl = el(doc, "ul", "nis2-ra-rail-list");
+    for (var k = 0; k < stage.capabilities.length; k++) {
+      capUl.appendChild(el(doc, "li", "", stage.capabilities[k]));
+    }
+    secCap.appendChild(capUl);
+    rail.appendChild(secCap);
+
+    var secEv = el(doc, "div", "nis2-ra-rail-sec");
+    secEv.appendChild(el(doc, "h4", "", "Audit Evidence Produced"));
+    var evUl = el(doc, "ul", "nis2-ra-rail-list");
+    for (var e = 0; e < stage.auditEvidence.length; e++) {
+      evUl.appendChild(el(doc, "li", "", stage.auditEvidence[e]));
+    }
+    secEv.appendChild(evUl);
+    rail.appendChild(secEv);
+  }
+
+  function buildStudio(doc, host) {
     if (!doc || !host) {
       return;
     }
     clearNode(host);
-    var activeStage = STAGES[activeStageIndex] || STAGES[0];
+    var bp = currentBlueprint();
 
-    // Intro + explicit standalone scope note
+    // Top disclaimer + blueprint switcher
     host.appendChild(el(doc, "p", "nis2-ra-intro",
-      "Illustrative example only — not tailored to your survey answers (use Tabs 2 and 3 for your scored gaps and personalised Red Hat mapping). Click any stage on the map or step through the guided tour to see how governed OSS intake, Git governance, hardened base images, a Trusted Application Pipeline, SBOM/VEX management, and GitOps production address NIS2 controls and produce audit evidence."));
+      "Illustrative example only — not tailored to your survey answers (use Tabs 2 and 3 for your scored gaps and personalised Red Hat mapping). Pick a team blueprint below and click any node or step through the guided flow."));
 
-    // Guided tour controls bar
-    var tourBar = el(doc, "div", "nis2-ra-tour-bar");
-    var btnPrev = el(doc, "button", "nis2-ra-tour-btn", "\u25C0 Previous");
-    btnPrev.setAttribute("type", "button");
-    if (activeStageIndex === 0) {
-      btnPrev.setAttribute("disabled", "disabled");
+    var bpBar = el(doc, "div", "nis2-ra-bp-bar");
+    bpBar.setAttribute("role", "group");
+    bpBar.setAttribute("aria-label", "Reference architecture blueprint");
+    for (var b = 0; b < BLUEPRINTS.length; b++) {
+      (function (idx) {
+        var btn = el(doc, "button", "nis2-ra-bp-btn", BLUEPRINTS[idx].label);
+        btn.setAttribute("type", "button");
+        btn.setAttribute("data-blueprint-id", BLUEPRINTS[idx].id);
+        btn.setAttribute("aria-pressed", idx === activeBlueprintIndex ? "true" : "false");
+        btn.addEventListener("click", function () {
+          stopPlay();
+          activeBlueprintIndex = idx;
+          activeStageIndex = 0;
+          buildStudio(doc, host);
+        });
+        bpBar.appendChild(btn);
+      })(b);
     }
-    var stepIndicator = el(doc, "span", "nis2-ra-tour-status",
-      "Step " + activeStage.step + " of " + STAGES.length + ": " + activeStage.shortTitle);
-    var btnNext = el(doc, "button", "nis2-ra-tour-btn nis2-ra-tour-primary",
-      activeStageIndex === STAGES.length - 1 ? "Restart Tour \u21BA" : "Next Stage \u25B6");
+    host.appendChild(bpBar);
+
+    // Dark blueprint studio sheet (Praxis-inspired)
+    var sheet = el(doc, "div", "nis2-ra-sheet");
+
+    // Studio header: title + playback/step controls
+    var head = el(doc, "div", "nis2-ra-sheet-head");
+    var titleBox = el(doc, "div", "");
+    titleBox.appendChild(el(doc, "h3", "nis2-ra-sheet-title", bp.title));
+    titleBox.appendChild(el(doc, "p", "nis2-ra-sheet-sub", bp.subtitle));
+    head.appendChild(titleBox);
+
+    var controls = el(doc, "div", "nis2-ra-controls");
+    var btnPrev = el(doc, "button", "nis2-ra-ctrl-btn", "\u25C0 Prev");
+    btnPrev.setAttribute("type", "button");
+    var btnPlay = el(doc, "button", "nis2-ra-ctrl-btn nis2-ra-play-btn", "\u25B6 Play");
+    btnPlay.setAttribute("type", "button");
+    var btnNext = el(doc, "button", "nis2-ra-ctrl-btn nis2-ra-next-btn", "Next \u25B6");
     btnNext.setAttribute("type", "button");
+    controls.appendChild(btnPrev);
+    controls.appendChild(btnPlay);
+    controls.appendChild(btnNext);
+    head.appendChild(controls);
+    sheet.appendChild(head);
+
+    // Phase chips row (All | 1..N)
+    var chipRow = el(doc, "div", "nis2-ra-phase-row");
+    var chipButtons = [];
+
+    var btnAll = el(doc, "button", "nis2-ra-phase-chip", "All");
+    btnAll.setAttribute("type", "button");
+    btnAll.setAttribute("data-stage-index", "-1");
+    chipRow.appendChild(btnAll);
+    chipButtons.push({ index: -1, btn: btnAll });
+
+    for (var s = 0; s < bp.nodes.length; s++) {
+      var cb = el(doc, "button", "nis2-ra-phase-chip", bp.nodes[s].step + ". " + bp.nodes[s].shortTitle);
+      cb.setAttribute("type", "button");
+      cb.setAttribute("data-stage-index", String(s));
+      chipRow.appendChild(cb);
+      chipButtons.push({ index: s, btn: cb });
+    }
+    sheet.appendChild(chipRow);
+
+    // 1-line live narration strip
+    var narr = el(doc, "div", "nis2-ra-narr", "");
+    narr.setAttribute("aria-live", "polite");
+    sheet.appendChild(narr);
+
+    // Split-pane workspace: SVG topology on left, Sticky Inspector Rail on right
+    var workspace = el(doc, "div", "nis2-ra-workspace");
+
+    // Left pane: SVG canvas + line key legend
+    var canvasWrap = el(doc, "div", "nis2-ra-canvas-wrap");
+    var svg = svgEl(doc, "svg", {
+      "class": "nis2-ra-svg",
+      "viewBox": "0 0 760 420",
+      "role": "img",
+      "aria-label": bp.title + " interactive architecture diagram"
+    });
+
+    // Arrowhead markers
+    var defs = svgEl(doc, "defs", {});
+    var markerDefs = [
+      ["mk-artifact", "#4fd1e0"],
+      ["mk-governance", "#a99cf5"],
+      ["mk-telemetry", "#3ad29f"],
+      ["mk-dim", "#475569"]
+    ];
+    for (var m = 0; m < markerDefs.length; m++) {
+      var mk = svgEl(doc, "marker", {
+        id: markerDefs[m][0] + "-" + bp.id,
+        viewBox: "0 0 10 10",
+        refX: "8",
+        refY: "5",
+        markerWidth: "7",
+        markerHeight: "7",
+        orient: "auto-start-reverse"
+      });
+      mk.appendChild(svgEl(doc, "path", { d: "M 0 1 L 10 5 L 0 9 z", fill: markerDefs[m][1] }));
+      defs.appendChild(mk);
+    }
+    svg.appendChild(defs);
+
+    // Edges layer (rendered under nodes)
+    var edgeEls = [];
+    var edgesGroup = svgEl(doc, "g", { "class": "nis2-ra-edges" });
+    for (var ei = 0; ei < bp.edges.length; ei++) {
+      var edge = bp.edges[ei];
+      var eg = svgEl(doc, "g", {
+        "class": "nis2-ra-edge nis2-ra-edge-" + edge.kind,
+        "data-from": edge.from,
+        "data-to": edge.to
+      });
+      var path = svgEl(doc, "path", {
+        "d": edge.d,
+        "fill": "none",
+        "marker-end": "url(#mk-" + edge.kind + "-" + bp.id + ")"
+      });
+      eg.appendChild(path);
+      edgesGroup.appendChild(eg);
+      edgeEls.push({ edge: edge, g: eg });
+    }
+    svg.appendChild(edgesGroup);
+
+    // Nodes layer (interactive SVG groups)
+    var nodeEls = [];
+    var nodesGroup = svgEl(doc, "g", { "class": "nis2-ra-nodes" });
+    for (var ni = 0; ni < bp.nodes.length; ni++) {
+      var nd = bp.nodes[ni];
+      var ng = svgEl(doc, "g", {
+        "class": "nis2-ra-svg-node nis2-ra-hue-" + nd.hue,
+        "role": "button",
+        "tabindex": "0",
+        "data-stage-id": nd.id,
+        "aria-label": "Stage " + nd.step + ": " + nd.shortTitle + " (" + nd.stack + ")"
+      });
+      ng.appendChild(svgEl(doc, "rect", {
+        x: nd.x, y: nd.y, width: nd.w, height: nd.h, rx: 8, ry: 8, "class": "nis2-ra-node-rect"
+      }));
+      // Step badge circle
+      ng.appendChild(svgEl(doc, "circle", {
+        cx: nd.x + 20, cy: nd.y + 22, r: 11, "class": "nis2-ra-node-badge"
+      }));
+      ng.appendChild(svgEl(doc, "text", {
+        x: nd.x + 20, y: nd.y + 26, "text-anchor": "middle", "class": "nis2-ra-node-num"
+      }, String(nd.step)));
+      // Title
+      ng.appendChild(svgEl(doc, "text", {
+        x: nd.x + 38, y: nd.y + 26, "class": "nis2-ra-svg-title"
+      }, nd.shortTitle));
+      // Stack subtitle (truncated cleanly if long)
+      var stackText = nd.stack.length > 32 ? nd.stack.slice(0, 31) + "\u2026" : nd.stack;
+      ng.appendChild(svgEl(doc, "text", {
+        x: nd.x + 14, y: nd.y + 50, "class": "nis2-ra-svg-stack"
+      }, stackText));
+      // ENISA refs line
+      var refs = [];
+      for (var ri = 0; ri < nd.enisaControls.length; ri++) {
+        refs.push(nd.enisaControls[ri].ref);
+      }
+      ng.appendChild(svgEl(doc, "text", {
+        x: nd.x + 14, y: nd.y + nd.h - 14, "class": "nis2-ra-svg-refs"
+      }, "ENISA " + refs.join(" · ")));
+
+      nodesGroup.appendChild(ng);
+      nodeEls.push({ index: ni, node: nd, g: ng });
+    }
+    svg.appendChild(nodesGroup);
+    canvasWrap.appendChild(svg);
+
+    // Line-key legend below SVG
+    var legend = el(doc, "div", "nis2-ra-legend");
+    var legItems = [
+      ["nis2-ra-leg-artifact", "Solid cyan: Artifact / Image / Auth flow"],
+      ["nis2-ra-leg-governance", "Dashed violet: Git / Governance / Policy loop"],
+      ["nis2-ra-leg-telemetry", "Dotted emerald: SBOM / VEX / Audit telemetry"]
+    ];
+    for (var li = 0; li < legItems.length; li++) {
+      var item = el(doc, "span", "nis2-ra-leg-item");
+      item.appendChild(el(doc, "span", "nis2-ra-leg-swatch " + legItems[li][0], ""));
+      item.appendChild(doc.createTextNode(legItems[li][1]));
+      legend.appendChild(item);
+    }
+    canvasWrap.appendChild(legend);
+    workspace.appendChild(canvasWrap);
+
+    // Right pane: Sticky Inspector Rail
+    var rail = el(doc, "aside", "nis2-ra-rail");
+    rail.setAttribute("aria-label", "Stage inspector");
+    workspace.appendChild(rail);
+
+    sheet.appendChild(workspace);
+    host.appendChild(sheet);
+
+    host.appendChild(el(doc, "p", "nis2-ra-footnote",
+      "Illustrative reference architecture only — not an official Red Hat or ENISA endorsement. Product capabilities reflect verified entries in data/redhat-solutions.json. Organisational, HR, and physical controls remain outside these technical blueprints."));
+
+    // In-place state sync (zero DOM teardown -> zero scroll jump!)
+    function syncActiveState() {
+      var activeNode = (activeStageIndex >= 0 && activeStageIndex < bp.nodes.length)
+        ? bp.nodes[activeStageIndex]
+        : null;
+
+      narr.textContent = activeNode ? activeNode.narration : bp.overviewNote;
+
+      // Update phase chips
+      for (var c = 0; c < chipButtons.length; c++) {
+        var isSel = chipButtons[c].index === activeStageIndex;
+        chipButtons[c].btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+      }
+
+      // Update SVG nodes
+      for (var n = 0; n < nodeEls.length; n++) {
+        var isAct = activeNode && nodeEls[n].index === activeStageIndex;
+        var isDim = activeNode && !isAct;
+        var cls = "nis2-ra-svg-node nis2-ra-hue-" + nodeEls[n].node.hue;
+        if (isAct) {
+          cls += " is-active";
+        } else if (isDim) {
+          cls += " is-dim";
+        }
+        nodeEls[n].g.setAttribute("class", cls);
+        nodeEls[n].g.setAttribute("aria-pressed", isAct ? "true" : "false");
+      }
+
+      // Update SVG edges (light up edges connected to active node)
+      for (var e = 0; e < edgeEls.length; e++) {
+        var ed = edgeEls[e].edge;
+        var connected = !activeNode || ed.from === activeNode.id || ed.to === activeNode.id;
+        var ecls = "nis2-ra-edge nis2-ra-edge-" + ed.kind + (connected ? (activeNode ? " is-lit" : "") : " is-dim");
+        edgeEls[e].g.setAttribute("class", ecls);
+      }
+
+      // Update Play button text
+      btnPlay.textContent = playTimer !== null ? "\u23F8 Pause" : "\u25B6 Play";
+      updateInspector(doc, rail, bp);
+    }
+
+    // Wire events
+    for (var cbIdx = 0; cbIdx < chipButtons.length; cbIdx++) {
+      (function (item) {
+        item.btn.addEventListener("click", function () {
+          stopPlay();
+          activeStageIndex = item.index;
+          syncActiveState();
+        });
+      })(chipButtons[cbIdx]);
+    }
+
+    for (var nIdx = 0; nIdx < nodeEls.length; nIdx++) {
+      (function (item) {
+        item.g.addEventListener("click", function () {
+          stopPlay();
+          activeStageIndex = item.index;
+          syncActiveState();
+        });
+        item.g.addEventListener("keydown", function (ev) {
+          if (ev && (ev.key === "Enter" || ev.key === " ")) {
+            if (typeof ev.preventDefault === "function") {
+              ev.preventDefault();
+            }
+            stopPlay();
+            activeStageIndex = item.index;
+            syncActiveState();
+          }
+        });
+      })(nodeEls[nIdx]);
+    }
 
     btnPrev.addEventListener("click", function () {
-      if (activeStageIndex > 0) {
+      stopPlay();
+      if (activeStageIndex <= 0) {
+        activeStageIndex = bp.nodes.length - 1;
+      } else {
         activeStageIndex--;
-        renderInto(doc, host);
       }
+      syncActiveState();
     });
+
     btnNext.addEventListener("click", function () {
-      activeStageIndex = (activeStageIndex + 1) % STAGES.length;
-      renderInto(doc, host);
+      stopPlay();
+      if (activeStageIndex < 0 || activeStageIndex >= bp.nodes.length - 1) {
+        activeStageIndex = 0;
+      } else {
+        activeStageIndex++;
+      }
+      syncActiveState();
     });
 
-    tourBar.appendChild(btnPrev);
-    tourBar.appendChild(stepIndicator);
-    tourBar.appendChild(btnNext);
-    host.appendChild(tourBar);
-
-    // Visual 3-column interactive flow diagram
-    var flow = el(doc, "div", "nis2-ra-flow");
-    flow.setAttribute("role", "region");
-    flow.setAttribute("aria-label", "Interactive NIS2 Reference Architecture Flow");
-
-    // Column 1: Trusted Inputs (Stages 1, 2, 3)
-    var colInputs = el(doc, "div", "nis2-ra-col");
-    colInputs.appendChild(el(doc, "div", "nis2-ra-col-label", "1. Trusted Inputs & Governance"));
-    for (var i = 0; i < STAGES.length; i++) {
-      if (STAGES[i].column === "inputs") {
-        colInputs.appendChild(buildNodeButton(doc, STAGES[i], i));
+    btnPlay.addEventListener("click", function () {
+      if (playTimer !== null) {
+        stopPlay();
+        syncActiveState();
+        return;
       }
-    }
-    flow.appendChild(colInputs);
-
-    // Arrow 1
-    flow.appendChild(el(doc, "div", "nis2-ra-arrow", "\u279C"));
-
-    // Column 2: Build, Sign & Gate (Stage 4)
-    var colBuild = el(doc, "div", "nis2-ra-col nis2-ra-col-center");
-    colBuild.appendChild(el(doc, "div", "nis2-ra-col-label", "2. Build, Sign & Policy Gate"));
-    for (var j = 0; j < STAGES.length; j++) {
-      if (STAGES[j].column === "build") {
-        colBuild.appendChild(buildNodeButton(doc, STAGES[j], j));
+      if (activeStageIndex < 0 || activeStageIndex >= bp.nodes.length - 1) {
+        activeStageIndex = 0;
+      } else {
+        activeStageIndex++;
       }
-    }
-    flow.appendChild(colBuild);
+      syncActiveState();
+      playTimer = setInterval(function () {
+        if (activeStageIndex >= bp.nodes.length - 1) {
+          stopPlay();
+          syncActiveState();
+          return;
+        }
+        activeStageIndex++;
+        syncActiveState();
+      }, 4500);
+      syncActiveState();
+    });
 
-    // Arrow 2
-    flow.appendChild(el(doc, "div", "nis2-ra-arrow", "\u279C"));
-
-    // Column 3: Continuous Visibility & Declarative Runtime (Stages 5, 6)
-    var colVerify = el(doc, "div", "nis2-ra-col");
-    colVerify.appendChild(el(doc, "div", "nis2-ra-col-label", "3. Continuous Visibility & Runtime"));
-    for (var k = 0; k < STAGES.length; k++) {
-      if (STAGES[k].column === "verify") {
-        colVerify.appendChild(buildNodeButton(doc, STAGES[k], k));
-      }
-    }
-    flow.appendChild(colVerify);
-
-    host.appendChild(flow);
-
-    // Active Stage Detail Card
-    host.appendChild(renderDetailCard(doc, activeStage));
-
-    // Independence & illustrative notice
-    host.appendChild(el(doc, "p", "nis2-ra-footnote",
-      "Illustrative reference architecture only — not an official Red Hat or ENISA endorsement. Product capabilities reflect verified entries in data/redhat-solutions.json. Broader infrastructure areas (identity/SSO, fleet OS management, backup/DR) are covered in Tab 3; organisational, HR, and physical controls remain outside this technical pipeline."));
+    syncActiveState();
   }
 
   function mount(host, doc) {
+    stopPlay();
     mountedHost = host || null;
     mountedDoc = doc || (typeof document !== "undefined" ? document : null);
     if (mountedHost && mountedDoc) {
-      renderInto(mountedDoc, mountedHost);
+      buildStudio(mountedDoc, mountedHost);
     }
   }
 
   function refresh() {
-    if (mountedHost && mountedDoc) {
-      renderInto(mountedDoc, mountedHost);
+    // Harmless no-op when already mounted (preserves active stage & prevents scroll jump).
+    if (mountedHost && mountedDoc && !mountedHost.firstChild) {
+      buildStudio(mountedDoc, mountedHost);
     }
   }
 
   function setStage(index) {
-    if (typeof index === "number" && index >= 0 && index < STAGES.length) {
+    var bp = currentBlueprint();
+    if (typeof index === "number" && index >= -1 && index < bp.nodes.length) {
       activeStageIndex = index;
-      refresh();
+    }
+  }
+
+  function setBlueprint(index) {
+    if (typeof index === "number" && index >= 0 && index < BLUEPRINTS.length) {
+      stopPlay();
+      activeBlueprintIndex = index;
+      activeStageIndex = 0;
+      if (mountedHost && mountedDoc) {
+        buildStudio(mountedDoc, mountedHost);
+      }
     }
   }
 
@@ -426,10 +1018,12 @@
   }
 
   NIS2.refArch = {
+    BLUEPRINTS: BLUEPRINTS,
     STAGES: STAGES,
     mount: mount,
     refresh: refresh,
     setStage: setStage,
+    setBlueprint: setBlueprint,
     init: init
   };
 

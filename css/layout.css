@@ -2046,29 +2046,24 @@ select:focus-visible {
 }
 
 /* ---------------------------------------------------------------------------
-   Tab 4: Interactive NIS2 Reference Architecture & Guided Tour
+   Tab 4: Interactive NIS2 Reference Architecture Studio (Praxis-inspired)
    --------------------------------------------------------------------------- */
 .nis2-ra-intro {
-  margin: 0 0 1rem;
+  margin: 0 0 0.85rem;
   color: var(--nis2-muted);
-  font-size: 0.95rem;
-  max-width: 78ch;
+  font-size: 0.93rem;
+  max-width: 84ch;
 }
 
-.nis2-ra-tour-bar {
+.nis2-ra-bp-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-  background: var(--nis2-surface);
-  border: 1px solid var(--nis2-border);
-  border-radius: var(--nis2-radius);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.nis2-ra-tour-btn {
-  padding: 0.45rem 0.85rem;
+.nis2-ra-bp-btn {
+  padding: 0.48rem 0.9rem;
   border-radius: var(--nis2-radius);
   border: 1px solid var(--nis2-border);
   background: #ffffff;
@@ -2079,268 +2074,363 @@ select:focus-visible {
   cursor: pointer;
 }
 
-.nis2-ra-tour-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.nis2-ra-tour-primary {
+.nis2-ra-bp-btn[aria-pressed="true"] {
   background: #0f4c81;
   border-color: #0f4c81;
   color: #ffffff;
 }
 
-.nis2-ra-tour-status {
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-
-.nis2-ra-live-note {
-  margin-left: auto;
-  font-size: 0.84rem;
-  color: var(--nis2-muted);
-}
-
-.nis2-ra-flow {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr;
-  gap: 0.85rem;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  padding: 1.15rem;
-  background: rgba(15, 76, 129, 0.03);
-  border: 1px solid var(--nis2-border);
-  border-radius: var(--nis2-radius);
-}
-
-@media (max-width: 920px) {
-  .nis2-ra-flow {
-    grid-template-columns: 1fr;
-  }
-  .nis2-ra-arrow {
-    transform: rotate(90deg);
-    padding: 0.15rem 0;
-  }
-}
-
-.nis2-ra-col {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.nis2-ra-col-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--nis2-muted);
-  text-align: center;
-}
-
-.nis2-ra-arrow {
-  font-size: 1.6rem;
-  color: #0f4c81;
-  text-align: center;
-  user-select: none;
-}
-
-.nis2-ra-node {
-  display: grid;
-  gap: 0.35rem;
-  text-align: left;
-  padding: 0.85rem 0.95rem;
-  border-radius: var(--nis2-radius);
-  border: 2px solid var(--nis2-border);
-  background: #ffffff;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
-}
-
-.nis2-ra-node:hover {
-  border-color: #0f4c81;
-  transform: translateY(-1px);
-}
-
-.nis2-ra-node.is-visited {
-  border-color: #93c5fd;
-  background: #f8fbff;
-}
-
-.nis2-ra-node.is-active {
-  border-color: #0f4c81;
-  background: #eff6ff;
-  box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.18);
-}
-
-.nis2-ra-node-top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.nis2-ra-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 999px;
-  background: #0f4c81;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.nis2-ra-node-title {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.nis2-ra-node-stack {
-  font-size: 0.82rem;
-  color: var(--nis2-muted);
-}
-
-.nis2-ra-node-refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.15rem;
-}
-
-.nis2-ra-ref-chip,
-.nis2-ra-gap-chip,
-.nis2-ra-met-chip {
-  display: inline-block;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.nis2-ra-ref-chip {
-  background: #e2e8f0;
-  color: #1e293b;
-}
-
-.nis2-ra-gap-chip {
-  background: #b91c1c;
-  color: #ffffff;
-}
-
-.nis2-ra-met-chip {
-  background: #15803d;
-  color: #ffffff;
-}
-
-.nis2-ra-detail {
-  background: var(--nis2-surface);
-  border: 1px solid var(--nis2-border);
-  border-left: 4px solid #0f4c81;
-  border-radius: var(--nis2-radius);
+.nis2-ra-sheet {
+  background:
+    linear-gradient(rgba(79, 209, 224, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 209, 224, 0.04) 1px, transparent 1px),
+    #0b1116;
+  background-size: 24px 24px, 24px 24px, auto;
+  color: #e2edf3;
+  border: 1px solid #2c4250;
+  border-radius: 10px;
   padding: 1.25rem;
   display: grid;
-  gap: 1.15rem;
+  gap: 0.9rem;
 }
 
-.nis2-ra-detail-kicker {
-  margin: 0 0 0.25rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #0f4c81;
-}
-
-.nis2-ra-detail-title {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.nis2-ra-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
-}
-
-.nis2-ra-box {
-  background: #ffffff;
-  border: 1px solid var(--nis2-border);
-  border-radius: var(--nis2-radius);
-  padding: 0.9rem 1rem;
-}
-
-.nis2-ra-box-gov {
-  background: #f8fafc;
-}
-
-.nis2-ra-box h4,
-.nis2-ra-controls-sec h4 {
-  margin: 0 0 0.5rem;
-  font-size: 0.92rem;
-}
-
-.nis2-ra-box p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.nis2-ra-list {
-  margin: 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.4rem;
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.nis2-ra-ctrl-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.6rem;
-}
-
-.nis2-ra-ctrl-card {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: var(--nis2-radius);
-  border: 1px solid var(--nis2-border);
-  background: #ffffff;
-  font-size: 0.85rem;
-}
-
-.nis2-ra-ctrl-top {
+.nis2-ra-sheet-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-bottom: 1px solid #1d2b34;
+  padding-bottom: 0.85rem;
+}
+
+.nis2-ra-sheet-title {
+  margin: 0;
+  font-size: 1.12rem;
+  color: #f1f5f9;
+}
+
+.nis2-ra-sheet-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: #9db0bd;
+}
+
+.nis2-ra-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.nis2-ra-ctrl-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #2c4250;
+  background: #101922;
+  color: #e2edf3;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nis2-ra-ctrl-btn:hover {
+  border-color: #4fd1e0;
+}
+
+.nis2-ra-play-btn {
+  background: #0f4c81;
+  border-color: #4fd1e0;
+  color: #ffffff;
+}
+
+.nis2-ra-phase-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.nis2-ra-phase-chip {
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #2c4250;
+  background: #0e161d;
+  color: #9db0bd;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nis2-ra-phase-chip[aria-pressed="true"] {
+  background: rgba(79, 209, 224, 0.16);
+  border-color: #4fd1e0;
+  color: #ffffff;
+}
+
+.nis2-ra-narr {
+  padding: 0.55rem 0.8rem;
+  border-radius: 6px;
+  border-left: 3px solid #4fd1e0;
+  background: #0c1319;
+  color: #e2edf3;
+  font-size: 0.86rem;
+}
+
+/* Split-pane workspace: SVG on left, Sticky Inspector Rail on right */
+.nis2-ra-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .nis2-ra-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nis2-ra-canvas-wrap {
+  background: #090e13;
+  border: 1px solid #1d2b34;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.nis2-ra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.nis2-ra-edge path {
+  stroke-width: 2.2;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.nis2-ra-edge-artifact path {
+  stroke: #4fd1e0;
+}
+
+.nis2-ra-edge-governance path {
+  stroke: #a99cf5;
+  stroke-dasharray: 7 4;
+}
+
+.nis2-ra-edge-telemetry path {
+  stroke: #3ad29f;
+  stroke-dasharray: 3 4;
+}
+
+.nis2-ra-edge.is-dim {
+  opacity: 0.22;
+}
+
+.nis2-ra-edge.is-lit path {
+  stroke-width: 3.2;
+}
+
+.nis2-ra-svg-node {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.nis2-ra-svg-node:focus {
+  outline: none;
+}
+
+.nis2-ra-svg-node:focus .nis2-ra-node-rect {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.nis2-ra-svg-node.is-dim {
+  opacity: 0.56;
+}
+
+.nis2-ra-node-rect {
+  fill: #0f1821;
+  stroke: #2c4250;
+  stroke-width: 1.5;
+  transition: stroke 0.2s ease, fill 0.2s ease;
+}
+
+.nis2-ra-hue-artifact .nis2-ra-node-rect { stroke: #4fd1e0; }
+.nis2-ra-hue-governance .nis2-ra-node-rect { stroke: #a99cf5; }
+.nis2-ra-hue-build .nis2-ra-node-rect { stroke: #f2a838; }
+.nis2-ra-hue-telemetry .nis2-ra-node-rect { stroke: #3ad29f; }
+.nis2-ra-hue-runtime .nis2-ra-node-rect { stroke: #7cc5f2; }
+
+.nis2-ra-svg-node.is-active .nis2-ra-node-rect {
+  fill: #152534;
+  stroke-width: 2.8;
+}
+
+.nis2-ra-node-badge {
+  fill: #1d3549;
+  stroke: #4fd1e0;
+  stroke-width: 1.2;
+}
+
+.nis2-ra-node-num {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.nis2-ra-svg-title {
+  fill: #f1f5f9;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nis2-ra-svg-stack {
+  fill: #9db0bd;
+  font-size: 10.5px;
+}
+
+.nis2-ra-svg-refs {
+  fill: #4fd1e0;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.nis2-ra-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.76rem;
+  color: #9db0bd;
+  border-top: 1px solid #1d2b34;
+  padding-top: 0.55rem;
+}
+
+.nis2-ra-leg-item {
+  display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+}
+
+.nis2-ra-leg-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top-width: 2.5px;
+}
+
+.nis2-ra-leg-artifact { border-top-style: solid; border-top-color: #4fd1e0; }
+.nis2-ra-leg-governance { border-top-style: dashed; border-top-color: #a99cf5; }
+.nis2-ra-leg-telemetry { border-top-style: dotted; border-top-color: #3ad29f; }
+
+/* Right sticky Inspector Rail */
+.nis2-ra-rail {
+  position: sticky;
+  top: 1rem;
+  background: #0c1319;
+  border: 1px solid #2c4250;
+  border-radius: 8px;
+  padding: 1rem 1.05rem;
+  display: grid;
+  gap: 0.75rem;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.nis2-ra-rail-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4fd1e0;
+}
+
+.nis2-ra-rail-title {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #f8fafc;
+}
+
+.nis2-ra-rail-tagline,
+.nis2-ra-rail-body {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.nis2-ra-rail-sec {
+  border-top: 1px solid #1d2b34;
+  padding-top: 0.65rem;
+  display: grid;
   gap: 0.35rem;
 }
 
-.nis2-ra-ctrl-label {
-  color: var(--nis2-muted);
+.nis2-ra-rail-sec h4 {
+  margin: 0;
   font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9db0bd;
 }
 
-.nis2-ra-ctrl-gap {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #b91c1c;
+.nis2-ra-rail-sec p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #e2edf3;
 }
 
-.nis2-ra-ctrl-ok {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #15803d;
+.nis2-ra-rail-gov {
+  background: rgba(169, 156, 245, 0.07);
+  border: 1px solid rgba(169, 156, 245, 0.25);
+  border-radius: 6px;
+  padding: 0.6rem 0.7rem;
+}
+
+.nis2-ra-rail-chips {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.nis2-ra-rail-chip {
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: #101922;
+  border: 1px solid #1d2b34;
+  font-size: 0.82rem;
+  color: #e2edf3;
+}
+
+.nis2-ra-rail-chip strong {
+  color: #4fd1e0;
+}
+
+.nis2-ra-rail-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #dbe7ee;
 }
 
 .nis2-ra-footnote {
-  margin: 1rem 0 0;
+  margin: 0.85rem 0 0;
   font-size: 0.84rem;
   color: var(--nis2-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nis2-ra-edge path,
+  .nis2-ra-svg-node,
+  .nis2-ra-node-rect {
+    transition: none;
+  }
 }
