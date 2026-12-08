@@ -1,20 +1,51 @@
+title: NIS2 Container Supply-Chain Technical Controls (Gemara Layer 2 PoC)
 metadata:
   id: nis2-container-supply-chain-controls
   type: ControlCatalog
+  gemara-version: "0.17.0"
   version: "1.0.0"
-  title: NIS2 Container Supply-Chain Technical Controls (Gemara Layer 2 PoC)
+  date: "2026-12-08T00:00:00Z"
   description: >-
-    Testable, threat-informed technical controls for evaluating container images
-    and build artifacts against the 5 technical ENISA NIS2 supply-chain
-    guidelines (5.1, 6.2, 6.6, 6.10, 12.4).
+    Testable technical controls for evaluating container images and build
+    artifacts against the 5 technical ENISA NIS2 supply-chain guidelines
+    (5.1, 6.2, 6.6, 6.10, 12.4).
+  author:
+    id: nis2-assessment-maintainers
+    name: NIS2 Maturity Survey Community Maintainers
+    type: Group
+  mapping-references:
+    - id: enisa-nis2-technical-supply-chain
+      title: ENISA NIS2 Technical Implementation Guidance — Technical Supply-Chain Subset
+      version: "1.0.0"
+      description: Local Gemara Layer 1 GuidanceCatalog derived from ENISA v1.0 (June 2025).
+      url: file://compliance-poc/gemara/enisa-nis2-guidance.yaml
+  applicability-groups:
+    - id: container-image
+      title: OCI Container Images
+      description: Published OCI container images and their manifest indexes.
+    - id: application-sbom
+      title: Application-Layer SBOMs
+      description: CycloneDX or SPDX SBOMs covering application and vendored libraries.
+
+groups:
+  - id: provenance
+    title: Build Provenance & Traceability
+    description: Source metadata, SBOM attestations, and SLSA build provenance.
+  - id: os-integrity
+    title: OS Package Integrity & VEX Readiness
+    description: Signed OS packages, accountable suppliers, and embedded CPE metadata.
+  - id: app-inventory
+    title: Application-Layer Software Inventory
+    description: Visibility into third-party and vendored libraries outside OS package databases.
 
 controls:
   - id: NIS2-SC-01
     title: OCI Source & Revision Traceability
-    description: >-
-      Container images should carry OCI source repository and revision labels
-      linking a running digest back to its claimed source repository and commit.
-    state: active
+    objective: >-
+      Container images carry OCI source repository and revision labels linking
+      a running digest back to its claimed source repository and commit.
+    group: provenance
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-01-req-01
         applicability:
@@ -26,18 +57,20 @@ controls:
         recommendation: >-
           Populate OCI annotations automatically in CI (e.g. docker/metadata-action)
           and treat labels as discovery metadata verified by attestations.
+        state: Active
     guidelines:
-      - reference-id: ENISA-6.2
-        relationship: implements
-      - reference-id: ENISA-12.4
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-6.2
+          - reference-id: ENISA-12.4
 
   - id: NIS2-SC-02
     title: Attached SBOM Attestation
-    description: >-
-      Container image indexes should include a machine-readable SBOM attestation
+    objective: >-
+      Container image indexes include a machine-readable SBOM attestation
       (SPDX or CycloneDX) bound to each architecture digest.
-    state: active
+    group: provenance
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-02-req-01
         applicability:
@@ -47,18 +80,21 @@ controls:
           an SPDX or CycloneDX SBOM predicate for the image digest.
         recommendation: >-
           Enable build-time SBOM generation in CI (e.g. Buildx sbom: true or
-          Konflux/RHTAP pipelines) and ingest SBOMs into an SBOM manager (e.g. TPA).
+          Konflux/RHTAP pipelines) and ingest SBOMs into an SBOM manager.
+        state: Active
     guidelines:
-      - reference-id: ENISA-12.4
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-12.4
 
   - id: NIS2-SC-03
     title: Attached SLSA Build Provenance Attestation
-    description: >-
-      Container image indexes should include a verifiable SLSA build provenance
+    objective: >-
+      Container image indexes include a verifiable SLSA build provenance
       attestation proving which CI builder and base image digest produced the
       artifact.
-    state: active
+    group: provenance
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-03-req-01
         applicability:
@@ -69,17 +105,20 @@ controls:
         recommendation: >-
           Enable SLSA provenance generation in CI (e.g. Buildx provenance: true)
           and verify signatures/attestations via policy-as-code before deployment.
+        state: Active
     guidelines:
-      - reference-id: ENISA-6.2
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-6.2
 
   - id: NIS2-SC-04
     title: Signed OS Packages from an Accountable Supplier
-    description: >-
-      OS packages inside the container must be cryptographically signed and
+    objective: >-
+      OS packages inside the container are cryptographically signed and
       traceable to a single declared supplier; community rebuilds without a
       commercial SLA require a documented NIS2 5.1 risk assessment.
-    state: active
+    group: os-integrity
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-04-req-01
         applicability:
@@ -92,19 +131,21 @@ controls:
         recommendation: >-
           Standardise production containers on a commercially supported base
           image or document formal risk acceptance and compensating patch controls.
+        state: Active
     guidelines:
-      - reference-id: ENISA-5.1
-        relationship: implements
-      - reference-id: ENISA-6.6
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-5.1
+          - reference-id: ENISA-6.6
 
   - id: NIS2-SC-05
     title: Embedded CPE / Content-Set Metadata for VEX/CSAF Matching
-    description: >-
-      Container images should embed authoritative product/content-set metadata
-      (CPE mappings) so vulnerability scanners can match backported CVE fixes
-      against vendor CSAF/VEX advisories accurately.
-    state: active
+    objective: >-
+      Container images embed authoritative product/content-set metadata (CPE
+      mappings) so vulnerability scanners can match backported CVE fixes against
+      vendor CSAF/VEX advisories accurately.
+    group: os-integrity
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-05-req-01
         applicability:
@@ -115,20 +156,22 @@ controls:
           /root/buildinfo/) to enable accurate CPE-based CVE and VEX matching.
         recommendation: >-
           Use base images that ship embedded CPE manifests and evaluate CVEs
-          with VEX/CSAF-aware scanners (Trivy --vex, Clair, RHACS).
+          with VEX/CSAF-aware scanners.
+        state: Active
     guidelines:
-      - reference-id: ENISA-6.6
-        relationship: implements
-      - reference-id: ENISA-6.10
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-6.6
+          - reference-id: ENISA-6.10
 
   - id: NIS2-SC-06
     title: Application-Layer & Vendored Library SBOM Coverage
-    description: >-
+    objective: >-
       Third-party libraries bundled or vendored outside the OS package database
-      must be explicitly tracked in an SBOM (with PURL and cryptographic hash)
-      so vulnerability scanners do not miss them.
-    state: active
+      are explicitly tracked in an SBOM (with PURL and cryptographic hash) so
+      vulnerability scanners do not miss them.
+    group: app-inventory
+    state: Active
     assessment-requirements:
       - id: NIS2-SC-06-req-01
         applicability:
@@ -141,8 +184,9 @@ controls:
         recommendation: >-
           Declare vendored libraries in a versioned CycloneDX SBOM scanned in CI
           or consume third-party libraries from a governed repository.
+        state: Active
     guidelines:
-      - reference-id: ENISA-12.4
-        relationship: implements
-      - reference-id: ENISA-6.10
-        relationship: implements
+      - reference-id: enisa-nis2-technical-supply-chain
+        entries:
+          - reference-id: ENISA-12.4
+          - reference-id: ENISA-6.10

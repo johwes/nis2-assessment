@@ -1,0 +1,68 @@
+{
+  "assessment-results": {
+    "uuid": "7b2a4e20-6f0f-4f9b-9c61-0e3f21c8a001",
+    "metadata": {
+      "title": "NIS2 Technical Supply-Chain OSCAL Assessment Results (complyctl sample)",
+      "last-modified": "2026-12-08T09:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.1.2"
+    },
+    "import-ap": {
+      "href": "file://compliance-poc/gemara/container-controls.yaml"
+    },
+    "results": [
+      {
+        "uuid": "9c11d43a-8c20-41aa-9191-1f8e22c8a002",
+        "title": "Container Supply-Chain Technical Evaluation (complyctl / OPA + Ampel)",
+        "description": "Sample NIST OSCAL 1.1.2 assessment-results payload demonstrating ComplyTime (complyctl) evidence ingestion into the NIS2 Maturity Survey Evidence Viewer.",
+        "start": "2026-12-08T09:00:00Z",
+        "props": [
+          { "name": "target-image", "value": "quay.io/jwesterl/nis2-assessment:latest" },
+          { "name": "target-digest", "value": "sha256:0c8f98b31cb0f9ea9a4c3eb38c85509115b8b23e10d940afe833b8bf7a810db4" },
+          { "name": "base-vendor", "value": "Red Hat, Inc." }
+        ],
+        "findings": [
+          {
+            "uuid": "f1000001-0000-4000-8000-000000000001",
+            "title": "OCI Source & Revision Traceability",
+            "description": "OCI source repository and immutable git revision labels verified by OPA policy.",
+            "props": [
+              { "name": "enisa-refs", "value": "6.2, 12.4" }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "NIS2-SC-01",
+              "status": { "state": "satisfied" }
+            }
+          },
+          {
+            "uuid": "f1000001-0000-4000-8000-000000000002",
+            "title": "Attached SBOM & SLSA Attestations",
+            "description": "In-toto SPDX SBOM and SLSA v1 provenance predicates verified by Ampel provider.",
+            "props": [
+              { "name": "enisa-refs", "value": "6.2, 12.4" }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "NIS2-SC-02/03",
+              "status": { "state": "satisfied" }
+            }
+          },
+          {
+            "uuid": "f1000001-0000-4000-8000-000000000003",
+            "title": "App-Layer / Vendored Library SBOM Coverage",
+            "description": "Vendored file /var/www/html/vendor/chart.umd.min.js was not present in the image SBOM; declare in CycloneDX SBOM to satisfy ENISA 12.4.",
+            "props": [
+              { "name": "enisa-refs", "value": "12.4, 6.10" }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "NIS2-SC-06",
+              "status": { "state": "not-satisfied" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

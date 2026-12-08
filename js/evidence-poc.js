@@ -102,6 +102,87 @@
     }
   }
 
+  function findPropValue(props, name) {
+    if (!Array.isArray(props)) {
+      return "";
+    }
+    for (var i = 0; i < props.length; i++) {
+      if (props[i] && props[i].name === name && props[i].value !== undefined) {
+        return String(props[i].value);
+      }
+    }
+    return "";
+  }
+
+  function mapOscalState(state, props) {
+    var s = String(state || "").toLowerCase();
+    var propState = findPropValue(props, "status").toLowerCase();
+    if (propState === "warn" || propState === "warning") {
+      return "WARN";
+    }
+    if (s === "satisfied" || s === "pass") {
+      return "PASS";
+    }
+    if (s === "not-satisfied" || s === "fail") {
+      return "FAIL";
+    }
+    if (s === "warn" || s === "warning") {
+      return "WARN";
+    }
+    return "NOT_APPLICABLE";
+  }
+
+  // Accepts either our Gemara PoC JSON ({ controls: [...] }) OR a standard
+  // NIST OSCAL assessment-results JSON ({ "assessment-results": { ... } })
+  // as emitted by ComplyTime (complyctl). Returns a normalised report or null.
+  function normalizeReport(raw) {
+    if (!raw || typeof raw !== "object") {
+      return null;
+    }
+    if (Array.isArray(raw.controls)) {
+      return raw;
+    }
+    var ar = raw["assessment-results"];
+    if (!ar || typeof ar !== "object" || !Array.isArray(ar.results)) {
+      return null;
+    }
+    var meta = ar.metadata || {};
+    var firstRes = ar.results[0] || {};
+    var findings = Array.isArray(firstRes.findings) ? firstRes.findings : [];
+    var controls = [];
+    for (var i = 0; i < findings.length; i++) {
+      var f = findings[i] || {};
+      var tgt = f.target || {};
+      var st = tgt.status || {};
+      var enisaProp = findPropValue(f.props, "enisa-refs") || findPropValue(f.props, "enisa-ref");
+      var refs = enisaProp ? enisaProp.split(/\s*,\s*/).filter(Boolean) : [];
+      controls.push({
+        id: String(tgt["target-id"] || f.uuid || ("OSCAL-" + (i + 1))),
+        title: String(f.title || tgt.title || "OSCAL Finding"),
+        enisaRefs: refs,
+        status: mapOscalState(st.state, f.props),
+        summary: String(f.description || st.reason || "")
+      });
+    }
+    return {
+      schemaVersion: String(meta["oscal-version"] || "1.1.2"),
+      format: "oscal-assessment-results",
+      catalogRef: String(firstRes.title || "OSCAL Assessment Plan"),
+      guidanceRef: String(meta.title || "NIST OSCAL assessment-results"),
+      evaluatedAt: String(firstRes.start || meta["last-modified"] || ""),
+      target: {
+        image: String(findPropValue(firstRes.props, "target-image") || findPropValue(meta.props, "target") || firstRes.title || meta.title || "OSCAL Target"),
+        digest: String(findPropValue(firstRes.props, "target-digest") || ""),
+        baseVendor: String(findPropValue(firstRes.props, "base-vendor") || ""),
+        appSource: findPropValue(firstRes.props, "app-source") || null,
+        appRevision: findPropValue(firstRes.props, "app-revision") || null
+      },
+      summary: recomputeSummary(controls),
+      controls: controls,
+      rawOscal: raw
+    };
+  }
+
   function recomputeSummary(controls) {
     var s = { pass: 0, warn: 0, fail: 0, notApplicable: 0, total: controls.length };
     for (var i = 0; i < controls.length; i++) {
@@ -393,11 +474,11 @@
 
     var inner = el(d, "div", "nis2-ev-inner");
     inner.appendChild(el(d, "p", "nis2-ev-intro",
-      "Bridges the technical supply-chain controls (ENISA 5.1, 6.2, 6.6, 6.10, 12.4) from self-assessment to automated machine evidence. Run ./compliance-poc/evaluate.sh <image> --json evidence.json locally or in CI, then import the JSON here (100% offline, File API only)."));
+      "Bridges the technical supply-chain controls (ENISA 5.1, 6.2, 6.6, 6.10, 12.4) from self-assessment to automated machine evidence. Import either compliance-poc/evaluate.sh JSON or standard NIST OSCAL assessment-results JSON (e.g. from complyctl) — 100% offline via the browser File API."));
 
     var controlsBar = el(d, "div", "nis2-ev-controls");
 
-    var fileLabel = el(d, "label", "nis2-ev-upload-btn", "Import Evidence JSON");
+    var fileLabel = el(d, "label", "nis2-ev-upload-btn", "Import Evidence / OSCAL JSON");
     var fileInput = d.createElement("input");
     fileInput.setAttribute("type", "file");
     fileInput.setAttribute("accept", ".json,application/json");
@@ -439,11 +520,12 @@
       reader.onload = function () {
         try {
           var parsed = JSON.parse(String(reader.result || ""));
-          if (!parsed || !Array.isArray(parsed.controls)) {
-            errMsg.textContent = "Invalid evidence JSON: expected a 'controls' array from compliance-poc/evaluate.sh.";
+          var normalized = normalizeReport(parsed);
+          if (!normalized) {
+            errMsg.textContent = "Invalid JSON: expected either compliance-poc/evaluate.sh JSON (controls array) or NIST OSCAL assessment-results JSON.";
             return;
           }
-          renderReport(d, bodyEl, parsed);
+          renderReport(d, bodyEl, normalized);
         } catch (parseErr) {
           errMsg.textContent = "Could not parse JSON file: " + String(parseErr && parseErr.message ? parseErr.message : parseErr);
         }
@@ -491,6 +573,7 @@
 
   NIS2.evidencePoc = {
     mount: mount,
+    normalizeReport: normalizeReport,
     reportToMarkdown: reportToMarkdown,
     SAMPLE_REPORTS: SAMPLE_REPORTS,
     init: init
