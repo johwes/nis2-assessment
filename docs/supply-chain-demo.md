@@ -168,3 +168,11 @@ In NIS2 `5.1` and `6.1` workshops, teams often ask how choosing a **vendor-suppo
 - **Rolling upstream streams** sit *before* enterprise releases — good for development/testing, but without multi-year minor-version freezes or commercial SLAs.
 - **Downstream community rebuilds** rebuild published source RPMs after an upstream release; even if they publish SBOMs, there is an inherent **traceability and remediation gap** between the upstream security-embargo patch / git commit and the downstream rebuilt source RPM, and no legally accountable EU CRA manufacturer stands behind a free community build.
 - **Production takeaway:** Keep production containers on a supported, verifiable base image (`Containerfile` stays on `ubi9/httpd-24`), **and** close the application-layer gap by routing third-party libraries through governed sources that ship signed SBOMs, VEX/CSAF advisories, and SLSA Level 3 build provenance automatically.
+
+---
+
+## Further Reading & National Authority References
+
+- **Swedish Civil Contingencies Agency (MSB), *Digital Supply Chains Under Threat — 50 Recommendations to Strengthen Societal Security* (MSB1955, May 2022):** [rib.msb.se/filer/pdf/29988.pdf](https://rib.msb.se/filer/pdf/29988.pdf) — particularly Recommendations **#11** (single-upstream fourth-party dependencies), **#15** (regular supply-chain inventory), **#16** (verifying deliverables before installation/use), and **#20, #23, #25–#26** (supplier supply-chain control, vulnerability transparency, delivery SLAs, and integrity guarantees).
+- **Swedish National Cyber Security Centre (NCSC), *Cybersäkerhetskollen* (*It-säkkollen* & *Leveranskedjekollen*):** [ncsc.se — Om Cybersäkerhetskollen](https://www.ncsc.se/sv/radgivning-och-stod/arbeta-systematiskt-med-informationssakerhet-och-cybersakerhet/cybersakerhetskollen/om-cybersakerhetskollen/) — Sweden's official national self-assessment tool supporting *Cybersäkerhetslagen* (SFS 2025:1506, Sweden's NIS2 transposition).
+- **Automated Evidence PoC (OpenSSF Gemara + ComplyTime / NIST OSCAL):** [`compliance-poc/README.md`](../compliance-poc/README.md) — translates ENISA `5.1`, `6.2`, `6.6`, `6.10`, and `12.4` into Gemara Layer 1/2 YAML catalogs, automated container evaluation, and machine-readable JSON/OSCAL evidence viewable offline in Tab 2 of the web app.
