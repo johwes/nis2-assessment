@@ -1846,3 +1846,201 @@ select:focus-visible {
   border-radius: var(--nis2-radius);
   padding: var(--nis2-gap-sm) var(--nis2-gap);
 }
+
+/* ---------------------------------------------------------------------------
+   Automated Technical Evidence Viewer (Gemara / OSCAL PoC)
+   --------------------------------------------------------------------------- */
+.nis2-ev-card {
+  margin-top: 1.5rem;
+  background: var(--nis2-surface);
+  border: 1px solid var(--nis2-border);
+  border-radius: var(--nis2-radius);
+  padding: var(--nis2-gap);
+}
+
+.nis2-ev-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  list-style-position: inside;
+}
+
+.nis2-ev-inner {
+  margin-top: var(--nis2-gap);
+  display: grid;
+  gap: var(--nis2-gap);
+}
+
+.nis2-ev-intro,
+.nis2-ev-empty {
+  margin: 0;
+  color: var(--nis2-muted);
+  font-size: 0.92rem;
+}
+
+.nis2-ev-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.nis2-ev-upload-btn,
+.nis2-ev-sample-btn,
+.nis2-ev-clear-btn,
+.nis2-ev-tab,
+.nis2-ev-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--nis2-radius);
+  border: 1px solid var(--nis2-border);
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nis2-ev-upload-btn {
+  background: #0f4c81;
+  border-color: #0f4c81;
+  color: #ffffff;
+}
+
+.nis2-ev-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.nis2-ev-tab[aria-pressed="true"] {
+  background: #0f4c81;
+  border-color: #0f4c81;
+  color: #ffffff;
+}
+
+.nis2-ev-error {
+  margin: 0;
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.nis2-ev-error:empty {
+  display: none;
+}
+
+.nis2-ev-top {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (max-width: 700px) {
+  .nis2-ev-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nis2-ev-chart-box {
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+.nis2-ev-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.nis2-ev-pill,
+.nis2-ev-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nis2-ev-pass { background: #15803d; }
+.nis2-ev-warn { background: #b45309; }
+.nis2-ev-fail { background: #b91c1c; }
+.nis2-ev-na   { background: #64748b; }
+
+.nis2-ev-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.nis2-ev-dl dt {
+  font-weight: 600;
+  color: var(--nis2-muted);
+}
+
+.nis2-ev-dl dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+.nis2-ev-table-wrap {
+  overflow-x: auto;
+}
+
+.nis2-ev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.nis2-ev-table th,
+.nis2-ev-table td {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--nis2-border);
+  vertical-align: top;
+}
+
+.nis2-ev-table th {
+  font-weight: 700;
+  background: rgba(15, 76, 129, 0.05);
+}
+
+.nis2-ev-preview {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nis2-ev-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.nis2-ev-status {
+  font-size: 0.85rem;
+  color: var(--nis2-muted);
+}
+
+.nis2-ev-code {
+  margin: 0;
+  padding: 0.85rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--nis2-radius);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  max-height: 22rem;
+}

@@ -1,0 +1,80 @@
+metadata:
+  id: enisa-nis2-technical-supply-chain
+  type: GuidanceCatalog
+  version: "1.0.0"
+  title: ENISA NIS2 Technical Implementation Guidance — Technical Supply-Chain Subset
+  description: >-
+    Machine-readable Gemara Layer 1 Guidance Catalog capturing the 5 technical
+    supply-chain, secure-development, patching, vulnerability-triage, and
+    software-inventory controls from ENISA Technical Implementation Guidance on
+    Commission Implementing Regulation (EU) 2024/2690, version 1.0 (June 2025).
+
+front-matter: |
+  Source attribution (CC BY 4.0):
+  Adapted from ENISA, Technical Implementation Guidance on Commission
+  Implementing Regulation (EU) 2024/2690, version 1.0, June 2025
+  © European Union Agency for Cybersecurity (ENISA), 2025, licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Text has been shortened and structured into Gemara Layer 1 YAML.
+  ENISA does not endorse this tool.
+
+  Scope note:
+  This PoC intentionally includes only the 5 technical controls that can be
+  evidenced automatically against container images and CI/CD artifacts.
+  Organisational, HR, crisis-management, and physical security controls remain
+  evaluated via the NIS2 Maturity Survey.
+
+guidelines:
+  - id: ENISA-5.1
+    title: Supply Chain Security Policy
+    description: >-
+      Establish and apply a supply chain security policy governing direct
+      suppliers and service providers, including supplier cybersecurity
+      practices, product resilience, fourth-party dependencies, and documented
+      risk assessments when consuming community/FOSS components without a
+      commercial SLA (Directive (EU) 2022/2555 Art. 21(2)(d); Reg. 2024/2690 §5.1).
+    state: active
+    see-also:
+      - https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance
+
+  - id: ENISA-6.2
+    title: Secure Development Life Cycle
+    description: >-
+      Establish and apply secure development rules, version control, build
+      provenance, and integrity verification across the software development
+      and delivery life cycle (Reg. 2024/2690 §6.2).
+    state: active
+    see-also:
+      - https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance
+
+  - id: ENISA-6.6
+    title: Security Patch Management
+    description: >-
+      Ensure timely, risk-prioritised security patching from trusted sources
+      with cryptographic integrity verification and lifecycle tracking across
+      OS, container, and dependency layers (Reg. 2024/2690 §6.6).
+    state: active
+    see-also:
+      - https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance
+
+  - id: ENISA-6.10
+    title: Vulnerability Handling and Disclosure
+    description: >-
+      Continuously identify, triage, and remediate vulnerabilities using
+      accurate component/product identifiers (CPE/PURL) and authoritative
+      exploitability advisories (VEX/CSAF) to prioritise real exposure
+      (Reg. 2024/2690 §6.10).
+    state: active
+    see-also:
+      - https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance
+
+  - id: ENISA-12.4
+    title: Asset Inventory
+    description: >-
+      Maintain a complete, accurate inventory of software assets and
+      dependencies—including OS packages, container images, and application-layer
+      or vendored open-source libraries—so affected systems can be identified
+      rapidly when vulnerabilities are disclosed (Reg. 2024/2690 §12.4).
+    state: active
+    see-also:
+      - https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance

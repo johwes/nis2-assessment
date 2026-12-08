@@ -1,0 +1,148 @@
+metadata:
+  id: nis2-container-supply-chain-controls
+  type: ControlCatalog
+  version: "1.0.0"
+  title: NIS2 Container Supply-Chain Technical Controls (Gemara Layer 2 PoC)
+  description: >-
+    Testable, threat-informed technical controls for evaluating container images
+    and build artifacts against the 5 technical ENISA NIS2 supply-chain
+    guidelines (5.1, 6.2, 6.6, 6.10, 12.4).
+
+controls:
+  - id: NIS2-SC-01
+    title: OCI Source & Revision Traceability
+    description: >-
+      Container images should carry OCI source repository and revision labels
+      linking a running digest back to its claimed source repository and commit.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-01-req-01
+        applicability:
+          - container-image
+        text: >-
+          The image config MUST declare a source repository
+          (org.opencontainers.image.source) and revision or base VCS reference
+          (org.opencontainers.image.revision or vcs-ref).
+        recommendation: >-
+          Populate OCI annotations automatically in CI (e.g. docker/metadata-action)
+          and treat labels as discovery metadata verified by attestations.
+    guidelines:
+      - reference-id: ENISA-6.2
+        relationship: implements
+      - reference-id: ENISA-12.4
+        relationship: implements
+
+  - id: NIS2-SC-02
+    title: Attached SBOM Attestation
+    description: >-
+      Container image indexes should include a machine-readable SBOM attestation
+      (SPDX or CycloneDX) bound to each architecture digest.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-02-req-01
+        applicability:
+          - container-image
+        text: >-
+          The OCI manifest index MUST include an attestation-manifest carrying
+          an SPDX or CycloneDX SBOM predicate for the image digest.
+        recommendation: >-
+          Enable build-time SBOM generation in CI (e.g. Buildx sbom: true or
+          Konflux/RHTAP pipelines) and ingest SBOMs into an SBOM manager (e.g. TPA).
+    guidelines:
+      - reference-id: ENISA-12.4
+        relationship: implements
+
+  - id: NIS2-SC-03
+    title: Attached SLSA Build Provenance Attestation
+    description: >-
+      Container image indexes should include a verifiable SLSA build provenance
+      attestation proving which CI builder and base image digest produced the
+      artifact.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-03-req-01
+        applicability:
+          - container-image
+        text: >-
+          The OCI manifest index MUST include an attestation-manifest carrying
+          an in-toto SLSA provenance predicate (slsa.dev/provenance).
+        recommendation: >-
+          Enable SLSA provenance generation in CI (e.g. Buildx provenance: true)
+          and verify signatures/attestations via policy-as-code before deployment.
+    guidelines:
+      - reference-id: ENISA-6.2
+        relationship: implements
+
+  - id: NIS2-SC-04
+    title: Signed OS Packages from an Accountable Supplier
+    description: >-
+      OS packages inside the container must be cryptographically signed and
+      traceable to a single declared supplier; community rebuilds without a
+      commercial SLA require a documented NIS2 5.1 risk assessment.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-04-req-01
+        applicability:
+          - container-image
+        text: >-
+          All installed OS software RPMs (excluding gpg-pubkey pseudo-packages)
+          MUST report a single declared Vendor and valid GPG signature; commercial
+          OS vendors PASS, while community rebuilds emit WARN requiring a
+          documented NIS2 5.1 risk assessment and patch plan.
+        recommendation: >-
+          Standardise production containers on a commercially supported base
+          image or document formal risk acceptance and compensating patch controls.
+    guidelines:
+      - reference-id: ENISA-5.1
+        relationship: implements
+      - reference-id: ENISA-6.6
+        relationship: implements
+
+  - id: NIS2-SC-05
+    title: Embedded CPE / Content-Set Metadata for VEX/CSAF Matching
+    description: >-
+      Container images should embed authoritative product/content-set metadata
+      (CPE mappings) so vulnerability scanners can match backported CVE fixes
+      against vendor CSAF/VEX advisories accurately.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-05-req-01
+        applicability:
+          - container-image
+        text: >-
+          The container filesystem MUST include embedded buildinfo/content-set
+          metadata (/usr/share/buildinfo/content-sets.json or legacy
+          /root/buildinfo/) to enable accurate CPE-based CVE and VEX matching.
+        recommendation: >-
+          Use base images that ship embedded CPE manifests and evaluate CVEs
+          with VEX/CSAF-aware scanners (Trivy --vex, Clair, RHACS).
+    guidelines:
+      - reference-id: ENISA-6.6
+        relationship: implements
+      - reference-id: ENISA-6.10
+        relationship: implements
+
+  - id: NIS2-SC-06
+    title: Application-Layer & Vendored Library SBOM Coverage
+    description: >-
+      Third-party libraries bundled or vendored outside the OS package database
+      must be explicitly tracked in an SBOM (with PURL and cryptographic hash)
+      so vulnerability scanners do not miss them.
+    state: active
+    assessment-requirements:
+      - id: NIS2-SC-06-req-01
+        applicability:
+          - container-image
+          - application-sbom
+        text: >-
+          Any vendored application-layer library outside the OS RPM database
+          (e.g. /var/www/html/vendor/chart.umd.min.js) MUST be declared in an
+          accompanying CycloneDX/SPDX SBOM with a valid PURL and SHA-256 hash.
+        recommendation: >-
+          Declare vendored libraries in a versioned CycloneDX SBOM scanned in CI
+          or consume third-party libraries from a governed repository.
+    guidelines:
+      - reference-id: ENISA-12.4
+        relationship: implements
+      - reference-id: ENISA-6.10
+        relationship: implements
