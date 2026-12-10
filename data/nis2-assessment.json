@@ -648,7 +648,7 @@
           },
           "guidance": [
             "Good practice: Written classification criteria map observable impact (outage duration, affected users, data exposure, cross-border or malicious indicators) to severity tiers and explicit NIS2 significant-incident triggers.",
-            "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required (trust services: full notification also due at 24h).",
+            "Good practice: On-call analysts can apply the criteria consistently under pressure so legal and management know within hours whether a 24-hour early warning to the CSIRT is required (trust services: full notification also due at 24h), and whether parallel clocks—such as GDPR Article 33 (72 hours if personal data is exposed) or DORA for financial entities—also trigger from the same detection timestamp.",
             "Common gap: Severity is guessed subjectively in chat threads, causing hours of debate over whether an event is 'just an IT glitch' or a reportable NIS2 incident.",
             "Why auditors care: Ambiguous significance thresholds are a top supervisory finding—without pre-defined criteria, teams either under-report breaches or miss the 24-hour early-warning deadline while debating severity."
           ]
@@ -956,7 +956,7 @@
             ]
           },
           "guidance": [
-            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, map each critical system's direct supplier, known sub-contractors (4th parties), and legal jurisdictions, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually. If your organisation also delivers digital products or services to others, document your supplier-side security and transparency obligations. For commercial products with digital elements on the EU market, an EU Cyber Resilience Act (CRA) CE marking / Declaration of Conformity and declared support period (full application 11 December 2027) provide useful baseline due-diligence evidence—though they do not replace contractual incident SLAs, SaaS/operational checks, or your own risk review.",
+            "Good practice (commercial suppliers): Before onboarding a critical vendor, you verify their security posture, map each critical system's direct supplier, known sub-contractors (4th parties), shared multi-tenant platforms (including AI tools processing organisational or customer data), and legal jurisdictions, put security and fast incident-notification SLAs in the contract (aligned with your 24h/72h NIS2 clock), require sub-processor and end-of-life notice, and review critical suppliers annually. If your organisation also delivers digital products or services to others, document your supplier-side security and transparency obligations. For commercial products with digital elements on the EU market, an EU Cyber Resilience Act (CRA) CE marking / Declaration of Conformity and declared support period (full application 11 December 2027) provide useful baseline due-diligence evidence—though they do not replace contractual incident SLAs, SaaS/operational checks, or your own risk review.",
             "Good practice (open-source & community software): Because non-commercial community projects are largely outside the EU CRA and carry no CE marking or SLA, you explicitly decide how each critical OSS stack (OS, container platform, libraries) is supported—either via commercial/steward-backed support with CVE SLAs and build provenance, or a documented risk assessment, SBOM tracking, active CVE monitoring, and a funded plan to patch or replace it.",
             "Common gap: Standard procurement contracts omit cyber-incident notification clauses, while engineering teams adopt community-supported Linux, DIY container clusters, and upstream libraries with no risk review, no SBOM, and no owner when a critical CVE lands.",
             "Why auditors care: A breach at a key supplier or in an unmaintained open-source dependency can take down your essential service—without contractual notification clauses or an OSS support plan, you inherit fourth-party risk blindly."
@@ -1108,7 +1108,7 @@
             ]
           },
           "guidance": [
-            "Good practice: In-house and customised software follows a secure development lifecycle with threat modelling, peer/security code reviews, separated dev/test/prod environments, and automated static/dynamic testing.",
+            "Good practice: In-house and customised software follows a secure development lifecycle with threat modelling, peer/security code reviews (holding AI-generated code and configuration to the same review and testing bar as human-written code), separated dev/test/prod environments, and automated static/dynamic testing.",
             "Good practice: Third-party open-source dependencies and base container images are vetted before use, with build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, and cryptographically signed builds/provenance (aligned with SLSA/SSDF).",
             "Common gap: Developers pull floating upstream libraries and unverified community container images into local or ad-hoc builds with no SBOM, no artifact signing, and no way to know which apps contain a newly disclosed CVE.",
             "Why auditors care: Compromised build pipelines and poisoned transitive libraries bypass perimeter security completely—without SBOMs and build provenance, you cannot prove what code is running in production or whether it was tampered with."
@@ -1695,7 +1695,7 @@
             ]
           },
           "guidance": [
-            "Good practice: All personnel (including contractors and leadership) receive practical cyber hygiene guidance at onboarding and regularly thereafter—covering phishing, safe remote work, password/MFA hygiene, device locking, and how to report incidents.",
+            "Good practice: All personnel (including contractors and leadership) receive practical cyber hygiene guidance at onboarding and regularly thereafter—covering phishing, safe remote work, password/MFA hygiene, device locking, risks of pasting sensitive data into public or unsanctioned AI tools (Shadow AI), and how to report incidents.",
             "Good practice: Awareness is reinforced through multiple channels and realistic exercises (such as phishing simulations), with participation tracked.",
             "Common gap: Awareness consists of a single generic slide deck sent once a year by email, with no verification of who read it and no practical guidance on reporting suspicious events.",
             "Why auditors care: Phishing, credential reuse, and mishandled devices remain the primary initial-access vectors—untracked slide decks provide no evidence that staff can recognise or report an attack."
