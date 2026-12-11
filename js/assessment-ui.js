@@ -496,6 +496,59 @@
     return lines.join("\n");
   }
 
+  // Educational offline AI prompt: helps a user understand why a NIS2 / ENISA
+  // requirement exists, what the law actually mandates vs. optional technical
+  // standards, and what audit evidence or risk acceptance looks like.
+  // Never includes org name, score, or user notes (vendor-neutral, offline).
+  function explainRequirementPromptText(question) {
+    if (!question || typeof question !== "object") {
+      return "";
+    }
+    var ref = question.enisaRef ? String(question.enisaRef) : "";
+    var prompt = question.prompt || question.title || question.id || "";
+    var guidanceList = Array.isArray(question.guidance)
+      ? question.guidance.filter(function (g) { return typeof g === "string" && g.trim().length > 0; })
+      : [];
+    var evidenceList = Array.isArray(question.auditEvidence)
+      ? question.auditEvidence.filter(function (e) { return typeof e === "string" && e.trim().length > 0; })
+      : [];
+    var standardsText = formatStandardRefs(question.standardRefs);
+    var lines = [
+      "Act as a knowledgeable, vendor-neutral NIS2 & ENISA compliance educator who explains regulatory requirements in plain English to IT, DevOps, and security practitioners.",
+      "",
+      "Help me understand this NIS2 requirement and how the assessment question below connects to it:",
+      "Question" + (ref ? " (" + ref + ")" : "") + ": " + prompt
+    ];
+    if (ref) {
+      lines.push("ENISA Technical Implementation Guidance reference: " + ref + " (Commission Implementing Regulation (EU) 2024/2690, v1.0).");
+    }
+    if (standardsText) {
+      lines.push("Related standards: " + standardsText);
+    }
+    if (guidanceList.length > 0) {
+      lines.push("", "Guidance context:");
+      for (var gi = 0; gi < guidanceList.length; gi++) {
+        lines.push("- " + guidanceList[gi]);
+      }
+    }
+    if (evidenceList.length > 0) {
+      lines.push("", "Examples of ENISA audit evidence:");
+      for (var ei = 0; ei < evidenceList.length; ei++) {
+        lines.push("- " + evidenceList[ei]);
+      }
+    }
+    lines.push(
+      "",
+      "Please break this down for me:",
+      "1. Why does this requirement exist in NIS2, and what real-world attack or operational failure is it meant to prevent?",
+      "2. What does NIS2 / ENISA actually mandate (outcome-based) versus which technical standards or tools are optional ways to prove it?",
+      "3. What does practical 'good enough' (Level 3) look like day-to-day, and when is a documented Annex 2.1 risk acceptance with compensating controls a reasonable alternative?",
+      "4. What concrete audit evidence would an assessor expect to see?",
+      "Keep your explanation practical, vendor-neutral, and free of legal jargon, then invite me to ask follow-up questions about my environment."
+    );
+    return lines.join("\n");
+  }
+
   function copyTextWithFallback(doc, text, clipboard) {
     var done = false;
     try {
@@ -1292,6 +1345,42 @@
       list.appendChild(item);
     }
     evidence.appendChild(list);
+
+    var explainWrap = makeEl(doc, "div", "nis2-explain-prompt");
+    var explainBtn = doc.createElement("button");
+    explainBtn.setAttribute("type", "button");
+    explainBtn.setAttribute("id", "nis2-explain-copy-" + question.id);
+    try {
+      explainBtn.setAttribute("class", "nis2-score-copy nis2-explain-copy");
+    } catch (errExpCls) {
+      // Ignore when unsupported.
+    }
+    setText(explainBtn, "Copy \"Explain this requirement\" prompt (offline, nothing is sent)");
+    explainWrap.appendChild(explainBtn);
+    var explainNote = makeEl(doc, "p", "nis2-score-copy-note");
+    setText(
+      explainNote,
+      "Copies a vendor-neutral learning prompt with this question's ENISA reference, guidance, and evidence examples (no organisation name, score, or notes included)."
+    );
+    explainWrap.appendChild(explainNote);
+    var explainStatus = makeEl(doc, "p", "nis2-score-copy-status");
+    explainStatus.setAttribute("aria-live", "polite");
+    explainStatus.setAttribute("id", "nis2-explain-copy-status-" + question.id);
+    setText(explainStatus, "");
+    explainWrap.appendChild(explainStatus);
+    if (typeof explainBtn.addEventListener === "function") {
+      explainBtn.addEventListener("click", function () {
+        var promptText = explainRequirementPromptText(question);
+        var ok = copyTextWithFallback(doc, promptText, null);
+        setText(
+          explainStatus,
+          ok
+            ? "Learning prompt copied. Paste it into your approved AI assistant \u2014 nothing was sent anywhere."
+            : "Copy unavailable in this browser. Select the prompt manually: " + promptText.slice(0, 120) + "\u2026"
+        );
+      });
+    }
+    evidence.appendChild(explainWrap);
     article.appendChild(evidence);
 
     return article;
@@ -1584,6 +1673,7 @@
     selfCheckFor: selfCheckFor,
     selfCheckSuggestion: selfCheckSuggestion,
     selfCheckPromptText: selfCheckPromptText,
+    explainRequirementPromptText: explainRequirementPromptText,
     copyTextWithFallback: copyTextWithFallback,
     getBank: function () {
       return getBank();

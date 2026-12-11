@@ -190,4 +190,19 @@ describe("Risk Treatment Summary (ENISA Annex 2.1)", () => {
     assert.match(printCss, /@page nis2-landscape/);
     assert.match(printCss, /\.nis2-treatment-page/);
   });
+
+  it("builds a vendor-neutral educational 'Explain this requirement' prompt with ENISA context", () => {
+    require(path.join(ROOT, "js/assessment-ui.js"));
+    const q = bank.domains
+      .flatMap((d) => d.questions)
+      .find((item) => item.id === "6-6-patch-management");
+    const prompt = globalThis.NIS2.assessmentUI.explainRequirementPromptText(q);
+    assert.match(prompt, /NIS2 & ENISA compliance educator/);
+    assert.match(prompt, /Annex 6\.6/);
+    assert.match(prompt, /Guidance context:/);
+    assert.match(prompt, /Examples of ENISA audit evidence:/);
+    assert.match(prompt, /outcome-based/);
+    assert.match(prompt, /Annex 2\.1 risk acceptance/);
+    assert.ok(!/red hat|lightwell|openshift|ansible/i.test(prompt), "learning prompt must stay vendor-neutral");
+  });
 });

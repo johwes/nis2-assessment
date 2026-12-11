@@ -76,8 +76,9 @@
     display: none !important;
   }
 
-  /* NIS-092a: Reality Check is an interactive scoring aid — never on paper. */
-  .nis2-score-helper {
+  /* NIS-092a: Reality Check & AI copy prompts are interactive aids — never on paper. */
+  .nis2-score-helper,
+  .nis2-explain-prompt {
     display: none !important;
   }
 
