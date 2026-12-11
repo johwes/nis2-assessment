@@ -759,6 +759,9 @@
           payload.profileInstances = instances;
           payload.mergeStrategy = currentMergeStrategy();
         }
+        if (NIS2.app.currentTreatment) {
+          payload.treatment = NIS2.app.currentTreatment;
+        }
         NIS2.state.save(payload, null, bank);
       }
     } catch (err) {
@@ -1306,6 +1309,9 @@
           if (NIS2.app.profileView && Array.isArray(NIS2.app.profileView.instances) && NIS2.app.profileView.instances.length > 0) {
             out.profileInstances = NIS2.app.profileView.instances;
           }
+          if (NIS2.app.currentTreatment) {
+            out.treatment = NIS2.app.currentTreatment;
+          }
           return out;
         }
       });
@@ -1406,6 +1412,7 @@
     }
     // NIS-090: keep imported team buckets for re-export; the flat responses
     // above already carry the merged view for Tab 1/2.
+    NIS2.app.currentTreatment = importedState.treatment || null;
     if (importedState.profileInstances) {
       NIS2.app.profileInstances = importedState.profileInstances;
       NIS2.app.mergeStrategy = importedState.mergeStrategy || "weakest-link";
@@ -1548,6 +1555,7 @@
       NIS2.app.currentMetadata.targetBaseline = fresh.metadata.targetBaseline;
     }
     NIS2.app.profileInstances = null;
+    NIS2.app.currentTreatment = null;
     NIS2.app.mergeStrategy = "weakest-link";
     NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
     try {
@@ -1835,7 +1843,14 @@
               target: target,
               scopeText: scopeText,
               mergeStrategy: currentMergeStrategy(),
-              unknownIds: unknownIds === null ? undefined : unknownIds
+              unknownIds: unknownIds === null ? undefined : unknownIds,
+              treatment: NIS2.app.currentTreatment || undefined,
+              state: {
+                metadata: liveMetadata || {},
+                responses: liveResponses || {},
+                profileInstances: currentViewInstances(),
+                treatment: NIS2.app.currentTreatment || null
+              }
             });
           } catch (errBuild) {
             markdown = "";
@@ -2112,6 +2127,9 @@
           NIS2.app.profileView = { activeProfileId: "merged", activeInstanceId: null, activeTags: [], instances: [] };
         }
         NIS2.app.profileView.instances = restored.profileInstances;
+      }
+      if (restored.treatment && typeof restored.treatment === "object") {
+        NIS2.app.currentTreatment = restored.treatment;
       }
     }
     // NIS-014: organisation metadata + entity classification/targets (FR-A3).

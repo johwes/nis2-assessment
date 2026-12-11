@@ -631,7 +631,50 @@
       "updatedAt": "2026-12-06T11:00:00.000Z"
     }
   ],
-  "mergeStrategy": "weakest-link"
+  "mergeStrategy": "weakest-link",
+  "treatment": {
+    "header": {
+      "methodology": "Likelihood x impact qualitative rating against NIS2 Essential Entity target (L3.0); every gap below target requires an explicit mitigate, accept, or deferred decision.",
+      "scope": "Acme Telco AB — Essential entity (target L3.0) — Linux & Container Platform, OSS/BSS Billing App, Digital Channels / API, Core Network, IAM, and GRC teams.",
+      "assessmentDate": "2026-12-06",
+      "exportVersion": "1.3.0"
+    },
+    "signOff": {
+      "approverName": "Karin Lindqvist, CISO",
+      "signature": "Karin Lindqvist",
+      "approvalDate": "2026-12-10",
+      "nextReviewDue": "2027-12-10"
+    },
+    "entries": {
+      "6-2-secure-development": {
+        "decision": "accept",
+        "riskStatement": "Digital Channels pulls Java/Maven dependencies from public registries without upstream SLSA provenance or builder attestation; CI policy gates evaluate self-asserted SBOMs only.",
+        "compensatingControls": "Internal Maven proxy, version pinning, automated build-time SBOM generation, artifact signing, and CI policy gates.",
+        "owner": "Head of Digital Channels Engineering",
+        "dueDate": "2027-06-30",
+        "approver": "Karin Lindqvist, CISO",
+        "approvalDate": "2026-12-10"
+      },
+      "6-6-patch-management": {
+        "decision": "mitigate",
+        "riskStatement": "Community Linux fleet suffers upstream rebuild lag and manual rollout windows with no CVE SLA; legacy OSS/BSS waits for quarterly releases.",
+        "compensatingControls": "Perimeter firewall segmentation and emergency out-of-band patching runbook for internet-facing hosts.",
+        "owner": "Linux & Container Platform Lead",
+        "dueDate": "2027-03-31",
+        "approver": "VP Infrastructure",
+        "approvalDate": "2026-12-10"
+      },
+      "6-10-vulnerability-disclosure": {
+        "decision": "deferred",
+        "riskStatement": "No builder-issued VEX triage for Java/Python dependencies; version-match scanning produced 14 engineering hours of manual triage on the last critical CVE.",
+        "compensatingControls": "Central SBOM repository and weekly automated dependency CVE scans across Digital Channels services.",
+        "owner": "Digital Channels Security Champion",
+        "dueDate": "2027-09-30",
+        "approver": "",
+        "approvalDate": ""
+      }
+    }
+  }
 }
 ;
 })(typeof window !== "undefined" ? window : globalThis);

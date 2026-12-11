@@ -315,4 +315,82 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  /* Risk Treatment Summary (risk-treatment.html): dedicated A4 landscape print. */
+  .nis2-treatment-page {
+    page: nis2-landscape;
+    font-size: 9pt;
+  }
+
+  .nis2-tr-toolbar,
+  .nis2-tr-status,
+  .nis2-tr-file-input {
+    display: none !important;
+  }
+
+  .nis2-tr-site-header .site-header-inner,
+  .nis2-tr-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .nis2-tr-card {
+    border: none;
+    padding: 0;
+    margin: 0 0 10pt;
+  }
+
+  .nis2-tr-signoff-card,
+  .nis2-tr-header-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .nis2-tr-table-wrap {
+    overflow: visible;
+  }
+
+  .nis2-tr-table {
+    font-size: 8pt;
+    border-collapse: collapse;
+  }
+
+  .nis2-tr-table thead {
+    display: table-header-group;
+  }
+
+  .nis2-tr-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .nis2-tr-table th,
+  .nis2-tr-table td {
+    border: 0.5pt solid #444444;
+    padding: 3pt 4pt;
+  }
+
+  .nis2-tr-field input,
+  .nis2-tr-field textarea,
+  .nis2-tr-table select,
+  .nis2-tr-table input,
+  .nis2-tr-table textarea {
+    border: none;
+    padding: 0;
+    background: transparent !important;
+    color: #000000 !important;
+    font-size: 8pt;
+    resize: none;
+  }
+
+  .nis2-tr-score-badge {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 0.5pt solid #000000;
+  }
+}
+
+@page nis2-landscape {
+  size: A4 landscape;
+  margin: 10mm;
 }

@@ -28,6 +28,7 @@ LABEL org.opencontainers.image.title="NIS2 Maturity Survey" \
 # httpd-24 serves /var/www/html/ on port 8080 by default.
 COPY index.html /var/www/html/index.html
 COPY reference-architecture.html /var/www/html/reference-architecture.html
+COPY risk-treatment.html /var/www/html/risk-treatment.html
 COPY css/ /var/www/html/css/
 COPY js/ /var/www/html/js/
 COPY data/ /var/www/html/data/

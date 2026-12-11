@@ -648,6 +648,16 @@
         }
       }
 
+      // Optional ENISA Annex 2.1 Risk Treatment Summary (appended when present).
+      var treatmentData = opts.treatment || (opts.state && opts.state.treatment) || null;
+      if (treatmentData && NIS2.treatment && typeof NIS2.treatment.buildTreatmentMarkdown === "function") {
+        var trState = opts.state || { metadata: opts.metadata || {}, responses: responses || {} };
+        var trMd = NIS2.treatment.buildTreatmentMarkdown(bank, trState, treatmentData, { now: opts.now });
+        if (trMd) {
+          lines.push(trMd);
+        }
+      }
+
       lines.push("## Applicability");
       lines.push("");
       lines.push(applicabilityText() || "");

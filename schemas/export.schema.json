@@ -59,6 +59,10 @@
         },
         "overall": { "type": ["number", "null"], "minimum": 0, "maximum": 4 }
       }
+    },
+    "treatment": {
+      "$ref": "#/$defs/treatment",
+      "description": "Optional ENISA Annex 2.1 Risk Treatment Summary (header, per-gap decisions/ownership, management sign-off). Additive; omitted when empty."
     }
   },
   "$defs": {
@@ -123,6 +127,52 @@
           "type": "object",
           "patternProperties": {
             "^[A-Za-z0-9][A-Za-z0-9_-]*$": { "$ref": "#/$defs/instanceResponse" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "treatmentEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["", "mitigate", "accept", "deferred"] },
+        "riskStatement": { "type": "string" },
+        "compensatingControls": { "type": "string" },
+        "owner": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "approver": { "type": "string" },
+        "approvalDate": { "type": "string" }
+      }
+    },
+    "treatment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "methodology": { "type": "string" },
+            "scope": { "type": "string" },
+            "assessmentDate": { "type": "string" },
+            "exportVersion": { "type": "string" }
+          }
+        },
+        "signOff": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "approverName": { "type": "string" },
+            "signature": { "type": "string" },
+            "approvalDate": { "type": "string" },
+            "nextReviewDue": { "type": "string" }
+          }
+        },
+        "entries": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_-]*$": { "$ref": "#/$defs/treatmentEntry" }
           },
           "additionalProperties": false
         }

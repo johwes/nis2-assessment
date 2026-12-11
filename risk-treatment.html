@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIS2 Risk Treatment Summary (ENISA Annex 2.1)</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/treatment.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body class="nis2-treatment-page">
+  <a class="skip-link" href="#treatment-main">Skip to risk treatment plan</a>
+  <header class="site-header nis2-tr-site-header">
+    <div class="site-header-inner">
+      <div class="site-brand">
+        <span class="brand-name">NIS2 Risk Treatment Summary</span>
+        <span class="brand-badge">ENISA Annex 2.1 · Offline</span>
+      </div>
+      <p class="site-tagline">Decision, ownership, and management sign-off layer over your active NIS2 maturity assessment gaps. Everything stays in your browser.</p>
+    </div>
+  </header>
+
+  <main id="treatment-main" class="nis2-tr-main">
+    <div id="treatment-root"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p id="disclaimer">Indicative self-assessment and treatment planning aid only — not legal, audit, or compliance advice. National law and the competent national authority take precedence.</p>
+    <p id="attribution">Requirement and guidance references are adapted from ENISA, Technical Implementation Guidance on Commission Implementing Regulation (EU) 2024/2690, version 1.0, June 2025 © ENISA, licensed under CC BY 4.0.</p>
+    <p id="independence-notice">This is an independent, community tool. It is not an official Red Hat product and is not endorsed by Red Hat or ENISA.</p>
+  </footer>
+
+  <!-- Classic scripts only (SPEC 2.5, file:// compatible, zero network calls). -->
+  <script src="data/generated/nis2-assessment.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/treatment.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var rootEl = document.getElementById("treatment-root");
+      if (rootEl && window.NIS2 && window.NIS2.treatment) {
+        window.NIS2.treatment.renderTreatmentPage(rootEl, {
+          bank: window.NIS2_ASSESSMENT || null
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

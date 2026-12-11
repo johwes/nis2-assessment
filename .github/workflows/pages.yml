@@ -63,11 +63,12 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist
-          cp index.html reference-architecture.html dist/
+          cp index.html reference-architecture.html risk-treatment.html dist/
           cp -r css js data vendor dist/
           touch dist/.nojekyll
           test -f dist/index.html
           test -f dist/reference-architecture.html
+          test -f dist/risk-treatment.html
           test -f dist/css/tokens.css
           test -f dist/js/app.js
           test -f dist/data/generated/nis2-assessment.js

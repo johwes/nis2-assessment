@@ -1,0 +1,280 @@
+/* treatment.css: Full-screen Risk Treatment Summary (ENISA Annex 2.1).
+ * Uses neutral tokens from css/tokens.css; zero vendor brand colors.
+ */
+.nis2-treatment-page {
+  background: var(--nis2-bg, #f7f8fa);
+  color: var(--nis2-fg, #141923);
+  margin: 0;
+}
+
+.nis2-tr-site-header .site-header-inner,
+.nis2-tr-main {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.nis2-tr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.nis2-tr-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nis2-tr-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.nis2-tr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  background: var(--nis2-surface, #ffffff);
+  color: var(--nis2-fg, #141923);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nis2-tr-btn:hover,
+.nis2-tr-btn:focus-visible {
+  border-color: var(--nis2-accent, #1d4ed8);
+  outline: 2px solid var(--nis2-accent, #1d4ed8);
+  outline-offset: 1px;
+}
+
+.nis2-tr-btn-primary {
+  background: var(--nis2-accent, #1d4ed8);
+  border-color: var(--nis2-accent, #1d4ed8);
+  color: #ffffff;
+}
+
+.nis2-tr-status {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: var(--nis2-muted, #4a5568);
+  min-height: 1.25em;
+}
+
+.nis2-tr-empty {
+  background: var(--nis2-surface, #ffffff);
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  border-radius: 10px;
+  padding: 2rem;
+  max-width: 720px;
+}
+
+.nis2-tr-card {
+  background: var(--nis2-surface, #ffffff);
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.nis2-tr-section-title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.nis2-tr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0.9rem 1.25rem;
+}
+
+.nis2-tr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.nis2-tr-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.nis2-tr-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--nis2-fg, #141923);
+}
+
+.nis2-tr-field input,
+.nis2-tr-field textarea,
+.nis2-tr-table select,
+.nis2-tr-table input,
+.nis2-tr-table textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.86rem;
+  background: #ffffff;
+  color: var(--nis2-fg, #141923);
+}
+
+.nis2-tr-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.nis2-tr-stat {
+  background: var(--nis2-surface, #ffffff);
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 105px;
+}
+
+.nis2-tr-stat.is-ok {
+  border-left: 4px solid #15803d;
+}
+
+.nis2-tr-stat.is-warn {
+  border-left: 4px solid #b45309;
+}
+
+.nis2-tr-stat-val {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.nis2-tr-stat-lbl {
+  font-size: 0.78rem;
+  color: var(--nis2-muted, #4a5568);
+}
+
+.nis2-tr-warning-banner {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #b45309;
+  color: #78350f;
+  border-radius: 6px;
+  padding: 0.65rem 0.95rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.nis2-tr-table-wrap {
+  overflow-x: auto;
+}
+
+.nis2-tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.nis2-tr-table th,
+.nis2-tr-table td {
+  border: 1px solid var(--nis2-border, #cfd6e0);
+  padding: 0.5rem;
+  vertical-align: top;
+  text-align: left;
+}
+
+.nis2-tr-table th {
+  background: var(--nis2-tab-bg, #eef2f7);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nis2-tr-col-q {
+  min-width: 190px;
+}
+
+.nis2-tr-col-score {
+  white-space: nowrap;
+}
+
+.nis2-tr-col-dec {
+  min-width: 115px;
+}
+
+.nis2-tr-col-text {
+  min-width: 220px;
+}
+
+.nis2-tr-col-owner {
+  min-width: 135px;
+}
+
+.nis2-tr-col-date {
+  min-width: 130px;
+}
+
+.nis2-tr-col-approver {
+  min-width: 145px;
+}
+
+.nis2-tr-col-approver input + input {
+  margin-top: 0.35rem;
+}
+
+.nis2-tr-ref {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--nis2-accent-dark, #1e3a8a);
+}
+
+.nis2-tr-qtitle {
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.nis2-tr-score-badge {
+  display: inline-block;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.nis2-tr-row[data-invalid="true"] {
+  background: #fffbeb;
+}
+
+.nis2-tr-row-warn {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.nis2-tr-muted {
+  color: var(--nis2-muted, #4a5568);
+}
+
+@media (max-width: 820px) {
+  .nis2-tr-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

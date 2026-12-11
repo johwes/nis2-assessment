@@ -412,7 +412,107 @@
       out.profileInstances = instances;
       out.mergeStrategy = normalizeMergeStrategy(src.mergeStrategy);
     }
+    var treatment = normalizeTreatment(src.treatment);
+    if (treatment) {
+      out.treatment = treatment;
+    }
     return out;
+  }
+
+  var TREATMENT_DECISIONS = ["", "mitigate", "accept", "deferred"];
+
+  function normalizeTreatmentEntry(raw) {
+    if (!isPlainObject(raw)) {
+      return null;
+    }
+    var dec = typeof raw.decision === "string" && TREATMENT_DECISIONS.indexOf(raw.decision) !== -1
+      ? raw.decision
+      : "";
+    var out = {
+      decision: dec,
+      riskStatement: typeof raw.riskStatement === "string" ? raw.riskStatement : "",
+      compensatingControls: typeof raw.compensatingControls === "string" ? raw.compensatingControls : "",
+      owner: typeof raw.owner === "string" ? raw.owner : "",
+      dueDate: typeof raw.dueDate === "string" ? raw.dueDate : "",
+      approver: typeof raw.approver === "string" ? raw.approver : "",
+      approvalDate: typeof raw.approvalDate === "string" ? raw.approvalDate : ""
+    };
+    if (out.decision === "" && out.riskStatement === "" && out.compensatingControls === "" &&
+        out.owner === "" && out.dueDate === "" && out.approver === "" && out.approvalDate === "") {
+      return null;
+    }
+    return out;
+  }
+
+  function hasTreatmentContent(t) {
+    if (!isPlainObject(t)) {
+      return false;
+    }
+    var h = isPlainObject(t.header) ? t.header : {};
+    var s = isPlainObject(t.signOff) ? t.signOff : {};
+    var e = isPlainObject(t.entries) ? t.entries : {};
+    if (h.methodology || h.scope || h.assessmentDate || h.exportVersion) {
+      return true;
+    }
+    if (s.approverName || s.signature || s.approvalDate || s.nextReviewDue) {
+      return true;
+    }
+    for (var k in e) {
+      if (Object.prototype.hasOwnProperty.call(e, k)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function normalizeTreatment(raw) {
+    if (!isPlainObject(raw)) {
+      return null;
+    }
+    var rh = isPlainObject(raw.header) ? raw.header : {};
+    var rs = isPlainObject(raw.signOff) ? raw.signOff : {};
+    var re = isPlainObject(raw.entries) ? raw.entries : {};
+    var header = {
+      methodology: typeof rh.methodology === "string" ? rh.methodology : "",
+      scope: typeof rh.scope === "string" ? rh.scope : "",
+      assessmentDate: typeof rh.assessmentDate === "string" ? rh.assessmentDate : "",
+      exportVersion: typeof rh.exportVersion === "string" ? rh.exportVersion : ""
+    };
+    var signOff = {
+      approverName: typeof rs.approverName === "string" ? rs.approverName : "",
+      signature: typeof rs.signature === "string" ? rs.signature : "",
+      approvalDate: typeof rs.approvalDate === "string" ? rs.approvalDate : "",
+      nextReviewDue: typeof rs.nextReviewDue === "string" ? rs.nextReviewDue : ""
+    };
+    var entries = {};
+    for (var key in re) {
+      if (!Object.prototype.hasOwnProperty.call(re, key)) {
+        continue;
+      }
+      if (!isSafeResponseKey(key) || !RESPONSE_ID_RE.test(key)) {
+        continue;
+      }
+      var ne = normalizeTreatmentEntry(re[key]);
+      if (ne) {
+        entries[String(key)] = ne;
+      }
+    }
+    var out = { header: header, signOff: signOff, entries: entries };
+    return hasTreatmentContent(out) ? out : null;
+  }
+
+  function saveTreatment(treatment, storage, bank) {
+    var existing = load(storage, bank);
+    if (!existing) {
+      return false;
+    }
+    var norm = normalizeTreatment(treatment);
+    if (norm) {
+      existing.treatment = norm;
+    } else {
+      delete existing.treatment;
+    }
+    return save(existing, storage, bank);
   }
 
   // Load persisted state. Returns { metadata, responses, savedAt } or null
@@ -454,6 +554,10 @@
     if (instances.length > 0) {
       loaded.profileInstances = instances;
       loaded.mergeStrategy = normalizeMergeStrategy(parsed.mergeStrategy);
+    }
+    var treatment = normalizeTreatment(parsed.treatment);
+    if (treatment) {
+      loaded.treatment = treatment;
     }
     return loaded;
   }
@@ -997,6 +1101,10 @@
       doc.profileInstances = outInstances;
       doc.mergeStrategy = strategy;
     }
+    var exportTreatment = normalizeTreatment(src.treatment);
+    if (exportTreatment) {
+      doc.treatment = exportTreatment;
+    }
     return doc;
   }
 
@@ -1507,6 +1615,44 @@
         errors.push("\"mergeStrategy\" must be \"weakest-link\" or \"mean\".");
       }
     }
+    // Optional ENISA 2.1 Risk Treatment Summary (additive, never breaks older imports).
+    if (Object.prototype.hasOwnProperty.call(doc, "treatment") && doc.treatment !== undefined && doc.treatment !== null) {
+      if (!isPlainObject(doc.treatment)) {
+        errors.push("\"treatment\" must be an object with optional header, signOff and entries.");
+      } else {
+        var tr = doc.treatment;
+        if (Object.prototype.hasOwnProperty.call(tr, "header") && tr.header !== undefined && !isPlainObject(tr.header)) {
+          errors.push("\"treatment.header\" must be an object.");
+        }
+        if (Object.prototype.hasOwnProperty.call(tr, "signOff") && tr.signOff !== undefined && !isPlainObject(tr.signOff)) {
+          errors.push("\"treatment.signOff\" must be an object.");
+        }
+        if (Object.prototype.hasOwnProperty.call(tr, "entries") && tr.entries !== undefined) {
+          if (!isPlainObject(tr.entries)) {
+            errors.push("\"treatment.entries\" must be an object keyed by question ID.");
+          } else {
+            for (var tk in tr.entries) {
+              if (!Object.prototype.hasOwnProperty.call(tr.entries, tk)) {
+                continue;
+              }
+              if (!isSafeResponseKey(tk) || !RESPONSE_ID_RE.test(tk)) {
+                errors.push("Invalid question ID \"" + tk + "\" in treatment.entries.");
+                continue;
+              }
+              var te = tr.entries[tk];
+              if (!isPlainObject(te)) {
+                errors.push("treatment.entries[\"" + tk + "\"] must be an object.");
+                continue;
+              }
+              if (Object.prototype.hasOwnProperty.call(te, "decision") &&
+                  TREATMENT_DECISIONS.indexOf(te.decision) === -1) {
+                errors.push("treatment.entries[\"" + tk + "\"].decision must be \"\", \"mitigate\", \"accept\", or \"deferred\".");
+              }
+            }
+          }
+        }
+      }
+    }
     // `computed` is informational per SPEC 3.2 and is always ignored here.
     return { ok: errors.length === 0, errors: errors, warnings: warnings, unknownIds: unknownIds };
   }
@@ -1573,6 +1719,10 @@
       }
     } else if (Object.prototype.hasOwnProperty.call(src, "mergeStrategy") && (src.mergeStrategy === "weakest-link" || src.mergeStrategy === "mean")) {
       out.mergeStrategy = src.mergeStrategy;
+    }
+    var importedTreatment = normalizeTreatment(src.treatment);
+    if (importedTreatment) {
+      out.treatment = importedTreatment;
     }
     return out;
   }
@@ -2965,6 +3115,9 @@
     isSafeResponseKey: isSafeResponseKey,
     normalizeResponses: normalizeResponses,
     normalizeMetadata: normalizeMetadata,
+    normalizeTreatment: normalizeTreatment,
+    hasTreatmentContent: hasTreatmentContent,
+    saveTreatment: saveTreatment,
     toStorable: toStorable,
     load: load,
     save: save,
