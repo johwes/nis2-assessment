@@ -324,6 +324,7 @@
 
   .nis2-tr-toolbar,
   .nis2-tr-status,
+  .nis2-tr-guide,
   .nis2-tr-file-input {
     display: none !important;
   }

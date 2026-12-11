@@ -355,7 +355,7 @@
             "Good practice: You use a repeatable risk methodology with defined likelihood/impact scales and management-approved risk tolerance, covering all critical IT, OT, cloud, and supplier assets.",
             "Good practice: Identified risks flow into a tracked risk treatment plan with named owners, target dates, and documented management sign-off for any accepted residual risk, updated at least annually and on major changes.",
             "Common gap: A one-off risk spreadsheet is built for an audit, never updated when new systems or threats appear, and high risks sit open for years with no owner or deadline.",
-            "Why auditors care: Every technical measure under NIS2 Article 21 must be 'appropriate and proportionate' to your actual risks—without a live risk register and signed residual-risk acceptance, you cannot defend why a control was scaled down or deferred."
+            "Why auditors care: Every technical measure under NIS2 Article 21 must be 'appropriate and proportionate' to your actual risks—a gap below target is not automatically an audit failure if management explicitly accepts or defers the residual risk with documented compensating controls, a named owner, sign-off, and a review trigger. What fails audits is silent, undocumented risk."
           ]
         },
         {
@@ -1109,7 +1109,7 @@
           },
           "guidance": [
             "Good practice: In-house and customised software follows a secure development lifecycle with threat modelling, peer/security code reviews (holding AI-generated code and configuration to the same review and testing bar as human-written code), separated dev/test/prod environments, and automated static/dynamic testing.",
-            "Good practice: Third-party open-source dependencies and base container images are vetted before use, with build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, and cryptographically signed builds/provenance (aligned with SLSA/SSDF).",
+            "Good practice: Third-party open-source dependencies and base container images are vetted before use, with build-time SBOMs (CycloneDX/SPDX), VEX/CSAF triage, and cryptographically signed builds/provenance (aligned with SLSA/SSDF). Note: NIS2 is outcome-based and does not mandate SLSA or VEX by name—if a team relies on lighter controls (such as an internal proxy, version pinning, and TLS), record the residual origin/integrity gap as an owned, time-bound Annex 2.1 risk acceptance.",
             "Common gap: Developers pull floating upstream libraries and unverified community container images into local or ad-hoc builds with no SBOM, no artifact signing, and no way to know which apps contain a newly disclosed CVE.",
             "Why auditors care: Compromised build pipelines and poisoned transitive libraries bypass perimeter security completely—without SBOMs and build provenance, you cannot prove what code is running in production or whether it was tampered with."
           ]
@@ -1302,7 +1302,7 @@
           },
           "guidance": [
             "Good practice: A formal patch process linked to your asset inventory prioritises CVEs by severity and exposure, sets clear deployment SLAs across OS, containers, appliances, and open-source libraries, tests patches before rollout, and logs every deployment.",
-            "Good practice: Unsupported or end-of-life hardware and software are tracked and removed on a risk-based schedule (or isolated with documented compensating controls until replaced).",
+            "Good practice: Unsupported or end-of-life hardware and software are tracked and removed on a risk-based schedule (or isolated with documented compensating controls until replaced). Where patches or upstream dependencies lack cryptographic signature/provenance verification (Annex 6.6.1(c)), either adopt verified sources or formally document the residual integrity risk, compensating controls, owner, and review trigger in your Annex 2.1 treatment plan.",
             "Common gap: Office laptops get monthly updates, while community-supported Linux fleets (delayed by upstream rebuild lag), container base images, network appliances, and legacy servers sit unpatched for months.",
             "Why auditors care: Known, unpatched vulnerabilities in internet-facing appliances, OS fleets, and application libraries remain a leading cause of ransomware breaches—and regulators treat end-of-life systems without isolation as an indefensible risk."
           ]
