@@ -26,7 +26,7 @@
     },
     "5-1-supply-chain-policy": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Community-supported Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship. [OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review. [CISO, GRC, HR & Facilities] Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
+      "notes": "[Linux & Container Platform Team] Community-supported Linux and DIY Kubernetes have no vendor SLA or formal OSS stewardship. [OSS/BSS Billing App Team] In-house OSS/BSS apps pull unvetted upstream open-source libraries with no SBOM or stewardship review. [Digital Channels / API Team] Compensating controls: Internal Maven proxy, version pinning, and 2-week dependency upgrade cadence. Accepted residual risk: Java/Maven libraries are pulled from public repositories with no approved-source list, no verified-source rebuilds, and no intake SLA. Owner: Head of Digital Channels Engineering. Review trigger: First malicious-package scare, new critical customer app, or annual review (Q3 2026). [CISO, GRC, HR & Facilities] Strong contractual SLAs with Ericsson and Nokia, though cyber-notification clauses are still being aligned to 24h/72h."
     },
     "6-3-configuration-management": {
       "score": 1,
@@ -34,11 +34,11 @@
     },
     "6-4-change-maintenance": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [OSS/BSS Billing App Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [Core Network & Perimeter Team] Core network changes follow strict CAB windows with tested rollback procedures."
+      "notes": "[Linux & Container Platform Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [OSS/BSS Billing App Team] Core network changes follow strict CAB windows, but Linux and OSS/BSS maintenance uses manual scripts with inconsistent pre-prod testing and rollback. [Digital Channels / API Team] Automated CI/CD pipelines enforce pull-request reviews, pre-production testing, and standard 2-week dependency upgrade windows with documented rollback. [Core Network & Perimeter Team] Core network changes follow strict CAB windows with tested rollback procedures."
     },
     "6-6-patch-management": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] community Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA. [OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes. [Core Network & Perimeter Team] Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
+      "notes": "[Linux & Container Platform Team] community Linux patching suffers upstream rebuild lag and manual rollout windows with no CVE SLA. [OSS/BSS Billing App Team] Application library CVEs wait for quarterly feature releases; no backported security fixes. [Digital Channels / API Team] Compensating controls: Routine 2-week Maven version-bump upgrades through CI/CD with TLS transport and internal proxy caching. Accepted residual risk (Annex 6.6.1(c)): App library integrity relies on TLS and proxy cache only—no signature or SLSA provenance verification of upstream inputs, and no backported security fixes if a critical CVE requires a breaking major-version jump. Owner: Head of Digital Channels Engineering. Review trigger: First unshippable major-version security upgrade or supplier-feed compromise. [Core Network & Perimeter Team] Ericsson/Nokia appliances and perimeter firewalls are patched on scheduled vendor maintenance windows."
     },
     "6-8-network-segmentation": {
       "score": 2,
@@ -50,11 +50,11 @@
     },
     "6-10-vulnerability-disclosure": {
       "score": 1,
-      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for community Linux and in-house OSS/BSS. [OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies."
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia security advisories are tracked manually; no automated CVE triage, VEX tracking, or coordinated disclosure workflow for community Linux and in-house OSS/BSS. [OSS/BSS Billing App Team] No automated CVE/VEX triage for Java and Python dependencies. [Digital Channels / API Team] Compensating controls: Central SBOM repository and automated version-match CVE scanning across all Digital Channels services. Accepted residual risk: No builder-issued VEX statements; inventory holds self-declared dependency trees (Annex 12.4) so triage relies on version matching rather than verified origin/reachability. Measured last-CVE triage baseline: 14 engineering hours attached. Owner: Digital Channels Security Champion. Review trigger: Triage misses SLA or auditor flags missing artifact-origin proof."
     },
     "9-2-crypto-requirements": {
       "score": 2,
-      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but community Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals. [OSS/BSS Billing App Team] Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices."
+      "notes": "[Linux & Container Platform Team] Ericsson/Nokia links enforce strong TLS/IPsec, but community Linux hosts have inconsistent TLS/SSH cipher suites and manual certificate renewals. [OSS/BSS Billing App Team] Owner: Platform Ops — confirm standard internal TLS cipher policy for billing microservices. [Digital Channels / API Team] All public APIs and internal service-to-service links enforce TLS 1.3 with centrally managed certificates."
     },
     "11-3-privileged-accounts": {
       "score": 1,
@@ -70,23 +70,23 @@
     },
     "6-1-secure-acquisition": {
       "score": 2,
-      "notes": "[OSS/BSS Billing App Team] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting. [CISO, GRC, HR & Facilities] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
+      "notes": "[OSS/BSS Billing App Team] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting. [Digital Channels / API Team] Compensating controls: Internal artifact proxy and automated vulnerability scanning at build time. Accepted residual risk: Open-source application libraries bypass formal supplier acquisition criteria; no cryptographic origin verification or supplier security attestation on upstream packages. Owner: Head of Digital Channels Engineering. Review trigger: Audit finding on acquisition evidence or onboarding a regulated payment/API workload. [CISO, GRC, HR & Facilities] Security requirements are included in Ericsson/Nokia and COTS procurement RFPs, but community open-source components are adopted without formal vetting."
     },
     "6-2-secure-development": {
       "score": 1,
-      "notes": "[OSS/BSS Billing App Team] No signed builds, no build-time SBOMs, and community base container images pulled without provenance."
+      "notes": "[OSS/BSS Billing App Team] No signed builds, no build-time SBOMs, and community base container images pulled without provenance. [Digital Channels / API Team] Compensating controls: Automated CI/CD builds, build-time SBOM generation, artifact signing, and policy-as-code deployment gates. Accepted residual risk: No upstream SLSA provenance or builder attestation on third-party libraries; CI policy gates evaluate self-asserted SBOMs only, so a poisoned upstream dependency would pass and be signed. Owner: Lead DevSecOps Architect. Review trigger: Toolchain/pipeline change, first tampered-input incident, or audit request for upstream build provenance."
     },
     "6-5-security-testing": {
       "score": 2,
-      "notes": "[OSS/BSS Billing App Team] Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD."
+      "notes": "[OSS/BSS Billing App Team] Annual external penetration tests cover customer portals and APIs, but continuous container, OS, and dependency vulnerability scanning is not automated in CI/CD. [Digital Channels / API Team] Automated static analysis, container scanning, and dependency CVE scanning run on every pull request and release build in CI/CD."
     },
     "11-6-authentication": {
       "score": 2,
-      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys. [Identity & Access Management Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
+      "notes": "[OSS/BSS Billing App Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys. [Digital Channels / API Team] Central OIDC SSO and short-lived workload tokens govern all CI/CD pipelines, artifact repositories, and API consoles. [Identity & Access Management Team] Central SSO covers COTS portals, whereas many community Linux hosts and internal OSS/BSS tools still rely on local credentials and unmanaged SSH keys."
     },
     "11-7-mfa": {
       "score": 1,
-      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles. [Identity & Access Management Team] MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
+      "notes": "[OSS/BSS Billing App Team] MFA is enforced on corporate VPN and email, but missing on direct SSH to community Linux servers, DIY Kubernetes APIs, and several internal OSS/BSS consoles. [Digital Channels / API Team] Phishing-resistant MFA is enforced on source repositories, CI/CD administration, and production deployment approvals. [Identity & Access Management Team] MFA covers corporate VPN/email but is missing on direct server SSH and Kubernetes APIs."
     },
     "6-7-network-security": {
       "score": 3,
@@ -122,7 +122,7 @@
     },
     "2-1-risk-framework": {
       "score": 2,
-      "notes": "[CISO, GRC, HR & Facilities] Enterprise risk register covers telecom availability and vendor risks, but software and open-source infrastructure risks are assessed only once a year."
+      "notes": "[CISO, GRC, HR & Facilities] Enterprise risk register covers telecom availability and vendor risks, and now records formal 2.1 risk-acceptance entries for Digital Channels’ direct public-Maven intake (compensating proxy/pinning/SBOM controls, named owner, and Q3 2026 or incident review triggers), while legacy OSS/BSS and community-Linux gaps remain unowned."
     },
     "2-3-independent-review": {
       "score": 2,
@@ -355,6 +355,53 @@
       "updatedAt": "2026-12-06T09:30:00.000Z"
     },
     {
+      "instanceId": "app-devsecops-digital-channels",
+      "profileId": "app-devsecops",
+      "name": "Digital Channels / API Team",
+      "responses": {
+        "5-1-supply-chain-policy": {
+          "score": 2,
+          "notes": "Compensating controls: Internal Maven proxy, version pinning, and 2-week dependency upgrade cadence. Accepted residual risk: Java/Maven libraries are pulled from public repositories with no approved-source list, no verified-source rebuilds, and no intake SLA. Owner: Head of Digital Channels Engineering. Review trigger: First malicious-package scare, new critical customer app, or annual review (Q3 2026)."
+        },
+        "6-1-secure-acquisition": {
+          "score": 2,
+          "notes": "Compensating controls: Internal artifact proxy and automated vulnerability scanning at build time. Accepted residual risk: Open-source application libraries bypass formal supplier acquisition criteria; no cryptographic origin verification or supplier security attestation on upstream packages. Owner: Head of Digital Channels Engineering. Review trigger: Audit finding on acquisition evidence or onboarding a regulated payment/API workload."
+        },
+        "6-2-secure-development": {
+          "score": 2,
+          "notes": "Compensating controls: Automated CI/CD builds, build-time SBOM generation, artifact signing, and policy-as-code deployment gates. Accepted residual risk: No upstream SLSA provenance or builder attestation on third-party libraries; CI policy gates evaluate self-asserted SBOMs only, so a poisoned upstream dependency would pass and be signed. Owner: Lead DevSecOps Architect. Review trigger: Toolchain/pipeline change, first tampered-input incident, or audit request for upstream build provenance."
+        },
+        "6-4-change-maintenance": {
+          "score": 3,
+          "notes": "Automated CI/CD pipelines enforce pull-request reviews, pre-production testing, and standard 2-week dependency upgrade windows with documented rollback."
+        },
+        "6-5-security-testing": {
+          "score": 3,
+          "notes": "Automated static analysis, container scanning, and dependency CVE scanning run on every pull request and release build in CI/CD."
+        },
+        "6-6-patch-management": {
+          "score": 2,
+          "notes": "Compensating controls: Routine 2-week Maven version-bump upgrades through CI/CD with TLS transport and internal proxy caching. Accepted residual risk (Annex 6.6.1(c)): App library integrity relies on TLS and proxy cache only—no signature or SLSA provenance verification of upstream inputs, and no backported security fixes if a critical CVE requires a breaking major-version jump. Owner: Head of Digital Channels Engineering. Review trigger: First unshippable major-version security upgrade or supplier-feed compromise."
+        },
+        "6-10-vulnerability-disclosure": {
+          "score": 2,
+          "notes": "Compensating controls: Central SBOM repository and automated version-match CVE scanning across all Digital Channels services. Accepted residual risk: No builder-issued VEX statements; inventory holds self-declared dependency trees (Annex 12.4) so triage relies on version matching rather than verified origin/reachability. Measured last-CVE triage baseline: 14 engineering hours attached. Owner: Digital Channels Security Champion. Review trigger: Triage misses SLA or auditor flags missing artifact-origin proof."
+        },
+        "9-2-crypto-requirements": {
+          "score": 3,
+          "notes": "All public APIs and internal service-to-service links enforce TLS 1.3 with centrally managed certificates."
+        },
+        "11-6-authentication": {
+          "score": 3,
+          "notes": "Central OIDC SSO and short-lived workload tokens govern all CI/CD pipelines, artifact repositories, and API consoles."
+        },
+        "11-7-mfa": {
+          "score": 3,
+          "notes": "Phishing-resistant MFA is enforced on source repositories, CI/CD administration, and production deployment approvals."
+        }
+      }
+    },
+    {
       "instanceId": "network-infra-core",
       "profileId": "network-infra",
       "name": "Core Network & Perimeter Team",
@@ -457,7 +504,7 @@
         },
         "2-1-risk-framework": {
           "score": 2,
-          "notes": "Enterprise risk register covers telecom availability and vendor risks, but software and open-source infrastructure risks are assessed only once a year."
+          "notes": "Enterprise risk register covers telecom availability and vendor risks, and now records formal 2.1 risk-acceptance entries for Digital Channels’ direct public-Maven intake (compensating proxy/pinning/SBOM controls, named owner, and Q3 2026 or incident review triggers), while legacy OSS/BSS and community-Linux gaps remain unowned."
         },
         "2-2-compliance-monitoring": {
           "score": 1,
