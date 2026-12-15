@@ -58,16 +58,12 @@
   “Chapter …” dividers and footnote bodies are stripped from requirement/guidance/evidence text;
   footnote numbers are kept only as `refIds` (`footnote(N)`).
 
-## CISO Assistant cross-check (uncommitted, never copied)
+## CISO Assistant cross-check (optional, uncommitted, never copied)
 
-- SPEC §7a/§7b: the CISO Assistant community YAML is **AGPLv3-licensed** (repo `LICENSE.md`), so it is
-  **never copied into this repo**. It may be used locally only as a structural cross-check.
-- The parser supports an optional `--cross-check <file>` (or `CISO_YAML_PATH` env, or
-  `content-src/cross-check.yaml` if present). When present it logs line/`ref_id` counts for comparison only;
-  its text is never written to `enisa-intermediate.json`.
-- The `content-src/cross-check*`, `content-src/*.txt` and `*.yaml` intermediates are git-ignored.
-  CI does not require the PDF or the YAML: tests validate the committed `enisa-intermediate.json`
-  plus small inline fixtures.
+- **Why this is mentioned:** [CISO Assistant](https://github.com/intuitem/ciso-assistant-community) is an unrelated open-source GRC project that publishes its own YAML extraction of the ENISA guidance under **AGPLv3** (per its `LICENSE.md`). To keep this Apache-2.0 / CC BY 4.0 repository free of AGPL obligations (SPEC §7a/§7b), **no CISO Assistant content is ever copied or committed here**—all ENISA text in this repo is parsed directly from the official ENISA PDF (CC BY 4.0).
+- **You do not need CISO Assistant** to build, test, or use this repository.
+- **Optional local count verification (maintainers only):** If you download CISO Assistant's NIS2 YAML locally to verify that our PDF parser did not drop a section, you can pass `--cross-check <path>` to `node content-src/parse-enisa.js` (or set `CISO_YAML_PATH` / place it at `content-src/cross-check.yaml`). It only logs line and `ref_id` counts to stdout for comparison; its text is never written to `enisa-intermediate.json`.
+- `content-src/cross-check*`, `content-src/*.txt`, and `*.yaml` intermediates are git-ignored. CI validates the committed `enisa-intermediate.json` plus small inline fixtures and does not require the PDF or any external YAML.
 
 ## From ENISA Annex sections to the 53 survey questions
 
