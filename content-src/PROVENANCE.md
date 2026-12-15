@@ -68,3 +68,27 @@
 - The `content-src/cross-check*`, `content-src/*.txt` and `*.yaml` intermediates are git-ignored.
   CI does not require the PDF or the YAML: tests validate the committed `enisa-intermediate.json`
   plus small inline fixtures.
+
+## From ENISA Annex sections to the 53 survey questions
+
+ENISA’s Technical Implementation Guidance does not contain ready-made survey questions. Instead, it sets out **13 Chapters → 53 numbered Annex sections (`X.Y`) → 159 requirements (`X.Y.Z`)** plus `GUIDANCE`, `TIPS`, and `EXAMPLES OF EVIDENCE`.
+
+To keep the self-assessment practical for engineering, operations, and governance teams without losing traceability, `content-src/author-assessment.js` builds **one maturity question per ENISA `X.Y` section (53 sections → 53 questions)** from five authored companion modules:
+
+| Source file | What it adds per ENISA `X.Y` section |
+|---|---|
+| `content-src/enisa-intermediate.json` | Verbatim parsed ENISA requirements (`X.Y.Z`), guidance, tips, and evidence lists. |
+| `content-src/author-assessment.js` | Synthesises the plain-English question prompt (`prompt`), `enisaRef` (`Annex X.Y`), and `standardRefs` (ISO/IEC 27001 & NIST CSF identifiers only). |
+| `content-src/rubrics.js` | 0–4 maturity level descriptions (Level 3 = documented, enforced baseline; Level 4 = automated/continuous). |
+| `content-src/guidance.js` | Plain-English *Good practice*, *Common gap*, and *Why auditors care* notes adapted from ENISA guidance. |
+| `content-src/evidence.js` | Shortened, concrete audit evidence list adapted from ENISA’s `EXAMPLES OF EVIDENCE`. |
+| `content-src/self-checks.js` | 3 baseline + 1 optimised *Reality Check* litmus questions (`Help me score this`). |
+
+### Worked traceability example — Question `5.1` (Supply Chain Security)
+1. **NIS2 Directive (EU) 2022/2555, Art. 21(2)(d):** *"supply chain security, including security-related aspects concerning the relationships between each entity and its direct suppliers or service providers."*
+2. **Implementing Regulation (EU) 2024/2690, Annex `5.1` (`5.1.1`–`5.1.7`):** Supply-chain security policy (`5.1.1`), selection criteria & pre-contract risk assessment (`5.1.2`, `5.1.5`), contractual security/SLA terms (`5.1.4`), and lifecycle monitoring & reviews (`5.1.6`, `5.1.7`).
+3. **ENISA Technical Implementation Guidance v1.0 (`5.1.1` & `5.1.7` Guidance / Tips / Evidence):** Explicitly addresses free and open-source software (FOSS) dependencies and OSS stewards (citing CRA Art. 3(14)), advising FOSS risk assessments, sustainable maintenance/patch checks, community/steward engagement, and retaining *"results from risk assessments of the FOSS"* as evidence.
+4. **Synthesised Survey Question `5.1` (`data/nis2-assessment.json`):** *"How mature is supply chain security across both commercial suppliers and open-source software (FOSS) dependencies, including risk assessment, support lifecycles, and contract or stewardship terms?"*
+
+> **Note:** Question wording, 0–4 maturity rubrics, and Reality Check litmus tests are original adaptations authored for this tool so teams can answer 53 clear questions instead of 159 dense legal paragraphs. Every question carries its exact `enisaRef` so reviewers can verify it directly against the official ENISA PDF.
+
